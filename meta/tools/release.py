@@ -1388,8 +1388,8 @@ def tracking_slug_problems(root: Path = ROOT) -> tuple[list[str], list[str]]:
 EXPORT_CAP = 1_250_000
 # Chars of the skill and agent descriptions a carrier loads on every turn, in total, measured over the
 # release: a skill's original keeps the full description it is worked on, and ships a short
-# `release_description` (`d-5ed7e8-7a4324`, which raised the cap by about a thousand to make room for
-# the phase's five new skills).
+# `release_description` (`d-5ed7e8-7a4324`, which raised the cap by 424 chars to make room for
+# the phase's new skills; the comment said about a thousand, and was corrected on 2026-11-30).
 DESCRIPTIONS_CAP = 3_200
 # Each description is capped by its kind, since a long process must recognise varied phrasing and an agent run only
 # on request need not (the descriptions' caps by kind, in meta/decisions.md).

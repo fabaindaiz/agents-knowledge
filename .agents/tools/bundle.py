@@ -380,12 +380,8 @@ DOMAIN_NOUNS = ("bank", "banking", "loan", "fraud", "credit card", "debit card",
     "student", "school", "university", "vehicle", "merchant", "retail", "restaurant", "hotel", "dating",
     "social network")
 DOMAIN_NOUN = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in DOMAIN_NOUNS) + r")(?:e?s)?\b", re.IGNORECASE)
-DOMAIN_NOUN_IDIOM: dict[str, re.Pattern[str]] = {}
 
 
-def _idiom(text: str, m: re.Match) -> bool:
-    rule = DOMAIN_NOUN_IDIOM.get(re.sub(r"e?s$", "", m.group(0).lower()))
-    return bool(rule and rule.search(text[:m.start()]))
 
 CODE_NAME_FORMS = (
     re.compile(r"^_*[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$"),
@@ -494,7 +490,7 @@ def _version_pins(text: str) -> list[str]:
 
 def _ids_beside_domains(text: str) -> list[str]:
     ids = [m.group(0) for m in CARRIER_OR_RECORD_ID.finditer(text) if (m.group(1) or m.group(2)) not in EXAMPLE_ID_HEX]
-    nouns = [m.group(0) for m in DOMAIN_NOUN.finditer(text) if not _idiom(text, m)]
+    nouns = [m.group(0) for m in DOMAIN_NOUN.finditer(text)]
     return [f"{ids[0]} beside {nouns[0]!r}"] if ids and nouns else []
 
 
@@ -6466,8 +6462,7 @@ def now_render(fields: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def now_write(repo: Path, values: dict[str, str], session: str | None = None,
-              report: "PrivacyReport | None" = None) -> tuple[Path, list[str]]:
+def now_write(repo: Path, values: dict[str, str], session: str | None = None) -> tuple[Path, list[str]]:
     """Replace this session's live-state file atomically, and return it with any privacy warning.
 
     Refuses on a privacy FAIL over the free text (`d-5ed7e8-0ffe65`): this text is re-injected at every
@@ -6489,7 +6484,7 @@ def now_write(repo: Path, values: dict[str, str], session: str | None = None,
         probe = folder / f".{sid}.privacy"
         probe.write_text(free + "\n", encoding="utf-8")
         try:
-            found = report or privacy_check(paths=[probe])
+            found = privacy_check(paths=[probe])
             if found.failures:
                 raise RefusedError("now --write: the text would leak a private term; generalise it first: "
                                    + "; ".join(f"{f.rule}: {f.match}" for f in found.failures[:3]))
@@ -7523,9 +7518,10 @@ def _run(args: argparse.Namespace) -> int:
             if args.paths or args.commits:
                 raise RefusedError("privacy: --tracked reads what git tracks; give it alone, not with --paths or --commits")
             args.paths = [str(f) for f in tracked_files(Path(args.repo))]
-            for name in now_tracked(Path(args.repo)):
+            tracked_state = now_tracked(Path(args.repo))
+            for name in tracked_state:
                 print(f"  x FAIL {name} live-state: a session's live state is tracked; it never travels")
-            if now_tracked(Path(args.repo)):
+            if tracked_state:
                 return 1
             if not args.paths:
                 print("privacy over 0 files tracked outside .agents/: nothing to read")

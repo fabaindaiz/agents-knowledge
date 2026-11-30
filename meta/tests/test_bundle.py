@@ -5402,3 +5402,30 @@ class DecisionsAwaitingReversal(Base):
         log = self.a_log("| d-5ed7e8-000003 | accepted 2026-11-30 · h1 | A thing | reverse: delete the row | — |")
         _, _, counts = B.decision_check([log])
         self.assertEqual(0, counts["awaiting_reversal"], counts)
+
+
+class SmallFindingsOfTheFirstReviewer(Base):
+    """The phase's first reviewer listed eight small findings; these are the ones that survived being
+    checked against the code on 2026-11-30."""
+
+    def test_no_filter_that_filters_nothing_sits_in_the_privacy_check(self) -> None:
+        """`_idiom` was consulted on every domain-noun match and read from a table that was empty, so it
+        could only ever return False. A filter that filters nothing reads, to anyone changing the check,
+        as a filter that works — which is the shape this repository names rung 3 behaving as rung 0,
+        found here inside the privacy check itself."""
+        self.assertFalse(hasattr(B, "_idiom"), "a filter that can never fire is worse than none")
+        self.assertFalse(hasattr(B, "DOMAIN_NOUN_IDIOM"))
+
+    def test_the_live_state_check_reads_the_index_once(self) -> None:
+        """`now_tracked` runs git; it was called twice in a row to print and then to decide."""
+        repo = init_repo(self.root / "once")
+        commit(repo, "first")
+        with mock.patch.object(B, "now_tracked", wraps=B.now_tracked) as spy:
+            run("privacy", str(repo), "--tracked", "--repo", str(repo))
+        self.assertLessEqual(spy.call_count, 1, f"now_tracked ran {spy.call_count} times")
+
+    def test_the_live_state_write_has_no_seam_nothing_uses(self) -> None:
+        """`now_write` carried a `report=` parameter no caller ever passed, not even a test: an untested
+        branch in the one function whose refusal protects every later compaction."""
+        import inspect
+        self.assertNotIn("report", inspect.signature(B.now_write).parameters)

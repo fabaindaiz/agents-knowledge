@@ -443,12 +443,13 @@ DOMAIN_NOUN = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in DOMAIN_NOUNS)
 # (`d-5ed7e8-966ff3`): the three words these answered — a unit of length, *technical debt*, git's working
 # copy — are ordinary software words and left the list itself, which is the cheaper fix. The table stays
 # because the next false positive may be a word that does name a domain in some other sentence.
-DOMAIN_NOUN_IDIOM: dict[str, re.Pattern[str]] = {}
+# There was a `DOMAIN_NOUN_IDIOM` table here, consulted on every match by an `_idiom` helper, and it was
+# empty — so the helper could only ever return False while reading, to anyone changing this check, as a
+# working filter. Removed 2026-11-30: a filter that filters nothing is worse than none, which is the
+# shape this file names most often and had grown inside the privacy check itself. An idiom that needs
+# excusing gets a rule here when there is one, with the occurrence that asked for it.
 
 
-def _idiom(text: str, m: re.Match) -> bool:
-    rule = DOMAIN_NOUN_IDIOM.get(re.sub(r"e?s$", "", m.group(0).lower()))
-    return bool(rule and rule.search(text[:m.start()]))
 
 # Names in code: `camelCase`, `PascalCase` with two humps or more, `snake_case`, `SCREAMING_CASE`.
 CODE_NAME_FORMS = (
@@ -573,7 +574,7 @@ def _version_pins(text: str) -> list[str]:
 
 def _ids_beside_domains(text: str) -> list[str]:
     ids = [m.group(0) for m in CARRIER_OR_RECORD_ID.finditer(text) if (m.group(1) or m.group(2)) not in EXAMPLE_ID_HEX]
-    nouns = [m.group(0) for m in DOMAIN_NOUN.finditer(text) if not _idiom(text, m)]
+    nouns = [m.group(0) for m in DOMAIN_NOUN.finditer(text)]
     return [f"{ids[0]} beside {nouns[0]!r}"] if ids and nouns else []
 
 
@@ -6874,8 +6875,7 @@ def now_render(fields: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def now_write(repo: Path, values: dict[str, str], session: str | None = None,
-              report: "PrivacyReport | None" = None) -> tuple[Path, list[str]]:
+def now_write(repo: Path, values: dict[str, str], session: str | None = None) -> tuple[Path, list[str]]:
     """Replace this session's live-state file atomically, and return it with any privacy warning.
 
     Refuses on a privacy FAIL over the free text (`d-5ed7e8-0ffe65`): this text is re-injected at every
@@ -6897,7 +6897,7 @@ def now_write(repo: Path, values: dict[str, str], session: str | None = None,
         probe = folder / f".{sid}.privacy"
         probe.write_text(free + "\n", encoding="utf-8")
         try:
-            found = report or privacy_check(paths=[probe])
+            found = privacy_check(paths=[probe])
             if found.failures:  # a property, not a call
                 raise RefusedError("now --write: the text would leak a private term; generalise it first: "
                                    + "; ".join(f"{f.rule}: {f.match}" for f in found.failures[:3]))
@@ -7985,9 +7985,10 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             # A live-state file holds what one session is doing, free text re-injected at every compaction. It
             # lives in the git folder, where nothing can be tracked; a copy made into the tree would travel, so
             # the one check that reads everything git tracks fails on it (`d-5ed7e8-0ffe65`).
-            for name in now_tracked(Path(args.repo)):
+            tracked_state = now_tracked(Path(args.repo))  # runs git: read once, print and decide from it
+            for name in tracked_state:
                 print(f"  x FAIL {name} live-state: a session's live state is tracked; it never travels")
-            if now_tracked(Path(args.repo)):
+            if tracked_state:
                 return 1
             if not args.paths:  # an empty list would read the tree instead, and pass on files it never meant to read
                 print("privacy over 0 files tracked outside .agents/: nothing to read")
