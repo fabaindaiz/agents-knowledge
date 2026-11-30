@@ -102,3 +102,56 @@ the harvest's.
 
 **What this does not close.** The five partial gaps are not fixed, and the update half of criterion 2
 has not been re-run at all. Criterion 2 is not met; it is better understood.
+
+## The update run from the method alone, and the thing it exposed
+
+The same measurement, on the other half of criterion 2: a delegate ran the update unattended on a
+disposable copy of a repository **many releases behind**, with the current release waiting in its
+`incoming/`. The distance was deliberate.
+
+It stopped at step 5 without applying anything, which is correct for an unattended run. Ten numbered
+open places came back. Two of them turned out to be defects of the copy this session built, one was an
+error in the brief, and one the delegate's own. **The rest exposed something larger than any of them.**
+
+### A carrier updates with the procedure it already holds
+
+The delegate could not find the unattended rule in the text it was running, and found it only by
+reading the newer release waiting in `incoming/` — the one folder the method forbids following. It was
+right: **the rule is not in the text that carrier runs.**
+
+| Rule | The release that introduced it | Share of the carriers here without it |
+|---|---|---|
+| The unattended run | 0.0.38 | **all but one** |
+| Run the incoming tool when the old one cannot verify the new shape | 0.0.32 | about an eighth |
+
+**This session told the owner earlier today that the unattended rule "is already in both texts". That
+was true of the originals and false of almost every carrier**, because a carrier does not update with
+the newest procedure — it updates with the one it already holds. `prompt-update.md` is the one file in
+the bundle whose improvements cannot help the run that installs them.
+
+### What that costs today, measured
+
+Each shipped tool was run against the current release:
+
+| Tool from | Problems reported on a valid release |
+|---|---:|
+| 0.0.25, 0.0.26 | **54** — fifty-three of them one stale rule about how the index links notes |
+| 0.0.30 and later | none that a real `incoming/` copy would show |
+
+So the blocking case needs **both** an old tool and a text without the exception rule, and that is
+the two oldest carriers here, under a tenth of them. A reader following their own text exactly stops at step 1 on
+fifty-three false failures, with no instruction for what to do next. The rest update normally.
+
+### A defect that was not the copy's fault
+
+`verify --release` failed on `tools/__pycache__/*.pyc`, which Python writes the moment anything imports
+the shipped tool. The release was judged broken **by the act of running it**, and in the measured run
+this fired a stop rule and sent it to a dead end. That path is never in `SHA256SUMS`, so it can never
+be part of a release; it is now skipped, and a `__pycache__` anywhere else is still refused.
+
+### What is still open, and it is the owner's
+
+A fix to the update procedure reaches a carrier only after that carrier has already updated once
+without it. Either the home keeps reaching far-behind carriers itself, as it does today, or something
+in the release has to be readable by a procedure older than itself — and `incoming/` is data, not
+instructions, by a rule that exists for good reasons. This is a design question, not a defect to patch.

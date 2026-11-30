@@ -5429,3 +5429,25 @@ class SmallFindingsOfTheFirstReviewer(Base):
         branch in the one function whose refusal protects every later compaction."""
         import inspect
         self.assertNotIn("report", inspect.signature(B.now_write).parameters)
+
+
+class BuildArtifactsBesideTheTool(Base):
+    """Running or importing the shipped tool leaves `__pycache__/*.pyc` beside it, and `verify --release`
+    failed on it with "not UTF-8 text, so no check can read it" — a release judged broken by the act of
+    running its own tool. Found 2026-11-30 while measuring the update on a copy, where it fired a stop
+    rule and sent the run to a dead end."""
+
+    def test_a_pyc_beside_the_tool_does_not_fail_the_release(self) -> None:
+        tree = make_bundle(self.root / "rel")
+        cache = tree / "tools/__pycache__"
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / "bundle.cpython-314.pyc").write_bytes(b"\x00\x01\x02 not text")
+        found = [p for p in B.verify_problems(tree, release=True) if "pyc" in p or "__pycache__" in p]
+        self.assertEqual([], found, found)
+
+    def test_a_real_binary_in_the_release_still_fails(self) -> None:
+        """The rule exempts build artifacts of the tool, not binaries in general."""
+        tree = make_bundle(self.root / "rel2")
+        (tree / "knowledge/sneaky.bin").write_bytes(b"\x00\x01\x02 not text")
+        found = [p for p in B.verify_problems(tree, release=True) if "sneaky" in p]
+        self.assertTrue(found, "a binary that is not a build artifact must still fail")

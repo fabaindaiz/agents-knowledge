@@ -2822,6 +2822,8 @@ def material_problems(root: Path, shown: str = "") -> list[str]:
             continue
         if any(unicodedata.category(ch) == "Cf" or ch in INVISIBLE_OTHER for ch in inner):
             problems.append(f"{rel!r}: an invisible character in the name")
+        if inner.split("/")[:1] == ["tools"] and "__pycache__" in inner.split("/"):
+            continue
         if INCOMING_REFUSED_NAMES.search(inner) or "__pycache__" in inner.split("/"):
             problems.append(f"{rel}: assistant, git, editor or build configuration, or a cache, which would run or load here")
         if path.is_file():

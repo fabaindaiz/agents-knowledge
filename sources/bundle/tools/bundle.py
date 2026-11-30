@@ -3037,6 +3037,13 @@ def material_problems(root: Path, shown: str = "") -> list[str]:
             continue
         if any(unicodedata.category(ch) == "Cf" or ch in INVISIBLE_OTHER for ch in inner):
             problems.append(f"{rel!r}: an invisible character in the name")
+        # Python writes `tools/__pycache__/*.pyc` the moment anything imports the shipped tool, so this
+        # one path is an artifact of running the release, not a part of it: it is never in `SHA256SUMS`,
+        # and failing on it means a release is judged broken by the act of using it. It sent a measured
+        # update run into a dead end on 2026-11-30, firing a stop rule on a file the release never had.
+        # A `__pycache__` anywhere else is still refused.
+        if inner.split("/")[:1] == ["tools"] and "__pycache__" in inner.split("/"):
+            continue
         if INCOMING_REFUSED_NAMES.search(inner) or "__pycache__" in inner.split("/"):
             problems.append(f"{rel}: assistant, git, editor or build configuration, or a cache, which would run or load here")
         if path.is_file():
