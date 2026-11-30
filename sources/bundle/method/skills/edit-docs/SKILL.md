@@ -1,11 +1,16 @@
 ---
 name: edit-docs
-description: "Improves, proofreads or formats documentation by editing levels (audit, structure, style, copy, mechanics), checking the meaning kept with `bundle.py docs`. Not for writing new docs or code."
-release_description: "Improves, proofreads or formats documentation by editing levels, checking the meaning kept with `bundle.py docs`. Not for writing new docs or code."
+description: "Use for documentation in any direction: writing a system's documentation (flows, dependencies, entry and exit points, the critical places), refreshing one the code has outrun, or improving, proofreading and formatting an existing one level by level, with the meaning kept checked by `bundle.py docs`. Not for writing code."
+release_description: "Use for documentation in any direction: writing a system's documentation, refreshing one the code has outrun, or improving and formatting an existing one level by level, with the meaning kept checked by `bundle.py docs`. Not for writing code."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
+topics: [documentation]
 ---
 
 # Edit docs
+
+**Load `method/topics/documentation.md` first**: the recipes for writing a system's
+documentation and for refreshing one the code has outrun, and the cards that carry them. The levels
+below are for an existing document whose meaning must survive the edit.
 
 An editor that rewrites a document in one pass changes its meaning without noticing: a *must* becomes a
 *should*, a caveat goes, a number moves. So the edit goes **level by level, top to bottom**, one reviewable

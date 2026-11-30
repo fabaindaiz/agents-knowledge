@@ -5204,3 +5204,60 @@ class Brief(Base):
 
         self.assertEqual(0, code, out)
         self.assertIn(B.BRIEF_GAPS["task"], out)
+
+
+class TopicDocuments(Base):
+    """`method/topics/`: the knowledge a skill loads at the moment of use, kept out of what every
+    session reads. The seam shipped with one document and no check at all — `method/topics` appeared
+    nowhere in either tool — so nothing held it to the contract its own first lines state (the owner's
+    design round, 2026-11-30)."""
+
+    def a_tree(self) -> Path:
+        tree = self.root / "tree"
+        for folder in ("method/topics", "method/skills/one", "knowledge/cards"):
+            (tree / folder).mkdir(parents=True, exist_ok=True)
+        (tree / "knowledge/cards/a-card.md").write_text("# a card\n")
+        (tree / "method/topics/env.md").write_text(
+            "# Env\n\n**The cards**, in `../../knowledge/cards/`: `a-card.md`.\n")
+        (tree / "method/skills/one/SKILL.md").write_text(
+            '---\nname: one\ndescription: "does one thing"\ntopics: [env]\n---\n\n# One\n')
+        (tree / "method/prompt-bootstrap.md").write_text("# B\n\nReads:\n- method/prompt-bootstrap.md\n")
+        return tree
+
+    def test_a_clean_tree_has_nothing_to_say(self) -> None:
+        self.assertEqual([], B.topic_problems(self.a_tree()))
+
+    def test_a_skill_naming_a_topic_document_that_is_not_there(self) -> None:
+        tree = self.a_tree()
+        (tree / "method/skills/one/SKILL.md").write_text(
+            '---\nname: one\ndescription: "d"\ntopics: [env, gone]\n---\n\n# One\n')
+        found = B.topic_problems(tree)
+        self.assertTrue(any("gone" in p for p in found), found)
+
+    def test_a_topic_document_naming_a_card_that_is_not_there(self) -> None:
+        tree = self.a_tree()
+        (tree / "method/topics/env.md").write_text(
+            "# Env\n\n**The cards**, in `../../knowledge/cards/`: `a-card.md`, `vanished.md`.\n")
+        found = B.topic_problems(tree)
+        self.assertTrue(any("vanished" in p for p in found), found)
+
+    def test_a_topic_document_nothing_names_is_unreachable(self) -> None:
+        """The cards have had a reachability rule since 0.0.22; the topic documents had none, so one
+        could be written, shipped and never opened by anything."""
+        tree = self.a_tree()
+        (tree / "method/topics/orphan.md").write_text("# Orphan\n")
+        found = B.topic_problems(tree)
+        self.assertTrue(any("orphan" in p and "reach" in p for p in found), found)
+
+    def test_a_topic_document_inside_a_sessions_reads_list_breaks_its_own_contract(self) -> None:
+        """`topics/environment.md` opens by promising it is read at the moment of use and that nothing
+        in it is loaded by default. A `Reads:` entry is exactly how that promise is broken, and it is
+        the one failure the budget check would report only once it was already over."""
+        tree = self.a_tree()
+        (tree / "method/prompt-bootstrap.md").write_text(
+            "# B\n\nReads:\n- method/prompt-bootstrap.md\n- method/topics/env.md\n")
+        found = B.topic_problems(tree)
+        self.assertTrue(any("env" in p and "Reads" in p for p in found), found)
+
+    def test_the_shipped_tree_is_clean(self) -> None:
+        self.assertEqual([], B.topic_problems(ROOT / ".agents"))

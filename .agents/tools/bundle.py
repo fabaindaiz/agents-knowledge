@@ -2992,7 +2992,7 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
             return unreadable
     problems = [] if bundle_version(tree) else ["README.md: its frontmatter has no Semantic Versioning `version`"]
     sessions = session_problems(tree)
-    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + sessions
+    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + sessions
     privacy = privacy if privacy is not None else privacy_check(tree)
     problems += [f"privacy: {f.where} {f.rule}: {f.match}" for f in privacy.failures]
     problems += [f"privacy: {f.where} {f.rule}: {f.match} — a warning in a proposal, which the home's intake holds "
@@ -3315,6 +3315,72 @@ def largest_card(tree: Path) -> tuple[str, int]:
         if size > best[1]:
             best = (rel.rsplit("/", 1)[-1].removesuffix(".md"), size)
     return best
+
+
+TOPICS_DIR = "method/topics"
+TOPIC_CARDS = re.compile(r"\*\*The cards\*\*.*?(?=\n\*\*|\n\n|\Z)", re.S)
+
+
+def topic_documents(tree: Path) -> list[str]:
+    """Every topic document, by its bundle-relative path."""
+    return sorted(_rels(tree, f"{TOPICS_DIR}/*.md"), key=str.encode)
+
+
+def _skill_topics(tree: Path) -> dict[str, list[str]]:
+    """What each skill declares it loads at the moment of use, from its `topics:` field."""
+    out: dict[str, list[str]] = {}
+    for rel in sorted(_rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
+        try:
+            fields, _ = read_frontmatter((tree / rel).read_text(encoding="utf-8"), rel)
+        except FrontmatterError:
+            continue
+        named = fields.get("topics") or []
+        out[rel] = [str(t) for t in named] if isinstance(named, list) else [str(named)]
+    return out
+
+
+def topic_problems(tree: Path) -> list[str]:
+    """The topic documents against their own contract (`d-5ed7e8-...`, the owner's round of 2026-11-30).
+
+    Four rules, and the fourth is the one the seam shipped without. `method/topics/environment.md` opens
+    by stating that it is read **at the moment of use** and that nothing in it is loaded by default —
+    a promise that nothing enforced, in a repository whose own rule is that a claim naming an enforcer
+    which does not do the job reads as rung 3 and behaves as rung 0.
+    """
+    problems: list[str] = []
+    docs = topic_documents(tree)
+    names = {rel.rsplit("/", 1)[-1].removesuffix(".md") for rel in docs}
+    declared = _skill_topics(tree)
+
+    reached: set[str] = set()
+    for rel, topics in declared.items():
+        for name in topics:
+            if name in names:
+                reached.add(name)
+            else:
+                problems.append(f"{rel}: names the topic {name!r}, and {TOPICS_DIR}/{name}.md is not there")
+
+    for rel in docs:
+        text = (tree / rel).read_text(encoding="utf-8")
+        for block in TOPIC_CARDS.findall(text):
+            for card in re.findall(r"`([a-z0-9][\w-]*\.md)`", block):
+                if not (tree / "knowledge/cards" / card).is_file():
+                    problems.append(f"{rel}: names the card {card}, which is not in knowledge/cards/")
+
+    method_text = "\n".join((tree / rel).read_text(encoding="utf-8")
+                            for rel in _rels(tree, "method/*.md") if (tree / rel).is_file())
+    for rel in docs:
+        name = rel.rsplit("/", 1)[-1].removesuffix(".md")
+        if name not in reached and f"{TOPICS_DIR}/{name}.md" not in method_text:
+            problems.append(f"{rel}: no skill names it and no method file links it; nothing can reach it")
+
+    sessions, _ = sessions_of(tree)
+    for session, parts in sessions.items():
+        for path, _heading in parts:
+            if path.startswith(f"{TOPICS_DIR}/"):
+                problems.append(f"{path}: in the {session} session's Reads list, so it is loaded by "
+                                f"default; a topic document is read at the moment of use")
+    return sorted(set(problems))
 
 
 def budget_problems(tree: Path, data: dict | None = None) -> list[str]:
