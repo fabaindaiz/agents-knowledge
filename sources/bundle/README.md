@@ -1,9 +1,9 @@
 ---
 bundle: "agent-guides"
 home: "r-5ed7e8"
-parent: "v0.0.37"
-version: "0.0.38"
-released: "2026-11-26"
+parent: "v0.0.38"
+version: "0.0.39"
+released: "2026-11-30"
 ---
 
 # Agent guides

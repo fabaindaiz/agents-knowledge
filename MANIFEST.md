@@ -81,10 +81,14 @@ must re-measure.
   from its own `incoming/` without one, so the changelog it reads to do that travels, while the release machinery,
   the candidate queue, the history and the tracking records do not and never have. Where the export needs to
   shrink, that is the line to look along — not the newest content.
-- **Every release is tested, in three layers.** Always: the gate and an internal cost pilot against `minimal`,
-  registered before its trials, its discriminating tasks still passing (`d-5ed7e8-7cac23`); a release whose cost
-  rises does not ship. When a skill's description changes: that skill's trigger eval runs again. Once: an external
-  benchmark at a frozen tag (`d-5ed7e8-d47ee1`).
+- **Every release is tested, in three layers, and the first layer now says what is done** (`d-5ed7e8-3c9cfe`,
+  after it said *always* and was skipped at two releases running). Always: the gate. **When the release can raise
+  what a session pays:** an internal cost pilot against `minimal`, registered before its trials, its discriminating
+  tasks still passing (`d-5ed7e8-7cac23`); a release whose cost rises does not ship. A release that skips the pilot
+  records in its place the two measurements that cost nothing — the session read and the total of the descriptions
+  every session loads — and says so. When a skill's description changes: that skill's trigger eval runs again, and a
+  run whose canary does not fire measures the harness, not the description. Once: an external benchmark at a frozen
+  tag (`d-5ed7e8-d47ee1`). **0.0.39 shipped with the second and third of these unsatisfied** (`d-5ed7e8-4bee20`).
 - **A release is cut when there is something to carry**, which in practice has been several a week while the method
   is being built (twelve tags between 2026-10-05 and 2026-11-26) and would be rarer once it settles; a fix for a
   privacy leak or a data loss ships as a patch at any time. The promise was *one release a month* and was not kept,
