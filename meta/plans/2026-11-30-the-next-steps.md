@@ -1,0 +1,106 @@
+# The next steps: close the phase, cut 0.0.39, and the process the bundle does not yet organise
+
+Written 2026-11-30, on `plan/next-phases`, at the owner's request for a complete plan over everything
+left open in the session of 2026-11-27 to 2026-11-30.
+
+## What this plan is measured against
+
+`bundle.py plan calibrate` over the two plans with finished rows, and the two disagree in a way worth
+keeping rather than averaging away:
+
+| Plan | Finished rows | Actual / estimate |
+|---|---:|---:|
+| `2026-11-26-the-session.md` — building the phase | 15 | **0.49** |
+| `2026-11-27-the-next-session.md`, lane R — records and claims | 5 | **1.06** |
+
+**Build tasks ran at about half their estimate; record and claim tasks ran at theirs.** The estimates
+below are made as they are made and are never rewritten; where a task is a build, the measured 0.49 is
+the number to read beside it, and where it is a records task, 1.06 is.
+
+## Milestones
+
+- **M1 · The phase ends.** T17 part 2 and P7, and the review findings that are still open.
+- **M2 · 0.0.39 is cuttable.** The changelog, the ledger, the queue, `main`.
+- **M3 · The skills are measured and corrected.** The trigger eval's outcome acted on.
+- **M4 · The interface findings enter the funnel.** As candidates, decided at a release.
+- **M5 · The process the bundle does not organise.** Design → implementation → deploy, for the version
+  after this one. **Design round first; nothing of it is built in this plan.**
+- **M6 · 0.1.0 moves.** Only the two criteria that are ours to move.
+
+## The tasks
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
+|---|---|---|---|---|---|---|---|---|
+| 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | not started | M1 | 120 | | 250 | | |
+| 2 | The trigger eval's outcome: read the eight runs, and for each skill under its gate, say whether the description or the routing is what failed | not started | M3 | 45 | | 90 | | |
+| 3 | Rewrite the descriptions the eval says are wrong, and re-run only those. **The cases are held out: a turn used to write a description stops being a case** | not started | M3 | 90 | | 200 | | |
+| 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
+| 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | not started | M1 | 90 | | 180 | | |
+| 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | not started | M1 | 75 | | 150 | | |
+| 7 | **P7**: lower `BUDGETS["coding"]` from about 10.1k to what the coding read actually measures plus a tenth. Deliberately the phase's last build | not started | M1 | 45 | | 90 | | |
+| 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | not started | M4 | 90 | | 200 | | |
+| 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | not started | M4 | 60 | | 150 | | |
+| 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
+| 11 | The cut's ledger and the queue's dequeues for 0.0.39 | not started | M2 | 60 | | 120 | | |
+| 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | not started | M2 | 60 | | 120 | | |
+| 13 | The unattended rule into the harvest and the update texts, and the guessed steps closed (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
+| 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
+| 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
+| 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
+
+Estimated, not started: **about twenty-seven hours** and about **3.37M tokens**. At the build ratio (0.49) the build
+rows come to about 640 minutes; the record rows (5, 10, 11, 12) stand at their estimate.
+
+## The owner's
+
+Every gate is written here before the work starts. A gate discovered by walking into it was not
+declared, and the run has already guessed.
+
+- **[before anything lands] the question guard.** The edit is committed in `35c693f` with ten green
+  tests, including the three Spanish probes that now return exit 2. The standing rule is that each guard
+  is shown with its tests green **before** it is approved. It is in the tree awaiting that word.
+- **[before anything lands] the eleven domain words.** `album, booking, drone, iot, movie, playlist,
+. Restoring them reverses part of `d-5ed7e8-966ff3`, which the
+  owner decided by reading the whole list. Verified cost: one occurrence each, in the row that removed
+  them.
+- **[at 3] rewriting a description burns its cases.** Where a skill has few owner cases, spending them
+  on the description is irreversible; the owner decides per skill.
+- **[at 7] the new coding budget's number**, since it is the figure criterion 3 is read against.
+- **[at 10, 11] the word that the version is closed.** No cut, no tag, no merge to `main` without it.
+- **[at 14] the router's design round**, before any text.
+- **[at 15] what a guide that organises steps is.** The index excludes "the rituals of how work is
+  done" by name; this reopens a written exclusion on purpose, and only the owner may.
+- **[at 16] each new topic document's subject**, before it is written.
+
+## What is not in this plan, and why
+
+- **Criterion 1 of the first minor** — two carriers through the whole loop over two consecutive
+  releases — is not a task here. 0.0.37 received zero proposals, so the count restarts; it moves when
+  carriers harvest, not when this repository works.
+- **Criterion 5** is met and closed (`d-5ed7e8-c11cbb`).
+- **Criterion 4** is met by doing nothing: 0.0.39 must not touch a file a carrier owns.
+- **The Apple guidelines themselves.** The research of 2026-11-30 did not read them; a second attempt is
+  only worth running against a specific question the W3C material left open, and none has been named.
+
+## The split
+
+```toml
+# lanes
+[main-thread]
+branch = "plan/next-phases"
+files = ["sources/bundle/**", "meta/tests/**", "meta/decisions.md", "meta/plans/**", "evals/skills/**"]
+
+[records]
+branch = "task/records-and-changelog"
+files = ["sources/bundle/CHANGELOG.md", "meta/tracking/**", "MANIFEST.md", "meta/roadmap.md"]
+
+[findings]
+branch = "task/interface-candidates"
+files = ["meta/tracking/candidates.md", "meta/reviews/**"]
+shared = ["meta/tracking/candidates.md"]
+```
+
+Tasks 1, 2, 3, 4, 6, 7, 14, 15, 16 run in the main thread: they write the tools, the skills and the
+tests, and a lane that touches those is a lane that collides. Tasks 5, 10, 11, 12 are the records lane,
+on the smaller model. Tasks 8 and 9 are the findings lane, also on the smaller model; it shares
+`candidates.md` with the records lane by declaration, since both append rows to it.
