@@ -11,7 +11,9 @@ rests_on: "functional reactive animation, Elliott & Hudak 1997; Fiedler 2004"
 strength: "established, verified"
 our_evidence: "measured in one repository; occurrences in a second"
 seen_in: ["embedded", "interactive-client"]
-cues: ["delta time", "dt", "tick", "requestanimationframe", "timestamp", "animation", "scheduler", "elapsed", "clock", "timer", "setinterval", "duration clamp", "monotonic", "frame time", "simulation step"]
+requests:
+  - {in: "embedded", ask: "the control loop misses its deadline: the sample period drifts and jitter accumulates between one actuation and the next"}
+cues: ["delta time", "dt", "tick", "requestanimationframe", "timestamp", "animation", "scheduler", "elapsed", "clock", "timer", "setinterval", "duration clamp", "monotonic", "frame time", "simulation step", "sample period", "control loop", "deadline", "jitter", "actuation", "integration step", "duty cycle"]
 ---
 
 # Derive state from one clock

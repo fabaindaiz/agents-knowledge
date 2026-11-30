@@ -1898,3 +1898,61 @@ class HomeOnlySkills(Base):
         self.assertTrue((self.home / ".claude/skills/cut/SKILL.md").is_file())
         with mock.patch.object(R, "ROOT", self.home), contextlib.redirect_stdout(out):
             self.assertEqual(R.main(["install-home-skills", "--check"]), 0)
+
+
+class CrossDomainRequests(Base):
+    R = release()
+    """T17 part 2 (`d-5ed7e8-45fdf9`): a note whose occurrences cross domains carries a request phrased in
+    another of those domains, and the check fails when the router does not reach the note from it.
+
+    The case that opened it, reproduced before the check existed: `derive-state-from-one-clock` is reached
+    by renderer vocabulary (`dt`, `requestAnimationFrame`) and **not reached at all** by a control loop's
+    (`sample period`, `jitter`, `deadline`), though the note's own occurrences include a field machine. A
+    cue list written from one domain routes only from that domain.
+    """
+
+    def a_tree(self) -> Path:
+        tree = self.root / "notes"
+        (tree / "active").mkdir(parents=True, exist_ok=True)
+        return tree
+
+    def a_note(self, tree: Path, slug: str, body: str) -> Path:
+        path = tree / "active" / f"{slug}.md"
+        path.write_text(body, encoding="utf-8")
+        return path
+
+    def test_a_request_naming_a_domain_the_note_never_saw_is_refused(self) -> None:
+        tree = self.a_tree()
+        self.a_note(tree, "n", '---\nslug: "n"\nseen_in: ["embedded", "analytics"]\n'
+                              'requests:\n  - {in: "renderer", ask: "something"}\n---\n\nBody.\n')
+        found = self.R.request_problems(tree, reach=lambda text: ["n"])
+        self.assertTrue(any("renderer" in p and "seen_in" in p for p in found), found)
+
+    def test_a_request_the_router_does_not_reach_fails(self) -> None:
+        tree = self.a_tree()
+        self.a_note(tree, "clock", '---\nslug: "clock"\nseen_in: ["embedded", "interactive-client"]\n'
+                                   'requests:\n  - {in: "embedded", ask: "the sample period drifts"}\n---\n\nBody.\n')
+        found = self.R.request_problems(tree, reach=lambda text: ["something-else"])
+        self.assertTrue(any("clock" in p and "sample period drifts" in p for p in found), found)
+
+    def test_a_request_the_router_reaches_says_nothing(self) -> None:
+        tree = self.a_tree()
+        self.a_note(tree, "clock", '---\nslug: "clock"\nseen_in: ["embedded", "interactive-client"]\n'
+                                   'requests:\n  - {in: "embedded", ask: "the sample period drifts"}\n---\n\nBody.\n')
+        self.assertEqual([], self.R.request_problems(tree, reach=lambda text: ["clock", "other"]))
+
+    def test_a_cross_domain_note_with_no_request_is_counted_not_failed(self) -> None:
+        """Thirty-five of the fifty-three active notes cross domains. Failing all of them at once would
+        make the check unrunnable and so unrun; the backlog is reported instead, as the privacy ratchet
+        does, and the rule tightens when the backlog is gone."""
+        tree = self.a_tree()
+        self.a_note(tree, "n", '---\nslug: "n"\nseen_in: ["embedded", "analytics"]\n---\n\nBody.\n')
+        found, waiting = self.R.request_report(tree, reach=lambda text: [])
+        self.assertEqual([], found)
+        self.assertEqual(["n"], waiting)
+
+    def test_a_single_domain_note_is_not_waiting_for_anything(self) -> None:
+        tree = self.a_tree()
+        self.a_note(tree, "one", '---\nslug: "one"\nseen_in: ["embedded"]\n---\n\nBody.\n')
+        found, waiting = self.R.request_report(tree, reach=lambda text: [])
+        self.assertEqual(([], []), (found, waiting))

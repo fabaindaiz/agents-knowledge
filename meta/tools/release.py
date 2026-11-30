@@ -480,6 +480,58 @@ def records_occurrences(note: Note) -> bool:
     return any("".join(_section_lines(note.body, s) or []).strip() for s in ("Where it came from", "Evidence"))
 
 
+def _note_requests(tree: Path) -> list[tuple[str, list[str], list[dict]]]:
+    """(slug, seen_in, requests) for every note under `tree`, requests as written."""
+    out = []
+    for state in ("active", "review"):
+        for path in sorted((tree / state).glob("*.md")) if (tree / state).is_dir() else []:
+            try:
+                meta, _ = B.read_frontmatter(path.read_text(encoding="utf-8"), str(path))
+            except Exception:  # a malformed note is another check's to report
+                continue
+            seen = meta.get("seen_in") or []
+            asked = meta.get("requests") or []
+            out.append((meta.get("slug") or path.stem,
+                        [d for d in seen if isinstance(d, str)],
+                        [r for r in asked if isinstance(r, dict)]))
+    return out
+
+
+def request_problems(tree: Path, reach) -> list[str]:
+    """Each written cross-domain request against the router (`d-5ed7e8-45fdf9`).
+
+    `reach(text)` returns the slugs the router reaches from that request, best first. Two failures:
+    a request naming a domain the note never recorded, and a request the router does not reach the note
+    from — which is the whole point of the field, since a cue list written in one domain's vocabulary
+    routes only from that domain.
+    """
+    problems = []
+    for slug, seen, asked in _note_requests(tree):
+        for item in asked:
+            domain, text = str(item.get("in", "")), str(item.get("ask", "")).strip()
+            if domain not in seen:
+                problems.append(f"{slug}: a request phrased for {domain!r}, which is not in its `seen_in` "
+                                f"({', '.join(seen) or 'empty'}); a request stands for a domain the note was seen in")
+            if not text:
+                problems.append(f"{slug}: a request with no `ask`")
+            elif slug not in reach(text):
+                problems.append(f"{slug}: the router does not reach it from its {domain!r} request "
+                                f"({text!r}); add the vocabulary of that domain to the note's `cues`")
+    return problems
+
+
+def request_report(tree: Path, reach) -> tuple[list[str], list[str]]:
+    """(problems, the cross-domain notes still carrying no request).
+
+    The second list is a backlog, not a failure. Thirty-five of the fifty-three active notes cross
+    domains at 0.0.39; failing all of them at once would make the check unrunnable, and a check nobody
+    can run is a check nobody runs. It is counted on every run, as the privacy ratchet counts its known
+    warnings, and the rule tightens to a failure when the backlog reaches zero.
+    """
+    waiting = [slug for slug, seen, asked in _note_requests(tree) if len(seen) >= 2 and not asked]
+    return request_problems(tree, reach), waiting
+
+
 def _note_problems(note: Note) -> list[str]:
     meta, problems = note.meta, []
     missing = [k for k in REQUIRED if not str(meta.get(k) or "").strip()]
@@ -1181,6 +1233,14 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     problems += B.invisible_characters(root, [p.relative_to(root).as_posix() for p in home_files(root)])
     problems += home_link_problems(root) + home_session_problems(root) + home_skill_problems(root) + B.budget_problems(bundle)
     problems += [f"meta/tracking/candidates.md: {s}: *Since* is not a release version" for s in funnel(root)["since_invalid"]]
+    # The cross-domain requests against the router (`d-5ed7e8-45fdf9`). The backlog is counted, not failed:
+    # see `request_report`.
+    reach = lambda text: [hit.slug for hit in B.lookup(bundle, text, top=3)]
+    request_found, request_waiting = request_report(root / "sources/notes", reach)
+    problems += request_found
+    request_notes = ([f"  . cross-domain requests: {len(request_waiting)} notes cross domains and carry none yet; "
+                      f"the rule fails on a request the router misses, and tightens when this reaches 0"]
+                     if request_waiting else [])
     problems += queue_problems(root) + manifest_problems(root) + answered_still_queued(root)
     slug_problems, slug_warnings = tracking_slug_problems(root)
     problems += slug_problems
@@ -1190,7 +1250,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     red_problems, red_notes = red_check_problems(root)
     problems += red_problems
     over = export_over_cap(root, EXPORT_CAP)
-    return problems, (privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
+    return problems, (request_notes + privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
                       + [f"  ! decisions: {w}" for w in warnings]
                       + ([f"  ! WARN {over}"] if over else []) + [f"  ! {w}" for w in slug_warnings]
                       + [f"  ! {w}" for w in B.user_deny_warnings(root)])
