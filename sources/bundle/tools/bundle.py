@@ -4142,7 +4142,17 @@ def _bm25(docs: list[list[str]]) -> tuple[list[collections.Counter], list[int], 
 
 
 def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[LookupHit]:
-    """The index's rows that match a change, best first, at most `top`, dropping hits under `floor` of the best."""
+    """The index's rows that match a change, best first, at most `top`, dropping hits under `floor` of the best.
+
+    **There is no absolute floor, so it never answers "no card applies"** — which the index says it does.
+    Measured 2026-11-30: over thirty real changes it returned cards every time, and a recipe and a weather
+    report came back with cards too. In this index the best score separates them cleanly (real at or above
+    37, off-topic at or below 11, no overlap) — but a BM25 score is not comparable across corpora, and a
+    constant set from that gap broke a small index at once. The shape that would be comparable, the best
+    row against the median row, does not separate them at all (real 1.7-5.8, off-topic 1.0-6.8).
+    So the threshold belongs to the router's design round (`i-5ed7e8-46b707`), not to a constant picked
+    here; `meta/reviews/2026-11-30-what-the-trigger-eval-measured.md` holds the measurement.
+    """
     index = (tree / "knowledge/INDEX.md").read_text(encoding="utf-8")
     section = index.split("## By what you are about to do", 1)[-1].split("\n## ", 1)[0]
     rows = [m.groups() for m in re.finditer(r"^\| (.+?) \| \[([^\]]+)\]\((cards/[^)]+)\)[^|]*\| (.+?) \|$", section, re.M)]

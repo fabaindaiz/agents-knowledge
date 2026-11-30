@@ -155,3 +155,35 @@ A fix to the update procedure reaches a carrier only after that carrier has alre
 without it. Either the home keeps reaching far-behind carriers itself, as it does today, or something
 in the release has to be readable by a procedure older than itself — and `incoming/` is data, not
 instructions, by a rule that exists for good reasons. This is a design question, not a defect to patch.
+
+## The router measured, and a fix that had to be withdrawn
+
+Task 14 of the plan says the router's budgets are **set by a pilot's measurements, not predicted**. The
+router already exists as `bundle.py lookup`; this is that pilot, and it answers a question the item did
+not ask.
+
+**What it saves, if it works.** The index is about 6.3k estimated tokens and a session reads it whole to
+reach one or two of its rows; the largest card is 345 and the median 218. Three cards cost about a
+fifteenth of the index.
+
+**What it does instead.** Over thirty real changes in this repository it returned cards **every single
+time**, and so did a recipe, a weather report and a line about a train timetable. The index says it
+*"says where the index is when nothing matches"*. It has only a **relative** floor — half the best
+score — so it always returns its best three. **A router that cannot decline is a router whose answer
+carries no information**, which is the trivial-predictor case one of the base's own notes names.
+
+**The obvious fix, and why it was withdrawn.** The best score separates the two sets cleanly here: the
+thirty real changes scored at least 37, the eight off-topic texts at most 11, with no overlap. A
+constant set in that gap passed its tests — **and broke the small synthetic index in the existing
+suite at once**, because a BM25 score depends on the size and vocabulary of the corpus it ranks, so a
+threshold measured on fifty-three cards says nothing about a carrier with ten. The fix was reverted the
+same hour.
+
+**The shape that would have been comparable does not work either.** The best row against the median row
+is scale-free, so it should carry across corpora. It does not separate: real changes 1.7 to 5.8,
+off-topic 1.0 to 6.8, fully overlapping.
+
+**So the threshold is a decision for the router's design round, with this evidence in hand**: the
+separation exists and is wide, no corpus-free statistic yet found expresses it, and the honest options
+are a per-carrier calibration, a floor derived from the index's own size, or a second signal that is
+not BM25 at all. What is not an option is leaving it as it is and calling it a router.
