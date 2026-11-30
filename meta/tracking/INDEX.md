@@ -15,8 +15,13 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (292)
+## Candidates in the queue (297)
 
+- `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
+- `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
+- `an-exemption-is-uncovered-input` — K, since 0.0.40 · lacks an occurrence in a second repository
+- `a-visible-label-and-its-spoken-name-are-one-fact` — K, since 0.0.40 · lacks an occurrence in a second repository; and which of the two notes should hold it
+- `the-rendered-sweep-has-three-axes-it-does-not-name` — K, since 0.0.40 · lacks an occurrence in a second repository, and whether one note can carry all three without becoming unreadable
 - `a-summary-keeps-the-label-and-drops-the-text` — K, since 0.0.39 · lacks a second source: counted over three compactions of one session, in one assistant's harness
 - `what-is-read-again-after-a-cut-was-already-read` — K, since 0.0.39 · lacks a number from a second repository; the local figure is 13 % of files read after a cut
 - `an-answer-without-its-question-is-not-a-record` — M, since 0.0.39 · lacks an occurrence outside this line; fixed here by a skill change, so the evidence is now of the fix, not the fault

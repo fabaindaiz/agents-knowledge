@@ -79,6 +79,11 @@ By slug and kind; the claim and what each lacks stay in the home's queue.
 
 | Candidate | Kind |
 |---|---|
+| `a-press-handler-removes-the-chance-to-abort` | K |
+| `the-error-path-discards-what-the-user-typed` | K |
+| `an-exemption-is-uncovered-input` | K |
+| `a-visible-label-and-its-spoken-name-are-one-fact` | K |
+| `the-rendered-sweep-has-three-axes-it-does-not-name` | K |
 | `a-summary-keeps-the-label-and-drops-the-text` | K |
 | `what-is-read-again-after-a-cut-was-already-read` | K |
 | `an-answer-without-its-question-is-not-a-record` | M |
