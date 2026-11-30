@@ -5289,3 +5289,20 @@ class PlanPageBlocks(Base):
     def test_a_paragraph_after_a_blank_line_is_still_its_own_block(self) -> None:
         blocks = B._plan_blocks(["- an item", "", "a paragraph"])
         self.assertEqual(["ul", "p"], [k for k, _ in blocks], blocks)
+
+
+class CodingBudget(Base):
+    """P7 of the phase (`d-5ed7e8-c4c830`): once the phase's lines landed, the coding budget drops to the
+    measured read plus a tenth. It had stood at the pre-cut figure, so the check could not have reported a
+    regression of up to a third — a budget set above what is measured reports nothing until the damage is
+    already larger than the saving the phase made."""
+
+    def test_the_coding_budget_sits_a_tenth_above_what_the_release_actually_reads(self) -> None:
+        data = B.report(ROOT / ".agents")
+        read = data["sessions"]["coding"]["tokens_estimate"]
+        budget = B.BUDGETS["coding"]
+        self.assertGreaterEqual(budget, read, "a budget under the read fails every run")
+        # Within a tenth and a half: the decision says measured plus a tenth, and rounding may add a little.
+        self.assertLessEqual(budget, round(read * 1.15),
+                             f"the coding read is {read} and the budget is {budget}: the slack is bigger "
+                             f"than the phase's whole saving, so the check reports nothing until it is too late")

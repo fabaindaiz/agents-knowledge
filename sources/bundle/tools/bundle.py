@@ -3549,7 +3549,11 @@ def user_deny_warnings(repo: Path) -> list[str]:
 # bundle, one that consults the knowledge at most twice), which only a measured run can check; a budget
 # crossed is a release that grew what every session pays for. Set at 0.0.22 to the measured size plus a
 # tenth. In the report's unit, characters over four, which runs about 1.4 times low for bundle text.
-BUDGETS = {"coding": 10_100, "card": 360, "review": 6_900}
+# `coding` dropped from its pre-cut figure to the measured read plus a tenth once the phase's lines landed
+# (`d-5ed7e8-c4c830`, P7). Raising it again takes the owner's word. Left at the pre-cut figure it
+# had about a third of slack, so the check would have reported nothing until a regression was
+# larger than the whole saving the cut made.
+BUDGETS = {"coding": 7_640, "card": 360, "review": 6_900}
 def largest_card(tree: Path) -> tuple[str, int]:
     """(note, estimated tokens) of the largest card: what one lookup from the index costs."""
     best = ("", 0)

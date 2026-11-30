@@ -3306,7 +3306,7 @@ def user_deny_warnings(repo: Path) -> list[str]:
     return warnings
 
 
-BUDGETS = {"coding": 10_100, "card": 360, "review": 6_900}
+BUDGETS = {"coding": 7_640, "card": 360, "review": 6_900}
 def largest_card(tree: Path) -> tuple[str, int]:
     """(note, estimated tokens) of the largest card: what one lookup from the index costs."""
     best = ("", 0)
