@@ -256,7 +256,7 @@ session without being told: the uncommitted diff is their work.
    than by name (`--where`), what was run, the result, and the verdict. Only this repository's runs
    since the last release are proposed.
    Optionally, run `bundle.py usage summary`, show it, and ask whether any generalised figure enters a
-   proposal as Evidence; a preference never does.
+   proposal as Evidence; a preference never does, and an unattended run takes no figure.
 7. **Friction that belongs to this repository** — a command that is awkward here, a check this host
    needs — goes in **this repository's** roadmap. Only the part that is true of any repository is a
    method candidate.
@@ -276,7 +276,8 @@ session without being told: the uncommitted diff is their work.
    place the next harvest is not sent. The next harvest reads the gaps before fixing its period, and the
    home's `gather` reports them. Then
    `bundle.py new entry "harvest through <harvested_through>" --write` writes the harvest's own log entry (the
-   date in the title keeps each harvest's id its own), and you fill the skeleton it prints, unless this repository's
+   date in the title keeps each harvest's id its own), and you fill the skeleton it prints — in this
+   repository's own log format where it has one, which wins over the skeleton — unless its
    rules say a harvest writes none; then `bundle.py privacy`, `bundle.py verify` and `bundle.py check-local .` pass; then one commit in this
    repository's own style, under its own commit rules and bar: offered and left to the user where those
    rules say so. An allowance the privacy check lists exists only because the user asked for

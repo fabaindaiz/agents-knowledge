@@ -71,6 +71,10 @@ declared, and the run has already guessed.
 - **[at 15] what a guide that organises steps is.** The index excludes "the rituals of how work is
   done" by name; this reopens a written exclusion on purpose, and only the owner may.
 - **[at 16] each new topic document's subject**, before it is written.
+- **[at 19] how a fix to the update reaches a carrier that cannot read it.** Measured 2026-11-30: a rule added
+  to `prompt-update.md` is absent from almost every carrier here, because a carrier updates with the text it
+  already holds. Either the home keeps reaching them, or `incoming/` stops being data only. Both are the
+  owner's to choose.
 
 ### What is not in this plan, and why
 
@@ -143,11 +147,12 @@ the number to read beside it, and where it is a records task, 1.06 is.
 | 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
 | 11 | The cut's ledger and the queue's dequeues for 0.0.39 | not started | M2 | 60 | | 120 | | |
 | 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | **done** | M2 | 60 | 65 | 120 | 140 | 0 |
-| 13 | **Changed shape 2026-11-30.** The unattended rule is already in both texts, and two of the enumerated gaps do not exist (the update's `Reads:` rightly omits `prompt-harvest.md`, which it names only to say the harvest runs in a session of its own). The list is five days old and no longer matches the text: **re-run the harvest and the update on fresh copies first**, then fix what that run finds (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
+| 13 | Criterion 2, re-derived on copies rather than patched · **both halves run 2026-11-30**: the harvest's four hard gaps and two of its five partial ones are closed; the update's run exposed that **a carrier updates with the procedure it already holds**, so a fix to `prompt-update.md` cannot reach the run that installs it. What is left of it is the design question in task 19, not text | **done** | M6 | 150 | 120 | 300 | 260 | 0 |
 | 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
 | 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
 | 17 | The trigger harness's window: a read-only orientation call (`ls`, `git log`, `git status`) must not consume the three-call window it is already allowed to make. Then re-run the eight | **done** | M3 | 90 | 70 | 150 | 160 | 0 |
 | 18 | A cost calibration run of one or two dollars that records the cost field the committed results have never carried, so the confirmatory trial can be priced before the budget is committed | not started | M6 | 60 | | 100 | | |
+| 19 | **The owner's, new 2026-11-30.** How a fix to the update procedure reaches a carrier too far behind to read it: the home keeps reaching them itself, as today, or something in the release becomes readable by a procedure older than itself — against the rule that `incoming/` is data, not instructions | not started | M6 | 60 | | 120 | | |
 | 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
 
 Estimated, not started: **about twenty-seven hours** and about **3.37M tokens**. At the build ratio (0.49) the build
