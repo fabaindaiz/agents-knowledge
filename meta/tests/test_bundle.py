@@ -5306,3 +5306,68 @@ class CodingBudget(Base):
         self.assertLessEqual(budget, round(read * 1.15),
                              f"the coding read is {read} and the budget is {budget}: the slack is bigger "
                              f"than the phase's whole saving, so the check reports nothing until it is too late")
+
+
+class TriggerWindow(Base):
+    """The trigger harness read the first few tool calls to decide whether a skill fired. It deliberately
+    lets a read-only shell command run — so the session sees the tools it would choose between — and then
+    counted that command as the choice. On 2026-11-30 every case of all eight skills, **canaries
+    included**, was captured by `ls -la && git log`: the session orients in the repository before choosing,
+    and the window closed before any choice was made. Four of eight runs were invalid by the harness's own
+    canary rule, and the other four measured the same obsolete assumption about the shape of a turn."""
+
+    def trigger(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("trigger_mod", ROOT / "evals/skills/trigger.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_a_read_only_orientation_call_is_preamble_not_a_choice(self) -> None:
+        T = self.trigger()
+        self.assertTrue(T.orienting(("Bash", "ls -la && git log --oneline -5")))
+        self.assertTrue(T.orienting(("Bash", "git status --short")))
+        self.assertTrue(T.orienting(("ToolSearch", "")))
+        self.assertFalse(T.orienting(("Skill", "plan")))
+        self.assertFalse(T.orienting(("Bash", "git commit -m x")))
+
+    def test_a_skill_chosen_after_orienting_counts_as_the_first_choice(self) -> None:
+        T = self.trigger()
+        calls = [("Bash", "ls -la && git log --oneline -5"), ("Bash", "git status --short"), ("Skill", "plan")]
+        out = T.judge(calls, "plan")
+        self.assertTrue(out["strict"], out)
+        self.assertTrue(out["lenient"], out)
+
+    def test_another_skill_chosen_after_orienting_is_still_a_miss(self) -> None:
+        T = self.trigger()
+        calls = [("Bash", "ls -la"), ("Skill", "debug"), ("Skill", "plan")]
+        out = T.judge(calls, "plan")
+        self.assertFalse(out["strict"], out)
+
+    def test_orienting_calls_do_not_fill_the_window(self) -> None:
+        """Five orientation calls then the skill: under the old rule the window was long gone."""
+        T = self.trigger()
+        calls = [("Bash", "ls -a")] * 5 + [("Skill", "plan")]
+        self.assertTrue(T.judge(calls, "plan")["lenient"])
+        self.assertFalse(T.should_stop(calls[:5], "plan"))
+
+    def test_the_collector_does_not_truncate_before_the_choice(self) -> None:
+        """Judging ignores orientation, but the stream reader still stopped at five raw calls, so a session
+        that oriented five times and then chose had its choice thrown away before any judgement."""
+        T = self.trigger()
+        import json as _json
+        def block(tool, target):
+            payload = {"name": tool, "input": ({"skill": target} if tool == "Skill" else {"command": target})}
+            return _json.dumps({"type": "assistant",
+                                "message": {"content": [{"type": "tool_use", **payload}]}})
+        lines = [block("Bash", "ls -a") for _ in range(6)] + [block("Skill", "plan")]
+        calls = T.tool_calls(lines)
+        self.assertIn(("Skill", "plan"), calls, calls)
+        self.assertTrue(T.judge(calls, "plan")["strict"], calls)
+
+    def test_the_collector_still_has_a_hard_ceiling(self) -> None:
+        T = self.trigger()
+        import json as _json
+        line = _json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Bash", "input": {"command": "ls -a"}}]}})
+        self.assertLessEqual(len(T.tool_calls([line] * 500)), T.CALLS_CEILING)

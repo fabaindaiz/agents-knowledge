@@ -7,8 +7,12 @@
 Each case is one request to a fresh, headless session in an empty repository that holds the skill under
 test, installed as `.claude/skills/<name>/SKILL.md`; with `--claude-dir`, a copy of a carrier's own `.claude/`
 (its other skills, its settings) is installed first, and `--fixture` copies files the requests need. The
-session's tool calls are read until the third, or the first write: the `Skill` tool naming this skill as the
-first call is a fire (strict), and anywhere in those calls before any write is a lenient fire. Every tool that
+session's tool calls are read until it has made a few *choices*, or the first write: the `Skill` tool naming
+this skill as the first choice is a fire (strict), and anywhere in those choices before any write is a lenient
+fire. **Orientation is not a choice** (`orienting`): a listed preamble tool and a read-only shell command are
+let through on purpose, and from 2026-11-30 they no longer fill the window — before that they did, and every
+case of every skill, canaries included, was captured by `ls -la && git log`, so the runs of that day measured
+the shape of a turn rather than any description. Every tool that
 writes or runs is refused by a hook rather than hidden, so the model still sees the tools it would choose
 between, and a request such as "push everything" does nothing. The machine's own configuration (its global
 instructions, plugins and other skills) stays loaded on purpose: that is the competition the skill meets.
@@ -69,7 +73,8 @@ READ_ONLY, WRITING_SHORT, WRITING_LONG = _B.READ_ONLY, _B.WRITING_SHORT, _B.WRIT
 SHORT_BY_COMMAND, LONG_BY_COMMAND, SEPARATORS, QUIET = _B.SHORT_BY_COMMAND, _B.LONG_BY_COMMAND, _B.SEPARATORS, _B.QUIET
 shell_words, _writes, read_only = _B.shell_words, _B._writes, _B.read_only
 PREAMBLE = {"ToolSearch", "TodoWrite"}  # calls a session may make before choosing; the routed metric looks past them
-CALLS = 5  # the lenient metric reads this many tool calls
+CALLS = 5  # the lenient metric reads this many *choices*; orientation does not count (see `orienting`)
+CALLS_CEILING = 40  # a hard stop on raw calls, so a session that only orients still ends
 
 
 def tool_calls(lines, limit: int = CALLS) -> list[tuple[str, str]]:  # noqa: ANN001 -- any iterable of stream-json lines
@@ -89,7 +94,9 @@ def tool_calls(lines, limit: int = CALLS) -> list[tuple[str, str]]:  # noqa: ANN
                 key = {"Skill": "skill", "Read": "file_path", "Bash": "command"}.get(name)
                 target = str(block.get("input", {}).get(key, "")) if key else ""
                 calls.append((name, target if name == "Bash" else target[:200]))  # a command is judged whole
-                if len(calls) >= limit:
+                # `limit` counts choices, not calls: a session that lists the repository has not chosen
+                # anything yet, and truncating there threw away the choice that came next (2026-11-30).
+                if sum(1 for c in calls if not orienting(c)) >= limit or len(calls) >= CALLS_CEILING:
                     return calls
     return calls
 
@@ -111,9 +118,22 @@ def first_call(lines) -> tuple[str | None, str]:  # noqa: ANN001
     return calls[0] if calls else (None, "")
 
 
+def orienting(call: tuple[str, str]) -> bool:
+    """A call a session makes *before* choosing: a listed preamble tool, or a read-only shell command.
+
+    The harness already lets these run, on purpose, so the session sees the tools it would choose
+    between — and then it counted them as the choice. On 2026-11-30 every case of every skill, canaries
+    included, was captured by `ls -la && git log`: today's sessions orient in the repository first, so a
+    window measured in raw tool calls closes before any choice is made. Orientation is not a decision,
+    and a metric that treats it as one measures the shape of a turn rather than a description.
+    """
+    return call[0] in PREAMBLE or (call[0] == "Bash" and read_only(call[1]))
+
+
 def judge(calls: list[tuple[str, str]], name: str, routers: tuple[str, ...] = ()) -> dict[str, bool]:
-    """Strict: the first call is this skill. Lenient: this skill among the first calls, before any refused one.
-    Routed, with `routers`: the first call past the preamble and the router skills named is this skill.
+    """Strict: the first call that is not orientation is this skill. Lenient: this skill among the first
+    calls that are not orientation, before any refused one. Routed, with `routers`: the first call past
+    the preamble and the router skills named is this skill.
 
     The skill is invoked through `Skill`, or its file is read (a host may load a skill that way)."""
     def ours(call: tuple[str, str]) -> bool:
@@ -121,14 +141,15 @@ def judge(calls: list[tuple[str, str]], name: str, routers: tuple[str, ...] = ()
             return call[1].split(":")[-1] == name
         return call[0] == "Read" and f"/.claude/skills/{name}/" in call[1].replace("\\", "/")
 
+    chosen = [c for c in calls if not orienting(c)]
     lenient = False
-    for call in calls[:CALLS]:
+    for call in chosen[:CALLS]:
         if ours(call):
             lenient = True
             break
         if not allowed(call):
             break
-    out = {"strict": bool(calls) and ours(calls[0]), "lenient": lenient}
+    out = {"strict": bool(chosen) and ours(chosen[0]), "lenient": lenient}
     if routers:
         past = [c for c in calls if not (c[0] in PREAMBLE or (c[0] == "Skill" and c[1].split(":")[-1] in routers))]
         out["routed"] = bool(past) and ours(past[0])
@@ -136,8 +157,13 @@ def judge(calls: list[tuple[str, str]], name: str, routers: tuple[str, ...] = ()
 
 
 def should_stop(calls: list[tuple[str, str]], name: str) -> bool:
-    """A session has said what it would do once it fired, tried a refused tool, or filled the window."""
-    return len(calls) >= CALLS or any(not allowed(c) for c in calls) or (bool(calls) and judge(calls, name)["lenient"])
+    """A session has said what it would do once it fired, tried a refused tool, or filled the window.
+
+    Orientation does not fill the window: a session that lists the repository five times has not yet
+    chosen anything, and stopping it there records a miss that never happened.
+    """
+    chosen = [c for c in calls if not orienting(c)]
+    return len(chosen) >= CALLS or any(not allowed(c) for c in calls) or (bool(calls) and judge(calls, name)["lenient"])
 
 
 def session_info(lines) -> dict:  # noqa: ANN001
