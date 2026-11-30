@@ -116,7 +116,7 @@ keeping rather than averaging away:
 | `2026-11-26-the-session.md` — building the phase | 15 | **0.49** |
 | `2026-11-27-the-next-session.md`, lane R — records and claims | 5 | **1.06** |
 
-**Build tasks ran at about half their estimate; record and claim tasks ran at theirs.** The estimates
+**Build tasks ran at about half their estimate; record and claim tasks ran at theirs.** **Measured again on 2026-11-30 over this plan's own first nine finished rows: 0.71** — between the two, because nine of the rows were a mix of both kinds, and closer to 1 than the phase's 0.49 because several turned out to be verification rather than building: three of this session's tasks shrank or changed shape once the claim behind them was checked against the code. The estimates
 below are made as they are made and are never rewritten; where a task is a build, the measured 0.49 is
 the number to read beside it, and where it is a records task, 1.06 is.
 - **Risks the review probes:** a wider `edit-docs` description fires where it should not — the eval says
@@ -131,22 +131,22 @@ the number to read beside it, and where it is a records task, 1.06 is.
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | not started | M1 | 120 | | 250 | | |
+| 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | **done** | M1 | 120 | 70 | 250 | 150 | 0 |
 | 2 | The trigger eval's outcome · **done, and it says the instrument failed**: every case, canaries included, was captured by read-only orientation shell inside the harness's three-call window; four of eight runs are invalid by its own canary rule | **done** | M3 | 45 | 55 | 90 | 120 | 0 |
 | 3 | Rewrite the descriptions the eval says are wrong, and re-run only those. **The cases are held out: a turn used to write a description stops being a case** | not started | M3 | 90 | | 200 | | |
 | 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
-| 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | not started | M1 | 90 | | 180 | | |
-| 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | not started | M1 | 75 | | 150 | | |
+| 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | **done** | M1 | 90 | 55 | 180 | 120 | 0 |
+| 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | **done** | M1 | 75 | 50 | 150 | 110 | 0 |
 | 7 | **P7**: lower `BUDGETS["coding"]` to what the coding read actually measures plus a tenth. Deliberately the phase's last build | **done** (`504b492`) | M1 | 45 | 25 | 90 | 60 | 0 |
-| 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | not started | M4 | 90 | | 200 | | |
-| 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | not started | M4 | 60 | | 150 | | |
+| 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | **done** | M4 | 90 | 35 | 200 | 60 | 0 |
+| 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | **done** | M4 | 60 | 30 | 150 | 90 | 0 |
 | 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
 | 11 | The cut's ledger and the queue's dequeues for 0.0.39 | not started | M2 | 60 | | 120 | | |
-| 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | not started | M2 | 60 | | 120 | | |
-| 13 | The unattended rule into the harvest and the update texts, and the guessed steps closed (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
+| 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | **done** | M2 | 60 | 65 | 120 | 140 | 0 |
+| 13 | **Changed shape 2026-11-30.** The unattended rule is already in both texts, and two of the enumerated gaps do not exist (the update's `Reads:` rightly omits `prompt-harvest.md`, which it names only to say the harvest runs in a session of its own). The list is five days old and no longer matches the text: **re-run the harvest and the update on fresh copies first**, then fix what that run finds (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
 | 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
 | 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
-| 17 | The trigger harness's window: a read-only orientation call (`ls`, `git log`, `git status`) must not consume the three-call window it is already allowed to make. Then re-run the eight | not started | M3 | 90 | | 150 | | |
+| 17 | The trigger harness's window: a read-only orientation call (`ls`, `git log`, `git status`) must not consume the three-call window it is already allowed to make. Then re-run the eight | **done** | M3 | 90 | 70 | 150 | 160 | 0 |
 | 18 | A cost calibration run of one or two dollars that records the cost field the committed results have never carried, so the confirmatory trial can be priced before the budget is committed | not started | M6 | 60 | | 100 | | |
 | 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
 
