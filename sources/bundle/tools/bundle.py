@@ -4417,18 +4417,41 @@ def _plan_fmt(value: float) -> str:
 
 
 def _plan_blocks(lines: list[str]) -> list[tuple[str, list[str]]]:
-    """('p'|'ul'|'ol'|'table'|'h3', lines) runs of a section's body."""
+    """('p'|'ul'|'ol'|'table'|'h3'|'pre', lines) runs of a section's body.
+
+    Two shapes the method asks a plan to carry were destroyed by reading one line at a time, and both
+    were found by rendering a plan rather than by any test (2026-11-30): a **fenced block** was split
+    into paragraphs, so the `# lanes` TOML block that `lanes` requires came out with its globs as bold;
+    and a **bullet wrapped over two lines** became an item plus a stray paragraph, which is what every
+    wrapped line in a plan written to the line length the rest of the repository uses looks like.
+    """
     blocks: list[tuple[str, list[str]]] = []
+    fence = False
     for line in lines:
+        if line.lstrip().startswith("```"):
+            if fence:
+                fence = False
+                blocks.append(("", []))  # close it: what follows is its own block
+            else:
+                fence = True
+                blocks.append(("pre", []))
+            continue
+        if fence:
+            blocks[-1][1].append(line)
+            continue
         kind = ("" if not line.strip() else "h3" if line.startswith("### ") else "table" if line.lstrip().startswith("|")
                 else "ul" if re.match(r"^\s*[-*] ", line) else "ol" if re.match(r"^\s*\d+\. ", line) else "p")
+        # A plain line under an open list continues its last item; only a blank line ends the list.
+        if kind == "p" and blocks and blocks[-1][0] in ("ul", "ol") and blocks[-1][1]:
+            blocks[-1][1][-1] += " " + line.strip()
+            continue
         if not kind:
             blocks.append(("", []))
         elif blocks and blocks[-1][0] == kind and kind != "h3":
             blocks[-1][1].append(line)
         else:
             blocks.append((kind, [line]))
-    return [b for b in blocks if b[0]]
+    return [b for b in blocks if b[0] and b[1]]
 
 
 def _plan_items(lines: list[str]) -> list[str]:
@@ -4508,6 +4531,13 @@ def _plan_section(name: str, heading: str, lines: list[str]) -> str:
                 items.append(f'<li><span class="st you">{_plan_inline(m.group(1))}</span> {_plan_inline(m.group(2))}</li>' if m
                              else f"<li>{_plan_inline(item)}</li>")
             parts.append("<ul>" + "".join(items) + "</ul>")
+        elif kind == "pre":
+            # Verbatim, escaped and never passed through the inline renderer: a lanes declaration's
+            # `**` globs are globs, not emphasis.
+            body = "\n".join(block).strip("\n")
+            for raw, safe in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;")):
+                body = body.replace(raw, safe)
+            parts.append(f"<pre><code>{body}</code></pre>")
         elif kind in ("ul", "ol"):
             parts.append(f"<{kind}>" + "".join(f"<li>{_plan_inline(i)}</li>" for i in _plan_items(block)) + f"</{kind}>")
         else:

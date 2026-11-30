@@ -5261,3 +5261,31 @@ class TopicDocuments(Base):
 
     def test_the_shipped_tree_is_clean(self) -> None:
         self.assertEqual([], B.topic_problems(ROOT / ".agents"))
+
+
+class PlanPageBlocks(Base):
+    """`plan page` turned a plan into HTML by reading one line at a time, which broke the two shapes the
+    method itself asks a plan to carry: a bullet wrapped over two lines became a list item plus a stray
+    paragraph, and a fenced block was flattened — including the `# lanes` TOML block that the `lanes`
+    skill requires a plan to declare, whose `**` globs came out as bold. Two skills of one release
+    contradicting each other (found 2026-11-30, rendering this plan)."""
+
+    def test_a_fenced_block_survives_verbatim(self) -> None:
+        lines = ["before", "", "```toml", "# lanes", '[a]', 'files = ["src/**"]', "```", "", "after"]
+        kinds = [kind for kind, _ in B._plan_blocks(lines)]
+        self.assertIn("pre", kinds, kinds)
+        body = [b for k, b in B._plan_blocks(lines) if k == "pre"][0]
+        self.assertIn('files = ["src/**"]', body)
+        self.assertIn("# lanes", body)
+
+    def test_a_bullet_wrapped_over_two_lines_stays_one_item(self) -> None:
+        lines = ["- **The thing:** a sentence that runs on", "  and finishes on the next line", "- another"]
+        blocks = B._plan_blocks(lines)
+        self.assertEqual(["ul"], [k for k, _ in blocks], blocks)
+        items = B._plan_items(blocks[0][1])
+        self.assertEqual(2, len(items), items)
+        self.assertIn("and finishes on the next line", items[0])
+
+    def test_a_paragraph_after_a_blank_line_is_still_its_own_block(self) -> None:
+        blocks = B._plan_blocks(["- an item", "", "a paragraph"])
+        self.assertEqual(["ul", "p"], [k for k, _ in blocks], blocks)

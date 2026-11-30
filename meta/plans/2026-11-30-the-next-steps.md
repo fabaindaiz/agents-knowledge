@@ -1,55 +1,55 @@
-# The next steps: close the phase, cut 0.0.39, and the process the bundle does not yet organise
+# Plan: close the phase, cut 0.0.39, and the process the bundle does not yet organise
 
-Written 2026-11-30, on `plan/next-phases`, at the owner's request for a complete plan over everything
-left open in the session of 2026-11-27 to 2026-11-30.
+<!-- Written to method/templates/plan.md so `bundle.py plan page` can render it. -->
 
-## What this plan is measured against
+State on 2026-11-30: the phase is two builds from done on `plan/next-phases`, nothing is merged to
+`main`, no release is cut since 0.0.38, and the trigger eval of the eight skills is running.
 
-`bundle.py plan calibrate` over the two plans with finished rows, and the two disagree in a way worth
-keeping rather than averaging away:
+## The question now
 
-| Plan | Finished rows | Actual / estimate |
-|---|---:|---:|
-| `2026-11-26-the-session.md` — building the phase | 15 | **0.49** |
-| `2026-11-27-the-next-session.md`, lane R — records and claims | 5 | **1.06** |
+**Two builds and one changelog stand between here and a cuttable 0.0.39; everything else in this plan is
+after it.**
 
-**Build tasks ran at about half their estimate; record and claim tasks ran at theirs.** The estimates
-below are made as they are made and are never rewritten; where a task is a build, the measured 0.49 is
-the number to read beside it, and where it is a records task, 1.06 is.
+1. **T17 part 2 and P7**: the phase's last two builds, about 165 minutes estimated, which at the measured
+   build ratio is closer to 80.
+2. **The changelog for everything since 0.0.38**: 69 files of sources changed and `## [Unreleased]` is
+   empty. About 120 minutes, and it is a records row, so read it at its estimate.
+3. **Your word that the version is closed**, which no amount of work replaces.
+
+Note: that gives a cut that meets criterion 4 of the first minor — the only one of the five currently
+within reach — provided 0.0.39 touches no file a carrier owns.
+
+## Where we are
+
+- **The phase:** T7 to T18 done and merged; T13's review done and its seven defects fixed (`35c693f`).
+  T17 part 2 and P7 are left.
+- **The skills:** `brief` absorbed `ship` (`0396a7c`); topic documents became a channel a skill names,
+  with four rules in `verify` (`b412f60`); `edit-docs` covers documentation in any direction.
+- **The evidence:** the interface research is written and graded (`8b08614`). No delegate read Apple's
+  guidelines, so that part of the request is not done.
+- **The measurement:** the trigger eval is running over eight skills, the first since 0.0.31.
+
+## Device runs
+
+| Version | What ran | Result | What it is |
+|---|---|---|---|
+| — | none | — | No device or production run is in this plan; everything here is local |
 
 ## Milestones
 
-- **M1 · The phase ends.** T17 part 2 and P7, and the review findings that are still open.
-- **M2 · 0.0.39 is cuttable.** The changelog, the ledger, the queue, `main`.
-- **M3 · The skills are measured and corrected.** The trigger eval's outcome acted on.
-- **M4 · The interface findings enter the funnel.** As candidates, decided at a release.
-- **M5 · The process the bundle does not organise.** Design → implementation → deploy, for the version
-  after this one. **Design round first; nothing of it is built in this plan.**
-- **M6 · 0.1.0 moves.** Only the two criteria that are ours to move.
+- **M1** · The phase ends · waiting — T17 part 2 and P7, plus the review findings still open from T13. About 330 min estimated, nearer 160 at the measured build ratio.
+- **M2** · 0.0.39 is cuttable · blocked — the changelog for everything since 0.0.38, the cut's ledger, the queue's dequeues, and `main`. About 240 min, and it waits on the owner's word that the version is closed.
+- **M3** · The skills are measured and corrected · running — the trigger eval is out now; its outcome decides which descriptions are wrong and whether `user-walk` needs its routing line. About 195 min after it returns.
+- **M4** · The interface findings enter the funnel · waiting — the grade A findings as candidates, and the re-read that may turn most of them into pointers from notes that already exist. About 150 min.
+- **M5** · The process the bundle does not organise · waiting — design → implementation → deploy, for the version after this one. A design round first; nothing of it is built here. About 300 min, all of it after the owner says what a guide that organises steps is.
+- **M6** · The first minor moves · waiting — only the two criteria that are ours: the unattended rule into the harvest and the update, and the router that reaches a card without the whole index. About 390 min.
 
-## The tasks
+## Running now
 
-| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
-|---|---|---|---|---|---|---|---|---|
-| 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | not started | M1 | 120 | | 250 | | |
-| 2 | The trigger eval's outcome: read the eight runs, and for each skill under its gate, say whether the description or the routing is what failed | not started | M3 | 45 | | 90 | | |
-| 3 | Rewrite the descriptions the eval says are wrong, and re-run only those. **The cases are held out: a turn used to write a description stops being a case** | not started | M3 | 90 | | 200 | | |
-| 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
-| 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | not started | M1 | 90 | | 180 | | |
-| 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | not started | M1 | 75 | | 150 | | |
-| 7 | **P7**: lower `BUDGETS["coding"]` from about 10.1k to what the coding read actually measures plus a tenth. Deliberately the phase's last build | not started | M1 | 45 | | 90 | | |
-| 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | not started | M4 | 90 | | 200 | | |
-| 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | not started | M4 | 60 | | 150 | | |
-| 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
-| 11 | The cut's ledger and the queue's dequeues for 0.0.39 | not started | M2 | 60 | | 120 | | |
-| 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | not started | M2 | 60 | | 120 | | |
-| 13 | The unattended rule into the harvest and the update texts, and the guessed steps closed (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
-| 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
-| 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
-| 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
+### The trigger eval · the skills measured against the owner's own words
 
-Estimated, not started: **about twenty-seven hours** and about **3.37M tokens**. At the build ratio (0.49) the build
-rows come to about 640 minutes; the record rows (5, 10, 11, 12) stand at their estimate.
+- The eight skills, one case per fresh headless session, with this machine's real competition loaded · running
+- → M3, and tasks 2, 3 and 4 wait on it
 
 ## The owner's
 
@@ -72,7 +72,7 @@ declared, and the run has already guessed.
   done" by name; this reopens a written exclusion on purpose, and only the owner may.
 - **[at 16] each new topic document's subject**, before it is written.
 
-## What is not in this plan, and why
+### What is not in this plan, and why
 
 - **Criterion 1 of the first minor** — two carriers through the whole loop over two consecutive
   releases — is not a task here. 0.0.37 received zero proposals, so the count restarts; it moves when
@@ -82,7 +82,7 @@ declared, and the run has already guessed.
 - **The Apple guidelines themselves.** The research of 2026-11-30 did not read them; a second attempt is
   only worth running against a specific question the W3C material left open, and none has been named.
 
-## The split
+### The split
 
 ```toml
 # lanes
@@ -104,3 +104,49 @@ Tasks 1, 2, 3, 4, 6, 7, 14, 15, 16 run in the main thread: they write the tools,
 tests, and a lane that touches those is a lane that collides. Tasks 5, 10, 11, 12 are the records lane,
 on the smaller model. Tasks 8 and 9 are the findings lane, also on the smaller model; it shares
 `candidates.md` with the records lane by declaration, since both append rows to it.
+
+## Needs, risks and the fresh read
+
+- **Needs from unmerged work:** none. Every lane starts from `plan/next-phases`, which holds all of it.
+- **What this plan is measured against.** `bundle.py plan calibrate` over the two plans with finished rows, and the two disagree in a way worth
+keeping rather than averaging away:
+
+| Plan | Finished rows | Actual / estimate |
+|---|---:|---:|
+| `2026-11-26-the-session.md` — building the phase | 15 | **0.49** |
+| `2026-11-27-the-next-session.md`, lane R — records and claims | 5 | **1.06** |
+
+**Build tasks ran at about half their estimate; record and claim tasks ran at theirs.** The estimates
+below are made as they are made and are never rewritten; where a task is a build, the measured 0.49 is
+the number to read beside it, and where it is a records task, 1.06 is.
+- **Risks the review probes:** a wider `edit-docs` description fires where it should not — the eval says
+  by how much; the new coding budget is set to a number that drifts the week after — task 12 pins it to
+  what the tool computes; a topic document grows into a second home for what a card says — rule 2 of
+  `verify` catches a dead card but not a duplicated claim, and nothing yet does.
+- **Spike:** none. Every unknown that a read-only probe could settle was settled while writing this: the
+  calibration, the empty changelog, the export margin, and which first-minor criteria are ours.
+- **Fresh read:** not yet. The plan has not been read against the code by anyone but its author.
+
+## Tasks: all sixteen
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
+|---|---|---|---|---|---|---|---|---|
+| 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | not started | M1 | 120 | | 250 | | |
+| 2 | The trigger eval's outcome: read the eight runs, and for each skill under its gate, say whether the description or the routing is what failed | not started | M3 | 45 | | 90 | | |
+| 3 | Rewrite the descriptions the eval says are wrong, and re-run only those. **The cases are held out: a turn used to write a description stops being a case** | not started | M3 | 90 | | 200 | | |
+| 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
+| 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | not started | M1 | 90 | | 180 | | |
+| 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | not started | M1 | 75 | | 150 | | |
+| 7 | **P7**: lower `BUDGETS["coding"]` from about 10.1k to what the coding read actually measures plus a tenth. Deliberately the phase's last build | not started | M1 | 45 | | 90 | | |
+| 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | not started | M4 | 90 | | 200 | | |
+| 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | not started | M4 | 60 | | 150 | | |
+| 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
+| 11 | The cut's ledger and the queue's dequeues for 0.0.39 | not started | M2 | 60 | | 120 | | |
+| 12 | `release.py check` compares `MANIFEST.md`'s *Today* cells with what it already computes (`i-5ed7e8-876368`) | not started | M2 | 60 | | 120 | | |
+| 13 | The unattended rule into the harvest and the update texts, and the guessed steps closed (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
+| 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
+| 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
+| 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
+
+Estimated, not started: **about twenty-seven hours** and about **3.37M tokens**. At the build ratio (0.49) the build
+rows come to about 640 minutes; the record rows (5, 10, 11, 12) stand at their estimate.
