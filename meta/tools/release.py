@@ -1411,6 +1411,65 @@ def export_over_cap(root: Path = ROOT, export_cap: int = EXPORT_CAP) -> str | No
     return None
 
 
+# The frame's measured cells, by the words its *Limit* column starts with, and the key of the figure the
+# tools already compute for their own budgets. `i-5ed7e8-876368`: four of these were wrong at once, and a
+# date — all the earlier decision could add — says when a figure was taken, not whether it still holds.
+# On the day this check first ran it found five stale cells, three days after the last re-measure.
+MEASURED_CELLS = {
+    "Export, shipped bytes": "export_bytes",
+    "Skill and agent descriptions": "description_chars",
+    "A coding session's reads": "coding_tokens",
+    "The reviewer before its first card": "review_tokens",
+    "One card": "largest_card",
+    "The roadmap's hand-off": "handoff_words",
+}
+
+
+def _cell_figure(cell: str) -> tuple[float, float] | None:
+    """(the figure a cell states, the slack its own rounding allows), or None when it states none.
+
+    An exact figure, written out with its separators, is held to itself. One written `about 6.9k` is held to half of its last
+    stated digit, so a cell is never failed by the rounding it chose: that would make the check unusable
+    and so unrun, which is how the row became prose in the first place.
+    """
+    match = re.search(r"(about\s+)?([\d,]+(?:\.\d+)?)\s*(k\b)?", cell)
+    if not match:
+        return None
+    about, digits, kilo = match.group(1), match.group(2).replace(",", ""), match.group(3)
+    try:
+        value = float(digits)
+    except ValueError:
+        return None
+    scale = 1000.0 if kilo else 1.0
+    if not about and not kilo:
+        return value, 0.0
+    step = 10 ** -len(digits.split(".")[1]) if "." in digits else 1.0
+    return value * scale, step * scale / 2
+
+
+def measured_cell_problems(text: str, figures: dict[str, float]) -> list[str]:
+    """Each *Today* cell of the frame against what the tools compute (`i-5ed7e8-876368`)."""
+    problems = []
+    for line in text.split("\n"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        key = next((k for name, k in MEASURED_CELLS.items() if cells[0].startswith(name)), None)
+        if key is None or key not in figures:
+            continue
+        stated = _cell_figure(cells[1])
+        if stated is None:
+            continue
+        value, slack = stated
+        actual = float(figures[key])
+        if abs(actual - value) > slack:
+            problems.append(f"MANIFEST.md: {cells[0][:48]!r} says {cells[1][:40]!r}, and the tools compute "
+                            f"{actual:,.0f}; re-measure the cell or say why it differs")
+    return problems
+
+
 def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descriptions_cap: int = DESCRIPTIONS_CAP,
                       handoff_cap: int = HANDOFF_CAP) -> list[str]:
     """The limits `MANIFEST.md` marks as checked: what every turn loads and the hand-off (the export binds at the cut)."""
@@ -1438,6 +1497,22 @@ def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descripti
             problems.append("meta/roadmap.md: no *Where we are* section, so the hand-off cap cannot be read")
         elif words > handoff_cap:
             problems.append(f"meta/roadmap.md: the hand-off is {words} words, over the manifest's cap of {handoff_cap}")
+    # And the frame's own *Today* column against the same figures (`i-5ed7e8-876368`): every one of these
+    # is already computed above or by `report`, so the comparison costs nothing and ends a row that was
+    # prose a reader had to re-measure.
+    frame = root / "MANIFEST.md"
+    if frame.is_file():
+        data = B.report(tree)
+        figures = {
+            "export_bytes": data["total"]["bytes"],
+            "description_chars": chars,
+            "coding_tokens": data["sessions"].get("coding", {}).get("tokens_estimate", 0),
+            "review_tokens": data["sessions"].get("review", {}).get("tokens_estimate", 0),
+            "largest_card": B.largest_card(tree)[1],
+        }
+        if roadmap.is_file() and section:
+            figures["handoff_words"] = words
+        problems += measured_cell_problems(frame.read_text(encoding="utf-8"), figures)
     return problems
 
 # --- carriers: gather, intake, lost, splice, register, align ------------------------------------------

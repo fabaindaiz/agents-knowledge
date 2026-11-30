@@ -64,12 +64,12 @@ must re-measure.
 
 | Limit | Today | Cap | How |
 |---|---:|---:|---|
-| Export, shipped bytes | 1,209,663 bytes, measured 2026-11-27 at the end of the phase: **96.7 % of the cap** | 1,250,000 bytes (`d-5ed7e8-929f2a`, superseding `d-5ed7e8-efd0e2`): the footprint is not what a session pays for — the context limits below are, and they bind. The room is not a budget: each growth is justified on its own, and what a session reads is still shrunk before anything is added. May grow between releases and is brought back under the cap before the cut | warned by `check`, refused by `release` |
-| Skill and agent descriptions, loaded on every turn in a carrier (its wiring adds about 490 tokens), measured over the release: a skill's original keeps the full description it is worked on and the home installs from, and ships the short `release_description` beside it (`d-5ed7e8-7a4324`) | 2,635 chars, measured 2026-11-27 after T16 | 3,200 in total (`d-5ed7e8-7a4324`, raising it for the phase's new skills); each by its kind: a long process 750, a light skill 250, an agent run on request 250, a delegated agent 200 (`d-5ed7e8-cf8021`) | checked |
-| A coding session's reads | about 6.9k tokens, measured 2026-11-27 after the cut | 10,100 | checked (existing) |
-| The reviewer before its first card | about 6.7k | 6,900 | checked (existing) |
-| One card | at most 360 | 360 | checked (existing) |
-| The roadmap's hand-off, *Where we are* | about 480 words, measured 2026-11-27 | 500 words | checked |
+| Export, shipped bytes | 1,227,238 bytes, measured 2026-11-30 at the cut of 0.0.39: **98.2 % of the cap** | 1,250,000 bytes (`d-5ed7e8-929f2a`, superseding `d-5ed7e8-efd0e2`): the footprint is not what a session pays for — the context limits below are, and they bind. The room is not a budget: each growth is justified on its own, and what a session reads is still shrunk before anything is added. May grow between releases and is brought back under the cap before the cut | warned by `check`, refused by `release` |
+| Skill and agent descriptions, loaded on every turn in a carrier (its wiring adds about 490 tokens), measured over the release: a skill's original keeps the full description it is worked on and the home installs from, and ships the short `release_description` beside it (`d-5ed7e8-7a4324`) | 2,705 chars, measured 2026-11-30 after T16 | 3,200 in total (`d-5ed7e8-7a4324`, raising it for the phase's new skills); each by its kind: a long process 750, a light skill 250, an agent run on request 250, a delegated agent 200 (`d-5ed7e8-cf8021`) | checked |
+| A coding session's reads | about 6.9k tokens, measured 2026-11-30 after the cut | 7,640 (`d-5ed7e8-c4c830`, P7: the measured read plus a tenth) | checked (existing) |
+| The reviewer before its first card | about 6.9k, measured 2026-11-30 | 6,900 | checked (existing) |
+| One card | 345, measured 2026-11-30 | 360 | checked (existing) |
+| The roadmap's hand-off, *Where we are* | 470 words, measured 2026-11-30 | 500 words | checked |
 | Cost against `minimal`, non-trivial tasks | ×2.74 [2.14, 3.57], measured on 0.0.30; **eight releases have shipped unmeasured since** (`d-5ed7e8-6a5524`) | no release costs more than ×1.10 of the previous, in the same run; aim ×1.5 | measured, every release |
 
 ## Direction

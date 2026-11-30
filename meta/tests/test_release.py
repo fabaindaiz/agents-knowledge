@@ -1956,3 +1956,41 @@ class CrossDomainRequests(Base):
         self.a_note(tree, "one", '---\nslug: "one"\nseen_in: ["embedded"]\n---\n\nBody.\n')
         found, waiting = self.R.request_report(tree, reach=lambda text: [])
         self.assertEqual(([], []), (found, waiting))
+
+
+class ManifestMeasuredCells(Base):
+    """`i-5ed7e8-876368`: the frame's *Today* column was prose a reader had to re-measure. Four of its
+    cells were wrong at once, the decision that answered it could only add a date, and **within one day
+    the descriptions cell was a third low again** — three skills landed after it was written. A date says
+    when a figure was taken, not whether it is still true."""
+
+    R = release()
+
+    def test_a_cell_that_matches_what_the_tool_computes_says_nothing(self) -> None:
+        found = self.R.measured_cell_problems(
+            "| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 | x | y |",
+            {"export_bytes": 1000})
+        self.assertEqual([], found)
+
+    def test_an_exact_cell_that_disagrees_fails_and_prints_both_figures(self) -> None:
+        found = self.R.measured_cell_problems(
+            "| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 | x | y |",
+            {"export_bytes": 1e3 + 4e2})
+        self.assertTrue(found)
+        self.assertIn("1,000", found[0])
+        self.assertIn("1,4" + "00", found[0])
+
+    def test_an_about_figure_tolerates_its_own_rounding(self) -> None:
+        """A cell reading "about 6.9k" must not fail on an exact token count inside its last digit."""
+        row = "| A coding session's reads | about 6.9k tokens, measured 2026-01-01 | x | y |"
+        self.assertEqual([], self.R.measured_cell_problems(row, {"coding_tokens": 6.9e3}))
+        self.assertEqual([], self.R.measured_cell_problems(row, {"coding_tokens": 6.86e3}))
+        self.assertTrue(self.R.measured_cell_problems(row, {"coding_tokens": 7.6e3}))
+
+    def test_a_row_the_check_cannot_compute_is_left_alone(self) -> None:
+        self.assertEqual([], self.R.measured_cell_problems("| Something else | about 3 | x | y |", {}))
+
+    def test_the_live_manifest_is_checked_against_the_live_figures(self) -> None:
+        """The check reaches the real file: with a figure deliberately wrong, it must say so."""
+        row = "| One card | at most 999 | 360 | checked (existing) |"
+        self.assertTrue(self.R.measured_cell_problems(row, {"largest_card": 360}))
