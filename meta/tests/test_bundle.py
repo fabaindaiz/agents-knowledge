@@ -381,7 +381,9 @@ class Sessions(Base):
         parts = B.sessions_of(agents)[0]["review"]
 
         self.assertEqual(parts[0], ("agents/knowledge-reviewer.md", None))
-        self.assertIn(("knowledge/INDEX.md", None), parts)
+        # The index left this list at d-5ed7e8-3f3016: the reviewer routes, and reads the index only
+        # where the router declines. Its own definition is still loaded whole, before anything else.
+        self.assertNotIn(("knowledge/INDEX.md", None), parts)
 
     def test_a_card_the_index_does_not_link_is_unreachable(self) -> None:
         agents = make_bundle(self.root)
@@ -2544,6 +2546,27 @@ class Lookup(Base):
         hits = B.lookup(agents, "PORT = os.environ.get('PORT', '8080')  # a default value")
         self.assertEqual(hits[0].slug, "fail-closed")
         self.assertEqual(B.lookup(agents, "fix a typo in the readme"), [])  # nothing to match: read the index
+
+    def test_the_router_declines_when_too_few_terms_are_shared(self) -> None:
+        """d-5ed7e8-8adf4d: the winning row must share LOOKUP_TERMS distinct terms with the request."""
+        agents = self.tree()
+        # Off-topic: a word or two brushes a row, and no more.
+        self.assertEqual(B.lookup(agents, "heat the oven to 180 degrees and retry the dough"), [])
+        # A real change shares many terms with its row, its card and its cues.
+        hits = B.lookup(agents, "retry the payment call: send the webhook again with the same idempotency key")
+        self.assertEqual(hits[0].slug, "retry-once")
+
+    def test_the_router_reaches_a_topic_document(self) -> None:
+        """d-5ed7e8-16523a: topic documents are in the corpus; skills are not."""
+        agents = self.tree()
+        (agents / "method/topics").mkdir(parents=True, exist_ok=True)
+        (agents / "method/topics/documentation.md").write_text(
+            "# Documentation \u2014 writing what stays true after the code moves\n\n"
+            "Load it when a document is being written, refreshed or edited: a system's documentation,\n"
+            "a README, a guide, a specification, a runbook, release notes.\n")
+        hits = B.lookup(agents, "write the system's documentation: a README, a runbook and release notes, refreshed")
+        self.assertIn("documentation", [hit.slug for hit in hits])
+        self.assertIn("method/topics/documentation.md", [hit.card for hit in hits])
 
     def test_the_command_prints_the_rows_and_the_way_back_to_the_index(self) -> None:
         agents = self.tree()
@@ -5204,6 +5227,47 @@ class Brief(Base):
 
         self.assertEqual(0, code, out)
         self.assertIn(B.BRIEF_GAPS["task"], out)
+
+
+class TheRouterIsTheReviewersWay(Base):
+    """`d-5ed7e8-3f3016`: the reviewer reaches its cards through `bundle.py lookup`, and reads the whole
+    index only where the router declines. The saving is only real while the index is out of its `Reads:`
+    list, and a sentence saying so is rung 0 until something reads the list."""
+
+    def a_tree(self) -> Path:
+        tree = self.root / "tree"
+        (tree / "agents").mkdir(parents=True, exist_ok=True)
+        (tree / "agents/knowledge-reviewer.md").write_text(
+            "---\nname: knowledge-reviewer\n---\n\nReads:\n- method/prompt-context.md\n\n"
+            "2. **Find the cards.** Run `bundle.py lookup --diff`. Where it declines, read "
+            "`.agents/knowledge/INDEX.md` whole.\n")
+        return tree
+
+    def test_a_reviewer_that_routes_has_nothing_to_say(self) -> None:
+        self.assertEqual([], B.router_problems(self.a_tree()))
+
+    def test_the_index_back_in_the_reviewers_reads_list(self) -> None:
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace(
+            "Reads:\n- method/prompt-context.md", "Reads:\n- knowledge/INDEX.md"))
+        found = B.router_problems(tree)
+        self.assertTrue(any("INDEX.md" in p and "Reads" in p for p in found), found)
+
+    def test_a_reviewer_that_never_names_the_router(self) -> None:
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace("Run `bundle.py lookup --diff`.", "Search the index."))
+        found = B.router_problems(tree)
+        self.assertTrue(any("lookup" in p for p in found), found)
+
+    def test_a_reviewer_that_routes_but_offers_no_way_back(self) -> None:
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace(
+            "Where it declines, read `.agents/knowledge/INDEX.md` whole.", ""))
+        found = B.router_problems(tree)
+        self.assertTrue(any("declines" in p for p in found), found)
 
 
 class TopicDocuments(Base):

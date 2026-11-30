@@ -2993,7 +2993,7 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
             return unreadable
     problems = [] if bundle_version(tree) else ["README.md: its frontmatter has no Semantic Versioning `version`"]
     sessions = session_problems(tree)
-    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + sessions
+    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + router_problems(tree) + sessions
     privacy = privacy if privacy is not None else privacy_check(tree)
     problems += [f"privacy: {f.where} {f.rule}: {f.match}" for f in privacy.failures]
     problems += [f"privacy: {f.where} {f.rule}: {f.match} — a warning in a proposal, which the home's intake holds "
@@ -3338,6 +3338,34 @@ def _skill_topics(tree: Path) -> dict[str, list[str]]:
         named = fields.get("topics") or []
         out[rel] = [str(t) for t in named] if isinstance(named, list) else [str(named)]
     return out
+
+
+def router_problems(tree: Path) -> list[str]:
+    """The reviewer reaches its cards through the router, and keeps the index as the way back.
+
+    Three things have to hold together, and each is worth nothing without the other two
+    (`d-5ed7e8-3f3016`): the reviewer names `bundle.py lookup`; `knowledge/INDEX.md` is out of its
+    `Reads:` list, which is where the saving actually lives; and the document still says what to do
+    where the router declines, so a diff no card matches does not leave the reviewer with nothing.
+    """
+    rel = SESSION_SOURCES["review"][0]
+    path = tree / rel
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8")
+    problems = []
+    lists = reads_lists(text)
+    if any(name.endswith("knowledge/INDEX.md") for name, _ in (lists[0] if lists else [])):
+        problems.append(f"{rel}: knowledge/INDEX.md is in the reviewer's Reads list, so it is loaded before "
+                        "every review and the router saves nothing (d-5ed7e8-3f3016)")
+    if "lookup" not in text:
+        problems.append(f"{rel}: the reviewer never names `bundle.py lookup`, so it has no way to reach a card "
+                        "except the index it no longer loads (d-5ed7e8-3f3016)")
+    if "declines" not in text:
+        problems.append(f"{rel}: the reviewer does not say what to do where the router declines; the index is "
+                        "the way back, and without it a diff no card matches leaves the reviewer nothing "
+                        "(d-5ed7e8-8adf4d)")
+    return problems
 
 
 def topic_problems(tree: Path) -> list[str]:
@@ -3808,6 +3836,9 @@ just into out over under up down off about again once here both few other too no
 after above below between through until make makes made add adds added use uses used using new also way like via per
 get gets set sets let take takes""".split())
 
+LOOKUP_TERMS = 4
+LOOKUP_TERMS_MIN = 2
+
 
 def _stem(word: str) -> str:
     for suffix in ("ingly", "edly", "ing", "ers", "ies", "ied", "ed", "es", "er", "ly", "s"):
@@ -3839,21 +3870,39 @@ def _bm25(docs: list[list[str]]) -> tuple[list[collections.Counter], list[int], 
     return counts, lengths, (sum(lengths) / n if n else 0.0), {w: math.log(1 + (n - c + 0.5) / (c + 0.5)) for w, c in df.items()}
 
 
-def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[LookupHit]:
-    """The index's rows that match a change, best first, at most `top`, dropping hits under `floor` of the best.
+def _topic_rows(tree: Path) -> list[tuple[str, str, str, str]]:
+    """The topic documents as rows the router can rank: what they are loaded for, and where they are.
 
-    **There is no absolute floor, so it never answers "no card applies"** — which the index says it does.
-    Measured 2026-11-30: over thirty real changes it returned cards every time, and a recipe and a weather
-    report came back with cards too. In this index the best score separates them cleanly (real at or above
-    37, off-topic at or below 11, no overlap) — but a BM25 score is not comparable across corpora, and a
-    constant set from that gap broke a small index at once. The shape that would be comparable, the best
-    row against the median row, does not separate them at all (real 1.7-5.8, off-topic 1.0-6.8).
-    So the threshold belongs to the router's design round (`i-5ed7e8-46b707`), not to a constant picked
-    here; `meta/reviews/2026-11-30-what-the-trigger-eval-measured.md` holds the measurement.
+    A topic document carries no *wrong when* clause — that belongs to a card — so the slot is empty and
+    the command prints nothing for it. What stands in for the index's *do* is the document's own
+    `Load it when ...` sentence, which is the trigger it was written with.
+    """
+    rows: list[tuple[str, str, str, str]] = []
+    for path in sorted((tree / TOPICS_DIR).glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        if not (m := re.search(r"^(Load it when .+?)(?:\n\n|\Z)", text, re.M | re.S)):
+            continue
+        rows.append((" ".join(m.group(1).split()), path.stem, f"{TOPICS_DIR}/{path.name}", ""))
+    return rows
+
+
+def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[LookupHit]:
+    """The rows a change matches, best first, at most `top`, dropping hits under `floor` of the best.
+
+    The corpus is the index's *By what you are about to do* rows **and the topic documents**
+    (`d-5ed7e8-16523a`): the topic documents are the only material in the method designed to be read at
+    the moment of use, and nothing else delivers them. Skills stay out, because the host already routes
+    them by the descriptions every session loads.
+
+    It declines — returns nothing — when the winning row shares fewer than `LOOKUP_TERMS` distinct terms
+    with the request (`d-5ed7e8-8adf4d`). The reviewer reads the whole index on that path
+    (`d-5ed7e8-3f3016`); the index is what it falls back to, not a guess.
     """
     index = (tree / "knowledge/INDEX.md").read_text(encoding="utf-8")
     section = index.split("## By what you are about to do", 1)[-1].split("\n## ", 1)[0]
-    rows = [m.groups() for m in re.finditer(r"^\| (.+?) \| \[([^\]]+)\]\((cards/[^)]+)\)[^|]*\| (.+?) \|$", section, re.M)]
+    rows = [(do, slug, "knowledge/" + rel, wrong) for do, slug, rel, wrong
+            in (m.groups() for m in re.finditer(r"^\| (.+?) \| \[([^\]]+)\]\((cards/[^)]+)\)[^|]*\| (.+?) \|$", section, re.M))]
+    rows += _topic_rows(tree)
     if not rows:
         return []
     def cues(slug: str) -> list[str]:
@@ -3866,9 +3915,13 @@ def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[Look
                     return []
         return []
     def card(rel: str) -> str:
-        path = tree / "knowledge" / rel
-        return " ".join(re.findall(r"\*\*(?:Claim|Applies if|Not when|Check)\.\*\* (.+)", path.read_text(encoding="utf-8"))) \
-            if path.is_file() else ""
+        path = tree / rel
+        if not path.is_file():
+            return ""
+        text = path.read_text(encoding="utf-8")
+        if rel.startswith(TOPICS_DIR):
+            return text.split("\n## ", 1)[0]
+        return " ".join(re.findall(r"\*\*(?:Claim|Applies if|Not when|Check)\.\*\* (.+)", text))
     layers = [(_bm25([_lookup_tokens(do + " " + wrong) for do, _, _, wrong in rows]), 1.0),
               (_bm25([_lookup_tokens(card(rel)) for _, _, rel, _ in rows]), 0.6),
               (_bm25([_lookup_tokens(" ".join(cues(slug))) for _, slug, _, _ in rows]), 1.0)]
@@ -3885,6 +3938,12 @@ def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[Look
             best[slug] = (score, i)
     ranked = sorted(best.values(), key=lambda pair: -pair[0])
     if not ranked or ranked[0][0] <= 0:
+        return []
+    won = ranked[0][1]
+    shared = {word for word in query
+              if any(word in counts[won] for (counts, _, _, _), _ in layers)}
+    need = min(LOOKUP_TERMS, max(LOOKUP_TERMS_MIN, round(0.25 * len(query))))
+    if len(shared) < need:
         return []
     return [LookupHit(rows[i][1], rows[i][0], rows[i][2], rows[i][3], round(s, 2))
             for s, i in ranked[:top] if s >= floor * ranked[0][0]]
@@ -7729,10 +7788,11 @@ def _run(args: argparse.Namespace) -> int:
             diff = git(tree.parent, "diff", *([args.diff] if args.diff else []))
         hits = lookup(tree, lookup_query(" ".join(args.words), args.files, diff), args.top)
         for hit in hits:
-            print(f"- {hit.do} -> .agents/knowledge/{hit.card}")
-            print(f"  wrong when: {hit.wrong_when}")
-            if args.cards and (tree / "knowledge" / hit.card).is_file():
-                card = (tree / "knowledge" / hit.card).read_text(encoding="utf-8")
+            print(f"- {hit.do} -> .agents/{hit.card}")
+            if hit.wrong_when:
+                print(f"  wrong when: {hit.wrong_when}")
+            if args.cards and (tree / hit.card).is_file():
+                card = (tree / hit.card).read_text(encoding="utf-8")
                 for key in ("Not when", "Check"):
                     if m := re.search(rf"\*\*{key}\.\*\* (.+)", card):
                         print(f"  {key.lower()}: {m.group(1)}")

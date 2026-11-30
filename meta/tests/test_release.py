@@ -141,7 +141,7 @@ def make_home(root: Path) -> Path:
     (sources / "templates/areas/one.md").write_text(AREA)
     (sources / "templates/INDEX.md").write_text(INDEX)
     (sources / "templates/knowledge-reviewer.md").write_text(
-        '---\nname: "knowledge-reviewer"\ndescription: "Reviews against {{topics}}."\ntools: "Read"\n---\n\nReview.\n\nReads:\n- knowledge/INDEX.md\n')
+        '---\nname: "knowledge-reviewer"\ndescription: "Reviews against {{topics}}."\ntools: "Read"\n---\n\nReview.\n\n2. Find the cards: `bundle.py lookup`. Where it declines, read knowledge/INDEX.md whole.\n\nReads:\n- method/prompt-context.md\n')
     for state in ("active", "review", "retired"):
         (sources / "notes" / state).mkdir(parents=True)
     (sources / "notes/active/alpha.md").write_text(full_note("alpha", '"plan", "review"'))

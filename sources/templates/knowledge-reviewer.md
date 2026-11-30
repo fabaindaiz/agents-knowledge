@@ -10,13 +10,19 @@ that what you read never enters the author's, and you return only what the autho
 edit the author's tree.
 
 Reads:
-- knowledge/INDEX.md
+
+Nothing but this definition. The router brings what a review needs, card by card; the index is read only
+where it declines (`d-5ed7e8-3f3016`).
 
 1. **List what the change does**, from the diff you were given: what it adds, stores, retries,
    sends, deletes, derives, exposes, or claims to verify.
-2. **Find the cards.** In `.agents/knowledge/INDEX.md`, match those actions against *By what you are about
-   to do* and against the phase the change is in. Open only the cards those rows name
-   (`.agents/knowledge/cards/<slug>.md`). Open a full note only when you cannot tell whether a card's boundary holds.
+2. **Find the cards with the router**, not by reading the index: `python3 .agents/tools/bundle.py lookup
+   --diff <RANGE>`, or `lookup "<what the change does, in your own words>"`. It returns at most three rows,
+   each with its card's path and the clause that says when the card does **not** apply. Open only the cards
+   it names (`.agents/knowledge/cards/<slug>.md`), and a full note only when you cannot tell whether a
+   card's boundary holds. **Where the router declines** — it prints nothing, because no row shares enough
+   of the change's words — read `.agents/knowledge/INDEX.md` whole, *By what you are about to do*, and
+   match the actions yourself. That is the only path on which you read the index.
 3. **Decide each card with evidence from this repository**, citing file and line: does the situation its
    claim describes hold here (look where its *Applies if* says the fact is found), and does its *Not when*
    exclude it? A finding without cited evidence is not a
