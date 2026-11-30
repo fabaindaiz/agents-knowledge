@@ -1625,7 +1625,8 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
     today = today or datetime.date.today()
     errors: list[str] = []
     warnings: list[str] = []
-    counts = {"rows": 0, "proposed": 0, "unconfirmed": 0, "unconfirmed_agent": 0, "debt": 0}
+    counts = {"rows": 0, "proposed": 0, "unconfirmed": 0, "unconfirmed_agent": 0, "debt": 0,
+              "awaiting_reversal": 0}
     for path in files:
         if not path.is_file():
             raise RefusedError(f"{path}: no such file; give the decisions log this repository keeps (its root file's map names it)")
@@ -1675,6 +1676,8 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                     else:
                         counts["unconfirmed"] += 1
                         warnings.append(f"{where}: {row.id}: why unconfirmed; a person confirms it or gives the reason")
+                if "reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent"):
+                    counts["awaiting_reversal"] += 1
                 enforced = "" if row.state.startswith(("superseded", "deprecated")) else row.enforced
                 for token in re.findall(r"`([^`\s]+)`", enforced):
                     if any(c in token for c in "*?[") or not _PATHLIKE.match(token):
@@ -7504,6 +7507,9 @@ def _run(args: argparse.Namespace) -> int:
         print(f"decisions in {len(files)} files: {counts['rows']} rows, {counts['proposed']} proposed, "
               f"{counts['unconfirmed']} unconfirmed, {counts['debt']} known-debt rows; "
               f"{len(errors)} errors, {len(warnings)} warnings")
+        if counts["awaiting_reversal"]:
+            print(f"  awaiting the owner's look: {counts['awaiting_reversal']} rows an agent took because they "
+                  "were reversible, each saying under `reverse:` what undoing it takes")
         if counts["unconfirmed_agent"]:
             print(f"  of the agent's own: {counts['unconfirmed_agent']} rows an agent decided say `unconfirmed:`; "
                   "their reason is an agent's by definition, so none is waiting on a person")

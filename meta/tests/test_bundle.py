@@ -5371,3 +5371,34 @@ class TriggerWindow(Base):
         line = _json.dumps({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "name": "Bash", "input": {"command": "ls -a"}}]}})
         self.assertLessEqual(len(T.tool_calls([line] * 500)), T.CALLS_CEILING)
+
+
+class DecisionsAwaitingReversal(Base):
+    """A decision an agent took because it was reversible in ten minutes is offered to the owner to
+    reverse — and nothing distinguished it from the agent's other rows, so the offer lived only in the
+    message that made it and died with the session. Four such rows were found open at the phase's review
+    with no marker of any kind (2026-11-27, finding M7)."""
+
+    def a_log(self, *rows: str) -> Path:
+        path = self.root / "decisions.md"
+        head = ("# Decisions\n\n## Decision records\n\n| Id | Status | Decision | Why | Enforced in |\n"
+                "|---|---|---|---|---|\n")
+        path.write_text(head + "".join(r + "\n" for r in rows), encoding="utf-8")
+        return path
+
+    def test_a_row_offering_its_own_reversal_is_counted_apart(self) -> None:
+        log = self.a_log("| d-5ed7e8-000001 | accepted 2026-11-30 · agent s-5ed7e8-1362f0 | A thing | unconfirmed: it "
+                         "was reversible in ten minutes; reverse: delete the row and the flag | — |")
+        _, _, counts = B.decision_check([log])
+        self.assertEqual(1, counts["awaiting_reversal"], counts)
+
+    def test_an_agent_row_that_offers_nothing_is_not_counted(self) -> None:
+        log = self.a_log("| d-5ed7e8-000002 | accepted 2026-11-30 · agent s-5ed7e8-1362f0 | A thing | unconfirmed: because | — |")
+        _, _, counts = B.decision_check([log])
+        self.assertEqual(0, counts["awaiting_reversal"], counts)
+
+    def test_a_row_a_person_has_confirmed_stops_waiting(self) -> None:
+        """Once a person's name is the decider the offer has been taken up, whatever the Why still says."""
+        log = self.a_log("| d-5ed7e8-000003 | accepted 2026-11-30 · h1 | A thing | reverse: delete the row | — |")
+        _, _, counts = B.decision_check([log])
+        self.assertEqual(0, counts["awaiting_reversal"], counts)

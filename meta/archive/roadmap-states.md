@@ -2,6 +2,50 @@
 
 The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 words (2026-10-07), moved here whole, newest first. From then on, the home's session log: every close adds the hand-off it replaces at the top, unedited, and a close's friction counts search it. What is still open lives in the roadmap's items.
 
+## Archived 2026-11-30, at the cut of 0.0.39
+
+### Where we were
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-11-26: the phase on the session is two thirds built, on `plan/next-phases`, pushed; nothing
+merged to `main` and no release cut since 0.0.38.** Built and merged: T7 and T10 (the cut as a build rule; the
+coding read from about 10.1k to about 6.9k tokens), T8 (the live state and the two compaction hooks), T9 (answers
+written as they arrive, the question rules and their hook), T11 (the compaction probe and its baseline), T12 (four
+candidates queued), plus `usage measure`'s two transcript questions. Thirty-one ordinary software words left the
+privacy check's domain-noun list (`d-5ed7e8-966ff3`).
+
+**Not built:** T14 to T18 and T13 of `meta/plans/2026-11-26-the-session.md`, about nine and a half agent hours,
+and the coding budget's drop, which is deliberately the phase's last step.
+
+**The evidence was weighed and found wanting, and that is written down.**
+`meta/reviews/2026-11-26-weak-points-before-presenting.md` holds every point that would not survive a sceptical
+reading: the cost above the bound the project set itself, a pre-registered primary contrast that was null, and a
+design whose smallest reachable p-value is 0.25 where its own plan demands eight tasks. Two reviews of the same day
+measured what could be measured here: the bundle's share of a real session, on twenty-two sessions in ten carriers,
+and what is known about presenting a method, which is less than hoped.
+
+**Two plans are ready to execute and nothing of them has been started**, at the owner's instruction:
+`meta/plans/2026-11-27-the-next-session.md` (four lanes — the records, the phase, the evidence, the page — with
+their prices, their disjoint file sets and the owner's decisions) and `meta/plans/2026-11-27-discriminating-tasks.md`,
+which is that plan's lane E.
+
+**Found at this close and not yet fixed:** `MANIFEST.md` states two figures that are stale — the hand-off's length,
+and the export at about 1.0 MB where it is about 1.16 MB, **about 95 % of its cap**. Both are task R4 of the next
+session's plan, and both need a decision row by the owner.
+
+**Waiting on the owner:** the two frame decisions (R4, R5); the design rule and then the new primary contrast with
+its budget cap; the trial itself, since credentials and quota are the owner's; and the word that a version is
+closed, before any cut. The phase's own review, T13, has not run: the owner chose at this close to close without
+it, nothing having been merged to `main`.
+
+**First step next session:** lane R of `meta/plans/2026-11-27-the-next-session.md`, an hour that clears two
+warnings firing on every gate run.
+
+**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
+(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer. Nothing
+waits on this machine.
+
 ## Archived 2026-11-26, at the close of the build's second half on the second machine
 
 ### Where we were
