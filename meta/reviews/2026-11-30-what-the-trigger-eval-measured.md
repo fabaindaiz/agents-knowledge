@@ -1,4 +1,4 @@
-# What the trigger eval measured, and what it did not (2026-11-30)
+# What two measurements of the method found, and what they did not (2026-11-30)
 
 The first trigger eval since 0.0.31 ran over eight skills on the day 0.0.39 was cut. Its numbers were
 far below the earlier run's for every skill, including skills whose descriptions had not changed. That
@@ -57,3 +57,48 @@ reason to reach for a procedure it believes it can carry out unaided. Nothing he
 **Those columns are not comparable** and should not be read as a trend: the metric's definition changed
 on 2026-11-30, the competition grew to about 110 skills and 250 tools, and today's run had no fixture.
 The 0.0.31 figures stand for what they measured then.
+
+---
+
+## The harvest run from the method alone
+
+Criterion 2 of the first minor asks that a harvest run by an agent from the written method alone, on a
+copy, end with `verify` passing and **no step the agent had to invent**. A delegate ran it on a
+disposable copy of a repository's committed tree with the current release in place, unattended.
+
+**It was not told the earlier count.** The run of 2026-11-25 counted about ten invented steps; the brief
+said explicitly not to look for ten and not to aim at it, because the text has changed since. A number
+handed to a delegate comes back.
+
+**What it hit:** eleven places where the text left something open — **four it calls guesses a reader
+could not have reached**, five partial, two the text already answered. That is fewer than the earlier
+run, and **the two runs are not comparable**: a different repository, a different text, a different
+agent. The point of re-deriving the list was that the old one no longer matched the text, and it did
+not: two of the gaps that item still lists do not exist.
+
+**The four, each now closed in `prompt-harvest.md`:**
+
+1. **`verify` red on arrival for a reason the harvest did not cause.** The text covered only an old
+   outbox. Here four installed skill files had drifted from what the bundle generates. Repairing them
+   is the update's work and the harvest writes nothing else in the release — but the text said neither
+   repair nor stop. Now: record it, do not repair it, say the run began red.
+2. **The frontier when the learnings were read and written nowhere** — the delegate's own "most
+   consequential", and it is a data-loss case. In a delegated or unattended run the candidate list waits
+   for a human; moving `harvested_through` over candidates that were only reported strands them, because
+   the next harvest will not read that period again. Now: the frontier does not move, and the report
+   says so.
+3. **A source this machine does not hold, in a period with nothing to harvest.** The gap form existed
+   for a span read from some sources and not others; nothing said whether an empty period needs one. Now:
+   it does not, since there is nothing another machine owes.
+4. **Whether an unattended run commits.** The rule listed a merge and a push among what is never taken,
+   and said nothing of the commit. Now: it commits what the run itself wrote, under the repository's own
+   rules, and nothing else — a run that leaves its own writing uncommitted leaves the next session to
+   guess whether it finished.
+
+**What the run produced:** no proposals, which is correct for an unattended delegated run — step 3's
+list waits for a human. One candidate was held and returned, with one occurrence in one repository, so
+it lacks a second carrier's. `verify` ended red with the same four problems it began with, none of them
+the harvest's.
+
+**What this does not close.** The five partial gaps are not fixed, and the update half of criterion 2
+has not been re-run at all. Criterion 2 is not met; it is better understood.

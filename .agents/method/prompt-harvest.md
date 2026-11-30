@@ -78,6 +78,9 @@ waits for the next release.
 as `unattended: <question> -> <default>` at the head of the report and in the log entry. Never take a choice
 that needs the human's yes: a privacy warning or allowance, step 3's candidate list, a delete outside an
 approved table, a merge or push. Record it as pending and leave it unwritten. Stop rules still stop.
+**It does commit**, under this repository's own rules, what the run itself wrote — the log entry, the frontier,
+the proposals it was allowed to write — and nothing else; a merge and a push still wait. A run that leaves its
+own writing uncommitted leaves the next session to guess whether it finished.
 
 ~~~text
 Before I harvest this repository, four things — reply `defaults` to take them
@@ -211,7 +214,9 @@ session without being told: the uncommitted diff is their work.
    extract at least: what the human asked to research, what they corrected, what they stressed,
    the requests that recur, and the errors that recur. A fact found only there is first routed to
    the repository document that owns it (`prompt-bootstrap.md` step 8); only its general part is a
-   proposal. Name in the report which of these sources this machine had.
+   proposal. Name in the report which of these sources this machine had. **A source this machine does not hold
+   is written into `harvested_gaps` only where its span was read from the others** (step 8's `: transcripts`
+   form); a period with nothing to harvest needs no gap, since there is nothing another machine owes.
 2. **Write each candidate in the form admission needs** (`knowledge/README.md`, *What a candidate
    carries*), with `bundle.py propose` (`proposals/README.md` names its fields): write the claim and the
    evidence into a scratch file first, the claim then `## Evidence`, and pass it with `--from FILE`, so no
@@ -256,7 +261,11 @@ session without being told: the uncommitted diff is their work.
 7. **Friction that belongs to this repository** — a command that is awkward here, a check this host
    needs — goes in **this repository's** roadmap. Only the part that is true of any repository is a
    method candidate.
-8. **Check and commit**: set `harvested_through` in `carrier.toml` to the last date whose records were read, **and when the
+8. **Check and commit**: set `harvested_through` in `carrier.toml` to the last date whose records were read —
+   **unless the learnings of that period were read and written nowhere**, as in a delegated or unattended run
+   whose candidate list waits for a human. Then the frontier does not move: a frontier says the period has been
+   harvested, and moving it over candidates that were only reported strands them, since the next harvest will
+   not read that period again. Say in the report that the frontier stayed and why. **And when the
    human narrowed the period, write the span you did not read in `harvested_gaps`** (`YYYY-MM-DD..YYYY-MM-DD`,
    earliest first). **Where a span was read from some sources and not others** — the records read, the
    session transcripts not on this machine — write it with the sources missing after a colon
@@ -275,6 +284,9 @@ session without being told: the uncommitted diff is their work.
    it. A proposal is never edited: if one is wrong, delete it before it is committed, or write a second
    one that says what the first got wrong. An outbox from 0.0.22 or 0.0.23 still in `tracking/` is named by
    `bundle.py verify`: run it before Phase 1, and convert what it names first, with `bundle.py proposals --from-outbox`.
+   **`verify` red on arrival for any other reason is recorded and not repaired**: repairing the release is the
+   update's work, not the harvest's, and the harvest writes nothing else in `.agents/`. Name each problem in the
+   report, carry on with the steps that do not depend on it, and say in the report that the run began red.
 8. **Report**, per repository: what was found, what was refused and the reason for each, what
    experiments ran and what they showed, and what now waits for the next release — plus, once, the
    carriers that were not open here and so were not harvested.
