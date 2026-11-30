@@ -132,12 +132,12 @@ the number to read beside it, and where it is a records task, 1.06 is.
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
 | 1 | T17 part 2: cross-domain requests on the notes whose occurrences cross domains, and the router check that fails when a note is unreachable from another domain's phrasing (`d-5ed7e8-45fdf9`), the clock case first | not started | M1 | 120 | | 250 | | |
-| 2 | The trigger eval's outcome: read the eight runs, and for each skill under its gate, say whether the description or the routing is what failed | not started | M3 | 45 | | 90 | | |
+| 2 | The trigger eval's outcome · **done, and it says the instrument failed**: every case, canaries included, was captured by read-only orientation shell inside the harness's three-call window; four of eight runs are invalid by its own canary rule | **done** | M3 | 45 | 55 | 90 | 120 | 0 |
 | 3 | Rewrite the descriptions the eval says are wrong, and re-run only those. **The cases are held out: a turn used to write a description stops being a case** | not started | M3 | 90 | | 200 | | |
 | 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
 | 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | not started | M1 | 90 | | 180 | | |
 | 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | not started | M1 | 75 | | 150 | | |
-| 7 | **P7**: lower `BUDGETS["coding"]` from about 10.1k to what the coding read actually measures plus a tenth. Deliberately the phase's last build | not started | M1 | 45 | | 90 | | |
+| 7 | **P7**: lower `BUDGETS["coding"]` to what the coding read actually measures plus a tenth. Deliberately the phase's last build | **done** (`504b492`) | M1 | 45 | 25 | 90 | 60 | 0 |
 | 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | not started | M4 | 90 | | 200 | | |
 | 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | not started | M4 | 60 | | 150 | | |
 | 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 — three skills born, one removed, the topic-document channel, `now`, `lanes`, `plan calibrate`, `brief` | not started | M2 | 120 | | 250 | | |
@@ -146,6 +146,8 @@ the number to read beside it, and where it is a records task, 1.06 is.
 | 13 | The unattended rule into the harvest and the update texts, and the guessed steps closed (`i-5ed7e8-b9628b`, criterion 2) | not started | M6 | 150 | | 300 | | |
 | 14 | The router and `lookup`: reach one or two cards without reading the whole index (`i-5ed7e8-46b707`, criterion 3). **Design round first** | not started | M6 | 240 | | 500 | | |
 | 15 | The design → implementation → deploy process: what a guide that *organises steps* is, where it lives, and how it is validated. **Design round only; nothing built** | not started | M5 | 120 | | 250 | | |
+| 17 | The trigger harness's window: a read-only orientation call (`ls`, `git log`, `git status`) must not consume the three-call window it is already allowed to make. Then re-run the eight | not started | M3 | 90 | | 150 | | |
+| 18 | A cost calibration run of one or two dollars that records the cost field the committed results have never carried, so the confirmatory trial can be priced before the budget is committed | not started | M6 | 60 | | 100 | | |
 | 16 | More topic documents, if the round at task 15 says so: one per routine process, each named by its skill and held by the four rules | not started | M5 | 180 | | 400 | | |
 
 Estimated, not started: **about twenty-seven hours** and about **3.37M tokens**. At the build ratio (0.49) the build
