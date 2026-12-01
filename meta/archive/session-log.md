@@ -281,7 +281,7 @@ gate failed in its worktree for an ignored file and ran with the SDK passed by e
 **Review.** One fresh-context agent over the range to be merged, before the cut: two high (the claims and evidence of
 two candidates lost when merged into others), four medium (a queued row in the merge section, a miscount shipped in the
 changelog, a stale hand-off line, owner rows whose reasons were the agent's recommendations), five low; all fixed
-(`8cc295f`) before 0.0.38. Earlier: the drafts and the verdicts were read by delegates and checked here.
+(`ddd3c83`) before 0.0.38. Earlier: the drafts and the verdicts were read by delegates and checked here.
 
 **What went wrong on the way.** A delegated plan of the cut proposed removing text from the originals, against the
 owner's rule on the two forms, and this session presented it without catching it; the owner's free text did (counted,

@@ -1048,7 +1048,7 @@ reached a carrier's remote, most by a check, two by the owner.
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
 **Later the same day (mid-session, superseding what follows until the close rewrites this):** the flake is fixed
-(`9e6bc33`), 0.0.37 is cut, merged to `main`, pushed with its tag and the template refreshed; twelve optimisation
+(`1197656`), 0.0.37 is cut, merged to `main`, pushed with its tag and the template refreshed; twelve optimisation
 candidates are proposed by the home; the plan of the cut and the topic map are walked and confirmed
 (`meta/plans/2026-11-26-cut-plan.md`, `-topic-map.md`; the cut is a build rule, `d-5ed7e8-9f47b1`). T5, T6 and the live state's files are walked too; **next:** the build, the text lane delegated (`meta/plans/2026-11-26-the-session.md`). **Waiting outside:** one carrier's harvest is in progress; gather it afresh when the owner says it is ready (an earlier read-only gather was discarded).
 
