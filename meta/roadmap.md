@@ -19,43 +19,39 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01, second machine (`s-5ed7e8-70e47d`): 0.0.39 is tagged; the work since sits on
-`plan/next-phases`, pushed, with every gate green. `main` is untouched and no carrier has been reached.
-**0.0.40 is held until the trigger fix is built and measured** (`d-5ed7e8-5cde7f`).**
+**State on 2026-12-01 (`s-5ed7e8-cc7a97`): 0.0.40 is cut, tagged and pushed, and `main` is fast-forwarded to it.
+Ten carriers on this machine hold it on pushed `chore/agent-guides-0.0.40` branches, none merged; with the home,
+`align` reports eleven aligned.** The owner chose to cut now (`d-5ed7e8-137781`, superseding the hold until M3)
+and the changelog says the trigger eval's failure as measured.
 
-**The open question is still which cause makes the method's skills not fire**, and the next step is a run,
-not a rewrite. Two valid runs fire on none of sixteen and on three of sixteen against the gate of 0.8, with
-misfire 0.0. `meta/plans/2026-12-01-the-skills-that-do-not-fire.md` names three causes; **read it first**.
+**The history was rewritten, so every other clone must reset.** This machine's clone had committed as the tests'
+fixture identity since 2026-11-26; at the owner's word all twenty-six commits and the tags v0.0.37 to v0.0.39 were
+rewritten to the owner, then two old lines that the privacy rule now refuses were scrubbed from history the same
+way. On any other machine, before anything else:
+`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the
+same for `main`. Commit ids cited in the records were moved to the new history. The cause of the override is not
+found (`i-5ed7e8-8aeaa7`).
 
-**What this session did, on a machine without the trigger cases:**
-- **Task 2's harness is ready**: `evals/skills/trigger.py --restricted [--tools LIST]`. A restricted host
-  ignores the project's `settings.json`, so the refusing hook now travels through `--settings`; a session
-  whose init event lists skills without the one under test is an **error**, not a miss; each run prints how
-  many skills the session listed, which is how the plugins' absence is verified.
-- **Task 7 is done**: each session's tokens and wall time are recorded and printed as a `cost:` line;
-  dollars only when the host reports them, which a session ended early never does.
-- **The owner took all four gates** (`meta/decisions.md`): no rewrite before the cause (`d-5ed7e8-73f71a`);
-  the host may be asked for room as a checked setup step, if the listing is the cause (`d-5ed7e8-3d21a5`);
-  0.0.40 held until M3 (`d-5ed7e8-5cde7f`); the gate stays at 0.8 (`d-5ed7e8-a14e73`).
+**The open question is unchanged: which cause makes the method's skills not fire.** Read
+`meta/plans/2026-12-01-the-skills-that-do-not-fire.md` first. The harness for task 2 (`--restricted`) and the cost
+per run (task 7) are built and tested; the run needs the trigger cases and fixture, which live only on the other
+machine (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`). There: check that the init event's `skills`
+is a list of names and that the restricted session's tools match an ordinary run's, then run task 2 (about an hour
+and fifteen headless sessions; say so first), then task 6. The owner's four gates are decided (`meta/decisions.md`).
 
-**Next, on the machine that holds the cases** (`~/.config/agent-guides/trigger-cases/` and
-`trigger-fixture/`, which never travel): task 2, the same cases with `--restricted`. Priced at about an hour
-and fifteen headless sessions; say so before launching. **Check first** that the init event's `skills` is a
-list of names (if not, every session errors and the run stops itself after three) and that the tools of the
-restricted session match an ordinary run's. Then task 6, the two invalid canaries, whose run outputs live
-there too. Tasks 3 to 5 follow whichever cause task 2 names.
+**From the carry:** one carrier's path audit refused two bare bundle paths inside the skills
+(`i-5ed7e8-6f12c9`, a bundle defect for the next release); one carrier's branch is committed with its gate red on
+four timing tests, said in its own log, to rerun on a quiet machine before merging; six carriers here stay below
+0.0.40 by the owner's choice (*Blocked outside*).
 
-**Inherited, still open:** `bundle.py close` fails on `delegates` (four at once against the ceiling of
-three in `.agents/carrier.toml`). It caught a real breach; the ceiling is not to be raised to make it pass.
+**Inherited, still open:** `bundle.py close` fails on `delegates`; the ceiling of three is not to be raised. This
+session kept to one delegate at a time.
 
-**What went wrong here:** the privacy check refused the gate twice on test text — a date read as an
-*n of m* figure, then a token count read as an exact count. Both were reworded; neither was a leak.
+**What went wrong here:** the privacy check refused the gate three times on test or record text; the export went over
+its cap by the new changelog section, which was shortened; a zsh variable expanded unquoted sent `register` one path
+instead of eleven (`bundle.py shell-check` describes exactly this); and the identity leak above.
 
-**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
-
-**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the
-hooks (`git config core.hooksPath .githooks`), keep that machine's own private-terms list, Python 3.11 or
-newer.
+**Waiting on the owner:** merging the ten carrier branches; the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
@@ -81,6 +77,20 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-6f12c9` · The skills cite bundle paths without their `.agents/` prefix, and a carrier's path audit refuses
+  them.** At the 0.0.40 carry, one carrier's gate failed on two paths named inside `close` and `edit-docs`
+  (`method/templates/plan.md`, `method/topics/documentation.md`), which resolve under `.agents/` but not from the
+  repository root; the delegate exempted them in that carrier's own style, as an earlier update had exempted another.
+  Fix it in the bundle: a skill names a bundle file by a path that resolves from the root, and `verify` checks it.
+  *Estimate:* an hour with a test. *Collides with:* every skill's text, and carriers' exemptions to remove.
+- **`i-5ed7e8-8aeaa7` · A local git identity override wrote this repository's commits as a test identity for five
+  days.** From 2026-11-26 the clone on one machine carried `user.name`/`user.email` of the tests' fixture identity
+  in its own `.git/config`, so twenty-six commits and three tags were authored by it until 2026-12-01, when the
+  history was rewritten to the owner (`s-5ed7e8-cc7a97`). **The cause is not found:** the suite and `check` were
+  run after the override was removed and did not write it again, and the tests' helper already strips the `GIT_*`
+  variables. Wanted: a check that refuses a commit whose author is not the global identity, in the pre-commit hook,
+  so the next leak is caught at the first commit rather than the twenty-sixth. *Estimate:* an hour with a test.
+  *Collides with:* `.githooks/pre-commit`, `meta/tests/support.py`.
 - **`i-5ed7e8-44591b` · Two rulings of the owner before the first minor** (`meta/reviews/2026-11-26-harvest-and-a-proposed-minor.md`).
   *Settled by the owner on 2026-11-26, at the opening questions of the build.* (1) An optional table **does** reset
   criterion 4, against the recommendation: `d-5ed7e8-79ed41`, written into the criterion. (2) The A/B pilot **may** send a
@@ -629,6 +639,10 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Blocked outside
 
+- **Six carriers open on one machine were left below 0.0.40 by the owner's choice on 2026-12-01**, which carried
+  only the others there: `r-0fc418`, `r-1a1516`, `r-9b5625`, `r-7dc0e0`, `r-4ca43d`, `r-882427`. One of them is below
+  the procedure floor, so it must be reached from the home. What unblocks them: the owner's word.
+
 - **`i-5ed7e8-88cd88` · One carrier's 0.0.34 update is spliced and verified but not committed.** Its gate is red
   on a concurrency test that fails about three runs in four on its own last commit, in a clean export with no
   splice, so the update did not cause it; the commit rule forbids committing on red. The splice, the prune, the
@@ -689,6 +703,12 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-01: 0.0.40 cut, tagged and carried** (`s-5ed7e8-cc7a97`, `d-5ed7e8-137781`). Ten carriers on one machine
+  reached on branches `chore/agent-guides-0.0.40`, each committed and pushed, none merged; with the home, eleven
+  registered and `align` reports all eleven aligned. One carrier's gate is red on four timing tests that pass alone
+  and on its base, committed as such at the owner's word and said in its own log; one ran a narrowed gate, also said
+  there. The home's history was rewritten to the owner as author (`i-5ed7e8-8aeaa7`).
 
 - **2026-11-26: two items phase 1 finished but left in *Next*, found at the next session's start**: `memory-diff` from a worktree (lane B, `9331e02`) and the update and bootstrap reads trimmed (lane A, `5924e91`). The items, whole:
   - **`i-5ed7e8-11e17f` · `memory-diff` from a linked worktree reads the repository's memory.** It reads the

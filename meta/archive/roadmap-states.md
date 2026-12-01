@@ -4,6 +4,48 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-01 (s-5ed7e8-cc7a97)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-01, second machine (`s-5ed7e8-70e47d`): 0.0.39 is tagged; the work since sits on
+`plan/next-phases`, pushed, with every gate green. `main` is untouched and no carrier has been reached.
+**0.0.40 is held until the trigger fix is built and measured** (`d-5ed7e8-5cde7f`).**
+
+**The open question is still which cause makes the method's skills not fire**, and the next step is a run,
+not a rewrite. Two valid runs fire on none of sixteen and on three of sixteen against the gate of 0.8, with
+misfire 0.0. `meta/plans/2026-12-01-the-skills-that-do-not-fire.md` names three causes; **read it first**.
+
+**What this session did, on a machine without the trigger cases:**
+- **Task 2's harness is ready**: `evals/skills/trigger.py --restricted [--tools LIST]`. A restricted host
+  ignores the project's `settings.json`, so the refusing hook now travels through `--settings`; a session
+  whose init event lists skills without the one under test is an **error**, not a miss; each run prints how
+  many skills the session listed, which is how the plugins' absence is verified.
+- **Task 7 is done**: each session's tokens and wall time are recorded and printed as a `cost:` line;
+  dollars only when the host reports them, which a session ended early never does.
+- **The owner took all four gates** (`meta/decisions.md`): no rewrite before the cause (`d-5ed7e8-73f71a`);
+  the host may be asked for room as a checked setup step, if the listing is the cause (`d-5ed7e8-3d21a5`);
+  0.0.40 held until M3 (`d-5ed7e8-5cde7f`); the gate stays at 0.8 (`d-5ed7e8-a14e73`).
+
+**Next, on the machine that holds the cases** (`~/.config/agent-guides/trigger-cases/` and
+`trigger-fixture/`, which never travel): task 2, the same cases with `--restricted`. Priced at about an hour
+and fifteen headless sessions; say so before launching. **Check first** that the init event's `skills` is a
+list of names (if not, every session errors and the run stops itself after three) and that the tools of the
+restricted session match an ordinary run's. Then task 6, the two invalid canaries, whose run outputs live
+there too. Tasks 3 to 5 follow whichever cause task 2 names.
+
+**Inherited, still open:** `bundle.py close` fails on `delegates` (four at once against the ceiling of
+three in `.agents/carrier.toml`). It caught a real breach; the ceiling is not to be raised to make it pass.
+
+**What went wrong here:** the privacy check refused the gate twice on test text — a date read as an
+*n of m* figure, then a token count read as an exact count. Both were reworded; neither was a leak.
+
+**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
+
+**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the
+hooks (`git config core.hooksPath .githooks`), keep that machine's own private-terms list, Python 3.11 or
+newer.
+
 ## Replaced 2026-12-01 (s-5ed7e8-70e47d)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
