@@ -964,6 +964,72 @@ class TriggerEval(Base):
         self.assertEqual(ran["calls"], [("Skill", "close")])
         self.assertIsNone(ran["error"])
 
+    def test_a_restricted_run_drops_the_hosts_settings_but_keeps_the_refusing_hook(self) -> None:
+        # The first cause in the plan of 2026-12-01: with the machine's plugins gone, does the rate change? `--restricted`
+        # makes the host ignore user, project and local settings, the project's settings.json with the refusing
+        # hook among them; only `--settings` still applies, so the hook must travel there or the sessions write.
+        plain = self.T.command("claude", "a request")
+        self.assertNotIn("--restricted", plain)
+        self.assertNotIn("--settings", plain)
+        cmd = self.T.command("claude", "a request", restricted=True, tools="Bash,Read", settings=Path("/s.json"))
+        self.assertEqual(cmd[cmd.index("--tools") + 1], "Bash,Read")  # Bash given back, so a session can orient
+        self.assertEqual(cmd[cmd.index("--settings") + 1], "/s.json")
+        self.assertIn("--restricted", cmd)
+
+        seen = self.root / "seen.json"
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(
+            "a = sys.argv\ns = json.load(open(a[a.index('--settings') + 1])) if '--settings' in a else None\n"
+            f"json.dump({{'argv': a, 'settings': s}}, open({str(seen)!r}, 'w'))\n"
+            f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        ran = self.T.run_case(str(claude), skill, "close", "close it", 5, session_timeout=8,
+                              restricted=True, tools="Bash,Read")
+        self.assertIsNone(ran["error"])
+        got = json.loads(seen.read_text(encoding="utf-8"))
+        self.assertIn("--restricted", got["argv"])
+        hooks = got["settings"]["hooks"]["PreToolUse"]
+        self.assertTrue(any("--hook" in h["hooks"][0]["command"] for h in hooks))
+        settings_file = Path(got["argv"][got["argv"].index("--settings") + 1])
+        self.assertFalse(settings_file.exists())  # cleaned up with the session
+        self.assertNotIn("trigger-", settings_file.parent.name)  # never inside the repository the session reads
+
+    def test_a_session_whose_listing_lacks_the_skill_measured_nothing(self) -> None:
+        # A restricted host may drop project skills as well as plugins; a miss then says nothing of the cause.
+        call = json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {}}]}})
+        def stream(skills):  # noqa: ANN001, ANN202
+            init = {"type": "system", "subtype": "init", "model": "m"}
+            if skills is not None:
+                init["skills"] = skills
+            return [json.dumps(init), call]
+        self.assertIn("not in the session's skill listing", self.T.session_error(stream(["plan", "x:edit-docs"]), "", "close"))
+        self.assertIsNone(self.T.session_error(stream(["plan", "close"]), "", "close"))
+        self.assertIsNone(self.T.session_error(stream(["plugin:close"]), "", "close"))
+        self.assertIsNone(self.T.session_error(stream(None), "", "close"))  # a host that does not say: not judged
+        self.assertIsNone(self.T.session_error(stream(["plan"])))  # no name given: the old behaviour
+
+    def test_a_run_prints_how_many_skills_the_session_listed(self) -> None:
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close", "a", "b"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        out = self.root / "out.json"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude), "--restricted",
+                         "--out", str(out)])
+        self.assertIn("listing: 3 skills", printed.getvalue())
+        saved = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(saved["restricted"])
+        self.assertIn("Bash", saved["tools"])
+
     def test_a_run_stopped_by_errors_prints_no_verdict(self) -> None:
         claude = self.fake_claude("sys.exit(1)")
         skill = self.root / "SKILL.md"

@@ -2,7 +2,7 @@
 """Does a skill fire on the requests it is for, and stay quiet on the ones near them?
 
     python3 evals/skills/trigger.py --skill REPO/.claude/skills/NAME/SKILL.md --cases CASES.json
-        [--runs N] [--claude-dir REPO/.claude] [--fixture DIR] [--out FILE]
+        [--runs N] [--claude-dir REPO/.claude] [--fixture DIR] [--out FILE] [--restricted [--tools LIST]]
 
 Each case is one request to a fresh, headless session in an empty repository that holds the skill under
 test, installed as `.claude/skills/<name>/SKILL.md`; with `--claude-dir`, a copy of a carrier's own `.claude/`
@@ -34,8 +34,14 @@ them is written into the description it tests. They live in the carrier that run
 `LOCAL.md`, because they are its people's own words; cases that mix several repositories' words live outside
 every repository, in `~/.config/agent-guides/trigger-cases/` on the machine that runs them: never here.
 
-Before trusting a run, check that the skill's description is in the session's skill listing: a description
-the listing truncated or dropped measures nothing.
+A session whose init event lists skills without this one is an error, not a quiet answer: a description the
+listing dropped measures nothing. The run prints how many skills the session listed. Still check by hand that
+the description was not *truncated*, which the init event does not show.
+
+With `--restricted` the host ignores user, project and local settings, and with them the machine's installed
+plugins, so the skill meets only its own repository's competition; `--tools` gives back the built-in tools,
+Bash among them, so a session can still orient. The refusing hook then travels through `--settings`, the one
+settings source a restricted host still reads.
 """
 
 from __future__ import annotations
@@ -178,11 +184,18 @@ def session_info(lines) -> dict:  # noqa: ANN001
     return {}
 
 
-def session_error(lines, stderr: str = "") -> str | None:  # noqa: ANN001
+def session_error(lines, stderr: str = "", name: str | None = None) -> str | None:  # noqa: ANN001
     """Why a session measured nothing, or None. A session that never started, or ended in an error before any
     tool call, is an error and never a quiet answer: a usage limit hit mid-run would otherwise score every
-    remaining near miss as a pass."""
+    remaining near miss as a pass.
+
+    With `name`, a session whose init event lists skills without this one is an error too: a description the
+    session never saw measures nothing, and a restricted host may drop the project's skills with the plugins.
+    A host that lists no skills at all is not judged."""
     lines = list(lines)
+    listed = session_info(lines).get("skills")
+    if name and isinstance(listed, list) and name not in {str(s).split(":")[-1] for s in listed}:
+        return f"{name} is not in the session's skill listing ({len(listed)} skills listed)"
     if tool_calls(lines, 1):
         return None
     if not session_info(lines):
@@ -275,16 +288,31 @@ def deny_hook_settings(settings: dict | None) -> dict:
     return out
 
 
-def command(claude: str, request: str, model: str | None = None) -> list[str]:
-    return [claude, "-p", request, "--output-format", "stream-json", "--verbose", "--no-session-persistence"] \
+# Under `--restricted` the host removes Bash unless `--tools` names it; the set given back is the one a session
+# chooses between in an ordinary run, so the choice measured stays the same and only the listing changes.
+RESTRICTED_TOOLS = "Bash,Read,Grep,Glob,Edit,Write,NotebookEdit,Skill,ToolSearch,TodoWrite,Agent,WebFetch,WebSearch"
+
+
+def command(claude: str, request: str, model: str | None = None, restricted: bool = False,
+            tools: str = RESTRICTED_TOOLS, settings: Path | None = None) -> list[str]:
+    """The host's command line. `restricted` makes the host ignore user, project and local settings, and with
+    them the machine's installed plugins (cause 1 of `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`);
+    the refusing hook then travels in `settings`, the one settings source a restricted host still reads."""
+    out = [claude, "-p", request, "--output-format", "stream-json", "--verbose", "--no-session-persistence"] \
         + (["--model", model] if model else [])
+    if restricted:
+        out += ["--restricted", "--tools", tools]
+    if settings is not None:
+        out += ["--settings", str(settings)]
+    return out
 
 
 def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
              claude_dir: Path | None = None, fixture: Path | None = None, model: str | None = None,
-             session_timeout: int = 300) -> dict:
+             session_timeout: int = 300, restricted: bool = False, tools: str = RESTRICTED_TOOLS) -> dict:
     """One session on one request: its first tool calls, why it measured nothing if it did not, and what it loaded."""
     work = Path(tempfile.mkdtemp(prefix="trigger-"))
+    side = Path(tempfile.mkdtemp(prefix="hook-")) if restricted else None  # outside the repository the session reads
     try:
         subprocess.run(["git", "init", "-q"], cwd=work, check=True)
         if fixture:
@@ -296,7 +324,11 @@ def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
         settings_path = work / ".claude/settings.json"
         current = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.is_file() else None
         settings_path.write_text(json.dumps(deny_hook_settings(current), indent=2), encoding="utf-8")
-        with subprocess.Popen(command(claude, request, model), cwd=work, stdout=subprocess.PIPE,
+        extra = None
+        if side is not None:  # a restricted host ignores settings.json: the hook goes through --settings
+            extra = side / "settings.json"
+            extra.write_text(json.dumps(deny_hook_settings(None), indent=2), encoding="utf-8")
+        with subprocess.Popen(command(claude, request, model, restricted, tools, extra), cwd=work, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True) as proc:
             seen: list[str] = []
             errors: list[str] = []  # drained as it comes: a full pipe would block the session until the watchdog
@@ -316,9 +348,11 @@ def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
                 proc.wait(timeout=timeout)
                 drain.join(timeout=timeout)
                 stderr = "".join(errors)
-        return {"calls": tool_calls(seen), "error": session_error(seen, stderr), "info": session_info(seen)}
+        return {"calls": tool_calls(seen), "error": session_error(seen, stderr, name), "info": session_info(seen)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        if side is not None:
+            shutil.rmtree(side, ignore_errors=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -350,6 +384,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-misfire", type=float, default=MISFIRE,
                         help="the near misses' bound; raise it only by a decision (d-5ed7e8-7a95b5)")
     parser.add_argument("--max-errors", type=int, default=3, help="consecutive errors that stop the run")
+    parser.add_argument("--restricted", action="store_true",
+                        help="the host ignores user, project and local settings, and so the machine's plugins; "
+                             "the refusing hook travels through --settings")
+    parser.add_argument("--tools", default=RESTRICTED_TOOLS,
+                        help="with --restricted, the built-in tools given back (Bash among them, so a session can orient)")
     args = parser.parse_args(argv)
     text = args.skill.read_text(encoding="utf-8")
     name = next(line.split(":", 1)[1].strip().strip('"') for line in text.split("\n") if line.startswith("name:"))
@@ -358,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     for case in json.loads(args.cases.read_text(encoding="utf-8")):
         for _ in range(args.runs):
             ran = run_case(args.claude, args.skill, name, case["request"], args.timeout, args.claude_dir, args.fixture,
-                           args.model, args.session_timeout)
+                           args.model, args.session_timeout, args.restricted, args.tools)
             calls = ran["calls"]
             judged = judge(calls, name, tuple(args.router))
             first = f"{calls[0][0]}:{calls[0][1]}" if calls and calls[0][1] else (calls[0][0] if calls else "None")
@@ -377,6 +416,9 @@ def main(argv: list[str] | None = None) -> int:
         if streak >= args.max_errors:
             break
     stopped = streak >= args.max_errors
+    listing = next((len(s["skills"]) for s in sessions if isinstance(s.get("skills"), list)), None)
+    print(f"listing: {listing if listing is not None else 'unknown'} skills"
+          + (", restricted host" if args.restricted else ""), flush=True)
     result = verdict(results, args.gate, args.max_misfire, stopped)
     if stopped:
         print(f"no verdict: the run stopped after {len(results)} sessions, {result['errors']} of them errors")
@@ -399,7 +441,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  captured: {request!r} -> {taken}")
     if args.out:
         args.out.write_text(json.dumps({"skill": name, "claude_version": version, "model": args.model,
-                                        "routers": args.router, "sessions": sessions[:1], "verdict": result,
+                                        "routers": args.router, "restricted": args.restricted,
+                                        "tools": args.tools if args.restricted else None, "sessions": sessions[:1], "verdict": result,
                                         "captures": captures(results), "results": results},
                                        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if streak >= args.max_errors:
