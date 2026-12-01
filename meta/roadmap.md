@@ -44,8 +44,8 @@ and the export is back under its cap (99.9 %) since the path rule moved into the
 on their bases without 0.0.40: the red predates the release.
 
 **Closed with a review** in a fresh context (`s-5ed7e8-882b48`): three mediums fixed before the close, three lows
-deferred (`i-5ed7e8-443cff`). **The template is refreshed to 0.0.40, committed and tagged, not pushed**: the push
-waits on the owner. The zsh guard let one command through that it refuses when replayed (`i-5ed7e8-79b1d8`).
+deferred (`i-5ed7e8-443cff`). **The template is refreshed to 0.0.40**, tagged and pushed
+by the owner. The zsh guard let one command through that it refuses when replayed (`i-5ed7e8-79b1d8`).
 
 **Inherited, still open:** `bundle.py close` fails on `delegates`, now counting nine at once across sessions; this
 session ran its five one at a time. The ceiling of three is not to be raised.
