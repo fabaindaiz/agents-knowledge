@@ -37,7 +37,7 @@ is the owner's decision at the end of its own plan, not a step here.
 
 ## Milestones
 
-- **N1** · the records true and the two stale frame figures corrected · **done 2026-11-27** (`6de40a0`, `abb34f3`)
+- **N1** · the records true and the two stale frame figures corrected · **done 2026-11-27** (`9021af6`, `f668df9`)
 - **N2** · the phase finished: T14 to T18, T13, and the coding budget lowered · waiting
 - **N3** · the discriminating set built and the new contrast registered · waiting — its own plan
 - **N4** · the page rewritten against the presentation research · waiting

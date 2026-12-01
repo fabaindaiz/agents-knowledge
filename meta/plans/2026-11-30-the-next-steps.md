@@ -21,11 +21,11 @@ within reach — provided 0.0.39 touches no file a carrier owns.
 
 ## Where we are
 
-- **The phase:** T7 to T18 done and merged; T13's review done and its seven defects fixed (`5985c3a`).
+- **The phase:** T7 to T18 done and merged; T13's review done and its seven defects fixed (`13ea28d`).
   T17 part 2 and P7 are left.
-- **The skills:** `brief` absorbed `ship` (`9230920`); topic documents became a channel a skill names,
-  with four rules in `verify` (`d681756`); `edit-docs` covers documentation in any direction.
-- **The evidence:** the interface research is written and graded (`9d2a3c3`). No delegate read Apple's
+- **The skills:** `brief` absorbed `ship` (`549949d`); topic documents became a channel a skill names,
+  with four rules in `verify` (`eea453d`); `edit-docs` covers documentation in any direction.
+- **The evidence:** the interface research is written and graded (`e252bde`). No delegate read Apple's
   guidelines, so that part of the request is not done.
 - **The measurement:** the trigger eval is running over eight skills, the first since 0.0.31.
 
@@ -56,7 +56,7 @@ within reach — provided 0.0.39 touches no file a carrier owns.
 Every gate is written here before the work starts. A gate discovered by walking into it was not
 declared, and the run has already guessed.
 
-- **[before anything lands] the question guard.** The edit is committed in `5985c3a` with ten green
+- **[before anything lands] the question guard.** The edit is committed in `13ea28d` with ten green
   tests, including the three Spanish probes that now return exit 2. The standing rule is that each guard
   is shown with its tests green **before** it is approved. **Approved 2026-12-01** (`d-5ed7e8-88a181`),
   after it had refused four of the session's own questions.
@@ -162,7 +162,7 @@ the number to read beside it, and where it is a records task, 1.06 is.
 | 4 | `user-walk`'s routing line in the root file, measured with the same cases (`i-5ed7e8-36d9b1`) | not started | M3 | 60 | | 120 | | |
 | 5 | The review findings still open from T13: the stale roadmap hand-off, the phase plan's prose against its own table, the four agent-decided rows with no reversal marker, the five `seen_in` spot-checks | **done** | M1 | 90 | 55 | 180 | 120 | 0 |
 | 6 | Reviewer 1's eight small findings: the dead `_idiom`, the unused `report=` seam, the descriptions-cap comment, refusals with no red test, raw tracebacks on a missing file, `now_tracked()` twice, orphan `usage` flags, unreachable branches | **done** | M1 | 75 | 50 | 150 | 110 | 0 |
-| 7 | **P7**: lower `BUDGETS["coding"]` to what the coding read actually measures plus a tenth. Deliberately the phase's last build | **done** (`5c0e794`) | M1 | 45 | 25 | 90 | 60 | 0 |
+| 7 | **P7**: lower `BUDGETS["coding"]` to what the coding read actually measures plus a tenth. Deliberately the phase's last build | **done** (`789574a`) | M1 | 45 | 25 | 90 | 60 | 0 |
 | 8 | The grade A interface findings into the candidate queue, each with its source and the experiment that would settle it | **done** | M4 | 90 | 35 | 200 | 60 | 0 |
 | 9 | Re-read the grade A findings against the notes that already exist: the claim here is that most are instances of patterns the base already holds, so the yield may be pointers rather than notes | **done** | M4 | 60 | 30 | 150 | 90 | 0 |
 | 10 | `## [Unreleased]`: the changelog entry for everything since 0.0.38 | **done**, in two parts | M2 | 120 | 40 | 250 | 70 | The cut of 0.0.39 wrote the part this row was aimed at. What was left, and what is now written, is the entry for the four commits that landed **after** the tag: the reviewer off the index, the router's decline, and topic documents in its corpus — a change a carrier's reviewer runs, so it does not wait for the next cut to be described |
