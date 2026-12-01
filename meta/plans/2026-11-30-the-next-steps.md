@@ -92,7 +92,7 @@ declared, and the run has already guessed.
 # lanes
 [main-thread]
 branch = "plan/next-phases"
-files = ["sources/bundle/**", "sources/templates/**", "meta/tests/**", "meta/decisions.md", "meta/plans/**", "evals/**", "MANIFEST.md", "AGENTS.md", "sources/bundle/CHANGELOG.md", "meta/tracking/**", "meta/roadmap.md", "meta/reviews/**"]
+files = ["sources/**", "meta/**", "evals/**", ".claude/**", ".agents/**", "MANIFEST.md", "AGENTS.md", "CLAUDE.md"]
 ```
 
 Tasks 1, 2, 3, 4, 6, 7, 14, 15, 16 run in the main thread: they write the tools, the skills and the

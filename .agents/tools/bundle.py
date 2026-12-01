@@ -2054,9 +2054,9 @@ def dump_frontmatter(data: dict, comment: str | None = None, plain: bool = False
 
 
 CARRIER_FILE = "carrier.toml"
-CARRIER_TABLES = ("skills", "red_check")
+CARRIER_TABLES = ("skills", "red_check", "delegates")
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
-               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check")
+               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates")
 VISIBILITIES = ("public", "private")
 HARVEST_SPAN = re.compile(r"^(?P<span>\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2})(?::\s*(?P<unread>\S.*))?$")
 
@@ -4619,6 +4619,23 @@ def machine_write(path: Path, waits: str | None, today: str | None = None) -> st
     return row
 
 
+def delegates_step(repo: Path) -> "CloseStep":
+    """What the session delegated, against the ceiling this repository declares.
+
+    Reported at every close, with or without a ceiling: a count nobody sees is a count nobody acts on,
+    and the number is the one thing a controller cannot judge from inside its own run.
+    """
+    problems = delegate_problems(repo)
+    if problems:
+        return CloseStep("delegates", True, tuple(problems))
+    report = delegates(repo)
+    if not report["launched"]:
+        return CloseStep("delegates", False, ("none launched",))
+    kinds = ", ".join(f"{n} {kind}" for kind, n in sorted(report["by_type"].items(), key=lambda p: -p[1]))
+    return CloseStep("delegates", False, (f"{report['launched']} launched, at most {report['most_at_once']} "
+                                          f"at once ({kinds})",))
+
+
 def machine_step(repo: Path) -> "CloseStep":
     path = repo / MACHINE_REGISTER
     if not path.is_file():
@@ -4912,6 +4929,7 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
         if memory.is_dir() else []
     steps.append(CloseStep("memory", False, tuple(f"only on this machine: {m.name}" for m in lone) or ("nothing only on this machine",)))
     steps.append(machine_step(repo))
+    steps.append(delegates_step(repo))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
         red = red_check(repo, rev)
@@ -5598,6 +5616,76 @@ def transcript_dirs(repo: Path, home: Path | None = None) -> list[Path]:
         listed = ""
     found += [projects / _encoded(Path(line[9:])) for line in listed.split("\n") if line.startswith("worktree ")]
     return [p for i, p in enumerate(found) if p.is_dir() and p not in found[:i]]
+
+
+def delegates(repo: Path, home: Path | None = None) -> dict:
+    """How many subagents this repository's sessions launched, and the most that ran at once.
+
+    The ceiling a controller works under is the owner's, and it used to live only in one machine's
+    instruction file, where every other machine silently lacks it (`p-f6936c42e5`, admitted 2026-12-01).
+    A ceiling nobody can read is a habit, not a limit. The host writes one metadata file and one
+    transcript per subagent, with `spawnDepth` and timestamps, so the count is there to be taken.
+
+    Only `spawnDepth` 1 counts: those are the ones the controller itself launched. An agent a subagent
+    launched is that subagent's business, and the host caps nesting on its own.
+
+    **It prints nothing it read**: a delegate's description and its prompt stay in the transcript.
+    """
+    kinds: collections.Counter = collections.Counter()
+    spans: list[tuple[str, str]] = []
+    for folder in transcript_dirs(repo, home):
+        for meta_path in sorted(folder.glob("*/subagents/*.meta.json")):
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if meta.get("spawnDepth") != 1:
+                continue
+            kinds[str(meta.get("agentType") or "?")] += 1
+            stamps = []
+            lines = meta_path.with_suffix("").with_suffix(".jsonl")
+            try:
+                for line in lines.read_text(encoding="utf-8").splitlines():
+                    try:
+                        when = json.loads(line).get("timestamp")
+                    except ValueError:
+                        continue
+                    if when:
+                        stamps.append(str(when))
+            except OSError:
+                pass
+            if stamps:
+                spans.append((min(stamps), max(stamps)))
+    events = sorted([(s, 0) for _, s in spans] + [(s, 1) for s, _ in spans])
+    at_once = most = 0
+    for _, kind in events:
+        at_once += 1 if kind else -1
+        most = max(most, at_once)
+    return {"launched": sum(kinds.values()), "most_at_once": most, "by_type": dict(kinds)}
+
+
+def delegate_problems(repo: Path, home: Path | None = None) -> list[str]:
+    """The sessions' delegates against the ceiling this repository declares, in `carrier.toml`:
+
+        [delegates]
+        at_once = 3
+
+    No ceiling declared is no problem reported: this check holds a repository to its own number, and
+    never to one the tool invented.
+    """
+    try:
+        carrier = read_carrier(repo / ".agents") or {}
+    except RefusedError:
+        return []
+    raw = (carrier.get("delegates") or {}).get("at_once")
+    ceiling = int(raw) if isinstance(raw, str) and raw.strip().isdigit() else 0
+    if ceiling < 1:
+        return []
+    report = delegates(repo, home)
+    if report["most_at_once"] <= ceiling:
+        return []
+    return [f"{report['most_at_once']} delegates ran at once, over the {ceiling} this repository declares "
+            f"in carrier.toml [delegates]; {report['launched']} were launched in all"]
 
 
 def _content_text(content: object) -> str:

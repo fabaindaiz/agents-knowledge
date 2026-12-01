@@ -150,6 +150,29 @@ The tools report what they found; they decide nothing. Read what `gather` and `l
   trailers (`Session:`, `BREAKING CHANGE:`) stay. The history has been rewritten once to this rule;
   do not reintroduce a trailer.
 
+## Delegating from here
+
+**These are standing limits, not per-task approvals** (`p-f6936c42e5`, admitted 2026-12-01). They lived
+in one machine's instruction file, where every other machine silently lacked them, and a ceiling nobody
+can read is a habit rather than a limit.
+
+- **At most three delegates run at once.** The number is declared in `.agents/carrier.toml` under
+  `[delegates] at_once`, and `bundle.py close` counts what the session actually launched against it —
+  total, and the most that overlapped. The count comes from the host's own per-subagent transcripts, so
+  it needs no cooperation from the controller being counted.
+- **Price a delegation before launching it**, in time and tokens, with the cheapest model the task
+  allows; compare the estimate with the actual when it returns, and keep the pair. Counted on
+  2026-12-01: one estimate was out by a factor of two on tokens and twenty on duration, in opposite
+  directions, which is why the pair is kept rather than the estimate alone.
+- **Act without asking wherever the decision is already written down.** Re-asking a question whose
+  answer is recorded spends a turn and returns nothing. What is shown before a batch is the split and
+  its price, not an approval request per task.
+- **A delegate that writes gets a scratch directory outside this repository**, and nothing it fetched
+  enters the repository without the owner's word.
+- **Report findings as they fall**, candidly, in a form comparable to a published study: the figure
+  recomputed from the data, the caveat beside it, and a delegate's surprising claim verified against a
+  primary source before it is repeated.
+
 ## Checks
 
 Python 3.11 or newer, standard library only (PyYAML only for `check_yaml.py`):

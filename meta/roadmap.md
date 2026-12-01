@@ -19,45 +19,40 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01: 0.0.39 is cut and tagged; nineteen further commits sit on `plan/next-phases`,
-pushed, reviewed and green. `main` is untouched and no carrier has been reached.** A cut of 0.0.40 is
-what the owner asked for next, and what it needs is below under *The cut 0.0.40 waits on*.
+**State on 2026-12-01: 0.0.39 is tagged; the work since sits on `plan/next-phases`, pushed, with every
+gate green. `main` is untouched and no carrier has been reached.**
 
-**The router is built and in force.** `bundle.py lookup` returns at most three rows — index rows and topic
-documents — each with its path and, for a card, when it does *not* apply, and **it declines** when the
-winning row shares too few of the request's distinct terms. The `knowledge-reviewer` subagent no longer
-loads `knowledge/INDEX.md`: it carries 843 tokens before its first card, where it carried about seven
-thousand, and opens the index only on two named paths. `router_problems` holds that together; its two
-substring checks are the one review finding left open.
+**The open question is the trigger eval, and it is bad news honestly measured.** Two valid runs say the
+method's skills do not fire on the owner's own turns: one fired on none of sixteen, another on three of
+sixteen, against a gate of 0.8. Two further runs are invalid on their canaries. **The misfire rate is 0.0
+everywhere** — nothing fires wrongly; the sessions orient with a read-only shell command and then do the
+work themselves, invoking nothing. `meta/plans/2026-12-01-the-skills-that-do-not-fire.md` names three
+candidate causes — the host's skill listing overflowing, the descriptions, or a model that prefers to act
+— and settles none. A probe removed the method's own sibling skills and changed nothing; the machine's
+installed plugins were present in both runs, so the first cause is narrowed, not excluded. **Read that
+plan before touching any description**: rewording is only the fix for one of the three.
 
-**The first step-organising guide exists**, `method/topics/implementation.md`, the one process that had
-no coverage (`d-5ed7e8-ac3eb7`, `-aa8109`). A release now declares `min_procedure`, so a carrier too far
-behind refuses to update itself and waits to be reached (`d-5ed7e8-10908c`). `plan` takes a turn that
-asks for a plan outright and runs the decision round inside it (`d-5ed7e8-b32f46`). The question guard
-and eleven domain words are in force (`d-5ed7e8-88a181`, `-417fb8`). Every ambiguous trigger case is
-labelled.
+**What landed.** The router (`bundle.py lookup`: declines, reaches topic documents, and the reviewer no
+longer loads the index). The first step-organising guide, `method/topics/implementation.md`. A release
+declares `min_procedure`, so a carrier too far behind refuses to update itself. `plan` takes a turn that
+asks for a plan outright and runs the decision round inside it. Two checks that a mere mention satisfied
+are now real. The gather says how many offered proposals were **already received** — a hundred and some
+were, all but one, which is why this session's intake is a single proposal. That proposal was admitted:
+a controller's standing limits live here now, and the close counts delegates against the ceiling the
+carrier declares. **On its first run that check failed**, four at once against three.
 
-**Waiting on the owner:** the cost calibration run, which needs his API key (task 18); and the word
-before any merge to `main` or any cut.
+**The cut of 0.0.40 waits on:** the owner's word, and the decision of whether to ship two skills the
+method's own instrument has measured and failed. Four carriers sit below the procedure floor and must be
+reached from a session that opens them; the carriers offer nothing new to take in.
 
-**Two things nothing in the plan covers.** The candidate queue is not draining: well over a third of its
-entries have waited six releases and a sixth have waited nineteen. And the mixed corpus the router now
-ranks over holds two topic documents against fifty-three cards, so the ranking between those populations
-rests on two documents.
+**Waiting on the owner:** the four gates in the new plan, chief among them whether the 0.8 trigger gate
+is the right bar, since no skill has ever met it; and the cost calibration run, which needs his API key.
 
-**Next:** `meta/plans/2026-11-30-the-next-steps.md`. Tasks 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 and 17
-are done with their actuals beside their estimates; 3, 4, 15, 16, 18 and 19 remain, every one of them
-behind an owner gate.
-
-**The cut 0.0.40 waits on:** the trigger eval of the four skills whose descriptions changed, since two
-of those descriptions are *in* the release; a verdict on the proposals the carriers now offer, none taken
-in since 0.0.38; and the owner's word. Both free measurements this release would record in the cost
-pilot's place **rose**. Four carriers sit below the floor `min_procedure` declares and must be reached
-from a session that opens them.
-
-**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
-(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer.
-Nothing waits on this machine.
+**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the
+hooks (`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or
+newer. The trigger cases and the eval's fixture live outside the repository, in this machine's own
+configuration folder, and **do not travel**: a session elsewhere can read the plan and the figures, but
+cannot re-run the eval without them. Nothing else waits here.
 
 ## Standing rules and facts
 

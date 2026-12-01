@@ -92,6 +92,13 @@ A carrier writes only what it owns: `.agents/carrier.toml` and its proposals, on
 | **2. Harvest, per carrier** | `.agents/method/prompt-harvest.md` — phase 0 closes what that repository has in flight, phase 1 writes its proposals | the learning is inside each repository, and only a session with it open can read its record, run its gate and have its owner review the commit |
 | **3. Release** | this document, in full | every carrier's candidates on one table is the only place the generality test is honest: a claim offered by two of them is a second occurrence, by one a candidate |
 
+**Read what the gather says a carrier *already* offered.** A carrier behind the release that took its
+proposals in keeps offering them: it never saw the `RECEIVED` list that tells it what to prune, so its
+offer is the same work decided releases ago. The gather now says so on each carrier's line — *N already
+received* — and a verdict table is built from what is left. Read that number before giving any verdict:
+counted on 2026-12-01, a gather reported a hundred and some proposals of which all but one had been
+taken in six releases earlier, and the session that did not read it spent two delegates finding out.
+
 **Step 1 is cheap when nothing diverged, and it is not skipped for that reason**: "nothing diverged" is a claim, and those two commands turn it into a fact. **Between steps 2 and 3, a carrier writes nothing into `.agents/` but its proposals and its `carrier.toml`**; that is what makes step 3 a gathering rather than a merge.
 
 ## The tool

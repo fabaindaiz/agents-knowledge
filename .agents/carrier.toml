@@ -37,3 +37,6 @@ lineage = [
 [red_check]
 code = ["sources/bundle/tools/**", "meta/tools/**"]
 tests = ["meta/tests/test_*.py"]
+
+[delegates]
+at_once = "3"

@@ -9,6 +9,70 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-01 · s-5ed7e8-609dd0 — the skills measured, the proposals verdicted, and the tools researched
+
+**What.** **The trigger eval ran on the four skills whose descriptions changed, and two valid runs failed
+badly**: `lanes` fired on none of sixteen of the owner's own turns, `plan` on three of sixteen, against a
+gate of 0.8; `brief` and `edit-docs` are invalid on their canaries. The misfire rate is 0.0 everywhere.
+**The proposals were verdicted**: of those the carriers offered, all but one had been taken in six
+releases earlier, so the intake is one proposal, which was admitted. **Four tasks of the previous plan
+closed** (the guide for implementation, the procedure floor, the two checks a mention satisfied, the
+gather naming what it already received), **every ambiguous trigger case was labelled**, and a research of
+other agent tools ran in three lanes. A new plan was written for the failure the eval found.
+
+**Areas.** `sources/bundle/tools/bundle.py` and its tests, `meta/tools/release.py` and its tests,
+`sources/bundle/method/topics/implementation.md`, `prompt-bootstrap.md`, `prompt-update.md`, the `plan`
+and `decision-review` skills, `meta/method/prompt-sync.md`, `AGENTS.md`, `MANIFEST.md`, the roadmap, the
+decisions, two plans and this log.
+
+**Why.** The owner asked to walk the router's decisions, implement them, continue the plan, verdict the
+proposals, and then plan the correction of what the eval found.
+
+**Architecture.** ✅ Complies. The one judgement worth naming: a guide that organises steps is a topic
+document, so the manifest's exclusion of *a process for every task* stands untouched rather than edited.
+
+**Cards relied on, and the checks that ran.** `a-check-must-be-seen-to-fail` — every check written today
+was run red first: the decline rule, the topic corpus, the topic trigger sentence, the reachability of a
+real markdown link, the two router checks a mention satisfied, the gather's already-received line, the
+eleven domain words, the procedure floor, and the delegate count. `documented-defaults-drift-from-code` —
+`docs-drift` found the sync method stale against its own tool. Checks: 773 tests, `release.py check`,
+`bundle.py close`, `bundle.py verify`.
+
+**Review.** The `knowledge-reviewer` subagent, isolated, on the router: five findings, three real and all
+three fixed, one minor fixed, one deferred and then **closed later the same day** when the owner put it
+on the list. Its own first run used the router it was reviewing.
+
+**What went wrong on the way.** **A delegate's surprising claim was wrong and nearly entered a document**:
+one researcher reported that two products had been rebranded, having read one vendor's documentation
+re-published on another's domain; a search and a second researcher independently contradicted it. **I
+told the owner there were seven carriers when there are twenty-three**, having read only the tail of a
+listing, and **I said no proposal had ever been received** when nearly eight hundred had, having grepped
+for a row format that does not exist. **A regex written for a check rejected the correct markdown link**
+and demanded a path that is false where it stands. **Renumbering a procedure broke an experiment's arm**,
+which identified a step by the number in front of it. **A commit split by theme was impossible** and was
+attempted twice before the cause was seen.
+
+**What was left undone.** The eval's failure itself: the new plan names three candidate causes and settles
+none. `brief` and `edit-docs` are unmeasured. The candidate queue is not draining. Four carriers sit
+below the procedure floor and must be reached by hand.
+
+**Not verified.** Which of the three causes the trigger failure is. The research on two of the four tools,
+whose source turned out to be another vendor's documentation.
+
+**Measured.** The reviewer before its first card: from about seven thousand tokens to 843. Real one-line
+requests the router answers: eight in ten; off-topic texts: none in five. Delegates this session: 55
+launched, at most four at once, over the ceiling of three the owner set. Plan calibration: actual came to
+0.64 of estimate over 17 finished tasks. The session's own read rose slightly and the descriptions total
+by about a twentieth.
+
+**Learned.** *General, for the harvest:* **a count nobody can see is not a limit**, and the host already
+writes what is needed to see this one. **A substring is not a check** — asking whether a document
+contains a word passes on a comment that mentions it. **A step identified by its number is identified by
+nothing.** **A tool that knows a fact and does not print it costs a later session the work of finding it
+again**: the gather held the received set all along. *Local:* the hand re-measurement of the frame's
+measured cells is routed to the roadmap's process area, now with the second finding that it also makes a
+session's commit unsplittable.
+
 ## 2026-12-01 · s-5ed7e8-863e30 — the router, its design round, and what reviewing it found
 
 **What.** **0.0.39 was cut, tagged and pushed** earlier in the session. Then **the router's design round**

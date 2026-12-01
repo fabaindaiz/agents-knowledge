@@ -5619,3 +5619,59 @@ class TheReleaseDeclaresItsMinimumProcedure(Base):
         (tree / "README.md").write_text(
             B.dump_frontmatter({"bundle": "b", "version": "0.0.40"}) + "\n# B\n")
         self.assertEqual([], B.procedure_floor_problems(tree, "0.0.20"))
+
+
+class TheSessionsDelegatesAreCounted(Base):
+    """`p-f6936c42e5`, admitted 2026-12-01: a controller's standing limits belong in the repository, not
+    in one machine's memory, and the ceiling is worth nothing unless something can read it. The proposal
+    said no gate could see how many agents a controller launched. The host writes one transcript and one
+    metadata file per subagent, with its spawn depth and its timestamps, so a close can count them."""
+
+    def a_session(self, spawns: list[tuple[str, int, int]], depth: int = 1) -> Path:
+        """`spawns` is (agentType, started second, ended second)."""
+        home = self.root / "home"
+        repo = self.root / "repo"
+        (repo / ".git").mkdir(parents=True, exist_ok=True)
+        folder = home / ".claude/projects" / B._encoded(repo) / "s1" / "subagents"
+        folder.mkdir(parents=True, exist_ok=True)
+        for i, (kind, start, end) in enumerate(spawns):
+            (folder / f"agent-{i:03}.meta.json").write_text(json.dumps(
+                {"agentType": kind, "isBuiltIn": True, "spawnDepth": depth, "model": "sonnet", "finished": True}))
+            lines = [json.dumps({"timestamp": f"2026-12-01T00:00:{s:02}.000Z"}) for s in (start, end)]
+            (folder / f"agent-{i:03}.jsonl").write_text("\n".join(lines) + "\n")
+        return repo
+
+    def test_a_session_that_launched_nothing_counts_nothing(self) -> None:
+        repo = self.a_session([])
+        report = B.delegates(repo, home=self.root / "home")
+        self.assertEqual(report["launched"], 0)
+        self.assertEqual(report["most_at_once"], 0)
+
+    def test_the_total_and_the_most_at_once_are_not_the_same_number(self) -> None:
+        """Three agents one after another is not three at once; the owner's rule is about concurrency."""
+        repo = self.a_session([("general-purpose", 0, 5), ("general-purpose", 6, 9), ("researcher", 10, 12)])
+        report = B.delegates(repo, home=self.root / "home")
+        self.assertEqual(report["launched"], 3)
+        self.assertEqual(report["most_at_once"], 1)
+
+    def test_overlapping_agents_are_counted_at_once(self) -> None:
+        repo = self.a_session([("general-purpose", 0, 9), ("researcher", 2, 8), ("Explore", 3, 4)])
+        report = B.delegates(repo, home=self.root / "home")
+        self.assertEqual(report["most_at_once"], 3)
+        self.assertEqual(report["by_type"]["researcher"], 1)
+
+    def test_an_agent_a_subagent_launched_is_not_the_controllers(self) -> None:
+        repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8)], depth=2)
+        report = B.delegates(repo, home=self.root / "home")
+        self.assertEqual(report["launched"], 0)
+
+    def test_the_ceiling_the_repository_declares_is_what_it_is_read_against(self) -> None:
+        repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8), ("Explore", 2, 7)])
+        (repo / ".agents").mkdir(parents=True, exist_ok=True)
+        (repo / ".agents/carrier.toml").write_text('carrier = "r-aaaaaa"\n\n[delegates]\nat_once = "2"\n')
+        found = B.delegate_problems(repo, home=self.root / "home")
+        self.assertTrue(any("3" in p and "2" in p for p in found), found)
+
+    def test_no_ceiling_declared_is_no_problem_reported(self) -> None:
+        repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8), ("Explore", 2, 7)])
+        self.assertEqual([], B.delegate_problems(repo, home=self.root / "home"))

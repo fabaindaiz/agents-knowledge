@@ -3,6 +3,51 @@
 The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 words (2026-10-07), moved here whole, newest first. From then on, the home's session log: every close adds the hand-off it replaces at the top, unedited, and a close's friction counts search it. What is still open lives in the roadmap's items.
 
 
+
+## Replaced 2026-12-01 (s-5ed7e8-609dd0)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-01: 0.0.39 is cut and tagged; nineteen further commits sit on `plan/next-phases`,
+pushed, reviewed and green. `main` is untouched and no carrier has been reached.** A cut of 0.0.40 is
+what the owner asked for next, and what it needs is below under *The cut 0.0.40 waits on*.
+
+**The router is built and in force.** `bundle.py lookup` returns at most three rows — index rows and topic
+documents — each with its path and, for a card, when it does *not* apply, and **it declines** when the
+winning row shares too few of the request's distinct terms. The `knowledge-reviewer` subagent no longer
+loads `knowledge/INDEX.md`: it carries 843 tokens before its first card, where it carried about seven
+thousand, and opens the index only on two named paths. `router_problems` holds that together; its two
+substring checks are the one review finding left open.
+
+**The first step-organising guide exists**, `method/topics/implementation.md`, the one process that had
+no coverage (`d-5ed7e8-ac3eb7`, `-aa8109`). A release now declares `min_procedure`, so a carrier too far
+behind refuses to update itself and waits to be reached (`d-5ed7e8-10908c`). `plan` takes a turn that
+asks for a plan outright and runs the decision round inside it (`d-5ed7e8-b32f46`). The question guard
+and eleven domain words are in force (`d-5ed7e8-88a181`, `-417fb8`). Every ambiguous trigger case is
+labelled.
+
+**Waiting on the owner:** the cost calibration run, which needs his API key (task 18); and the word
+before any merge to `main` or any cut.
+
+**Two things nothing in the plan covers.** The candidate queue is not draining: well over a third of its
+entries have waited six releases and a sixth have waited nineteen. And the mixed corpus the router now
+ranks over holds two topic documents against fifty-three cards, so the ranking between those populations
+rests on two documents.
+
+**Next:** `meta/plans/2026-11-30-the-next-steps.md`. Tasks 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 and 17
+are done with their actuals beside their estimates; 3, 4, 15, 16, 18 and 19 remain, every one of them
+behind an owner gate.
+
+**The cut 0.0.40 waits on:** the trigger eval of the four skills whose descriptions changed, since two
+of those descriptions are *in* the release; a verdict on the proposals the carriers now offer, none taken
+in since 0.0.38; and the owner's word. Both free measurements this release would record in the cost
+pilot's place **rose**. Four carriers sit below the floor `min_procedure` declares and must be reached
+from a session that opens them.
+
+**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
+(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer.
+Nothing waits on this machine.
+
 ## Replaced 2026-12-01 (s-5ed7e8-863e30)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
