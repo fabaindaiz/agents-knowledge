@@ -2,6 +2,43 @@
 
 The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 words (2026-10-07), moved here whole, newest first. From then on, the home's session log: every close adds the hand-off it replaces at the top, unedited, and a close's friction counts search it. What is still open lives in the roadmap's items.
 
+
+## Replaced 2026-12-01 (s-5ed7e8-863e30)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-11-30: 0.0.39 is cut, tagged and pushed on `plan/next-phases`; `main` is untouched and no
+carrier has been reached.** The phase on the session is finished. A coding session reads about a third less before
+its task (about 6.9k estimated tokens) and nothing was deleted to get there — a shortened block keeps its full text
+beside the short form the release ships, with a ledger for every normative word dropped. Three skills were born
+(`plan`, `lanes`, `brief`), `ship` was removed into `brief`, `edit-docs` widened to documentation in any
+direction, and **topic documents** became the channel for knowledge a session needs only sometimes, held by four
+rules in `verify` — including that none may sit in a session's `Reads:` list.
+
+**0.0.39 shipped with two of its three testing layers unsatisfied, recorded rather than passed over**
+(`d-5ed7e8-4bee20`): the cost pilot needs credentials this machine does not hold, and the trigger eval is invalid.
+The manifest's first layer stopped saying *always* and now says what is done (`d-5ed7e8-3c9cfe`).
+
+**The trigger eval is the open thread, and three causes were found before any number could be believed**
+(`meta/reviews/2026-11-30-what-the-trigger-eval-measured.md`): the harness counted orientation as the choice
+(fixed, two places); the run passed no `--fixture`, so every session worked in an empty repository where the
+requests had no referent; and the cases were labelled by an agent where the protocol requires the owner. One
+observation survives all three and is the one that would matter: a session read the repository and **wrote the
+plan itself**, invoking nothing.
+
+**Waiting on the owner:** the question guard's edit, shown green and not yet approved; the eleven domain words of
+the privacy check; the labelling of the ambiguous trigger cases, without which no rate means anything; and the
+word before any merge to `main` or any further cut. An API budget exists for the trials, and the first call on it
+is a calibration run of a dollar or two, because **no committed pilot result has ever carried a cost field**.
+
+**Next:** `meta/plans/2026-11-30-the-next-steps.md`, eighteen tasks over six milestones, with its calibration
+reported as two numbers rather than one — builds ran at 0.49 of estimate over fifteen rows, records at 1.06 over
+five. Tasks 1, 2, 7, 12 and 17 are done.
+
+**To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
+(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer. Nothing
+waits on this machine.
+
 ## Archived 2026-11-30, at the cut of 0.0.39
 
 ### Where we were

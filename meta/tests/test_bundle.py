@@ -5282,7 +5282,8 @@ class TopicDocuments(Base):
             (tree / folder).mkdir(parents=True, exist_ok=True)
         (tree / "knowledge/cards/a-card.md").write_text("# a card\n")
         (tree / "method/topics/env.md").write_text(
-            "# Env\n\n**The cards**, in `../../knowledge/cards/`: `a-card.md`.\n")
+            "# Env\n\nLoad it when a gate runs somewhere other than the tree you stand in.\n\n"
+            "**The cards**, in `../../knowledge/cards/`: `a-card.md`.\n")
         (tree / "method/skills/one/SKILL.md").write_text(
             '---\nname: one\ndescription: "does one thing"\ntopics: [env]\n---\n\n# One\n')
         (tree / "method/prompt-bootstrap.md").write_text("# B\n\nReads:\n- method/prompt-bootstrap.md\n")
@@ -5290,6 +5291,28 @@ class TopicDocuments(Base):
 
     def test_a_clean_tree_has_nothing_to_say(self) -> None:
         self.assertEqual([], B.topic_problems(self.a_tree()))
+
+    def test_a_method_file_reaches_a_topic_by_the_link_it_would_really_write(self) -> None:
+        """A markdown link from inside `method/` is written `topics/x.md`, not `method/topics/x.md`.
+        The rule used to demand the long form, so a correct link read as no link at all and the only
+        way to pass was to write a path that is wrong where it stands."""
+        tree = self.a_tree()
+        (tree / "method/skills/one/SKILL.md").write_text(
+            '---\nname: one\ndescription: "does one thing"\n---\n\n# One\n')  # no topics:
+        (tree / "method/prompt-bootstrap.md").write_text(
+            "# B\n\nA gate elsewhere \u2192 [`topics/env.md`](topics/env.md).\n\nReads:\n- method/prompt-bootstrap.md\n")
+        self.assertEqual([], B.topic_problems(tree))
+
+    def test_a_topic_document_with_no_trigger_sentence_is_unreachable(self) -> None:
+        """The router returns a topic document by its `Load it when` sentence and skips one without it.
+        Found by the reviewer on the router's own first run: such a document would pass every other rule
+        — named by a skill, its cards present, reachable — and never be returned by anything."""
+        tree = self.a_tree()
+        (tree / "method/topics/env.md").write_text(
+            "# Env\n\nRead this when a gate runs elsewhere.\n\n"
+            "**The cards**, in `../../knowledge/cards/`: `a-card.md`.\n")
+        found = B.topic_problems(tree)
+        self.assertTrue(any("Load it when" in p for p in found), found)
 
     def test_a_skill_naming_a_topic_document_that_is_not_there(self) -> None:
         tree = self.a_tree()
@@ -5532,3 +5555,34 @@ class TheElevenDomainWordsTheOwnerApproved(Base):
 
     def test_a_word_that_names_no_domain_is_still_not_one(self) -> None:
         self.assertEqual([], B._ids_beside_domains("d-123456-abc123 the retry budget"))
+
+
+class TheReleaseDeclaresItsMinimumProcedure(Base):
+    """`d-5ed7e8-...`, task 19: a carrier too far behind cannot be fixed by the release it is reading,
+    because it runs the update procedure it already holds. Nothing in the release becomes executable —
+    `incoming/` stays data — but the release *declares* the oldest version whose own procedure can read
+    it, and a carrier below that is told to stop and wait to be reached."""
+
+    def a_tree(self) -> Path:
+        tree = self.root / "tree"
+        tree.mkdir(parents=True, exist_ok=True)
+        (tree / "README.md").write_text(
+            B.dump_frontmatter({"bundle": "b", "version": "0.0.40", "min_procedure": "0.0.32"}) + "\n# B\n")
+        (tree / "CHANGELOG.md").write_text("# Changelog\n\n## [0.0.40] - 2026-12-01\n\nx\n\n## [0.0.30] - 2026-10-01\n\ny\n")
+        return tree
+
+    def test_a_carrier_above_the_floor_is_not_stopped(self) -> None:
+        self.assertEqual([], B.procedure_floor_problems(self.a_tree(), "0.0.33"))
+
+    def test_a_carrier_exactly_at_the_floor_is_not_stopped(self) -> None:
+        self.assertEqual([], B.procedure_floor_problems(self.a_tree(), "0.0.32"))
+
+    def test_a_carrier_below_the_floor_is_told_to_stop_and_wait(self) -> None:
+        found = B.procedure_floor_problems(self.a_tree(), "0.0.26")
+        self.assertTrue(any("0.0.32" in p and "reached" in p for p in found), found)
+
+    def test_a_release_that_declares_no_floor_stops_nobody(self) -> None:
+        tree = self.a_tree()
+        (tree / "README.md").write_text(
+            B.dump_frontmatter({"bundle": "b", "version": "0.0.40"}) + "\n# B\n")
+        self.assertEqual([], B.procedure_floor_problems(tree, "0.0.20"))

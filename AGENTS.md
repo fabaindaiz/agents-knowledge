@@ -174,6 +174,7 @@ python3 .agents/tools/bundle.py docs fingerprint OLD NEW   # what carries meanin
 python3 .agents/tools/bundle.py spec FILE --decisions meta/decisions.md [--plan PLAN]   # a spec's requirements decided, with scenarios
 python3 .agents/tools/bundle.py plan page FILE --out HTML   # a plan's state as a page, from method/templates/plan.md
 python3 .agents/tools/bundle.py machine --check        # this machine's row in meta/tracking/machines.md
+python3 .agents/tools/bundle.py lookup "WHAT YOU ARE ABOUT TO DO"   # at most three index rows and topic documents, each with its path and when it does not apply; `--diff RANGE` reads a change; it declines when too few of the request's words are shared, and prints the way back to the index
 python3 .agents/tools/bundle.py brief --task "ONE LINE"   # a delegate's brief, composed from the live state; what it cannot know it prints as a gap
 python3 .agents/tools/bundle.py now                     # the live state of each session in this clone; `--write` replaces this one's, `--done` removes it
 python3 .agents/tools/bundle.py compaction             # how much of a compacted window the summary kept, over this machine's transcripts; prints nothing it read

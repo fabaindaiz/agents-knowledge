@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 ea05dd9fea2017f9
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 64a4040a9a1580c1
 name: plan
 description: Use when the user asks for a plan for work that will take more than one sitting, asks what a piece of work would cost, or asks to run a plan unattended. It prices each task, measures the plan against what earlier plans actually took, declares the gates that stop an unattended run, and proposes the split. Not for a task that fits in one answer, and not for reviewing decisions already written, which is decision-review.
 allowed-tools: Bash, Read, Grep, Glob
@@ -9,6 +9,13 @@ allowed-tools: Bash, Read, Grep, Glob
 
 A plan is worth what it predicts. So it carries its own measurements, it says in advance where it must
 stop, and it never quietly improves its own forecast.
+
+## 0. The decisions first, where any are open
+
+A turn that asks for a plan outright belongs here, and the decisions inside it do not stop being
+decisions: run the `decision-review` round first, and write a plan over answers rather than over
+guesses (d-5ed7e8-b32f46). Where every decision the work implies is already settled, say so in one line and
+go to step 1.
 
 ## 1. Measure before showing anything
 

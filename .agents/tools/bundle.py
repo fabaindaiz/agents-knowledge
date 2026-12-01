@@ -3341,6 +3341,31 @@ def _skill_topics(tree: Path) -> dict[str, list[str]]:
     return out
 
 
+def procedure_floor_problems(tree: Path, held: str) -> list[str]:
+    """Whether a carrier holding `held` can run its own update procedure against this release.
+
+    The asymmetry this answers (task 19): a carrier updates with the procedure it already holds, so a
+    fix *to* the update procedure cannot help the run that installs it. Nothing in a release is made
+    executable to close that — `incoming/` stays data, not instructions, and a release that could
+    dictate one step could dictate any. Instead the release **declares** the oldest version whose own
+    procedure can read it, in `min_procedure`, and a carrier below that stops and waits to be reached
+    from the home. A release that declares no floor stops nobody.
+    """
+    readme = tree / "README.md"
+    if not readme.is_file():
+        return []
+    try:
+        front, _ = read_frontmatter(readme.read_text(encoding="utf-8"))
+    except FrontmatterError:
+        return []
+    floor = front.get("min_procedure")
+    if not floor or semver_key(held) >= semver_key(str(floor)):
+        return []
+    return [f"this copy holds {held}, and the release asks for {floor} or newer before a carrier runs its own "
+            f"update procedure against it: stop here and be reached from the home, which updates it directly. "
+            f"Nothing in the release will do it for you"]
+
+
 def router_problems(tree: Path) -> list[str]:
     """The reviewer reaches its cards through the router, and keeps the index as the way back.
 
@@ -3372,7 +3397,10 @@ def router_problems(tree: Path) -> list[str]:
 def topic_problems(tree: Path) -> list[str]:
     """The topic documents against their own contract (`d-5ed7e8-...`, the owner's round of 2026-11-30).
 
-    Four rules, and the fourth is the one the seam shipped without. `method/topics/environment.md` opens
+    Five rules. The fourth is the one the seam shipped without; the fifth was found by the reviewer on the
+    router's own first run (2026-12-01): a topic document with no `Load it when` sentence passes every
+    other rule — named by a skill, its cards present, reachable — and is silently skipped by the router,
+    so it is verified and unreachable at the same time. `method/topics/environment.md` opens
     by stating that it is read **at the moment of use** and that nothing in it is loaded by default —
     a promise that nothing enforced, in a repository whose own rule is that a claim naming an enforcer
     which does not do the job reads as rung 3 and behaves as rung 0.
@@ -3392,6 +3420,12 @@ def topic_problems(tree: Path) -> list[str]:
 
     for rel in docs:
         text = (tree / rel).read_text(encoding="utf-8")
+        if not re.search(r"^Load it when .+", text, re.M):
+            problems.append(f"{rel}: no line starting `Load it when`, so the router skips it and nothing "
+                            "returns this document (the reviewer's finding, 2026-12-01)")
+
+    for rel in docs:
+        text = (tree / rel).read_text(encoding="utf-8")
         for block in TOPIC_CARDS.findall(text):
             for card in re.findall(r"`([a-z0-9][\w-]*\.md)`", block):
                 if not (tree / "knowledge/cards" / card).is_file():
@@ -3401,7 +3435,9 @@ def topic_problems(tree: Path) -> list[str]:
                             for rel in _rels(tree, "method/*.md") if (tree / rel).is_file())
     for rel in docs:
         name = rel.rsplit("/", 1)[-1].removesuffix(".md")
-        if name not in reached and f"{TOPICS_DIR}/{name}.md" not in method_text:
+        short = TOPICS_DIR.rsplit("/", 1)[-1]
+        if (name not in reached and f"{TOPICS_DIR}/{name}.md" not in method_text
+                and f"{short}/{name}.md" not in method_text):
             problems.append(f"{rel}: no skill names it and no method file links it; nothing can reach it")
 
     sessions, _ = sessions_of(tree)
@@ -3839,6 +3875,7 @@ get gets set sets let take takes""".split())
 
 LOOKUP_TERMS = 4
 LOOKUP_TERMS_MIN = 2
+LOOKUP_TERMS_SHARE = 0.25
 
 
 def _stem(word: str) -> str:
@@ -3943,7 +3980,7 @@ def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[Look
     won = ranked[0][1]
     shared = {word for word in query
               if any(word in counts[won] for (counts, _, _, _), _ in layers)}
-    need = min(LOOKUP_TERMS, max(LOOKUP_TERMS_MIN, round(0.25 * len(query))))
+    need = min(LOOKUP_TERMS, max(LOOKUP_TERMS_MIN, round(LOOKUP_TERMS_SHARE * len(query))))
     if len(shared) < need:
         return []
     return [LookupHit(rows[i][1], rows[i][0], rows[i][2], rows[i][3], round(s, 2))
@@ -7654,6 +7691,9 @@ def _run(args: argparse.Namespace) -> int:
         return 0
     if args.command == "changelog":
         print(changelog_since(Path(args.tree), args.since), end="")
+        for line in procedure_floor_problems(Path(args.tree), args.since):
+            print(f"  x {line}", file=sys.stderr)
+            return 1
         oldest = changelog_oldest(Path(args.tree))
         if oldest is not None and semver_key(args.since) < semver_key(oldest):
             print(f"  x --since {args.since} is older than the oldest section this changelog keeps ({oldest}); "

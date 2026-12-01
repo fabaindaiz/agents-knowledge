@@ -2,6 +2,7 @@
 bundle: "agent-guides"
 home: "r-5ed7e8"
 parent: "v0.0.38"
+min_procedure: "0.0.32"
 version: "0.0.39"
 released: "2026-11-30"
 ---
@@ -76,6 +77,15 @@ Reads:
 
 and then the one card, note or section of `method/prompt-context.md` that the index or the question
 points to. Quote the file; do not paraphrase from memory.
+
+## Reaching a card without reading the index
+
+`python3 .agents/tools/bundle.py lookup "<what you are about to do>"` — or `lookup --diff <range>` —
+returns at most three rows of `knowledge/INDEX.md`, each with its card's path and the clause saying
+when that card does **not** apply, plus any topic document the words reach. **It declines**: where the
+best row shares too few of the request's own words, it prints nothing but the way back to the index,
+rather than answering with a card that does not apply. The reviewer subagent reaches its cards this
+way and no longer loads the index at all; a session that prefers the whole index may still read it.
 
 ## Verifying a copy
 

@@ -19,37 +19,44 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-11-30: 0.0.39 is cut, tagged and pushed on `plan/next-phases`; `main` is untouched and no
-carrier has been reached.** The phase on the session is finished. A coding session reads about a third less before
-its task (about 6.9k estimated tokens) and nothing was deleted to get there — a shortened block keeps its full text
-beside the short form the release ships, with a ledger for every normative word dropped. Three skills were born
-(`plan`, `lanes`, `brief`), `ship` was removed into `brief`, `edit-docs` widened to documentation in any
-direction, and **topic documents** became the channel for knowledge a session needs only sometimes, held by four
-rules in `verify` — including that none may sit in a session's `Reads:` list.
+**State on 2026-12-01: 0.0.39 is cut, tagged and pushed; five further commits sit on `plan/next-phases`,
+reviewed and green. `main` is untouched and no carrier has been reached.**
 
-**0.0.39 shipped with two of its three testing layers unsatisfied, recorded rather than passed over**
-(`d-5ed7e8-4bee20`): the cost pilot needs credentials this machine does not hold, and the trigger eval is invalid.
-The manifest's first layer stopped saying *always* and now says what is done (`d-5ed7e8-3c9cfe`).
+**The router is built and in force.** `bundle.py lookup` returns at most three rows — index rows and topic
+documents — each with its path and, for a card, when it does *not* apply, and **it declines**: it prints
+nothing when the winning row shares too few of the request's distinct terms. The `knowledge-reviewer`
+subagent no longer loads `knowledge/INDEX.md`; it carries 843 tokens before its first card, where it used
+to carry about seven thousand, and reads the index only on two named paths — a phase the router cannot
+carry, and a decline. `router_problems` holds those three facts together; its two substring checks are the
+one review finding left open.
 
-**The trigger eval is the open thread, and three causes were found before any number could be believed**
-(`meta/reviews/2026-11-30-what-the-trigger-eval-measured.md`): the harness counted orientation as the choice
-(fixed, two places); the run passed no `--fixture`, so every session worked in an empty repository where the
-requests had no referent; and the cases were labelled by an agent where the protocol requires the owner. One
-observation survives all three and is the one that would matter: a session read the repository and **wrote the
-plan itself**, invoking nothing.
+**Two owner gates closed:** the question guard is in force (`d-5ed7e8-88a181`) and eleven domain words are
+back in the privacy check (`d-5ed7e8-417fb8`). Adding them immediately failed two historical records that
+list those words beside a record id; both were reworded, not allowed.
 
-**Waiting on the owner:** the question guard's edit, shown green and not yet approved; the eleven domain words of
-the privacy check; the labelling of the ambiguous trigger cases, without which no rate means anything; and the
-word before any merge to `main` or any further cut. An API budget exists for the trials, and the first call on it
-is a calibration run of a dollar or two, because **no committed pilot result has ever carried a cost field**.
+**The design round of the whole development process (task 15) is open and stopped at its first decision.**
+That decision asks what happens to the MANIFEST's exclusion *«not a process for every task»*, which governs
+the four after it. The owner asked to clarify the question rather than answer it, then to postpone. Four
+ways to reformulate it are written in the plan under that task; the next session should pick one with him
+rather than ask the same question again.
 
-**Next:** `meta/plans/2026-11-30-the-next-steps.md`, eighteen tasks over six milestones, with its calibration
-reported as two numbers rather than one — builds ran at 0.49 of estimate over fifteen rows, records at 1.06 over
-five. Tasks 1, 2, 7, 12 and 17 are done.
+**Waiting on the owner:** the first decision of task 15 and the four after it; the labelling of the
+ambiguous trigger cases, without which no trigger rate means anything (tasks 3 and 4); how a fix to the
+update procedure reaches a carrier too far behind to read it (task 19); the cost calibration run, which
+needs his API key (task 18); and the word before any merge to `main` or any further cut.
+
+**Two things nothing in the plan covers.** The candidate queue is not draining: well over a third of its
+entries have waited six releases and a sixth have waited nineteen. And the mixed corpus the router now
+ranks over holds two topic documents against fifty-three cards, so the ranking between those populations
+rests on two documents.
+
+**Next:** `meta/plans/2026-11-30-the-next-steps.md`. Tasks 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 and 17
+are done with their actuals beside their estimates; 3, 4, 15, 16, 18 and 19 remain, every one of them
+behind an owner gate.
 
 **To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
-(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer. Nothing
-waits on this machine.
+(`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer.
+Nothing waits on this machine.
 
 ## Standing rules and facts
 
@@ -733,6 +740,17 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
     runs the tests and `check` on their own exit status, prints the failures, and commits only the named files; the
     root file's checks section names it as the one way to commit here. About an hour with tests. *Collision:*
     `i-5ed7e8-89ec30`, the privacy hook.
+  - **`i-5ed7e8-929771` · The build writes the MANIFEST's measured cells instead of only comparing them.** The
+    check already computes the right number and then refuses the commit until a human retypes it by hand.
+    *Arithmetic:* five hand re-measurements of the export cell in one session, each after a commit changed
+    the export, plus two of the reviewer's load; the friction count found no prior entry, so this is the
+    first recorded incident and its own second through seventh occurrence. *Remedy:* `release.py build`
+    rewrites every cell it can compute, with its date, and `check` keeps refusing a cell no tool can
+    compute. About an hour with tests. *Collision:* `i-5ed7e8-876368`, which built the comparison.
+    *Found again 2026-12-01:* the check also makes a session's commit unsplittable. `MANIFEST.md` holds one
+    cell measured from the records (the hand-off's length) and another from the build (the export's size), so
+    any commit that touches either must carry the file, and the file drags in the other half. A split by
+    theme was attempted and refused twice before this was seen.
   - **`i-5ed7e8-1e9567` · Resolve the persistent privacy warnings.** The same warnings print on every
     run and none changes; a warning that is always there stops being read. Reword each line or, where the
     user explicitly decides it may stay, mark it with a reason. *Collides with:* nothing but the warned

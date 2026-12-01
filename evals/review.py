@@ -35,8 +35,10 @@ import harness as H  # noqa: E402
 
 ARMS = ("R0", "R2")
 ALL_ARMS = ("R0", "R2", "RC")  # RC: the current release with the check phase shortened (d-5ed7e8-8174a8)
+# Without its step number: the number moves whenever the reviewer gains or loses a step (it did at
+# `d-5ed7e8-3f3016`, when the router arrived), and an arm decided by a number is an arm decided by nothing.
 SHORT_CHECKS = (
-    "5. **One check per applicable card, then stop when every card has its verdict.** Batch your first reads\n"
+    "**One check per applicable card, then stop when every card has its verdict.** Batch your first reads\n"
     "   in one message. A check that needs a planted fault, a scratch copy or a new test is not run here: it comes back\n"
     "   as a finding, the test the author must write. Stop when each card you opened is applied, excluded or\n"
     "   overridden, with its evidence; do not look further for the author.\n")
@@ -83,11 +85,13 @@ def prompt(diff: str, arm: str = "R0") -> str:
     the check step shortened and nothing else changed."""
     text = (H.BUNDLE / "agents" / "knowledge-reviewer.md").read_text()
     body = text.split("\n---\n", 1)[1] if text.startswith("---") else text
+    # The step's number moves whenever the reviewer gains or loses a step (it did at d-5ed7e8-3f3016, when
+    # the router arrived), so the arm is decided by the step's words, never by the number in front of them.
     if arm == "RC" and SHORT_CHECKS not in body:  # since 0.0.30 the reviewer ships it, and RC is R0
-        step = re.search(r"^5\. \*\*Run each applicable card's check\*\*.*?(?=^6\. )", body, re.S | re.M)
+        step = re.search(r"^(\d+)\. \*\*Run each applicable card's check\*\*.*?(?=^\d+\. )", body, re.S | re.M)
         if step is None:
             raise RuntimeError("the reviewer's check step was not found; the RC arm cannot be built")
-        body = body[:step.start()] + SHORT_CHECKS + body[step.end():]
+        body = body[:step.start()] + f"{step.group(1)}. " + SHORT_CHECKS + body[step.end():]
     return body.strip() + "\n\nThe change to review, as `git diff` (applied, not committed, in this repository):\n\n```diff\n" \
         + diff.rstrip() + "\n```\n"
 

@@ -10,6 +10,13 @@ allowed-tools: Bash, Read, Grep, Glob
 A plan is worth what it predicts. So it carries its own measurements, it says in advance where it must
 stop, and it never quietly improves its own forecast.
 
+## 0. The decisions first, where any are open
+
+A turn that asks for a plan outright belongs here, and the decisions inside it do not stop being
+decisions: run the `decision-review` round first, and write a plan over answers rather than over
+guesses (d-5ed7e8-b32f46). Where every decision the work implies is already settled, say so in one line and
+go to step 1.
+
 ## 1. Measure before showing anything
 
 Run `bundle.py plan calibrate` over the plans this repository already has. It prints the ratio of actual

@@ -960,8 +960,10 @@ human's; decide the rest*; a review asked for, or a plan's last task done →
 §*21.4 Review*; before a long delegate → §*22. Context is a budget, and a
 summary is not a store*. A formatter on a dirty tree, generated churn, a
 scripted edit across files, a commit split or the gate's own limit →
-[`topics/environment.md`](topics/environment.md). Closing the session → the
-`close` skill.
+[`topics/environment.md`](topics/environment.md). A change to behaviour about
+to be written, or just written →
+[`topics/implementation.md`](topics/implementation.md). Closing the session →
+the `close` skill.
 
 ---
 

@@ -76,6 +76,7 @@ class ReviewPilot(Base):
     def test_the_short_check_step_ships_and_the_rc_arm_is_then_the_release(self) -> None:
         # the reviewer's shorter check phase held its prediction (review-3) and ships from 0.0.30 on
         full, short = R.prompt("diff --git a/x b/x\n", "R0"), R.prompt("diff --git a/x b/x\n", "RC")
+        # SHORT_CHECKS carries no step number, so the arm survives the reviewer gaining a step
         self.assertIn(R.SHORT_CHECKS.strip(), full)
         self.assertIn("the test the author must write", full)
         self.assertEqual(full, short)

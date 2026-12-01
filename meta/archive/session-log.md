@@ -9,6 +9,77 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-01 · s-5ed7e8-863e30 — the router, its design round, and what reviewing it found
+
+**What.** **0.0.39 was cut, tagged and pushed** earlier in the session. Then **the router's design round**
+(`i-5ed7e8-46b707`), five decisions walked one per turn and written as each arrived: its population, how it
+declines, what it returns, where it lives, and what it routes to. Then **the router itself**: `bundle.py lookup`
+declines when the winning row shares too few distinct terms with the request, its corpus gained the topic
+documents, and the reviewer subagent stopped reading `knowledge/INDEX.md` — it loads its own definition and
+nothing else, reaching cards through the router. A check holds the three parts together. **Two owner gates
+closed**: the question guard in force, and eleven domain words back in the privacy check. **The changelog entry
+for what landed after the tag.** **Task 15's design round opened and stopped at its first decision**, by the
+owner, undecided.
+
+**Areas.** `sources/bundle/tools/bundle.py` and its tests, `sources/templates/knowledge-reviewer.md`,
+`sources/bundle/README.md`, `evals/review.py`, `.agents/` (built), `MANIFEST.md`, `AGENTS.md`, `meta/`
+(decisions, the plan, this log, the roadmap).
+
+**Why.** The owner asked to walk the router's decisions, then to implement them, then to continue the plan.
+The objective behind it is his: a session should pay for the knowledge it uses, not for the whole base.
+
+**Architecture.** ✅ Complies. The router is a command a session runs, not a generated block: a block cannot
+route, because the request exists only at run time.
+
+**Cards relied on, and the checks that ran.** `a-check-must-be-seen-to-fail` — every check written this session
+was run red first: the decline rule, the topic corpus, the three parts of `router_problems`, the eleven domain
+words, and the topic trigger sentence. `documented-defaults-drift-from-code` — applied after the fact, by
+`docs-drift`, which found that neither `AGENTS.md` nor the bundle's README mentioned `lookup` at all while the
+reviewer had been made to depend on it. Checks: 758 tests, `release.py check`, `bundle.py close --base`.
+
+**Review.** The `knowledge-reviewer` subagent, isolated, on the five commits — **the first real run of the
+reviewer using the router it was reviewing**. Five findings, three of them real and all three fixed in the
+session: the phase cue dropped silently from its own step 2, no rule requiring a topic document's trigger
+sentence, and a false claim that every returned row carries a *not when* clause. Two minor, one fixed (the
+unnamed 0.25 factor, now `LOOKUP_TERMS_SHARE` citing its decision) and one **deferred**: `router_problems`
+checks for the words `lookup` and `declines` by substring, so a mention in a comment satisfies it. The reviewer
+also reported that on a diff this large the decline rule never exercised its short-request branch, which is
+true and is why that branch was measured separately.
+
+**What went wrong on the way.** Four things, each caught by something rather than noticed. **The threshold the
+owner approved was measured on the wrong population**: four shared terms is right for a whole diff and declines
+eight real requests in ten when the request is one line — found by running it, not by reading it. **Replacing
+the index in the reviewer's `Reads:` with `prompt-context.md` made its load six times worse**,
+caught by the budget check in the same minute; the right answer was that it reads nothing. **Renumbering the
+reviewer's steps broke an experiment's arm**, because `evals/review.py` identified a step by the number in
+front of it; the arm is now decided by the step's words. **The eleven new domain words immediately failed two
+historical records** that list those words beside a decision id — the rule working on the rule's own paperwork.
+Both were reworded rather than allowed, because an allowance needs the owner's word on that line and his
+approval of the words was not one.
+
+**What was left undone.** `router_problems`'s substring checks. The mixed corpus holds two topic documents
+against fifty-three cards, so the ranking between the two populations rests on two documents. The candidate
+queue is not draining: of those in it, well over a third have waited six releases and a sixth nineteen, and no
+row of the plan covers that.
+
+**Not verified.** The decline threshold outside this machine's index. The cost pilot, which needs credentials
+this machine does not hold.
+
+**Measured.** The reviewer before its first card: from about seven thousand tokens to 843, under a percent of
+its budget — 732 before the review added two steps back. Real one-line requests answered after the fix: eight
+in ten; off-topic texts answered: none in five. The review delegate: about 29k tokens in 25 seconds, against an
+estimate of ~30k and ~10 minutes — tokens close, duration off by more than twenty times, and the estimate was
+the one at fault. Task 14: 205 minutes against 240 estimated, 430k tokens against 500k.
+
+**Learned.** *General, for the harvest:* **a threshold measured on one shape of input is a threshold for that
+shape** — the same rule, fitted on whole diffs, was wrong by a factor of four on one-line requests, and nothing
+in the code said which population it came from. **A step identified by its number is identified by nothing**:
+renumbering a procedure silently broke a consumer that matched on the number. **A substring is not a check**:
+asking whether a document contains the word `lookup` passes on a comment that mentions it. *Local:* the
+five-times-repeated re-measurement of the MANIFEST's export cell is routed to the roadmap's process area,
+priced; the friction count found no prior entry for it, so this is its first recorded incident with its
+arithmetic.
+
 ## 2026-11-26 · s-5ed7e8-1362f0 — The second machine: the build's second half, the evidence weighed, and the next session planned
 
 **What.** The phase's build continued from another machine. **T7 and T10** taken from the delegated text lane and
