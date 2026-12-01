@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 785a43b34e1f9a7b
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 9186c66cc531938f
 name: next
 description: Use when the user asks what to do now or next, where the session stands, or which of the method's processes fits, in any language, or types /next. Not when the user has already named the task.
 allowed-tools: Bash, Read, Grep, Glob
@@ -28,7 +28,7 @@ From the hand-off's next items and what waits on the user, the moments in `skill
 elsewhere, and the moment each fits*), and what the reads found: a red check, unpushed or unmerged work, a long
 session with no close. A step this repository's own procedure does differently is proposed its way. A design
 decision on a change that touches state, a contract, data, security or verification is proposed as: look it up in
-`knowledge/INDEX.md` (or `bundle.py lookup`) and open the cards it links, then decide.
+`.agents/knowledge/INDEX.md` (or `bundle.py lookup`) and open the cards it links, then decide.
 
 ## 3. Rank
 

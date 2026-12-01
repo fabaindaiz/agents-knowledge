@@ -8,6 +8,10 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Skills name bundle files as `.agents/...`, and `verify` refuses a bare `method/...` path in one.
+
 ## [0.0.40] - 2026-12-01
 
 **Run `install-skills`, then `proposals --prune`.** `decision-review`'s description and `plan`'s body changed.

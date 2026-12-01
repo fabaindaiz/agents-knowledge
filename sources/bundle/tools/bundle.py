@@ -3220,7 +3220,7 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
             return unreadable
     problems = [] if bundle_version(tree) else ["README.md: its frontmatter has no Semantic Versioning `version`"]
     sessions = session_problems(tree)
-    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + router_problems(tree) + sessions
+    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + skill_path_problems(tree) + router_problems(tree) + sessions
     privacy = privacy if privacy is not None else privacy_check(tree)
     problems += [f"privacy: {f.where} {f.rule}: {f.match}" for f in privacy.failures]
     problems += [f"privacy: {f.where} {f.rule}: {f.match} — a warning in a proposal, which the home's intake holds "
@@ -3660,6 +3660,21 @@ def router_problems(tree: Path) -> list[str]:
         problems.append(f"{rel}: the reviewer does not say what to do where the router declines; the index is "
                         "the way back, and the rule wants the two in one sentence, not the word `declines` "
                         "somewhere on the page (d-5ed7e8-8adf4d)")
+    return problems
+
+
+_BARE_BUNDLE_PATH = re.compile(r"`((?:method|knowledge|tools|agents|incoming|proposals)/[^`\s]+\.(?:md|py|toml))`")
+
+
+def skill_path_problems(tree: Path) -> list[str]:
+    """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9)."""
+    problems = []
+    for rel in sorted(_rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
+        text = (tree / rel).read_text(encoding="utf-8")
+        for match in _BARE_BUNDLE_PATH.finditer(text):
+            if (tree / match.group(1)).exists() or match.group(1).startswith(("method/", "knowledge/")):
+                problems.append(f"{rel}: names `{match.group(1)}`, which does not resolve from the repository's "
+                                f"root; write `.agents/{match.group(1)}` (i-5ed7e8-6f12c9)")
     return problems
 
 

@@ -5325,6 +5325,20 @@ class TopicDocuments(Base):
     def test_a_clean_tree_has_nothing_to_say(self) -> None:
         self.assertEqual([], B.topic_problems(self.a_tree()))
 
+    def test_a_skill_names_a_bundle_file_by_a_path_that_resolves_from_the_root(self) -> None:
+        """i-5ed7e8-6f12c9: an installed skill is read from the repository's root, where `method/...` is not
+        there; at the 0.0.40 carry one carrier's own path audit refused two such paths, and the carrier had
+        to exempt them. The other skills already write `.agents/method/...`."""
+        tree = self.a_tree()
+        self.assertEqual([], B.skill_path_problems(tree))
+        (tree / "method/skills/one/SKILL.md").write_text(
+            '---\nname: one\ndescription: "does one thing"\n---\n\n# One\n\nLoad `method/topics/env.md` first, '
+            'then `.agents/knowledge/INDEX.md`, and run `bundle.py lookup`.\n')
+        found = B.skill_path_problems(tree)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("`method/topics/env.md`", found[0])
+        self.assertIn(".agents/method/topics/env.md", found[0])
+
     def test_a_method_file_reaches_a_topic_by_the_link_it_would_really_write(self) -> None:
         """A markdown link from inside `method/` is written `topics/x.md`, not `method/topics/x.md`.
         The rule used to demand the long form, so a correct link read as no link at all and the only
