@@ -96,7 +96,7 @@ Gates the run may not pass on its own:
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 6 | `brief`'s canary fired twice of three, `edit-docs`'s not at all: find why and make both runs valid | not started | M2 | 90 | | 200 | | Until this, two of the four skills are unmeasured |
-| 7 | The harness records its cost per run, so a trigger eval can be priced before it is spent | not started | M2 | 60 | | 120 | | The same gap as task 18 of the previous plan |
+| 7 | The harness records its cost per run, so a trigger eval can be priced before it is spent | **done** | M2 | 60 | 20 | 120 | 60 | The same gap as task 18 of the previous plan. Each session's tokens (summed once per assistant message) and wall time go into `--out` and the printed `cost:` line; dollars only when the host's result event reports them, which a session the harness ends early never sends, so none is estimated. Unverified against a real stream until the next run |
 
 ## Tasks: the release
 

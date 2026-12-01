@@ -1030,6 +1030,40 @@ class TriggerEval(Base):
         self.assertTrue(saved["restricted"])
         self.assertIn("Bash", saved["tools"])
 
+    def test_a_sessions_cost_is_summed_once_per_message(self) -> None:
+        # The harness kills a session once it has chosen, so the result event and its dollar figure rarely
+        # arrive; the tokens come from each assistant message's usage, which the stream repeats per block.
+        def msg(mid, inp, out, cache=0):  # noqa: ANN001, ANN202
+            return json.dumps({"type": "assistant", "message": {"id": mid, "content": [{"type": "text", "text": "x"}],
+                               "usage": {"input_tokens": inp, "output_tokens": out, "cache_read_input_tokens": cache}}})
+        lines = [msg("a", 10, 5, 100), msg("a", 10, 5, 100), msg("b", 20, 7), "not json"]
+        self.assertEqual(self.T.session_cost(lines), {"tokens": 142, "usd": None})
+        done = json.dumps({"type": "result", "is_error": False, "total_cost_usd": 0.25})
+        self.assertEqual(self.T.session_cost(lines + [done])["usd"], 0.25)
+        self.assertEqual(self.T.session_cost([]), {"tokens": 0, "usd": None})
+
+    def test_a_run_records_and_prints_its_cost(self) -> None:
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close"]})
+        call = json.dumps({"type": "assistant", "message": {"id": "m1", "usage": {"input_tokens": 100, "output_tokens": 50},
+                           "content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}, {"request": "push", "expect": False}]),
+                         encoding="utf-8")
+        out = self.root / "out.json"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude), "--out", str(out)])
+        self.assertIn("cost: 2 sessions, 0.3 ktok", printed.getvalue())
+        saved = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(saved["cost"]["sessions"], 2)
+        self.assertEqual(saved["cost"]["tokens"], 300)
+        self.assertGreaterEqual(saved["cost"]["seconds"], 0)
+        self.assertIsNone(saved["cost"]["usd"])  # no session reported dollars: none is invented
+        self.assertEqual(saved["results"][0]["tokens"], 150)
+
     def test_a_run_stopped_by_errors_prints_no_verdict(self) -> None:
         claude = self.fake_claude("sys.exit(1)")
         skill = self.root / "SKILL.md"

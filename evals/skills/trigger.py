@@ -36,7 +36,8 @@ every repository, in `~/.config/agent-guides/trigger-cases/` on the machine that
 
 A session whose init event lists skills without this one is an error, not a quiet answer: a description the
 listing dropped measures nothing. The run prints how many skills the session listed. Still check by hand that
-the description was not *truncated*, which the init event does not show.
+the description was not *truncated*, which the init event does not show. Each session's tokens and wall time
+are recorded and summed (`cost` in `--out`), so the next run of the same cases can be priced before it is spent.
 
 With `--restricted` the host ignores user, project and local settings, and with them the machine's installed
 plugins, so the skill meets only its own repository's competition; `--tools` gives back the built-in tools,
@@ -56,6 +57,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -210,6 +212,30 @@ def session_error(lines, stderr: str = "", name: str | None = None) -> str | Non
     return "no result event" + (f": {stderr.strip()[-300:]}" if stderr.strip() else "")
 
 
+def session_cost(lines) -> dict:  # noqa: ANN001
+    """The tokens a session spent, summed once per assistant message (the stream repeats a message's usage on
+    each of its blocks), and the dollars when its result event says so. A session the harness ended once it had
+    chosen never sends that event, so `usd` is None far more often than not, and is never estimated here."""
+    usage: dict[str, int] = {}
+    usd = None
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") == "assistant":
+            message = event.get("message") or {}
+            counts = message.get("usage") or {}
+            key = message.get("id") or f"anonymous-{len(usage)}"
+            usage[key] = sum(int(counts.get(k) or 0) for k in (
+                "input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        elif event.get("type") == "result" and event.get("total_cost_usd") is not None:
+            usd = float(event["total_cost_usd"])
+    return {"tokens": sum(usage.values()), "usd": usd}
+
+
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """The Wilson score interval of k successes in n trials, at about 95 % by default."""
     if n == 0:
@@ -328,6 +354,7 @@ def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
         if side is not None:  # a restricted host ignores settings.json: the hook goes through --settings
             extra = side / "settings.json"
             extra.write_text(json.dumps(deny_hook_settings(None), indent=2), encoding="utf-8")
+        started = time.monotonic()
         with subprocess.Popen(command(claude, request, model, restricted, tools, extra), cwd=work, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True) as proc:
             seen: list[str] = []
@@ -348,7 +375,8 @@ def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
                 proc.wait(timeout=timeout)
                 drain.join(timeout=timeout)
                 stderr = "".join(errors)
-        return {"calls": tool_calls(seen), "error": session_error(seen, stderr, name), "info": session_info(seen)}
+        return {"calls": tool_calls(seen), "error": session_error(seen, stderr, name), "info": session_info(seen),
+                "cost": {**session_cost(seen), "seconds": round(time.monotonic() - started, 1)}}
     finally:
         shutil.rmtree(work, ignore_errors=True)
         if side is not None:
@@ -403,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
             first = f"{calls[0][0]}:{calls[0][1]}" if calls and calls[0][1] else (calls[0][0] if calls else "None")
             results.append({**case, "first_call": first, "calls": [f"{t}:{s}" if s else t for t, s in calls],
                             "fired": judged["strict"], "lenient": judged["lenient"], "routed": judged.get("routed"),
-                            "error": ran["error"]})
+                            "error": ran["error"], **ran.get("cost", {})})
             if ran["info"]:
                 sessions.append(ran["info"])
             state = "ERROR" if ran["error"] else ("fire" if judged["strict"] else "quiet")
@@ -416,6 +444,12 @@ def main(argv: list[str] | None = None) -> int:
         if streak >= args.max_errors:
             break
     stopped = streak >= args.max_errors
+    paid = [r["usd"] for r in results if r.get("usd") is not None]
+    cost = {"sessions": len(results), "tokens": sum(r.get("tokens", 0) for r in results),
+            "seconds": round(sum(r.get("seconds", 0) for r in results), 1),
+            "usd": round(sum(paid), 4) if paid else None, "usd_reported": len(paid)}
+    print(f"cost: {cost['sessions']} sessions, {cost['tokens'] / 1000:.1f} ktok, {cost['seconds'] / 60:.1f} min"
+          + (f", {cost['usd']} USD over the {len(paid)} sessions that reported it" if paid else ""), flush=True)
     listing = next((len(s["skills"]) for s in sessions if isinstance(s.get("skills"), list)), None)
     print(f"listing: {listing if listing is not None else 'unknown'} skills"
           + (", restricted host" if args.restricted else ""), flush=True)
@@ -442,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         args.out.write_text(json.dumps({"skill": name, "claude_version": version, "model": args.model,
                                         "routers": args.router, "restricted": args.restricted,
-                                        "tools": args.tools if args.restricted else None, "sessions": sessions[:1], "verdict": result,
+                                        "tools": args.tools if args.restricted else None, "sessions": sessions[:1], "cost": cost, "verdict": result,
                                         "captures": captures(results), "results": results},
                                        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if streak >= args.max_errors:
