@@ -1224,6 +1224,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     bundle = root / ".agents"
     privacy = B.privacy_check(bundle)
     problems = B.verify_problems(bundle, privacy) + build(root, check=True)
+    problems += B.skill_path_problems(bundle)  # the release's own skills; not in `verify`, which carriers run
     # The release holds no warning at all (`d-5ed7e8-af36e9`): it travels, and no baseline answers for it.
     problems += [f"privacy: .agents/{f.where} {f.rule}: {f.match} — a warning in the release, which holds none; "
                  "reword it in its original" for f in privacy.warnings]

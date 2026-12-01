@@ -2059,3 +2059,12 @@ class AuthorIsTheGlobalIdentity(Base):
     def test_the_pre_commit_hook_calls_it(self) -> None:
         hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
         self.assertIn("release.py\" author", hook)
+
+
+class SkillPathsCheckedAtHome(Base):
+    def test_the_rule_runs_in_the_homes_check_and_not_in_a_carriers_verify(self) -> None:
+        # i-5ed7e8-6f12c9: in `verify`, `align` failed every carrier holding the tagged 0.0.40, whose shipped
+        # skills a carrier cannot fix; the home's check is where a bare path can still be rewritten.
+        import inspect
+        self.assertIn("skill_path_problems", inspect.getsource(release().check))
+        self.assertNotIn("skill_path_problems", inspect.getsource(bundle.verify_problems))

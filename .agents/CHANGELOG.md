@@ -11,7 +11,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ### Fixed
 
-- Skills name bundle files as `.agents/...`, and `verify` refuses a bare `method/...` path in one.
+- Skills name bundle files as `.agents/...`; the home refuses a bare `method/...` path in one before a cut.
 
 ## [0.0.40] - 2026-12-01
 

@@ -3220,7 +3220,7 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
             return unreadable
     problems = [] if bundle_version(tree) else ["README.md: its frontmatter has no Semantic Versioning `version`"]
     sessions = session_problems(tree)
-    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + skill_path_problems(tree) + router_problems(tree) + sessions
+    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + router_problems(tree) + sessions
     privacy = privacy if privacy is not None else privacy_check(tree)
     problems += [f"privacy: {f.where} {f.rule}: {f.match}" for f in privacy.failures]
     problems += [f"privacy: {f.where} {f.rule}: {f.match} — a warning in a proposal, which the home's intake holds "
@@ -3667,7 +3667,8 @@ _BARE_BUNDLE_PATH = re.compile(r"`((?:method|knowledge|tools|agents|incoming|pro
 
 
 def skill_path_problems(tree: Path) -> list[str]:
-    """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9)."""
+    """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9).
+    The home's `check` runs it before a cut; a carrier cannot fix what a release shipped."""
     problems = []
     for rel in sorted(_rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
         text = (tree / rel).read_text(encoding="utf-8")

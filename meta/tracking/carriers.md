@@ -11,9 +11,9 @@ is ever written next to its id, here or anywhere in the bundle. **Paths and name
 | Carrier | Version | Aligned on |
 |---|---|---|
 | r-cb33ef | 0.0.40 | 2026-12-01 |
-| r-7dc0e0 | 0.0.35 | 2026-11-25 |
+| r-7dc0e0 | 0.0.40 | 2026-12-01 |
 | r-115f49 | 0.0.40 | 2026-12-01 |
-| r-9b5625 | 0.0.35 | 2026-11-25 |
+| r-9b5625 | 0.0.40 | 2026-12-01 |
 | r-d8288b | 0.0.30 | 2026-10-08 |
 | r-7d2612 | 0.0.40 | 2026-12-01 |
 | r-3d2584 | 0.0.40 | 2026-12-01 |
@@ -27,10 +27,10 @@ is ever written next to its id, here or anywhere in the bundle. **Paths and name
 | r-098980 | 0.0.40 | 2026-12-01 |
 | r-a2f271 | 0.0.40 | 2026-12-01 |
 | r-5ed7e8 | 0.0.40 | 2026-12-01 |
-| r-882427 | 0.0.35 | 2026-11-25 |
-| r-4ca43d | 0.0.35 | 2026-11-25 |
-| r-0fc418 | 0.0.34 | 2026-11-25 |
-| r-1a1516 | 0.0.35 | 2026-11-25 |
+| r-882427 | 0.0.40 | 2026-12-01 |
+| r-4ca43d | 0.0.40 | 2026-12-01 |
+| r-0fc418 | 0.0.40 | 2026-12-01 |
+| r-1a1516 | 0.0.40 | 2026-12-01 |
 
 **Every row is written by `release.py register`**, never by hand; a carrier that cannot run the
 tool reports that as a defect, in a proposal.

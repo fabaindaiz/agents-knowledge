@@ -20,8 +20,8 @@ something else depends on — because that is what decides its order.
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
 **State on 2026-12-01 (`s-5ed7e8-cc7a97`): 0.0.40 is cut, tagged and pushed, and `main` is fast-forwarded to it.
-Ten carriers on this machine hold it on pushed `chore/agent-guides-0.0.40` branches, none merged; with the home,
-`align` reports eleven aligned.** The owner chose to cut now (`d-5ed7e8-137781`, superseding the hold until M3)
+Every carrier open on this machine holds it: ten merged into their default branches, six on pushed branches
+awaiting their own review; `align` reports all sixteen aligned.** The owner chose to cut now (`d-5ed7e8-137781`, superseding the hold until M3)
 and the changelog says the trigger eval's failure as measured.
 
 **The history was rewritten, so every other clone must reset.** This machine's clone had committed as the tests'
@@ -40,9 +40,8 @@ is a list of names and that the restricted session's tools match an ordinary run
 and fifteen headless sessions; say so first), then task 6. The owner's four gates are decided (`meta/decisions.md`).
 
 **From the carry:** the skills' bare bundle paths and the identity check are fixed for the next release (*Done*);
-**the export is now over its cap by 160 bytes**, to shrink before the next cut. The one carrier branch committed
-with its gate red fails the same way on its base without 0.0.40: the red predates the release. Six carriers here
-stay below 0.0.40 by the owner's choice (*Blocked outside*).
+**the export is now over its cap by 160 bytes**, to shrink before the next cut. Carrier gates found red fail the same way
+on their bases without 0.0.40: the red predates the release.
 
 **Inherited, still open:** `bundle.py close` fails on `delegates`; the ceiling of three is not to be raised. This
 session kept to one delegate at a time.
@@ -51,7 +50,7 @@ session kept to one delegate at a time.
 its cap by the new changelog section, which was shortened; a zsh variable expanded unquoted sent `register` one path
 instead of eleven (`bundle.py shell-check` describes exactly this); and the identity leak above.
 
-**Waiting on the owner:** merging the ten carrier branches; the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** reviewing and merging six carrier branches; the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
@@ -625,10 +624,6 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Blocked outside
 
-- **Six carriers open on one machine were left below 0.0.40 by the owner's choice on 2026-12-01**, which carried
-  only the others there: `r-0fc418`, `r-1a1516`, `r-9b5625`, `r-7dc0e0`, `r-4ca43d`, `r-882427`. One of them is below
-  the procedure floor, so it must be reached from the home. What unblocks them: the owner's word.
-
 - **`i-5ed7e8-88cd88` · One carrier's 0.0.34 update is spliced and verified but not committed.** Its gate is red
   on a concurrency test that fails about three runs in four on its own last commit, in a clean export with no
   splice, so the update did not cause it; the commit rule forbids committing on red. The splice, the prune, the
@@ -689,6 +684,16 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-01: 0.0.40 on every carrier open on one machine.** At the owner's word the ten branches of the first
+  carry were fast-forwarded into their default branches and pushed, and the home's `main` advanced. The six carriers
+  left out were carried the same way, onto pushed `chore/agent-guides-0.0.40` branches based on each one's
+  integration branch, not merged, since their own rules route work through review; `align` reports them aligned.
+  Their carries were spliced from a clean clone of the tag, because the home's own `.agents/` had moved past it.
+  Most needed their own audits taught the new files (the bare paths of `i-5ed7e8-6f12c9`, a template's placeholder
+  id); two gates are red on tests that fail the same way on their untouched base. The rule against bare paths moved
+  from `verify` into the home's `check`: in `verify` it failed every carrier holding the tagged release, which no
+  carrier can fix.
 
 - **2026-12-01: two defects the 0.0.40 carry found, fixed for the next release.** `i-5ed7e8-6f12c9`: the skills named
   three bundle files by bare `method/...` or `knowledge/...` paths, which a carrier's path audit refused; they now
