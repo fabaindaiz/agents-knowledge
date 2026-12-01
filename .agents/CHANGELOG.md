@@ -9,30 +9,41 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
-**The reviewer no longer reads the whole index.** The `knowledge-reviewer` subagent loads its own
-definition and nothing else — under a percent of its budget, where it was at the budget's edge — and
-reaches its cards with `bundle.py lookup`, which returns at most three rows, each with its card's path
-and the clause saying when the card does **not** apply. Where the router declines, the reviewer reads
-`knowledge/INDEX.md` whole and matches the actions itself: that is now the only path on which the index
-is opened. A carrier that has adapted its own reviewer keeps it; the shipped one changes.
+## [0.0.40] - 2026-12-01
 
-**The router declines.** It used to answer every request, so a recipe and a weather report came back
-with cards. It now returns nothing unless the winning row shares enough *distinct terms* with the
-request — at most four, and never more than a quarter of what a short request brings. A count of shared
-terms does not move with an index's size, so a carrier with ten cards and one with fifty are held to the
-same rule; a score threshold would not have crossed between them, and was tried and withdrawn.
+**Run `install-skills`, then `proposals --prune`.** `decision-review`'s description and `plan`'s body changed.
 
-**The router reaches topic documents too**, not only cards. They are the only material designed to be
-read at the moment of use, and until now nothing delivered them. Skills stay out of the corpus, because
-a host already routes those by the descriptions every session loads.
+**A carrier too far behind stops.** The release's `README.md` declares `min_procedure` (0.0.32), the oldest
+version whose update procedure can read it; `bundle.py changelog --since` refuses below it, and the carrier
+waits to be reached from the home. `incoming/` stays data.
+
+**Two skills failed the trigger eval and ship anyway, by the owner's decision.** On the owner's turns
+`lanes` fired on none of sixteen and `plan` on three, against 0.8; `brief` and `edit-docs` are unmeasured
+(invalid runs). Misfire was 0.0: sessions act without invoking. The cause is open, and no description is
+reworded until it is named. The cost pilot did not run. **Name a process to get it.**
+
+**The reviewer no longer reads the index.** It reaches its cards with `bundle.py lookup`: at most three rows,
+each with its path and when it does **not** apply, plus topic documents. **The router declines** when the
+best row shares too few distinct terms with the request; then the index is read whole.
+
+### Added
+
+- `method/topics/implementation.md`, the first step-organising topic document.
 
 ### Changed
 
-- `bundle.py lookup` prints a card's path relative to `.agents/`, not to `.agents/knowledge/`, since it
-  now returns topic documents as well. A topic document has no *wrong when* line, and none is printed.
-- `bundle.py verify` gains a check that the index is in no reviewer's `Reads:` list, that the reviewer
-  names the router, and that it still says what to do where the router declines. All three have to hold:
-  any one alone is a sentence with nothing behind it.
+- `lookup` prints paths relative to `.agents/`; `verify` checks the reviewer names the router, says what to
+  do when it declines, and reads no index.
+- `plan` takes a turn that asks for a plan, running the `decision-review` round as its step 0.
+- The harvest commits only what it wrote; its frontier does not move over learnings only reported; a release
+  red on arrival is recorded, not repaired.
+- `bundle.py close` counts delegates against `[delegates] at_once` in `carrier.toml`.
+- A decision taken because it was reversible ends its Why with `reverse: <what undoing it takes>`.
+- Two checks a mention satisfied now look for the thing; `gather` counts proposals already received.
+
+### Fixed
+
+- `verify --release` ignores the `__pycache__` beside the shipped tool.
 
 ## [0.0.39] - 2026-11-30
 
