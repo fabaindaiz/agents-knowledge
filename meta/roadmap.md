@@ -19,40 +19,35 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01 (`s-5ed7e8-cc7a97`): 0.0.40 is cut, tagged and pushed, and `main` is fast-forwarded to it.
-Every carrier open on this machine holds it: ten merged into their default branches, six on pushed branches
-awaiting their own review; `align` reports all sixteen aligned.** The owner chose to cut now (`d-5ed7e8-137781`, superseding the hold until M3)
-and the changelog says the trigger eval's failure as measured.
+**State on 2026-12-01 (`s-5ed7e8-882b48`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
+same commit.** Every carrier one machine holds has it — ten merged into their default branches, six on pushed
+`chore/agent-guides-0.0.40` branches awaiting their own review — and `align` reports all sixteen aligned. The
+template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
+(`d-5ed7e8-137781`). The session log entry `s-5ed7e8-882b48` says what went wrong.
 
-**The history was rewritten, so every other clone must reset.** This machine's clone had committed as the tests'
-fixture identity since 2026-11-26; at the owner's word all twenty-six commits and the tags v0.0.37 to v0.0.39 were
-rewritten to the owner, then two old lines that the privacy rule now refuses were scrubbed from history the same
-way. On any other machine, before anything else:
-`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the
-same for `main`. Commit ids cited in the records were moved to the new history. The cause of the override is not
-found (`i-5ed7e8-8aeaa7`).
+**The history was rewritten, so every other clone must reset first:**
+`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the same
+for `main`. Twenty-six commits and the tags v0.0.37 to v0.0.39 had the tests' fixture identity as author; the
+pre-commit hook now refuses that (`release.py author`), though the override's cause is not found (`i-5ed7e8-8aeaa7`).
 
-**The open question is unchanged: which cause makes the method's skills not fire.** Read
-`meta/plans/2026-12-01-the-skills-that-do-not-fire.md` first. The harness for task 2 (`--restricted`) and the cost
-per run (task 7) are built and tested; the run needs the trigger cases and fixture, which live only on the other
-machine (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`). There: check that the init event's `skills`
-is a list of names and that the restricted session's tools match an ordinary run's, then run task 2 (about an hour
-and fifteen headless sessions; say so first), then task 6. The owner's four gates are decided (`meta/decisions.md`).
+**The next session, in order:**
 
-**From the carry:** the skills' bare bundle paths and the identity check are fixed for the next release (*Done*),
-and the export is back under its cap (99.9 %) since the path rule moved into the home's tool. Carrier gates found red fail the same way
-on their bases without 0.0.40: the red predates the release.
+1. **On the machine that holds the trigger cases** (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
+   they never travel): reset the clone as above, read `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`, then
+   run its task 2 with `evals/skills/trigger.py --restricted` — about an hour and fifteen headless sessions; say so
+   before launching. First check, on one session, that the init event's `skills` is a list of names and that its
+   `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
+   the owner's gates on each are decided (`meta/decisions.md`).
+2. **On the machine that holds the carriers:** the owner reviews and merges the six carrier branches. Two of those
+   carriers keep harvest proposals only on a local `chore/agent-guides-0.0.35` branch, on no remote: gather them
+   (`release.py gather` names the branch) before that branch is deleted.
+3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
+   through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
+   counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
+   The ceiling of three is not to be raised.
+4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
-**Closed with a review** in a fresh context (`s-5ed7e8-882b48`): three mediums fixed before the close, three lows
-deferred (`i-5ed7e8-443cff`). **The template is refreshed to 0.0.40**, tagged and pushed
-by the owner. The zsh guard let one command through that it refuses when replayed (`i-5ed7e8-79b1d8`).
-
-**Inherited, still open:** `bundle.py close` fails on `delegates`, now counting nine at once across sessions; this
-session ran its five one at a time. The ceiling of three is not to be raised.
-
-**What went wrong here:** the session log entry `s-5ed7e8-882b48` lists it.
-
-**Waiting on the owner:** reviewing and merging six carrier branches; the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** the six carrier branches; the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
