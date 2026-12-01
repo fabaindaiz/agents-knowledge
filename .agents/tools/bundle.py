@@ -378,7 +378,8 @@ DOMAIN_NOUNS = ("bank", "banking", "loan", "fraud", "credit card", "debit card",
     "card-not-present", "wallet", "invoice", "tax", "payroll", "insurance", "trading", "crypto", "national id",
     "passport", "citizen", "election", "voter", "court", "patient", "clinic", "hospital", "medical", "pharmacy",
     "student", "school", "university", "vehicle", "merchant", "retail", "restaurant", "hotel", "dating",
-    "social network")
+    "social network",
+    "album", "booking", "drone", "iot", "movie", "playlist", "podcast", "printer", "robot", "song", "tablet")
 DOMAIN_NOUN = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in DOMAIN_NOUNS) + r")(?:e?s)?\b", re.IGNORECASE)
 
 

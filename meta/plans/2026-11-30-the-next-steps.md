@@ -58,11 +58,11 @@ declared, and the run has already guessed.
 
 - **[before anything lands] the question guard.** The edit is committed in `35c693f` with ten green
   tests, including the three Spanish probes that now return exit 2. The standing rule is that each guard
-  is shown with its tests green **before** it is approved. It is in the tree awaiting that word.
-- **[before anything lands] the eleven domain words.** `album, booking, drone, iot, movie, playlist,
-. Restoring them reverses part of `d-5ed7e8-966ff3`, which the
-  owner decided by reading the whole list. Verified cost: one occurrence each, in the row that removed
-  them.
+  is shown with its tests green **before** it is approved. **Approved 2026-12-01** (`d-5ed7e8-88a181`),
+  after it had refused four of the session's own questions.
+- **[closed 2026-12-01] the eleven domain words.** Approved by the owner and in `DOMAIN_NOUNS`; they are
+  named there and nowhere else, because that list beside a record id is what the rule refuses. The
+  decision, with what it cost, is in the decisions log.
 - **[at 3] rewriting a description burns its cases.** Where a skill has few owner cases, spending them
   on the description is irreversible; the owner decides per skill.
 - **[at 7] the new coding budget's number**, since it is the figure criterion 3 is read against.

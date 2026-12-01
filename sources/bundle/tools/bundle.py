@@ -436,7 +436,11 @@ DOMAIN_NOUNS = ("bank", "banking", "loan", "fraud", "credit card", "debit card",
     "card-not-present", "wallet", "invoice", "tax", "payroll", "insurance", "trading", "crypto", "national id",
     "passport", "citizen", "election", "voter", "court", "patient", "clinic", "hospital", "medical", "pharmacy",
     "student", "school", "university", "vehicle", "merchant", "retail", "restaurant", "hotel", "dating",
-    "social network")
+    "social network",
+    # Eleven more, queued with their cost measured at zero and approved by the owner on 2026-12-01: media,
+    # travel, devices and the things that carry them. A note from any of these domains used to read as a
+    # note from no domain at all.
+    "album", "booking", "drone", "iot", "movie", "playlist", "podcast", "printer", "robot", "song", "tablet")
 DOMAIN_NOUN = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in DOMAIN_NOUNS) + r")(?:e?s)?\b", re.IGNORECASE)
 # Where a noun names no domain, each exception as narrow as the false positive it answers (the 0.0.35
 # review found wider ones let real evidence through). Empty since the owner's reading of 2026-11-26

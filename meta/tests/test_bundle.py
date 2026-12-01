@@ -5515,3 +5515,20 @@ class BuildArtifactsBesideTheTool(Base):
         (tree / "knowledge/sneaky.bin").write_bytes(b"\x00\x01\x02 not text")
         found = [p for p in B.verify_problems(tree, release=True) if "sneaky" in p]
         self.assertTrue(found, "a binary that is not a build artifact must still fail")
+
+
+class TheElevenDomainWordsTheOwnerApproved(Base):
+    """A record id beside what a carrier does ties the id to a kind of business. Eleven domains the list
+    did not name were queued with their cost measured at zero — no existing note changes verdict — and
+    approved by the owner on 2026-12-01."""
+
+    ELEVEN = ("album", "booking", "drone", "iot", "movie", "playlist",
+              "podcast", "printer", "robot", "song", "tablet")
+
+    def test_each_of_the_eleven_is_a_domain_beside_an_id(self) -> None:
+        missed = [word for word in self.ELEVEN
+                  if not B._ids_beside_domains(f"d-123456-abc123 the {word} service")]
+        self.assertEqual([], missed)
+
+    def test_a_word_that_names_no_domain_is_still_not_one(self) -> None:
+        self.assertEqual([], B._ids_beside_domains("d-123456-abc123 the retry budget"))
