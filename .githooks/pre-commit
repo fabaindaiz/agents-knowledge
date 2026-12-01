@@ -21,6 +21,12 @@ if [ -z "$py" ]; then
   echo "pre-commit: no Python 3.11 or newer found, so release.py build --check cannot run; commit refused" >&2
   exit 1
 fi
+# The commit's author and committer are the global identity (i-5ed7e8-8aeaa7): a clone's own config once
+# overrode it with the tests' fixture identity, unseen for twenty-six commits.
+if ! "$py" "$top/meta/tools/release.py" author >&2; then
+  echo "pre-commit: this commit would not be authored by the global identity; commit refused" >&2
+  exit 1
+fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/pre-commit.XXXXXX")" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM

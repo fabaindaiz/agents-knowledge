@@ -5,12 +5,13 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 from unittest import mock
 
-from meta.tests.support import BOOTSTRAP, CONTEXT, README, Base, a_proposal, bundle, commit, git, init_repo, old_outbox, release
+from meta.tests.support import BOOTSTRAP, CONTEXT, README, ROOT, Base, a_proposal, bundle, commit, git, init_repo, old_outbox, release
 
 B = bundle
 
@@ -2017,3 +2018,44 @@ class ManifestMeasuredCells(Base):
         """The check reaches the real file: with a figure deliberately wrong, it must say so."""
         row = "| One card | at most 999 | 360 | checked (existing) |"
         self.assertTrue(self.R.measured_cell_problems(row, {"largest_card": 360}))
+
+
+class AuthorIsTheGlobalIdentity(Base):
+    """i-5ed7e8-8aeaa7: a clone's own `.git/config` carried the tests' fixture identity for five days, and
+    twenty-six commits were authored by it before anyone looked. The pre-commit hook now refuses the first."""
+
+    def global_config(self, text: str) -> Path:
+        path = self.root / "global.gitconfig"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def run_author(self, repo: Path, global_path: Path) -> tuple[int, str]:
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_path)}), contextlib.redirect_stdout(out):
+            code = release().main(["author", "--repo", str(repo)])
+        return code, out.getvalue()
+
+    def test_a_local_override_of_the_identity_is_refused(self) -> None:
+        repo = init_repo(self.root / "repo")  # init_repo writes the fixture identity into the clone's own config
+        code, printed = self.run_author(repo, self.global_config("[user]\n\tname = Owner\n\temail = owner@example.org\n"))
+        self.assertEqual(code, 1)
+        self.assertIn("owner@example.org", printed)
+        self.assertIn("t@example.com", printed)
+
+    def test_the_global_identity_passes(self) -> None:
+        repo = init_repo(self.root / "repo")
+        git(repo, "config", "--unset", "user.name")
+        git(repo, "config", "--unset", "user.email")
+        code, _ = self.run_author(repo, self.global_config("[user]\n\tname = Owner\n\temail = owner@example.org\n"))
+        self.assertEqual(code, 0)
+
+    def test_no_global_identity_judges_nothing(self) -> None:
+        # A CI runner or a fresh machine has none; the check is about a clone overriding the owner's.
+        repo = init_repo(self.root / "repo")
+        code, printed = self.run_author(repo, self.global_config(""))
+        self.assertEqual(code, 0)
+        self.assertIn("no global identity", printed)
+
+    def test_the_pre_commit_hook_calls_it(self) -> None:
+        hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
+        self.assertIn("release.py\" author", hook)

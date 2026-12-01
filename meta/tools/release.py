@@ -2600,6 +2600,29 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
     return 0
 
 
+def author_problems(repo: Path) -> tuple[list[str], str]:
+    """The identity git will write on the next commit, author and committer, against the global one.
+
+    A clone's own `.git/config` once carried the tests' fixture identity for five days, and twenty-six commits
+    were authored by it before anyone looked (i-5ed7e8-8aeaa7). With no global identity (a CI runner, a fresh
+    machine) nothing is judged: the check is about a clone overriding the owner's."""
+    def config(key: str) -> str:
+        return subprocess.run(["git", "config", "--global", key], capture_output=True, text=True).stdout.strip()
+
+    want = (config("user.name"), config("user.email"))
+    if not all(want):
+        return [], "author: no global identity, so nothing is judged"
+    problems = []
+    for role in ("AUTHOR", "COMMITTER"):
+        shown = subprocess.run(["git", "-C", str(repo), "var", f"GIT_{role}_IDENT"], capture_output=True, text=True)
+        match = re.match(r"^(.*) <([^>]*)>", shown.stdout.strip())
+        got = (match.group(1), match.group(2)) if match else ("", "")
+        if got != want:
+            problems.append(f"the {role.lower()} would be {got[0]} <{got[1]}>, not the global {want[0]} <{want[1]}>; "
+                            f"look for an override (`git config --show-origin --get-all user.email`) and remove it")
+    return problems, f"author: {want[0]} <{want[1]}>"
+
+
 # --- command line ---------------------------------------------------------------------------------
 
 
@@ -2610,6 +2633,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="compare instead of writing; exit 1 on any difference")
     p = sub.add_parser("release", help="version and date into the README, then build; prints the tag command")
     p.add_argument("version", metavar="X.Y.Z")
+    p = sub.add_parser("author", help="the next commit's author and committer are the global identity (the pre-commit hook runs it)")
+    p.add_argument("--repo", type=Path, default=None, help="the repository to read; this one by default")
     sub.add_parser("check", help="the home's CI: verify, build --check, privacy and links of meta/ and sources/, budgets, meta/decisions.md")
     p = sub.add_parser("install-home-skills", help="the skills only the home runs, from meta/method/skills/, into .claude/skills/; --check")
     p.add_argument("--check", action="store_true", help="report what is missing, stale or hand-edited; write nothing")
@@ -2667,6 +2692,11 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
         if args.command == "release":
             print(f"released {args.version}; now commit, then tag it:\n  {release(args.version)}")
             return 0
+        if args.command == "author":
+            problems, note = author_problems(args.repo or ROOT)
+            for line in [note] + [f"  x {p}" for p in problems]:
+                print(line)
+            return 1 if problems else 0
         if args.command == "check":
             problems, notes = check(ROOT)
             for line in notes + [f"  x {p}" for p in problems]:
