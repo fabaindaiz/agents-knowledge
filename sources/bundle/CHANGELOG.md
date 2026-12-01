@@ -8,6 +8,31 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+**The reviewer no longer reads the whole index.** The `knowledge-reviewer` subagent loads its own
+definition and nothing else — under a percent of its budget, where it was at the budget's edge — and
+reaches its cards with `bundle.py lookup`, which returns at most three rows, each with its card's path
+and the clause saying when the card does **not** apply. Where the router declines, the reviewer reads
+`knowledge/INDEX.md` whole and matches the actions itself: that is now the only path on which the index
+is opened. A carrier that has adapted its own reviewer keeps it; the shipped one changes.
+
+**The router declines.** It used to answer every request, so a recipe and a weather report came back
+with cards. It now returns nothing unless the winning row shares enough *distinct terms* with the
+request — at most four, and never more than a quarter of what a short request brings. A count of shared
+terms does not move with an index's size, so a carrier with ten cards and one with fifty are held to the
+same rule; a score threshold would not have crossed between them, and was tried and withdrawn.
+
+**The router reaches topic documents too**, not only cards. They are the only material designed to be
+read at the moment of use, and until now nothing delivered them. Skills stay out of the corpus, because
+a host already routes those by the descriptions every session loads.
+
+### Changed
+
+- `bundle.py lookup` prints a card's path relative to `.agents/`, not to `.agents/knowledge/`, since it
+  now returns topic documents as well. A topic document has no *wrong when* line, and none is printed.
+- `bundle.py verify` gains a check that the index is in no reviewer's `Reads:` list, that the reviewer
+  names the router, and that it still says what to do where the router declines. All three have to hold:
+  any one alone is a sentence with nothing behind it.
+
 ## [0.0.39] - 2026-11-30
 
 **What a carrier runs at this update: `install-skills`, then `proposals --prune`.** Three skills are new,
