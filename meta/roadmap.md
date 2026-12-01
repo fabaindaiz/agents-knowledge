@@ -39,16 +39,18 @@ machine (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`). There: ch
 is a list of names and that the restricted session's tools match an ordinary run's, then run task 2 (about an hour
 and fifteen headless sessions; say so first), then task 6. The owner's four gates are decided (`meta/decisions.md`).
 
-**From the carry:** the skills' bare bundle paths and the identity check are fixed for the next release (*Done*);
-**the export is now over its cap by 160 bytes**, to shrink before the next cut. Carrier gates found red fail the same way
+**From the carry:** the skills' bare bundle paths and the identity check are fixed for the next release (*Done*),
+and the export is back under its cap (99.9 %) since the path rule moved into the home's tool. Carrier gates found red fail the same way
 on their bases without 0.0.40: the red predates the release.
 
-**Inherited, still open:** `bundle.py close` fails on `delegates`; the ceiling of three is not to be raised. This
-session kept to one delegate at a time.
+**Closed with a review** in a fresh context (`s-5ed7e8-882b48`): three mediums fixed before the close, three lows
+deferred (`i-5ed7e8-443cff`). **The template is refreshed to 0.0.40, committed and tagged, not pushed**: the push
+waits on the owner. The zsh guard let one command through that it refuses when replayed (`i-5ed7e8-79b1d8`).
 
-**What went wrong here:** the privacy check refused the gate three times on test or record text; the export went over
-its cap by the new changelog section, which was shortened; a zsh variable expanded unquoted sent `register` one path
-instead of eleven (`bundle.py shell-check` describes exactly this); and the identity leak above.
+**Inherited, still open:** `bundle.py close` fails on `delegates`, now counting nine at once across sessions; this
+session ran its five one at a time. The ceiling of three is not to be raised.
+
+**What went wrong here:** the session log entry `s-5ed7e8-882b48` lists it.
 
 **Waiting on the owner:** reviewing and merging six carrier branches; the cost calibration run, which needs the owner's API key.
 
@@ -76,6 +78,21 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-443cff` · Three lows the closing review of 2026-12-01 left, none breaking today.** (1) The trigger eval's listing
+  check strips a plugin prefix, so a plugin skill of the same name satisfies it where the project's own was dropped
+  (`evals/skills/trigger.py` `session_error`; `judge` strips the same way). (2) The bare-path rule in `release.py`
+  reads only whole code spans in the skills, not paths inside a longer command or a link, nor `agents/*.md`, which
+  is copied to `.claude/` too; a wider grep finds none today. (3) `SkillPathsCheckedAtHome` now runs the rule on a
+  tree, but nothing runs `release.py check` itself against a bare path. *Estimate:* an hour with tests.
+  *Collides with:* the trigger harness, `release.py check`.
+- **`i-5ed7e8-79b1d8` · The zsh guard let through a command it refuses when replayed: the fourth incident of
+  `i-5ed7e8-4cf7df`, the first since the guard was wired.** On 2026-12-01 a command built a list in a loop
+  (`L=""; for r in …; do L="$L $S/$r"; done`) and expanded it unquoted (`register . $L`); `register` received one
+  path instead of eleven. Replayed afterwards through `.claude/hooks/privacy_guard.py gate`, the same command is
+  refused with exit 2, and the project's settings route every `Bash` call through that hook. **It happened again
+  at the same session's close** (`U="python3 … usage add"; python3 $U …`), also unrefused. **Why it ran is not
+  known.** Wanted: a log line from the hook for each call it lets through, so the next escape can be read rather
+  than guessed. *Estimate:* half an hour with a test. *Collides with:* the hook's cost on every command.
 - **`i-5ed7e8-44591b` · Two rulings of the owner before the first minor** (`meta/reviews/2026-11-26-harvest-and-a-proposed-minor.md`).
   *Settled by the owner on 2026-11-26, at the opening questions of the build.* (1) An optional table **does** reset
   criterion 4, against the recommendation: `d-5ed7e8-79ed41`, written into the criterion. (2) The A/B pilot **may** send a
@@ -697,7 +714,7 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 - **2026-12-01: two defects the 0.0.40 carry found, fixed for the next release.** `i-5ed7e8-6f12c9`: the skills named
   three bundle files by bare `method/...` or `knowledge/...` paths, which a carrier's path audit refused; they now
-  write `.agents/...` and `verify` refuses a bare one (`7be94d6`). `i-5ed7e8-8aeaa7`: `release.py author`, run by the
+  write `.agents/...` and the home's `check` refuses a bare one (`7be94d6`, moved out of `verify` by `60d9e12`). `i-5ed7e8-8aeaa7`: `release.py author`, run by the
   pre-commit hook, refuses a commit whose author or committer is not the global identity (`fc4142d`); the cause of
   the override is still not found, but the next one is caught at its first commit. The carrier branch committed
   with its gate red was re-run here on a quieter machine: still red, **and its base without 0.0.40 fails the same

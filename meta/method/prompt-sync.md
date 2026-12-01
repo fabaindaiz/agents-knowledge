@@ -163,6 +163,9 @@ In the home, never in a carrier.
 
 For each carrier, and **with that carrier as today's repository** (`prompt-context.md` §*Workspaces*):
 
+0. **Splice from the tag.** `splice` refuses while the home's own `.agents/` has moved past the tagged release (a fix
+   committed after the cut); then run every home tool from a clean clone of the tag, `git clone --branch vX.Y.Z <home>
+   SCRATCH/home-vX.Y.Z`, and never from a copy that is not the tag. `align` itself runs from the home.
 1. **Dry run first**: `release.py splice REPO`. It counts what would be written and names every path it would remove.
 2. **Write**: `release.py splice REPO --write --backup BACKUP`. It refuses a carrier whose shipped files carry uncommitted changes — they belong to whoever left them — backs up its whole `.agents/` (refused when the backup folder is the carrier or inside it; beside an earlier backup of the same name, never over it, the new folder named in its report), writes every shipped file and `SHA256SUMS`, removes what the release no longer ships, and keeps what the carrier owns (`carrier.toml`, its proposals, `incoming/`, evaluation reports). **It never removes a proposal.** An outbox of 0.0.22 or 0.0.23 is turned into one proposal per row before its tables go, whether or not it was gathered. A carrier on the layout before 0.0.22 has its own fields moved from its old headers into `carrier.toml` (refused when two headers disagree), the files that moved to the home removed, and the tracking rows it added over its release turned into proposals (refused when that release has no tag here). Uncommitted shipped files the carrier's owner says are theirs and belong in the release are overwritten only with `--allow-dirty`.
 3. **Triage what this carrier refuses.** It records a delta it does not take in its own `declined`, with its reason written for a stranger; it never edits a shipped file.

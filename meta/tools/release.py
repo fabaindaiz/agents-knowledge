@@ -1224,7 +1224,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     bundle = root / ".agents"
     privacy = B.privacy_check(bundle)
     problems = B.verify_problems(bundle, privacy) + build(root, check=True)
-    problems += B.skill_path_problems(bundle)  # the release's own skills; not in `verify`, which carriers run
+    problems += skill_path_problems(bundle)  # the release's own skills; not in `verify`, which carriers run
     # The release holds no warning at all (`d-5ed7e8-af36e9`): it travels, and no baseline answers for it.
     problems += [f"privacy: .agents/{f.where} {f.rule}: {f.match} — a warning in the release, which holds none; "
                  "reword it in its original" for f in privacy.warnings]
@@ -2601,6 +2601,22 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
     return 0
 
 
+_BARE_BUNDLE_PATH = re.compile(r"`((?:method|knowledge|tools|agents|incoming|proposals)/[^`\s]+\.(?:md|py|toml))`")
+
+
+def skill_path_problems(tree: Path) -> list[str]:
+    """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9).
+    The home's `check` runs it before a cut; a carrier cannot fix what a release shipped."""
+    problems = []
+    for rel in sorted(B._rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
+        text = (tree / rel).read_text(encoding="utf-8")
+        for match in _BARE_BUNDLE_PATH.finditer(text):
+            if (tree / match.group(1)).exists() or match.group(1).startswith(("method/", "knowledge/")):
+                problems.append(f"{rel}: names `{match.group(1)}`, which does not resolve from the repository's "
+                                f"root; write `.agents/{match.group(1)}` (i-5ed7e8-6f12c9)")
+    return problems
+
+
 def author_problems(repo: Path) -> tuple[list[str], str]:
     """The identity git will write on the next commit, author and committer, against the global one.
 
@@ -2608,7 +2624,7 @@ def author_problems(repo: Path) -> tuple[list[str], str]:
     were authored by it before anyone looked (i-5ed7e8-8aeaa7). With no global identity (a CI runner, a fresh
     machine) nothing is judged: the check is about a clone overriding the owner's."""
     def config(key: str) -> str:
-        return subprocess.run(["git", "config", "--global", key], capture_output=True, text=True).stdout.strip()
+        return subprocess.run(["git", "config", "--global", "--includes", key], capture_output=True, text=True).stdout.strip()
 
     want = (config("user.name"), config("user.email"))
     if not all(want):

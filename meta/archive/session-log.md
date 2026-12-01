@@ -9,6 +9,69 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-01 · s-5ed7e8-882b48 — 0.0.40 cut and carried to sixteen carriers; the history rewritten to its author
+
+**What.** On a second machine without the trigger cases: the trigger harness gained a restricted mode (the plan's
+task 2) and per-session cost (task 7); the owner took the plan's four gates, then superseded the hold on 0.0.40 and
+asked to cut it. **0.0.40 was cut and tagged**, its changelog stating the trigger eval's failure, and carried to every
+carrier this machine holds: ten merged into their default branches at the owner's word, six on pushed branches
+awaiting their own review; `align` reports all sixteen aligned. **The home's history was rewritten**: twenty-six
+commits and three tags had been authored by the tests' fixture identity through a local override, and two old lines
+the privacy rule now refuses were scrubbed the same way, both at the owner's word. Two defects the carry exposed were
+fixed for the next release (bare bundle paths in the skills, and a pre-commit check of the author), and the template
+was refreshed to 0.0.40.
+
+**Areas.** `evals/skills/trigger.py`, `meta/tools/release.py`, `.githooks/pre-commit`, `sources/bundle/tools/bundle.py`,
+three skills, both changelogs, `meta/decisions.md`, the plan of 2026-12-01, `meta/method/prompt-sync.md`, `AGENTS.md`,
+`MANIFEST.md`, the roadmap, `meta/tracking/carriers.md` and `machines.md`, this log.
+
+**Why.** The owner's turns: take what needs no other machine, then cut, carry, merge, and close.
+
+**Architecture.** ✅ Complies, with one correction: the bare-path rule first went into `verify`, where it failed every
+carrier holding the tagged release; it now lives in the home's tool, run by `check` before a cut.
+
+**Cards relied on, and the checks that ran.** None consulted. Ran: the suite (784 tests), `release.py check`,
+`build --check`, `bundle.py verify` in every carrier, each carrier's own gate, `align`, `privacy --commits`, `trailers`,
+`docs-drift`, `decisions`.
+
+**Review.** One reviewer in a fresh context over the session's eleven commits. No high finding. Three medium,
+fixed before this close: restricted mode left the machine's MCP servers loaded (`--strict-mcp-config` added); the
+restricted tool list was claimed equal to an ordinary session's without evidence (the claim withdrawn, the check
+written into the plan); the path rule sat in the shipped tool though only the home runs it, pushing the export over
+its cap (moved, the export back to 99.9 %). Five lows fixed (three stale records, an empty listing's docstring, the
+global config's includes, an environment-dependent test); three deferred (`i-5ed7e8-443cff`).
+
+**What went wrong on the way.** The machine's clone had a local git identity, the tests' fixture, for five days; it was
+caught only when a tag was compared with the previous one, and its cause is not found (`i-5ed7e8-8aeaa7`). The privacy
+check refused the gate twice on test text (a date read as a fraction, a token count as an exact count) and the push
+once on two history lines. The export went over its cap twice, once by the changelog and once by a check placed in the
+shipped tool. A list variable expanded unquoted under zsh sent `register` one path; the hook built for exactly this
+let it through and refuses it when replayed (`i-5ed7e8-79b1d8`). A delegate found `splice` refusing because the home
+had moved past its tag, and carried from a clone of the tag; `prompt-sync.md` now says so. A carrier's red gate was
+committed on the owner's word before it was traced to its base. Two plan rows and the hand-off went stale within the
+session and were found by the review, not by the writer.
+
+**What was left undone.** The template's push (refused by the host's permission layer; the owner decides). Six carrier
+branches to review and merge. Task 2 and task 6 of the plan, which need the other machine. The cost pilot, which needs
+the owner's key. Three review lows.
+
+**Deviation from the plan.** The plan held 0.0.40 until its M3; the owner cut it first (`d-5ed7e8-137781`).
+
+**Not verified.** That the restricted harness's `skills` field is a list of names, and that its tools match an ordinary
+session's: both wait for the first real run. One carrier's full gate (a fresh environment's type checker would not run).
+
+**Measured.** The plan of 2026-12-01: task 7 estimated 60 min and 120 ktok, took about 20 and 60; tasks 8 and 9, 30+45 min
+estimated, took about 30. The carry, estimated 2–2.5 h and about 800 ktok for ten carriers in three delegates: 84 min and
+about 420 ktok; the six more, estimated 1–1.5 h and 300 ktok: about 28 min and 300 ktok. Delegates ran one at a time, five
+in all, under the ceiling of three. The review: about 5 min and 107 ktok.
+
+**Learned.** General: a check of what a release ships belongs where the release can still be changed, not in the
+check every holder of that release runs, since the holder can fix nothing it finds; and a guard that refuses a
+command when replayed may still have let it through, so a guard that lets calls through should leave a line saying
+so. Local: the splice-from-the-tag step went into `prompt-sync.md`; the author check into the pre-commit hook; the two
+open causes into the roadmap. Captured: 2 learnings, 5 frictions (privacy false positives 3, export cap 2, zsh
+expansion 1 — the fourth of its item —, a stale measured cell 3). Nothing needs you beyond the hand-off's list.
+
 ## 2026-12-01 · s-5ed7e8-609dd0 — the skills measured, the proposals verdicted, and the tools researched
 
 **What.** **The trigger eval ran on the four skills whose descriptions changed, and two valid runs failed

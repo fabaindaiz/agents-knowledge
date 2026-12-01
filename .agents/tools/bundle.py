@@ -3394,22 +3394,6 @@ def router_problems(tree: Path) -> list[str]:
     return problems
 
 
-_BARE_BUNDLE_PATH = re.compile(r"`((?:method|knowledge|tools|agents|incoming|proposals)/[^`\s]+\.(?:md|py|toml))`")
-
-
-def skill_path_problems(tree: Path) -> list[str]:
-    """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9).
-    The home's `check` runs it before a cut; a carrier cannot fix what a release shipped."""
-    problems = []
-    for rel in sorted(_rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
-        text = (tree / rel).read_text(encoding="utf-8")
-        for match in _BARE_BUNDLE_PATH.finditer(text):
-            if (tree / match.group(1)).exists() or match.group(1).startswith(("method/", "knowledge/")):
-                problems.append(f"{rel}: names `{match.group(1)}`, which does not resolve from the repository's "
-                                f"root; write `.agents/{match.group(1)}` (i-5ed7e8-6f12c9)")
-    return problems
-
-
 def topic_problems(tree: Path) -> list[str]:
     """The topic documents against their own contract (`d-5ed7e8-...`, the owner's round of 2026-11-30).
 

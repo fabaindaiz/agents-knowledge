@@ -2031,7 +2031,9 @@ class AuthorIsTheGlobalIdentity(Base):
 
     def run_author(self, repo: Path, global_path: Path) -> tuple[int, str]:
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_path)}), contextlib.redirect_stdout(out):
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_"))}
+        with mock.patch.dict(os.environ, {**clean, "GIT_CONFIG_GLOBAL": str(global_path)}, clear=True), \
+                contextlib.redirect_stdout(out):
             code = release().main(["author", "--repo", str(repo)])
         return code, out.getvalue()
 
@@ -2049,6 +2051,17 @@ class AuthorIsTheGlobalIdentity(Base):
         code, _ = self.run_author(repo, self.global_config("[user]\n\tname = Owner\n\temail = owner@example.org\n"))
         self.assertEqual(code, 0)
 
+    def test_an_identity_the_global_file_includes_counts(self) -> None:
+        # The review: `git config --global` turns includes off unless asked, so an owner whose identity sits in an
+        # included file was read as having none.
+        repo = init_repo(self.root / "repo")
+        git(repo, "config", "--unset", "user.name")
+        git(repo, "config", "--unset", "user.email")
+        (self.root / "identity.gitconfig").write_text("[user]\n\tname = Owner\n\temail = owner@example.org\n")
+        code, printed = self.run_author(repo, self.global_config(f"[include]\n\tpath = {self.root / 'identity.gitconfig'}\n"))
+        self.assertEqual(code, 0, printed)
+        self.assertIn("owner@example.org", printed)
+
     def test_no_global_identity_judges_nothing(self) -> None:
         # A CI runner or a fresh machine has none; the check is about a clone overriding the owner's.
         repo = init_repo(self.root / "repo")
@@ -2062,9 +2075,23 @@ class AuthorIsTheGlobalIdentity(Base):
 
 
 class SkillPathsCheckedAtHome(Base):
-    def test_the_rule_runs_in_the_homes_check_and_not_in_a_carriers_verify(self) -> None:
-        # i-5ed7e8-6f12c9: in `verify`, `align` failed every carrier holding the tagged 0.0.40, whose shipped
-        # skills a carrier cannot fix; the home's check is where a bare path can still be rewritten.
-        import inspect
-        self.assertIn("skill_path_problems", inspect.getsource(release().check))
-        self.assertNotIn("skill_path_problems", inspect.getsource(bundle.verify_problems))
+    """i-5ed7e8-6f12c9: an installed skill is read from the repository's root, where `method/...` is not there.
+    The rule lives in the home's tool: in `verify` it failed every carrier holding the tagged 0.0.40, whose
+    shipped skills no carrier can fix, and in the shipped tool it cost bytes no carrier runs (the review)."""
+
+    def a_tree(self, body: str) -> Path:
+        tree = self.root / "tree"
+        (tree / "method/skills/one").mkdir(parents=True, exist_ok=True)
+        (tree / "method/topics").mkdir(parents=True, exist_ok=True)
+        (tree / "method/topics/env.md").write_text("# Env\n")
+        (tree / "method/skills/one/SKILL.md").write_text('---\nname: one\ndescription: "x"\n---\n\n' + body)
+        return tree
+
+    def test_a_bare_bundle_path_in_a_skill_is_refused_and_the_rooted_one_passes(self) -> None:
+        bare = release().skill_path_problems(self.a_tree("Load `method/topics/env.md`, then `bundle.py lookup`.\n"))
+        self.assertEqual(1, len(bare), bare)
+        self.assertIn(".agents/method/topics/env.md", bare[0])
+        self.assertEqual([], release().skill_path_problems(self.a_tree("Load `.agents/method/topics/env.md`.\n")))
+
+    def test_the_rule_is_the_homes_and_not_the_shipped_tools(self) -> None:
+        self.assertFalse(hasattr(bundle, "skill_path_problems"))

@@ -40,7 +40,8 @@ the description was not *truncated*, which the init event does not show. Each se
 are recorded and summed (`cost` in `--out`), so the next run of the same cases can be priced before it is spent.
 
 With `--restricted` the host ignores user, project and local settings, and with them the machine's installed
-plugins, so the skill meets only its own repository's competition; `--tools` gives back the built-in tools,
+plugins, and `--strict-mcp-config` drops the machine's MCP servers too, so the skill meets its own repository's
+competition and the built-in tools; `--tools` gives back the built-in tools,
 Bash among them, so a session can still orient. The refusing hook then travels through `--settings`, the one
 settings source a restricted host still reads.
 """
@@ -193,7 +194,8 @@ def session_error(lines, stderr: str = "", name: str | None = None) -> str | Non
 
     With `name`, a session whose init event lists skills without this one is an error too: a description the
     session never saw measures nothing, and a restricted host may drop the project's skills with the plugins.
-    A host that lists no skills at all is not judged."""
+    A host whose init event carries no listing is not judged; an empty listing is an error, since it shows
+    nothing."""
     lines = list(lines)
     listed = session_info(lines).get("skills")
     if name and isinstance(listed, list) and name not in {str(s).split(":")[-1] for s in listed}:
@@ -314,8 +316,9 @@ def deny_hook_settings(settings: dict | None) -> dict:
     return out
 
 
-# Under `--restricted` the host removes Bash unless `--tools` names it; the set given back is the one a session
-# chooses between in an ordinary run, so the choice measured stays the same and only the listing changes.
+# Under `--restricted` the host removes Bash unless `--tools` names it. This list is the built-in tools the harness
+# knows of, **not verified** to be the set an ordinary session sees: compare the `tools` of a restricted run's init
+# event with an ordinary run's before reading a rate (the review of 2026-12-01).
 RESTRICTED_TOOLS = "Bash,Read,Grep,Glob,Edit,Write,NotebookEdit,Skill,ToolSearch,TodoWrite,Agent,WebFetch,WebSearch"
 
 
@@ -327,7 +330,7 @@ def command(claude: str, request: str, model: str | None = None, restricted: boo
     out = [claude, "-p", request, "--output-format", "stream-json", "--verbose", "--no-session-persistence"] \
         + (["--model", model] if model else [])
     if restricted:
-        out += ["--restricted", "--tools", tools]
+        out += ["--restricted", "--tools", tools, "--strict-mcp-config"]  # restricted alone keeps MCP servers
     if settings is not None:
         out += ["--settings", str(settings)]
     return out

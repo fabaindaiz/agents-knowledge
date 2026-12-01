@@ -30,9 +30,10 @@ plugins loaded in every run; T2 settles that.
 
 ## Where we are
 
-0.0.39 is tagged. Twenty-two commits sit on the working branch, pushed. The four descriptions this
-release would carry include two of the four measured here. The cut waits on this question: shipping a
-description that the method's own instrument has just failed is the thing a release is tested to prevent.
+**0.0.40 was cut on 2026-12-01 without waiting for this question**, by the owner's decision
+(`d-5ed7e8-137781`), and its changelog states the measured failure; it is on every carrier one machine holds.
+So this plan no longer gates a release: M4 is done, and M1 to M3 now feed the next one. Tasks 2 and 6 run only
+on the machine that holds the trigger cases.
 
 ## Device runs
 
@@ -51,7 +52,7 @@ system is touched.
 
 | What | Since | Expected | What waits on it |
 |---|---|---|---|
-| The competition probe: `lanes`, six cases, no other skills installed | this turn | ~10 min | T1, and which branch of this plan is real |
+| Nothing | | | |
 
 ## The owner's
 
@@ -61,7 +62,7 @@ Gates the run may not pass on its own. **All four decided by the owner on 2026-1
 - **No rewrite before the cause** (`d-5ed7e8-73f71a`).
 - **The host may be asked for room**, if the listing is the cause, as a documented setup step a tool checks
   (`d-5ed7e8-3d21a5`, against the recommendation).
-- **0.0.40 is held until M3** (`d-5ed7e8-5cde7f`, against the recommendation).
+- ~~0.0.40 is held until M3~~ (`d-5ed7e8-5cde7f`, against the recommendation), **superseded the same day**: cut with the failure recorded (`d-5ed7e8-137781`).
 - **The gate stays at 0.8** (`d-5ed7e8-a14e73`).
 
 The gates as they were put:
@@ -95,7 +96,7 @@ The gates as they were put:
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 1 | The competition probe: the same requests with the repository's own skill set removed | **done** | M1 | 20 | 15 | 60 | 35 | the skill fired on none of them, canary 1/1, lenient 0.2 — the same as the full run. **It narrows rather than settles:** the harness leaves the machine's own configuration loaded on purpose, so the several hundred plugin skills were present in both runs. What it does settle is that competition from the method's own sibling skills is not the cause |
-| 2 | Settle cause 1: run the same cases with the host's own plugin skills gone | **harness ready; the run waits on the cases** | M1 | 60 | | 120 | | Method found while writing this plan: `--restricted` makes the host ignore user and project settings, and so the installed plugins, while `--tools` gives Bash back so the session can still orient. If the rate is unchanged, the listing is not the cause and only causes 2 and 3 remain. **Harness, done:** `trigger.py --restricted [--tools]`; a restricted host ignores the project's settings.json, so the refusing hook travels through `--settings`, and a session whose listing lacks the skill is now an error rather than a miss, so a host that dropped the project's skills too cannot read as cause 1 excluded. The run prints the listing's size, which is how the plugins' absence is verified. The cases and fixture are not on every machine: the run happens where they are |
+| 2 | Settle cause 1: run the same cases with the host's own plugin skills gone | **harness ready; the run waits on the cases** | M1 | 60 | | 120 | | Method found while writing this plan: `--restricted` makes the host ignore user and project settings, and so the installed plugins, while `--tools` gives Bash back so the session can still orient. If the rate is unchanged, the listing is not the cause and only causes 2 and 3 remain. **Harness, done:** `trigger.py --restricted [--tools]`; a restricted host ignores the project's settings.json, so the refusing hook travels through `--settings`, and a session whose listing lacks the skill is now an error rather than a miss, so a host that dropped the project's skills too cannot read as cause 1 excluded. The run prints the listing's size, which is how the plugins' absence is verified. After the closing review: `--strict-mcp-config` is passed too, since `--restricted` alone keeps the machine's MCP servers; and the `--tools` list is **not verified** to match an ordinary session's tools, so compare the two init events' `tools` before reading any rate. The cases and fixture are not on every machine: the run happens where they are |
 | 3 | If cause 1: the room the bundle needs, and whether it may be asked of a machine setting | not started | M1 | 90 | | 200 | | **Owner's gate, taken** (`d-5ed7e8-3d21a5`): it may, as a documented setup step that a tool checks, so the dependency is never hidden |
 | 4 | If cause 2: reword only what the probe condemns, cases held out, and re-run those | not started | M3 | 120 | | 250 | | **Owner's gate, taken** (`d-5ed7e8-73f71a`): not before task 2 names the cause. Spends cases, which are scarce |
 | 5 | If cause 3: what a session is offered that makes acting cheaper than invoking, and whether that is wrong | not started | M3 | 120 | | 250 | | The hardest, and the one no rewording touches |
@@ -111,8 +112,8 @@ The gates as they were put:
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 8 | Decide 0.0.40: cut with the failure recorded, or hold until M3 | **done** | M4 | 30 | 5 | 60 | 10 | **Owner's gate**, taken: held until M3 (`d-5ed7e8-5cde7f`) |
-| 9 | Whichever way T8 goes, the changelog says what the instrument found, in the words a carrier reads | not started | M4 | 45 | | 90 | | A release that hides its own failed measurement is the thing the three layers exist to stop |
+| 8 | Decide 0.0.40: cut with the failure recorded, or hold until M3 | **done** | M4 | 30 | 5 | 60 | 10 | **Owner's gate**, taken twice the same day: first held until M3 (`d-5ed7e8-5cde7f`), then cut with the failure recorded (`d-5ed7e8-137781`, superseding it) |
+| 9 | Whichever way T8 goes, the changelog says what the instrument found, in the words a carrier reads | **done** | M4 | 45 | 25 | 90 | 40 | `sources/bundle/CHANGELOG.md` §0.0.40: the two failed skills by name and rate, the two unmeasured, misfire 0.0, the cause open, and *name a process to get it*; shortened once to fit the export cap |
 
 ## The split
 

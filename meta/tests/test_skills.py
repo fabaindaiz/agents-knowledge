@@ -975,6 +975,8 @@ class TriggerEval(Base):
         self.assertEqual(cmd[cmd.index("--tools") + 1], "Bash,Read")  # Bash given back, so a session can orient
         self.assertEqual(cmd[cmd.index("--settings") + 1], "/s.json")
         self.assertIn("--restricted", cmd)
+        self.assertIn("--strict-mcp-config", cmd)  # the help: restricted still loads MCP servers without it
+        self.assertNotIn("--strict-mcp-config", plain)
 
         seen = self.root / "seen.json"
         init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close"]})
