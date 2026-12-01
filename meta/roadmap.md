@@ -39,10 +39,10 @@ machine (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`). There: ch
 is a list of names and that the restricted session's tools match an ordinary run's, then run task 2 (about an hour
 and fifteen headless sessions; say so first), then task 6. The owner's four gates are decided (`meta/decisions.md`).
 
-**From the carry:** one carrier's path audit refused two bare bundle paths inside the skills
-(`i-5ed7e8-6f12c9`, a bundle defect for the next release); one carrier's branch is committed with its gate red on
-four timing tests, said in its own log, to rerun on a quiet machine before merging; six carriers here stay below
-0.0.40 by the owner's choice (*Blocked outside*).
+**From the carry:** the skills' bare bundle paths and the identity check are fixed for the next release (*Done*);
+**the export is now over its cap by 160 bytes**, to shrink before the next cut. The one carrier branch committed
+with its gate red fails the same way on its base without 0.0.40: the red predates the release. Six carriers here
+stay below 0.0.40 by the owner's choice (*Blocked outside*).
 
 **Inherited, still open:** `bundle.py close` fails on `delegates`; the ceiling of three is not to be raised. This
 session kept to one delegate at a time.
@@ -77,20 +77,6 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
-- **`i-5ed7e8-6f12c9` · The skills cite bundle paths without their `.agents/` prefix, and a carrier's path audit refuses
-  them.** At the 0.0.40 carry, one carrier's gate failed on two paths named inside `close` and `edit-docs`
-  (`method/templates/plan.md`, `method/topics/documentation.md`), which resolve under `.agents/` but not from the
-  repository root; the delegate exempted them in that carrier's own style, as an earlier update had exempted another.
-  Fix it in the bundle: a skill names a bundle file by a path that resolves from the root, and `verify` checks it.
-  *Estimate:* an hour with a test. *Collides with:* every skill's text, and carriers' exemptions to remove.
-- **`i-5ed7e8-8aeaa7` · A local git identity override wrote this repository's commits as a test identity for five
-  days.** From 2026-11-26 the clone on one machine carried `user.name`/`user.email` of the tests' fixture identity
-  in its own `.git/config`, so twenty-six commits and three tags were authored by it until 2026-12-01, when the
-  history was rewritten to the owner (`s-5ed7e8-cc7a97`). **The cause is not found:** the suite and `check` were
-  run after the override was removed and did not write it again, and the tests' helper already strips the `GIT_*`
-  variables. Wanted: a check that refuses a commit whose author is not the global identity, in the pre-commit hook,
-  so the next leak is caught at the first commit rather than the twenty-sixth. *Estimate:* an hour with a test.
-  *Collides with:* `.githooks/pre-commit`, `meta/tests/support.py`.
 - **`i-5ed7e8-44591b` · Two rulings of the owner before the first minor** (`meta/reviews/2026-11-26-harvest-and-a-proposed-minor.md`).
   *Settled by the owner on 2026-11-26, at the opening questions of the build.* (1) An optional table **does** reset
   criterion 4, against the recommendation: `d-5ed7e8-79ed41`, written into the criterion. (2) The A/B pilot **may** send a
@@ -703,6 +689,14 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-01: two defects the 0.0.40 carry found, fixed for the next release.** `i-5ed7e8-6f12c9`: the skills named
+  three bundle files by bare `method/...` or `knowledge/...` paths, which a carrier's path audit refused; they now
+  write `.agents/...` and `verify` refuses a bare one (`7be94d6`). `i-5ed7e8-8aeaa7`: `release.py author`, run by the
+  pre-commit hook, refuses a commit whose author or committer is not the global identity (`fc4142d`); the cause of
+  the override is still not found, but the next one is caught at its first commit. The carrier branch committed
+  with its gate red was re-run here on a quieter machine: still red, **and its base without 0.0.40 fails the same
+  family of tests** (five, under the full gate's own load), so the red predates the release.
 
 - **2026-12-01: 0.0.40 cut, tagged and carried** (`s-5ed7e8-cc7a97`, `d-5ed7e8-137781`). Ten carriers on one machine
   reached on branches `chore/agent-guides-0.0.40`, each committed and pushed, none merged; with the home, eleven
