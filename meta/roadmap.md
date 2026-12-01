@@ -19,40 +19,43 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01: 0.0.39 is tagged; the work since sits on `plan/next-phases`, pushed, with every
-gate green. `main` is untouched and no carrier has been reached.**
+**State on 2026-12-01, second machine (`s-5ed7e8-70e47d`): 0.0.39 is tagged; the work since sits on
+`plan/next-phases`, pushed, with every gate green. `main` is untouched and no carrier has been reached.
+**0.0.40 is held until the trigger fix is built and measured** (`d-5ed7e8-5cde7f`).**
 
-**The open question is the trigger eval, and it is bad news honestly measured.** Two valid runs say the
-method's skills do not fire on the owner's own turns: one fired on none of sixteen, another on three of
-sixteen, against a gate of 0.8. Two further runs are invalid on their canaries. **The misfire rate is 0.0
-everywhere** — nothing fires wrongly; the sessions orient with a read-only shell command and then do the
-work themselves, invoking nothing. `meta/plans/2026-12-01-the-skills-that-do-not-fire.md` names three
-candidate causes — the host's skill listing overflowing, the descriptions, or a model that prefers to act
-— and settles none. A probe removed the method's own sibling skills and changed nothing; the machine's
-installed plugins were present in both runs, so the first cause is narrowed, not excluded. **Read that
-plan before touching any description**: rewording is only the fix for one of the three.
+**The open question is still which cause makes the method's skills not fire**, and the next step is a run,
+not a rewrite. Two valid runs fire on none of sixteen and on three of sixteen against the gate of 0.8, with
+misfire 0.0. `meta/plans/2026-12-01-the-skills-that-do-not-fire.md` names three causes; **read it first**.
 
-**What landed.** The router (`bundle.py lookup`: declines, reaches topic documents, and the reviewer no
-longer loads the index). The first step-organising guide, `method/topics/implementation.md`. A release
-declares `min_procedure`, so a carrier too far behind refuses to update itself. `plan` takes a turn that
-asks for a plan outright and runs the decision round inside it. Two checks that a mere mention satisfied
-are now real. The gather says how many offered proposals were **already received** — a hundred and some
-were, all but one, which is why this session's intake is a single proposal. That proposal was admitted:
-a controller's standing limits live here now, and the close counts delegates against the ceiling the
-carrier declares. **On its first run that check failed**, four at once against three.
+**What this session did, on a machine without the trigger cases:**
+- **Task 2's harness is ready**: `evals/skills/trigger.py --restricted [--tools LIST]`. A restricted host
+  ignores the project's `settings.json`, so the refusing hook now travels through `--settings`; a session
+  whose init event lists skills without the one under test is an **error**, not a miss; each run prints how
+  many skills the session listed, which is how the plugins' absence is verified.
+- **Task 7 is done**: each session's tokens and wall time are recorded and printed as a `cost:` line;
+  dollars only when the host reports them, which a session ended early never does.
+- **The owner took all four gates** (`meta/decisions.md`): no rewrite before the cause (`d-5ed7e8-73f71a`);
+  the host may be asked for room as a checked setup step, if the listing is the cause (`d-5ed7e8-3d21a5`);
+  0.0.40 held until M3 (`d-5ed7e8-5cde7f`); the gate stays at 0.8 (`d-5ed7e8-a14e73`).
 
-**The cut of 0.0.40 waits on:** the owner's word, and the decision of whether to ship two skills the
-method's own instrument has measured and failed. Four carriers sit below the procedure floor and must be
-reached from a session that opens them; the carriers offer nothing new to take in.
+**Next, on the machine that holds the cases** (`~/.config/agent-guides/trigger-cases/` and
+`trigger-fixture/`, which never travel): task 2, the same cases with `--restricted`. Priced at about an hour
+and fifteen headless sessions; say so before launching. **Check first** that the init event's `skills` is a
+list of names (if not, every session errors and the run stops itself after three) and that the tools of the
+restricted session match an ordinary run's. Then task 6, the two invalid canaries, whose run outputs live
+there too. Tasks 3 to 5 follow whichever cause task 2 names.
 
-**Waiting on the owner:** the four gates in the new plan, chief among them whether the 0.8 trigger gate
-is the right bar, since no skill has ever met it; and the cost calibration run, which needs his API key.
+**Inherited, still open:** `bundle.py close` fails on `delegates` (four at once against the ceiling of
+three in `.agents/carrier.toml`). It caught a real breach; the ceiling is not to be raised to make it pass.
+
+**What went wrong here:** the privacy check refused the gate twice on test text — a date read as an
+*n of m* figure, then a token count read as an exact count. Both were reworded; neither was a leak.
+
+**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
 
 **To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the
-hooks (`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or
-newer. The trigger cases and the eval's fixture live outside the repository, in this machine's own
-configuration folder, and **do not travel**: a session elsewhere can read the plan and the figures, but
-cannot re-run the eval without them. Nothing else waits here.
+hooks (`git config core.hooksPath .githooks`), keep that machine's own private-terms list, Python 3.11 or
+newer.
 
 ## Standing rules and facts
 
