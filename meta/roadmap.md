@@ -19,31 +19,26 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01: 0.0.39 is cut, tagged and pushed; five further commits sit on `plan/next-phases`,
-reviewed and green. `main` is untouched and no carrier has been reached.**
+**State on 2026-12-01: 0.0.39 is cut and tagged; nineteen further commits sit on `plan/next-phases`,
+pushed, reviewed and green. `main` is untouched and no carrier has been reached.** A cut of 0.0.40 is
+what the owner asked for next, and what it needs is below under *The cut 0.0.40 waits on*.
 
 **The router is built and in force.** `bundle.py lookup` returns at most three rows — index rows and topic
-documents — each with its path and, for a card, when it does *not* apply, and **it declines**: it prints
-nothing when the winning row shares too few of the request's distinct terms. The `knowledge-reviewer`
-subagent no longer loads `knowledge/INDEX.md`; it carries 843 tokens before its first card, where it used
-to carry about seven thousand, and reads the index only on two named paths — a phase the router cannot
-carry, and a decline. `router_problems` holds those three facts together; its two substring checks are the
-one review finding left open.
+documents — each with its path and, for a card, when it does *not* apply, and **it declines** when the
+winning row shares too few of the request's distinct terms. The `knowledge-reviewer` subagent no longer
+loads `knowledge/INDEX.md`: it carries 843 tokens before its first card, where it carried about seven
+thousand, and opens the index only on two named paths. `router_problems` holds that together; its two
+substring checks are the one review finding left open.
 
-**Two owner gates closed:** the question guard is in force (`d-5ed7e8-88a181`) and eleven domain words are
-back in the privacy check (`d-5ed7e8-417fb8`). Adding them immediately failed two historical records that
-list those words beside a record id; both were reworded, not allowed.
+**The first step-organising guide exists**, `method/topics/implementation.md`, the one process that had
+no coverage (`d-5ed7e8-ac3eb7`, `-aa8109`). A release now declares `min_procedure`, so a carrier too far
+behind refuses to update itself and waits to be reached (`d-5ed7e8-10908c`). `plan` takes a turn that
+asks for a plan outright and runs the decision round inside it (`d-5ed7e8-b32f46`). The question guard
+and eleven domain words are in force (`d-5ed7e8-88a181`, `-417fb8`). Every ambiguous trigger case is
+labelled.
 
-**The design round of the whole development process (task 15) is open and stopped at its first decision.**
-That decision asks what happens to the MANIFEST's exclusion *«not a process for every task»*, which governs
-the four after it. The owner asked to clarify the question rather than answer it, then to postpone. Four
-ways to reformulate it are written in the plan under that task; the next session should pick one with him
-rather than ask the same question again.
-
-**Waiting on the owner:** the first decision of task 15 and the four after it; the labelling of the
-ambiguous trigger cases, without which no trigger rate means anything (tasks 3 and 4); how a fix to the
-update procedure reaches a carrier too far behind to read it (task 19); the cost calibration run, which
-needs his API key (task 18); and the word before any merge to `main` or any further cut.
+**Waiting on the owner:** the cost calibration run, which needs his API key (task 18); and the word
+before any merge to `main` or any cut.
 
 **Two things nothing in the plan covers.** The candidate queue is not draining: well over a third of its
 entries have waited six releases and a sixth have waited nineteen. And the mixed corpus the router now
@@ -53,6 +48,12 @@ rests on two documents.
 **Next:** `meta/plans/2026-11-30-the-next-steps.md`. Tasks 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 and 17
 are done with their actuals beside their estimates; 3, 4, 15, 16, 18 and 19 remain, every one of them
 behind an owner gate.
+
+**The cut 0.0.40 waits on:** the trigger eval of the four skills whose descriptions changed, since two
+of those descriptions are *in* the release; a verdict on the proposals the carriers now offer, none taken
+in since 0.0.38; and the owner's word. Both free measurements this release would record in the cost
+pilot's place **rose**. Four carriers sit below the floor `min_procedure` declares and must be reached
+from a session that opens them.
 
 **To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases`; enable the hooks
 (`git config core.hooksPath .githooks`), keep this machine's own private-terms list, Python 3.11 or newer.
@@ -406,8 +407,11 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   planted-failure coverage) become a small library a carrier's audit imports. *Collision:* phase 1's
   install command; each carrier's audit. **Next after 0.0.30** (decided 2026-10-07): six carriers now carry their own commit, verify and state-review skills to draw the bases from.
 - **`i-5ed7e8-46b707` · Redesign phase 3: the router, brief and lookup, and budgets measured by a
-  pilot.** A generated block in the root file routes a request to a skill, a card or a document;
-  `bundle.py brief` and `bundle.py lookup` replace hand-run greps. The new budgets are set by a pilot's
+  pilot.** **The router landed 2026-12-01 and is not what this item described.** A generated block
+  cannot route, because the request exists only at run time; `bundle.py lookup` is a command a session
+  runs, it declines rather than always answering, and the reviewer subagent is its first population
+  (`d-5ed7e8-1a2fd5`, `-8adf4d`, `-afac23`, `-3f3016`, `-16523a`). `bundle.py brief` landed at 0.0.39.
+  What is left of this item is the budgets set by a pilot, which still has no credentials here. The new budgets are set by a pilot's
   measurements, not predicted. *Collision:* `i-5ed7e8-1ac328`, the main thread's cost.
 - **`i-5ed7e8-4a5e6d` · Redesign phase 4: the method jobs as skills, and the reference split.**
   Harvest, update and bootstrap become skills that load only their own steps; the shared reference
