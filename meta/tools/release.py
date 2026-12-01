@@ -1732,6 +1732,11 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
         entry["forked"] = [] if legacy or home else B.check_local(repo) + (_forked_from(base, snapshot) if base else [])
         entry["lost"] = [f"{rel}: {line[:120]}" for _, rel, line in lost(base, {name: snapshot}, root)] if legacy and base else []
         entry["proposals"], entry["problems"] = _offered(snapshot, base)
+        # A carrier behind the release that took its proposals in keeps offering them: it never saw the
+        # RECEIVED list that tells it what to prune. Say so here, or every later gather spends a session
+        # rediscovering it (2026-12-01: 129 offered, 128 of them taken in six releases earlier).
+        entry["already_received"] = sorted({pid for o in entry["proposals"]
+                                            if (pid := str(o.get("id") or Path(o["source"]).stem)) in received})
         try:
             gaps = (B.read_carrier(snapshot) or {}).get("harvested_gaps") or []
         except RefusedError:
@@ -1746,7 +1751,9 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
         old = sum(not o["source"].startswith(B.PROPOSALS) for o in offered)
         lines += [f"## {name} — holds {version or 'an unknown version'}" + (" (layout before 0.0.22)" if legacy else ""), "",
                   f"- base: {'tag v' + version if base else 'none: no release tag for this version; compare by hand'}",
-                  f"- offers {len(offered)} proposals" + (f", {old} of them rows of its old outbox" if old else ""),
+                  f"- offers {len(offered)} proposals" + (f", {old} of them rows of its old outbox" if old else "")
+                  + (f", **{len(entry['already_received'])} already received** at an earlier release and awaiting "
+                     "this carrier's own `proposals --prune`" if entry["already_received"] else ""),
                   *([f"- spans before its harvested_through that no harvest has read yet: {', '.join(entry['harvested_gaps'])}"] if entry["harvested_gaps"] else []),
                   *[f"- a later harvest on {h}; gather that branch, or a worktree of it, before taking this one in" for h in entry["later_harvests"]],
                   *[f"- not readable as a proposal: {p}" for p in entry["problems"]],

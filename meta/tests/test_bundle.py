@@ -5254,6 +5254,39 @@ class TheRouterIsTheReviewersWay(Base):
         found = B.router_problems(tree)
         self.assertTrue(any("INDEX.md" in p and "Reads" in p for p in found), found)
 
+    def test_the_command_still_counts_when_its_code_span_wraps(self) -> None:
+        """The shipped reviewer writes the command across two lines inside one code span. The first
+        version of this check required it on one line and failed the real file; `verify` caught it,
+        no test did, so here is the test."""
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace(
+            "Run `bundle.py lookup --diff`.",
+            "Run `python3 .agents/tools/bundle.py lookup\n   --diff <RANGE>`."))
+        self.assertEqual([], B.router_problems(tree))
+
+    def test_a_mention_in_a_comment_does_not_satisfy_the_router_check(self) -> None:
+        """The reviewer's own first run found this: `"lookup" in text` passes on any mention at all,
+        so a document that only talks *about* the router satisfies the rule that says it must use it."""
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace(
+            "2. **Find the cards.** Run `bundle.py lookup --diff`.",
+            "2. **Find the cards.** Search the index. (We used to run lookup here; declines were rare.)"))
+        found = B.router_problems(tree)
+        self.assertTrue(any("lookup" in p for p in found), found)
+
+    def test_the_word_declines_in_prose_does_not_satisfy_the_way_back(self) -> None:
+        """Same defect on the other clause: the rule wants a path back to the whole index, not the
+        word `declines` somewhere in the page."""
+        tree = self.a_tree()
+        path = tree / "agents/knowledge-reviewer.md"
+        path.write_text(path.read_text().replace(
+            "Where it declines, read `.agents/knowledge/INDEX.md` whole.",
+            "The router rarely declines these days."))
+        found = B.router_problems(tree)
+        self.assertTrue(any("declines" in p for p in found), found)
+
     def test_a_reviewer_that_never_names_the_router(self) -> None:
         tree = self.a_tree()
         path = tree / "agents/knowledge-reviewer.md"

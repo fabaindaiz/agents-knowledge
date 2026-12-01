@@ -630,6 +630,29 @@ class Carry(Base):
         with self.assertRaisesRegex(self.R.RefusedError, "outside every one"):
             self.R.remember([], self.home / "meta/carriers.toml")
 
+    def test_gather_says_how_many_offered_proposals_were_already_received(self) -> None:
+        """A carrier behind the release that took its proposals in keeps offering them: it never saw the
+        RECEIVED list that tells it what to prune. On 2026-12-01 a gather reported 129 proposals of which
+        128 had been taken in six releases earlier, and two agents were spent finding that out. The
+        gather already loads the received set for another purpose; it just never said so."""
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, upstream="r-aaaaaa")
+        self.splice(repo)
+        agents = repo / ".agents"
+        old = a_proposal(agents, "Seen in a repository of this kind.", target="old-idea")
+        a_proposal(agents, "Seen in a repository of this kind.", target="fresh-idea")
+        commit(repo, "harvest")
+        received = self.home / "meta/tracking/received.md"
+        received.parent.mkdir(parents=True, exist_ok=True)
+        received.write_text("# Proposals received\n\n| Proposal | Received at | Verdict |\n|---|---|---|\n"
+                            f"| `{old.stem}` | 0.0.2 | admitted |\n")
+
+        report = self.R.gather([repo], self.root / "out", self.home)
+
+        entry = report["carriers"]["one"]
+        self.assertEqual(entry["already_received"], [old.stem])
+        self.assertIn("1 already received", (self.root / "out" / "gather.md").read_text())
+
     def test_a_fork_with_rewritten_checksums_is_still_named_by_gather(self) -> None:
         repo = make_carrier(self.root, "one")
         B.mint_carrier_id(repo, upstream="r-aaaaaa")

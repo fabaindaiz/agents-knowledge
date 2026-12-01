@@ -3384,13 +3384,13 @@ def router_problems(tree: Path) -> list[str]:
     if any(name.endswith("knowledge/INDEX.md") for name, _ in (lists[0] if lists else [])):
         problems.append(f"{rel}: knowledge/INDEX.md is in the reviewer's Reads list, so it is loaded before "
                         "every review and the router saves nothing (d-5ed7e8-3f3016)")
-    if "lookup" not in text:
-        problems.append(f"{rel}: the reviewer never names `bundle.py lookup`, so it has no way to reach a card "
-                        "except the index it no longer loads (d-5ed7e8-3f3016)")
-    if "declines" not in text:
+    if not re.search(r"`[^`]*bundle\.py lookup[^`]*`", text):
+        problems.append(f"{rel}: the reviewer never names `bundle.py lookup` as a command to run, so it has no "
+                        "way to reach a card except the index it no longer loads (d-5ed7e8-3f3016)")
+    if not re.search(r"declines?\b.{0,200}?INDEX\.md|INDEX\.md.{0,200}?\bdeclines?\b", text, re.S):
         problems.append(f"{rel}: the reviewer does not say what to do where the router declines; the index is "
-                        "the way back, and without it a diff no card matches leaves the reviewer nothing "
-                        "(d-5ed7e8-8adf4d)")
+                        "the way back, and the rule wants the two in one sentence, not the word `declines` "
+                        "somewhere on the page (d-5ed7e8-8adf4d)")
     return problems
 
 
