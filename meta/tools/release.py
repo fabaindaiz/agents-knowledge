@@ -2683,12 +2683,54 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("commit", help="the tests and check, each on its own exit status; then only the named files committed")
     p.add_argument("-m", "--message", required=True)
     p.add_argument("files", nargs="*", metavar="FILE")
+    p = sub.add_parser("fixture", help="the trigger eval's fixture: its .agents/ rebuilt from a release tag, its own files kept")
+    p.add_argument("path", type=Path, help="the fixture directory, which must not be inside a git repository")
+    p.add_argument("--tag", help="the release tag to take .agents/ from (default: the newest v* tag)")
+    p.add_argument("--repo", type=Path, help="the home repository to read the tag from (default: this one)")
     p = sub.add_parser("dequeue", help="a queued candidate into the history with its verdict and reason, then build")
     p.add_argument("slug")
     p.add_argument("verdict", choices=DEQUEUE_VERDICTS)
     p.add_argument("--release", required=True, metavar="X.Y.Z", help="the release whose decision this is")
     p.add_argument("--reason", required=True, help="why, in the history's words: where it went")
     return parser
+
+
+# The trigger eval's fixture holds a copy of the bundle, and in December 2026 it was found eleven releases
+# behind, having drifted there unnoticed through every measurement taken against it. It lives outside every
+# repository, because its repository-shaped half carries a real carrier's adaptations and fails the privacy
+# check (`d-5ed7e8-022ac2`), so it cannot be committed and a stale copy cannot be seen in a diff. Rebuilding
+# it from a tag is what replaces noticing.
+FIXTURE_KEEPS = ("carrier.toml",)  # carrier-owned, never written by a release
+
+
+def fixture_rebuild(fixture: Path, tag: str, repo: Path) -> tuple[list[str], list[str]]:
+    """Replace the fixture's `.agents/` with the one in `tag`, keeping its carrier-owned files.
+
+    Returns what was written and what was kept. The fixture must not be inside a git repository: it is
+    deliberately uncommitted, and a copy committed somewhere would be a second home for it."""
+    import tempfile
+    agents = fixture / ".agents"
+    kept: dict[str, bytes] = {}
+    for name in FIXTURE_KEEPS:
+        if (agents / name).is_file():
+            kept[name] = (agents / name).read_bytes()
+    for own in sorted(agents.glob("proposals/p-*.md")) + sorted(agents.glob("incoming/*")):
+        if own.name != "README.md":
+            kept[str(own.relative_to(agents))] = own.read_bytes()
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        archive = subprocess.run(["git", "-C", str(repo), "archive", tag, ".agents"],
+                                 capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(out)], input=archive, check=True)
+        if not (out / ".agents").is_dir():
+            raise FileNotFoundError(f"{tag} holds no .agents/")
+        shutil.rmtree(agents, ignore_errors=True)
+        shutil.copytree(out / ".agents", agents)
+    written = sorted(str(f.relative_to(agents)) for f in agents.rglob("*") if f.is_file())
+    for name, blob in kept.items():
+        (agents / name).parent.mkdir(parents=True, exist_ok=True)
+        (agents / name).write_bytes(blob)
+    return written, sorted(kept)
 
 
 def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 -- one branch per command
@@ -2705,6 +2747,21 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print("build: up to date" if not lines else f"build: {len(lines)} problems")
                 return 1 if lines else 0
             print(f"build: {len(lines)} files changed; SHA256SUMS written")
+            return 0
+        if args.command == "fixture":
+            repo = (args.repo or ROOT).resolve()
+            inside = subprocess.run(["git", "-C", str(args.path), "rev-parse", "--show-toplevel"],
+                                    capture_output=True, text=True)
+            if inside.returncode == 0:
+                print(f"  x {args.path} is inside {inside.stdout.strip()}: the fixture is never committed "
+                      "(d-5ed7e8-022ac2), so rebuilding it there would make a second, committed home for it")
+                return 1
+            tag = args.tag or subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--abbrev=0", "--match", "v*"],
+                                             capture_output=True, text=True, check=True).stdout.strip()
+            written, kept = fixture_rebuild(args.path.resolve(), tag, repo)
+            print(f"fixture: {len(written)} files written from {tag}" + (f", {len(kept)} of its own kept" if kept else ""))
+            print("  . the repository-shaped half beside .agents/ is not touched and still drifts: "
+                  "it holds a carrier's own adaptations and cannot be committed")
             return 0
         if args.command == "release":
             print(f"released {args.version}; now commit, then tag it:\n  {release(args.version)}")

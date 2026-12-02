@@ -2095,3 +2095,61 @@ class SkillPathsCheckedAtHome(Base):
 
     def test_the_rule_is_the_homes_and_not_the_shipped_tools(self) -> None:
         self.assertFalse(hasattr(bundle, "skill_path_problems"))
+
+
+class FixtureFromTag(Base):
+    """The trigger eval's fixture carries a copy of the bundle, and it drifted eleven releases behind
+    unnoticed (`d-5ed7e8-022ac2`). It is rebuilt from a release tag, never committed, and its own
+    carrier-owned files survive the rebuild."""
+
+    def _home(self) -> Path:
+        home = init_repo(self.root / "home")
+        agents = home / ".agents"
+        (agents / "method").mkdir(parents=True)
+        (agents / "README.md").write_text('version: "0.0.9"\n', encoding="utf-8")
+        (agents / "method" / "prompt-context.md").write_text("the new text\n", encoding="utf-8")
+        commit(home, "the release")
+        git(home, "tag", "v0.0.9")
+        return home
+
+    def _fixture(self) -> Path:
+        fix = self.root / "fixture"
+        agents = fix / ".agents"
+        (agents / "method").mkdir(parents=True)
+        (agents / "README.md").write_text('version: "0.0.1"\n', encoding="utf-8")
+        (agents / "method" / "gone.md").write_text("a file the release dropped\n", encoding="utf-8")
+        (agents / "carrier.toml").write_text('carrier = "r-aaaaaa"\n', encoding="utf-8")
+        (agents / "proposals").mkdir()
+        (agents / "proposals" / "p-123.md").write_text("a proposal of its own\n", encoding="utf-8")
+        (fix / "AGENTS.md").write_text("the repository-shaped half\n", encoding="utf-8")
+        return fix
+
+    def test_the_bundle_half_is_replaced_and_the_carriers_own_files_are_kept(self) -> None:
+        home, fix = self._home(), self._fixture()
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(release().main(["fixture", str(fix), "--tag", "v0.0.9", "--repo", str(home)]), 0)
+        agents = fix / ".agents"
+        self.assertIn('version: "0.0.9"', (agents / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual((agents / "method" / "prompt-context.md").read_text(encoding="utf-8"), "the new text\n")
+        self.assertFalse((agents / "method" / "gone.md").exists())  # the release dropped it, so the fixture does
+        self.assertEqual((agents / "carrier.toml").read_text(encoding="utf-8"), 'carrier = "r-aaaaaa"\n')
+        self.assertTrue((agents / "proposals" / "p-123.md").is_file())
+        self.assertEqual((fix / "AGENTS.md").read_text(encoding="utf-8"), "the repository-shaped half\n")
+        self.assertIn("0.0.9", printed.getvalue())
+
+    def test_it_refuses_a_fixture_inside_a_repository(self) -> None:
+        home = self._home()
+        inside = init_repo(self.root / "inside")
+        (inside / ".agents").mkdir()
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(release().main(["fixture", str(inside), "--tag", "v0.0.9", "--repo", str(home)]), 1)
+        self.assertIn("never committed", printed.getvalue())
+
+    def test_it_says_which_half_it_did_not_touch(self) -> None:
+        home, fix = self._home(), self._fixture()
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            release().main(["fixture", str(fix), "--tag", "v0.0.9", "--repo", str(home)])
+        self.assertIn("repository-shaped half", printed.getvalue())  # it still drifts, and the run says so

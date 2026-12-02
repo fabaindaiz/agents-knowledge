@@ -230,6 +230,7 @@ python3 .agents/tools/bundle.py carrier-id --mint      # once per carrier: a ran
 python3 .agents/tools/bundle.py machine --mint         # once per machine: a random id, outside every repository
 python3 .agents/tools/bundle.py machine --write --waits "<what waits here>"   # this machine's row in meta/tracking/machines.md
 python3 meta/tools/release.py note-state SLUG active|review|retired   # move a full note, rewrite links, build
+python3 meta/tools/release.py fixture PATH [--tag vX.Y.Z]   # the trigger eval's fixture: its .agents/ from a release tag, its own files kept; refuses a path inside a repository
 ```
 
 Report which of these ran and what each one printed.
