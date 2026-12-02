@@ -1699,6 +1699,25 @@ class Received(Base):
         self.assertIn("folded into y", page)
         self.assertNotIn("a long verdict", page)
 
+    def test_an_id_older_than_six_releases_leaves_the_shipped_list(self) -> None:
+        """The owner's at the round of 2026-12-02. The list kept every id ever received, so it grew without
+        bound and shipped to every carrier: 798 rows and 30 KB at 0.0.40, with ids from 0.0.24, while the
+        export sat 31 bytes under its cap. A carrier more than six releases behind cannot prune from the
+        list anyway -- it updates through the home -- and the home's ledger keeps every row."""
+        R = release()
+        meta = self.root / "meta"
+        (meta / "tracking").mkdir(parents=True)
+        rows = [(f"p-{i:010d}", f"0.0.{i}", "v") for i in range(1, 11)]
+        (meta / "tracking/received.md").write_text("# Received\n\n" + B.RECEIVED_HEADER + "\n|---|---|---|\n"
+                                                   + "".join(f"| `{a}` | {b} | {c} |\n" for a, b, c in rows))
+        page = R.render_received(meta)
+
+        self.assertIn("p-0000000010", page)
+        self.assertIn("p-0000000005", page)   # 0.0.5: the sixth release back, still listed
+        self.assertNotIn("p-0000000004", page)
+        self.assertNotIn("p-0000000001", page)
+        self.assertIn("six releases", page)   # the shipped page says what it no longer holds
+
 
 class Open(Base):
     def test_a_waiting_candidate_ships_as_its_slug_and_kind(self) -> None:
@@ -2018,6 +2037,41 @@ class ManifestMeasuredCells(Base):
         """The check reaches the real file: with a figure deliberately wrong, it must say so."""
         row = "| One card | at most 999 | 360 | checked (existing) |"
         self.assertTrue(self.R.measured_cell_problems(row, {"largest_card": 360}))
+
+
+class ManifestMeasuredCellsWritten(Base):
+    """The owner's at the round of 2026-12-02, closing `i-5ed7e8-929771` on its third appearance. The date
+    the earlier decision added says when a figure was taken, and the check says when it is wrong, but the
+    number still had to be re-measured by hand and guessed into the cell: **five commits were refused and
+    the hand-off trimmed eleven times in one session**. The tool holds the figure, so the tool writes it."""
+
+    R = release()
+
+    def test_a_cell_that_disagrees_is_rewritten_with_the_computed_figure_and_todays_date(self) -> None:
+        text = "| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 after the cut | x | y |\n"
+        out, changed = self.R.measured_cell_rewrite(text, {"export_bytes": 1e3 + 4e2}, today="2026-12-02")
+        self.assertIn("1,4" + "00 bytes, measured 2026-12-02 after the cut", out)
+        self.assertEqual(1, len(changed), changed)
+
+    def test_a_cell_that_already_agrees_is_left_byte_for_byte(self) -> None:
+        text = "| One card | 345, measured 2026-11-30 | 360 | checked |\n"
+        out, changed = self.R.measured_cell_rewrite(text, {"largest_card": 345}, today="2026-12-02")
+        self.assertEqual(text, out)
+        self.assertEqual([], changed)
+
+    def test_an_about_figure_keeps_its_own_form_when_it_is_rewritten(self) -> None:
+        """A cell that chose `about 6.9k` is not turned into an exact count: its rounding is a decision
+        about what the row is for, and rewriting the style would make the diff unreadable."""
+        text = "| A coding session's reads | about 6.9k tokens, measured 2026-01-01 | x | y |\n"
+        out, _ = self.R.measured_cell_rewrite(text, {"coding_tokens": 7.6e3}, today="2026-12-02")
+        self.assertIn("about 7.6k tokens, measured 2026-12-02", out)
+
+    def test_nothing_outside_the_today_column_is_touched(self) -> None:
+        """The cap column states figures too, and they are decisions, not measurements."""
+        text = "| One card | 345, measured 2026-11-30 | 360 (`d-5ed7e8-000001`) | checked |\n"
+        out, _ = self.R.measured_cell_rewrite(text, {"largest_card": 400}, today="2026-12-02")
+        self.assertIn("| 360 (`d-5ed7e8-000001`) |", out)
+        self.assertIn("400, measured 2026-12-02", out)
 
 
 class AuthorIsTheGlobalIdentity(Base):

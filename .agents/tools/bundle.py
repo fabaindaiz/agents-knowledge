@@ -1673,7 +1673,8 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                     else:
                         counts["unconfirmed"] += 1
                         warnings.append(f"{where}: {row.id}: why unconfirmed; a person confirms it or gives the reason")
-                if "reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent"):
+                if ("reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent")
+                        and re.sub(r"^[\s*_`]+", "", row.why).lower().startswith("unconfirmed:")):
                     counts["awaiting_reversal"] += 1
                 enforced = "" if row.state.startswith(("superseded", "deprecated")) else row.enforced
                 for token in re.findall(r"`([^`\s]+)`", enforced):
@@ -6655,6 +6656,9 @@ def now_render(fields: dict[str, str]) -> str:
     `brief`, so the form is part of the contract and not a convenience."""
     lines = ["# The live state of one session", "",
              "Written by `bundle.py now --write`. Local to this machine, never tracked, never exported.", ""]
+    if fields.get("session") == NOW_LOCAL_ID:
+        lines += ["This id is the fallback: the host reported no session id, so every call in this clone",
+                  "shares one file. **Two sessions here write over each other's state.**", ""]
     lines += [f"- **{key}:** {fields.get(key, '')}" for key in NOW_FIELDS]
     return "\n".join(lines) + "\n"
 

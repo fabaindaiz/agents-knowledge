@@ -1826,6 +1826,17 @@ class LiveStateIdentity(Base):
         self.assertEqual(B.now_read(B._now_dir(repo) / f"{B.now_session_id()}.md").get("task"), "one")
         self.assertEqual(len(list(B._now_dir(repo).glob("*.md"))), 1)
 
+    def test_the_fallback_id_says_in_the_file_what_it_gave_up(self) -> None:
+        """The owner's at the round of 2026-12-02, confirming `d-5ed7e8-b39039` with a notice: one shared id
+        per clone means two sessions there write over each other, and the file is re-injected at every
+        compaction, so the reader of that text is where the notice has to be."""
+        shared = B.now_render({"session": B.NOW_LOCAL_ID, "task": "one"})
+        self.assertIn("fallback", shared)
+        self.assertIn("two sessions", shared.lower())
+
+        named = B.now_render({"session": "abc-123", "task": "one"})
+        self.assertNotIn("fallback", named)
+
 
 class Lanes(Base):
     """`lanes check`: a plan declares each part's files as globs, and before a merge each lane's changed
@@ -5520,6 +5531,16 @@ class DecisionsAwaitingReversal(Base):
     def test_a_row_a_person_has_confirmed_stops_waiting(self) -> None:
         """Once a person's name is the decider the offer has been taken up, whatever the Why still says."""
         log = self.a_log("| d-5ed7e8-000003 | accepted 2026-11-30 · h1 | A thing | reverse: delete the row | — |")
+        _, _, counts = B.decision_check([log])
+        self.assertEqual(0, counts["awaiting_reversal"], counts)
+
+    def test_a_row_whose_reason_a_person_has_given_stops_waiting_too(self) -> None:
+        """The decider of an agent's row stays the agent even after the owner looks at it: that is how the
+        log records who took it. So the owner's look shows only in the Why, which stops saying
+        `unconfirmed:` — and until 2026-12-02 this count ignored that, so it could never fall. Five rows
+        were confirmed one by one that day and the count still read five."""
+        log = self.a_log("| d-5ed7e8-000004 | accepted 2026-11-30 · agent s-5ed7e8-1362f0 | A thing | confirmed by "
+                         "the owner on 2026-12-02: it was reversible; reverse: delete the row | — |")
         _, _, counts = B.decision_check([log])
         self.assertEqual(0, counts["awaiting_reversal"], counts)
 

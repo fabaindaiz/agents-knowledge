@@ -699,6 +699,9 @@ RECEIVED_LEDGER = "meta/tracking/received.md"
 RECORDS_BANNER = f"<!-- {RELEASE_MARK} from the home repository's {RECEIVED_LEDGER}; edit that, never this file. -->\n"
 
 
+RECEIVED_RELEASES = 6  # how many releases of ids the shipped list holds (the owner's, 2026-12-02)
+
+
 def received_rows(meta_dir: Path) -> list[list[str]]:
     return [r for r in read_table(meta_dir / "tracking/received.md", B.RECEIVED_HEADER) if len(r) >= 3]
 
@@ -712,6 +715,13 @@ def render_received(meta_dir: Path) -> str:
     rows = sorted(received_rows(meta_dir), key=lambda r: r[0])
     versions = sorted({r[1].strip() for r in rows if B.SEMVER.match(r[1].strip())}, key=B.semver_key)
     recent = set(versions[-2:])  # the last two releases keep their verdicts; older ids still prune
+    # And the list itself is bounded (the owner's, 2026-12-02): it kept every id ever received, so it grew
+    # without bound and every carrier carried it -- 798 rows and 30 KB at 0.0.40, ids reaching back sixteen
+    # releases, while the export sat 31 bytes under its cap and a changelog entry had to be cut four times
+    # to fit. A carrier more than six releases behind does not prune from this list, it updates through the
+    # home; the home's own ledger keeps every row, so nothing is lost here.
+    listed = set(versions[-RECEIVED_RELEASES:])
+    rows = [r for r in rows if r[1].strip() in listed]
     rows = [r[:2] + [r[2] if r[1].strip() in recent else "—"] for r in rows]
     lines = [
         "# Received — the proposals the home repository took in",
@@ -719,8 +729,9 @@ def render_received(meta_dir: Path) -> str:
         "Generated at each release from the home's records. Each row is a proposal some carrier wrote in its own "
         "`proposals/`, and what the home did with it. A carrier that finds one of its own here removes it "
         "with `python3 .agents/tools/bundle.py proposals --prune`; one not listed yet is still waiting, and "
-        "stays. Verdicts older than the last two releases are kept in the home's ledger only. Nothing here is "
-        "guidance.",
+        "stays. Verdicts older than the last two releases, and ids older than the last six releases, are kept "
+        "in the home's ledger only: a carrier further behind than that updates through the home rather than "
+        "from this list. Nothing here is guidance.",
         "",
         B.RECEIVED_HEADER,
         "|---|---|---|",
@@ -1471,6 +1482,53 @@ def measured_cell_problems(text: str, figures: dict[str, float]) -> list[str]:
     return problems
 
 
+def measured_cell_rewrite(text: str, figures: dict[str, float], today: str) -> tuple[str, list[str]]:
+    """The frame's *Today* column rewritten from what the tools compute, and one line per cell changed.
+
+    `i-5ed7e8-929771`, the owner's at the round of 2026-12-02: a date and a check tell a reader that a
+    figure is stale, and then the writer still has to re-measure it and type it in. Five commits were
+    refused for a mistyped cell in one session. The tool holds every one of these numbers, so it writes
+    them -- and only them: the cap column beside them states decisions, not measurements, and is never
+    touched. A cell that already agrees inside its own rounding is left byte for byte, so the diff of a
+    release shows only the figures that really moved.
+    """
+    changed: list[str] = []
+    out = []
+    for line in text.split("\n"):
+        if not line.startswith("|"):
+            out.append(line)
+            continue
+        cells = line.strip().strip("|").split("|")
+        if len(cells) < 2:
+            out.append(line)
+            continue
+        key = next((k for name, k in MEASURED_CELLS.items() if cells[0].strip().startswith(name)), None)
+        stated = _cell_figure(cells[1]) if key and key in figures else None
+        if stated is None:
+            out.append(line)
+            continue
+        value, slack = stated
+        actual = float(figures[key])
+        if abs(actual - value) <= slack:
+            out.append(line)
+            continue
+        # A tighter pattern than the reader's: a trailing comma belongs to the prose ("345, measured ...")
+        # and must not be eaten by the figure it follows.
+        match = re.search(r"(about\s+)?(\d+(?:,\d{3})*(?:\.\d+)?)(\s*k\b)?", cells[1])
+        about, kilo = match.group(1), match.group(3)
+        if kilo:  # the cell chose a rounded form; keep it, and keep the digits it chose
+            digits = match.group(2)
+            places = len(digits.split(".")[1]) if "." in digits else 0
+            shown = f"{actual / 1000:,.{places}f}k"
+        else:
+            shown = f"{actual:,.0f}"
+        cell = cells[1][:match.start()] + (about or "") + shown + cells[1][match.end():]
+        cell = re.sub(r"measured \d{4}-\d{2}-\d{2}", f"measured {today}", cell, count=1)
+        changed.append(f"{cells[0].strip()[:48]}: {match.group(0).strip()} -> {shown}, measured {today}")
+        out.append("|" + "|".join([cells[0], cell, *cells[2:]]) + "|")
+    return "\n".join(out), changed
+
+
 def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descriptions_cap: int = DESCRIPTIONS_CAP,
                       handoff_cap: int = HANDOFF_CAP) -> list[str]:
     """The limits `MANIFEST.md` marks as checked: what every turn loads and the hand-off (the export binds at the cut)."""
@@ -1503,18 +1561,40 @@ def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descripti
     # prose a reader had to re-measure.
     frame = root / "MANIFEST.md"
     if frame.is_file():
-        data = B.report(tree)
-        figures = {
-            "export_bytes": data["total"]["bytes"],
-            "description_chars": chars,
-            "coding_tokens": data["sessions"].get("coding", {}).get("tokens_estimate", 0),
-            "review_tokens": data["sessions"].get("review", {}).get("tokens_estimate", 0),
-            "largest_card": B.largest_card(tree)[1],
-        }
-        if roadmap.is_file() and section:
-            figures["handoff_words"] = words
+        figures = manifest_figures(root, chars=chars, handoff_words=words if (roadmap.is_file() and section) else None)
         problems += measured_cell_problems(frame.read_text(encoding="utf-8"), figures)
     return problems
+
+
+def manifest_figures(root: Path = ROOT, chars: int | None = None, handoff_words: int | None = None) -> dict[str, float]:
+    """What the tools compute for each of the frame's measured cells, keyed as `MEASURED_CELLS` keys them.
+
+    Taken out of the check on 2026-12-02 so that `measure` writes the same numbers the check reads: two
+    places computing the same figure is how a cell comes to disagree with itself.
+    """
+    tree = root / ".agents"
+    if chars is None:
+        chars = 0
+        for f in sorted(tree.glob("method/skills/*/SKILL.md")) + sorted(tree.glob("agents/*.md")):
+            meta = B.read_frontmatter(f.read_text(encoding="utf-8"), str(f))[0]
+            chars += len(str(meta.get("description", "")))
+    if handoff_words is None:
+        roadmap = root / "meta/roadmap.md"
+        if roadmap.is_file():
+            section = re.search(r"^## Where we are[ \t]*\r?\n(.*?)(?=^## |\Z)",
+                                roadmap.read_text(encoding="utf-8"), re.S | re.M)
+            handoff_words = len(section.group(1).split()) if section else None
+    data = B.report(tree)
+    figures: dict[str, float] = {
+        "export_bytes": data["total"]["bytes"],
+        "description_chars": chars,
+        "coding_tokens": data["sessions"].get("coding", {}).get("tokens_estimate", 0),
+        "review_tokens": data["sessions"].get("review", {}).get("tokens_estimate", 0),
+        "largest_card": B.largest_card(tree)[1],
+    }
+    if handoff_words is not None:
+        figures["handoff_words"] = handoff_words
+    return figures
 
 # --- carriers: gather, intake, lost, splice, register, align ------------------------------------------
 # A carrier writes only what it owns: its carrier file and its harvest outbox. So a meta-session over
@@ -2678,6 +2758,8 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("note-state", help="move a full note between states, links rewritten, then build")
     p.add_argument("slug")
     p.add_argument("state", choices=NOTE_STATES)
+    p = sub.add_parser("measure", help="the frame's measured cells and the hand-off's words, as the tools compute them; --write puts them in")
+    p.add_argument("--write", action="store_true", help="write each disagreeing *Today* cell of MANIFEST.md, and nothing else")
     p = sub.add_parser("report", help="sizes, budgets and the knowledge funnel")
     p.add_argument("--check", action="store_true", help="also fail when a budget is crossed")
     p = sub.add_parser("commit", help="the tests and check, each on its own exit status; then only the named files committed")
@@ -2923,6 +3005,31 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
         if args.command == "dequeue":
             for line in dequeue(args.slug, args.verdict, args.release, args.reason, ROOT):
                 print(line)
+            return 0
+        if args.command == "measure":
+            figures = manifest_figures(ROOT)
+            frame = ROOT / "MANIFEST.md"
+            text = frame.read_text(encoding="utf-8")
+            today = datetime.date.today().isoformat()
+            new_text, changed = measured_cell_rewrite(text, figures, today)
+            for key, value in sorted(figures.items()):
+                print(f"  {key}: {value:,.0f}")
+            words = figures.get("handoff_words")
+            if words is not None:
+                over = int(words) - HANDOFF_CAP
+                print(f"  the hand-off: {int(words):,} words of {HANDOFF_CAP:,}, "
+                      + (f"**{over:,} over**: cut that many before the gate reads it" if over > 0
+                         else f"{-over:,} to spare"))
+            for line in changed:
+                print("  ~ " + line)
+            if not changed:
+                print("measure: every measured cell already agrees with what the tools compute")
+                return 0
+            if not args.write:
+                print(f"measure: {len(changed)} cells disagree; pass --write to put the computed figures in")
+                return 1
+            frame.write_text(new_text, encoding="utf-8")
+            print(f"measure: {len(changed)} cells written in MANIFEST.md")
             return 0
         if args.command == "report":
             data = B.report(ROOT / ".agents")

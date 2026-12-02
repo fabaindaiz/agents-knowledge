@@ -89,10 +89,12 @@ never committed; the names of private carriers are in the local private-terms li
   traced. **A register that writes a number nobody checked is the class of fault this session spent itself
   correcting**, so it is here rather than in *Later*. Half an hour to trace, with a test on the reading.
 
-- **The build writes the MANIFEST's measured cells, and a trim reports its count** (`i-5ed7e8-929771`,
-  defined under *Later* with its arithmetic and remedy). Promoted here at the close of 2026-12-02, by the
-  owner, on its third recorded appearance: sixteen incidents in one session, five refused commits and eleven
-  trims. About an hour with tests.
+- **`i-5ed7e8-5ffb19` · Twenty-eight decisions the owner took carry reasons an agent wrote.** Found at the
+  round of the pending decisions, 2026-12-02: the check's 28 warnings are not the agent's own rows but rows
+  whose decider is the owner and whose *Why* still begins `unconfirmed:` — 21 from 2026-10-08, 2 from 10-09,
+  5 from 10-15, the walk of `guide` and `next` and the 0.0.31 tools. **No tool can clear them**, since the
+  reason is the thing missing; only he can give it. About three sessions of walking, or a ruling that a reason
+  given in a walk and written by the agent counts as his.
 
 - **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
   back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on
@@ -725,6 +727,20 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-02: the pending decisions walked, and the tool stopped making the writer guess a number it holds.**
+  The five rows an agent had taken because they were reversible were confirmed one by one (`d-5ed7e8-551561`,
+  `-99b9bd`, `-b39039`, `-a0e5ea`, `-6fa0a1`), one of them with the notice the owner asked for in the live
+  state's fallback file. `i-5ed7e8-929771` is closed by `release.py measure [--write]`, which prints every
+  measured cell of the frame beside what the tools compute and the hand-off's words against its cap, and writes
+  each cell that disagrees — the figure and its date, in the form the cell chose. Its first run found the export
+  **316 bytes over its cap**, from this session's own changes to the shipped tool: the figure had never been
+  read between builds, which is what the item said. The room came from `d-5ed7e8-819273` (`i-5ed7e8-671461`):
+  the shipped list of received proposals had grown to 798 rows and 30 KB with no bound, and now holds six
+  releases of ids, freeing 12.4 KB — the estimate put to the owner was ~28 KB and is left as it was made. Two
+  defects of this session's own making were fixed on the way: the count of rows awaiting the owner's look read
+  the `reverse:` marker and ignored his look, so it could never fall, and `measure --write` leaves the prose
+  beside a figure stale, so that cell no longer restates a margin the tool does not maintain.
 
 - **2026-12-01: 0.0.40 on every carrier open on one machine.** At the owner's word the ten branches of the first
   carry were fast-forwarded into their default branches and pushed, and the home's `main` advanced. The six carriers

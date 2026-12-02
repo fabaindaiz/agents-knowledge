@@ -18,9 +18,22 @@ it. All four fail the gate of 0.8.
 none of it, and of 62 misses **none went to a competing skill**: sessions orient and do the work themselves,
 or call no tool. Neither a full listing nor competition is the cause.
 
+**Read any trigger figure with its number of runs.** One configuration moved a quarter of the scale between
+two runs, so a rate from a single run says less than it looks: a figure that decides something is measured
+three times. (This sentence was cut from this entry for want of room and is restored.)
+
+### Changed
+
+- **`proposals/RECEIVED.md` lists ids from the last six releases, not every id ever received.** It had grown
+  to 798 rows without bound and travelled to every carrier. **A carrier holding a proposal older than that
+  will not find it listed and must not prune it on that silence**; the home's ledger keeps every row, and a
+  carrier that far behind updates through the home. Verdicts still thin out after two releases, as before.
+
 ### Fixed
 
 - Skills name bundle files as `.agents/...`; the home refuses a bare `method/...` path in one before a cut.
+- The live state names its fallback session id as the fallback, and says that two sessions in one clone write
+  over each other. The shared id is right; a file that read like any other hid what it gives up.
 
 ## [0.0.40] - 2026-12-01
 

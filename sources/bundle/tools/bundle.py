@@ -1844,7 +1844,12 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 # offer used to live only in the message that made it: four were found open with no marker
                 # at all (2026-11-27). `reverse: <what undoing it takes>` in the Why makes the offer part
                 # of the record, and it is counted until a person is the decider.
-                if "reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent"):
+                # The decider stays the agent after the owner looks, since the log records who took the row:
+                # the look shows only in the Why, which stops saying `unconfirmed:`. Reading the marker alone
+                # made this count unable to fall -- five rows were confirmed one by one on 2026-12-02 and it
+                # still read five.
+                if ("reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent")
+                        and re.sub(r"^[\s*_`]+", "", row.why).lower().startswith("unconfirmed:")):
                     counts["awaiting_reversal"] += 1
                 # A superseded or deprecated row's enforcer is history, like its reason above: the row that
                 # replaced it has often deleted the very file it names, and asking a reader to repair that
@@ -7099,6 +7104,13 @@ def now_render(fields: dict[str, str]) -> str:
     `brief`, so the form is part of the contract and not a convenience."""
     lines = ["# The live state of one session", "",
              "Written by `bundle.py now --write`. Local to this machine, never tracked, never exported.", ""]
+    if fields.get("session") == NOW_LOCAL_ID:
+        # `d-5ed7e8-b39039`, confirmed by the owner on 2026-12-02 with this notice: the shared id is the
+        # fallback, and what it gives up -- two sessions in one clone writing over each other -- is invisible
+        # in a file that reads like any other. The notice goes in the text itself, which is what a hook
+        # re-injects and what `brief` reads.
+        lines += ["This id is the fallback: the host reported no session id, so every call in this clone",
+                  "shares one file. **Two sessions here write over each other's state.**", ""]
     lines += [f"- **{key}:** {fields.get(key, '')}" for key in NOW_FIELDS]
     return "\n".join(lines) + "\n"
 
