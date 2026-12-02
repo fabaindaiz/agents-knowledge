@@ -38,8 +38,8 @@ device and no production system is touched.
 
 - **M1 · The instrument trusted** — **done 2026-12-02**: four skills measured rather than two, all four runs
   valid and cleared, the listing guard reading the run's own fires, and `--decides` refusing fewer than three runs.
-- **M2 · The cause's first experiment run**: whether an obligation raises firing, and what it costs in
-  wrong-firing, measured together.
+- **M2 · The cause's first experiment run** — **done 2026-12-02**: an obligation barely moves firing, naming
+  the skill moves it twenty-seven times, and wrong-firing stayed at zero throughout.
 - **M3 · The fix built**, whatever the experiment selects, with the measurement that says it worked.
 - **M4 · The record corrected**: the figure 0.0.40 published, and the fixture that drifted.
 
@@ -103,7 +103,7 @@ Gates the run may not pass on its own.
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 5 | The instruction-pressure experiment: four levels, each with the skill present and absent, three runs, firing and wrong-firing reported together | not started | M2 | 150 | | 320 | | The borrowed shape. Levels: nothing; a suggestion; a general obligation; an obligation naming the skill. Where the words are written is a second axis the research named — root file, task prompt, system prompt — and is measured only if the first axis moves anything. **This is the task the plan exists for**; everything above it is the instrument it needs |
+| 5 | The instruction-pressure experiment: four levels, each with the skill present and absent, three runs, firing and wrong-firing reported together | **done** | M2 | 150 | 55 | 320 | 140 | The borrowed shape. Levels: nothing; a suggestion; a general obligation; an obligation naming the skill. Where the words are written is a second axis the research named — root file, task prompt, system prompt — and is measured only if the first axis moves anything. **This is the task the plan exists for**; everything above it is the instrument it needs. **Result** (`meta/reviews/2026-12-02-instruction-pressure.md`, 300 sessions, every run valid and every canary fired): a general obligation does almost nothing — 0.021 to 0.042 to 0.083, intervals overlapping — while **naming the skill moves it twenty-seven times, to 0.562**. **Misfire stayed 0.000 at every level**, so the plan's central risk did not come true. The strongest level still fails the gate of 0.8. Wrong-firing was read from the near-miss cases rather than from a skill-absent arm, which the harness cannot run. The axis of *where* the words are written is untouched |
 | 6 | Whatever T5 selects, written into the bundle and measured again | not started | M3 | 90 | | 200 | | **Waits on the owner's open gate**: an obligation in the root files changes every carrier's every turn. Measured again at three runs |
 | 7 | Which of the method's always-rules stop being skill text and become hooks | not started | M3 | 90 | | 200 | | **Waits on the owner's open gate.** The host's own guidance for a rule that must hold every time is a hook. The method has at least one such rule per skill, and a hook is the one surface the model's choice does not stand between |
 
