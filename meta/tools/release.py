@@ -721,7 +721,9 @@ def render_received(meta_dir: Path) -> str:
     # to fit. A carrier more than six releases behind does not prune from this list, it updates through the
     # home; the home's own ledger keeps every row, so nothing is lost here.
     listed = set(versions[-RECEIVED_RELEASES:])
-    rows = [r for r in rows if r[1].strip() in listed]
+    # A row whose version is not semver cannot be placed in the window, so it stays listed rather than
+    # disappearing (the isolated review of 2026-12-02, F6): dropping it would lose an id a carrier prunes by.
+    rows = [r for r in rows if r[1].strip() in listed or not B.SEMVER.match(r[1].strip())]
     rows = [r[:2] + [r[2] if r[1].strip() in recent else "—"] for r in rows]
     lines = [
         "# Received — the proposals the home repository took in",
@@ -1482,6 +1484,26 @@ def measured_cell_problems(text: str, figures: dict[str, float]) -> list[str]:
     return problems
 
 
+def description_lengths(tree: Path) -> dict[str, int]:
+    """Each shipped skill's and agent's description length, by the name its frontmatter gives.
+
+    One function because there were two: the check summed over unique names and `measure`'s path summed per
+    file, so two skills sharing a name would have given the frame two different figures -- the divergence
+    the extraction was meant to end (the isolated review of 2026-12-02, F3).
+    """
+    lengths: dict[str, int] = {}
+    for f in sorted(tree.glob("method/skills/*/SKILL.md")) + sorted(tree.glob("agents/*.md")):
+        meta = B.read_frontmatter(f.read_text(encoding="utf-8"), str(f))[0]
+        lengths[str(meta.get("name") or f.parent.name)] = len(str(meta.get("description", "")))
+    return lengths
+
+
+def _inside_a_date(cell: str, match: re.Match[str]) -> bool:
+    """Whether this number is part of an ISO date rather than a figure (`measured 2026-01-01`)."""
+    before, after = cell[:match.start()], cell[match.end():]
+    return bool(re.search(r"-$", before) or re.match(r"-\d", after))
+
+
 def measured_cell_rewrite(text: str, figures: dict[str, float], today: str) -> tuple[str, list[str]]:
     """The frame's *Today* column rewritten from what the tools compute, and one line per cell changed.
 
@@ -1493,6 +1515,7 @@ def measured_cell_rewrite(text: str, figures: dict[str, float], today: str) -> t
     release shows only the figures that really moved.
     """
     changed: list[str] = []
+    refused: list[str] = []
     out = []
     for line in text.split("\n"):
         if not line.startswith("|"):
@@ -1512,9 +1535,20 @@ def measured_cell_rewrite(text: str, figures: dict[str, float], today: str) -> t
         if abs(actual - value) <= slack:
             out.append(line)
             continue
-        # A tighter pattern than the reader's: a trailing comma belongs to the prose ("345, measured ...")
-        # and must not be eaten by the figure it follows.
-        match = re.search(r"(about\s+)?(\d+(?:,\d{3})*(?:\.\d+)?)(\s*k\b)?", cells[1])
+        # A tighter pattern than the reader's, in two ways. A trailing comma belongs to the prose
+        # ("345, measured ...") and must not be eaten by the figure it follows; and a year inside the date
+        # is a number too. Taking the first number in the cell rewrote `measured 2026-01-01` into
+        # `measured 1,400-01-01` and left the figure untouched, while the check -- reading that same first
+        # number -- then passed (the isolated review of 2026-12-02, F1).
+        match = next((m for m in re.finditer(r"(about\s+)?(\d+(?:,\d{3})*(?:\.\d+)?)(\s*k\b)?", cells[1])
+                      if not _inside_a_date(cells[1], m)), None)
+        if match is None or not re.search(r"measured \d{4}-\d{2}-\d{2}", cells[1]):
+            # Every *Today* cell carries the date it was measured (`d-5ed7e8-f5564d`). One without a date is
+            # not half-written: the figure would go in and read as dated when it is not (F2).
+            refused.append(f"{cells[0].strip()[:48]}: states no figure with a `measured <date>` beside it; "
+                           "give the cell both and run this again")
+            out.append(line)
+            continue
         about, kilo = match.group(1), match.group(3)
         if kilo:  # the cell chose a rounded form; keep it, and keep the digits it chose
             digits = match.group(2)
@@ -1526,7 +1560,7 @@ def measured_cell_rewrite(text: str, figures: dict[str, float], today: str) -> t
         cell = re.sub(r"measured \d{4}-\d{2}-\d{2}", f"measured {today}", cell, count=1)
         changed.append(f"{cells[0].strip()[:48]}: {match.group(0).strip()} -> {shown}, measured {today}")
         out.append("|" + "|".join([cells[0], cell, *cells[2:]]) + "|")
-    return "\n".join(out), changed
+    return "\n".join(out), changed, refused
 
 
 def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descriptions_cap: int = DESCRIPTIONS_CAP,
@@ -1534,11 +1568,7 @@ def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descripti
     """The limits `MANIFEST.md` marks as checked: what every turn loads and the hand-off (the export binds at the cut)."""
     problems = []
     tree = root / ".agents"
-    described = sorted(tree.glob("method/skills/*/SKILL.md")) + sorted(tree.glob("agents/*.md"))
-    lengths = {}
-    for f in described:
-        meta = B.read_frontmatter(f.read_text(encoding="utf-8"), str(f))[0]
-        lengths[str(meta.get("name") or f.parent.name)] = len(str(meta.get("description", "")))
+    lengths = description_lengths(tree)
     chars = sum(lengths.values())
     for name, length in sorted(lengths.items()):
         kind = DESCRIPTION_KINDS.get(name)
@@ -1574,10 +1604,7 @@ def manifest_figures(root: Path = ROOT, chars: int | None = None, handoff_words:
     """
     tree = root / ".agents"
     if chars is None:
-        chars = 0
-        for f in sorted(tree.glob("method/skills/*/SKILL.md")) + sorted(tree.glob("agents/*.md")):
-            meta = B.read_frontmatter(f.read_text(encoding="utf-8"), str(f))[0]
-            chars += len(str(meta.get("description", "")))
+        chars = sum(description_lengths(tree).values())
     if handoff_words is None:
         roadmap = root / "meta/roadmap.md"
         if roadmap.is_file():
@@ -1790,7 +1817,14 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
     out.mkdir(parents=True)
     (out / GATHER_MARKER).write_text("written by release.py gather; the whole folder is replaced by the next one\n")
     available = set(tags(root))
-    received = {row[0].strip("` ") for row in received_rows(root / "meta")}
+    ledger = received_rows(root / "meta")
+    received = {row[0].strip("` ") for row in ledger}
+    # Which of those the release actually ships, so the gather can tell a carrier which of its proposals
+    # `--prune` will never find (the window is `RECEIVED_RELEASES`, as `render_received` applies it).
+    _versions = sorted({r[1].strip() for r in ledger if B.SEMVER.match(r[1].strip())}, key=B.semver_key)
+    _window = set(_versions[-RECEIVED_RELEASES:])
+    listed_ids = {r[0].strip("` ") for r in ledger
+                  if r[1].strip() in _window or not B.SEMVER.match(r[1].strip())}
     report: dict = {"carriers": {}, "packs": {}}
     lines = [f"# Gather — {len(repos)} carrier{'' if len(repos) == 1 else 's'}" + (f", {len(missing)} not read" if missing else "") + (f" and {len(packs)} pack{'' if len(packs) == 1 else 's'}" if packs else ""), ""]
     for path in missing:
@@ -1818,6 +1852,10 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
         # rediscovering it (2026-12-01: 129 offered, 128 of them taken in six releases earlier).
         entry["already_received"] = sorted({pid for o in entry["proposals"]
                                             if (pid := str(o.get("id") or Path(o["source"]).stem)) in received})
+        # And of those, the ones the shipped list no longer holds: `--prune` keeps whatever is unlisted, by
+        # design, so an id outside the window is not pruned and not deleted either -- it is re-offered at
+        # every gather until somebody removes the file by hand (the isolated review of 2026-12-02, F6).
+        entry["received_unlisted"] = sorted(p for p in entry["already_received"] if p not in listed_ids)
         try:
             gaps = (B.read_carrier(snapshot) or {}).get("harvested_gaps") or []
         except RefusedError:
@@ -1834,7 +1872,11 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
                   f"- base: {'tag v' + version if base else 'none: no release tag for this version; compare by hand'}",
                   f"- offers {len(offered)} proposals" + (f", {old} of them rows of its old outbox" if old else "")
                   + (f", **{len(entry['already_received'])} already received** at an earlier release and awaiting "
-                     "this carrier's own `proposals --prune`" if entry["already_received"] else ""),
+                     "this carrier's own `proposals --prune`" if entry["already_received"] else "")
+                  + (f" — of them **{len(entry['received_unlisted'])} no longer listed** in the release's "
+                     "`proposals/RECEIVED.md`, which `--prune` cannot find: those are deleted by hand, or "
+                     "they are offered again at every gather"
+                     if entry.get("received_unlisted") else ""),
                   *([f"- spans before its harvested_through that no harvest has read yet: {', '.join(entry['harvested_gaps'])}"] if entry["harvested_gaps"] else []),
                   *[f"- a later harvest on {h}; gather that branch, or a worktree of it, before taking this one in" for h in entry["later_harvests"]],
                   *[f"- not readable as a proposal: {p}" for p in entry["problems"]],
@@ -3007,11 +3049,20 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print(line)
             return 0
         if args.command == "measure":
+            # The figures are read from `.agents/` as it sits, so a release the build would still change
+            # makes every one of them the previous release's -- written into the frame and dated today
+            # (the isolated review of 2026-12-02, F4). Build first.
+            stale = build(ROOT, check=True)
+            if stale:
+                print("  x " + "\n  x ".join(stale[:3]))
+                print("measure: the release is not what `release.py build` would write, so these figures "
+                      "would be the previous release's; run `build` first")
+                return 2
             figures = manifest_figures(ROOT)
             frame = ROOT / "MANIFEST.md"
             text = frame.read_text(encoding="utf-8")
             today = datetime.date.today().isoformat()
-            new_text, changed = measured_cell_rewrite(text, figures, today)
+            new_text, changed, refused = measured_cell_rewrite(text, figures, today)
             for key, value in sorted(figures.items()):
                 print(f"  {key}: {value:,.0f}")
             words = figures.get("handoff_words")
@@ -3020,8 +3071,13 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print(f"  the hand-off: {int(words):,} words of {HANDOFF_CAP:,}, "
                       + (f"**{over:,} over**: cut that many before the gate reads it" if over > 0
                          else f"{-over:,} to spare"))
+            for line in refused:
+                print("  x " + line)
             for line in changed:
                 print("  ~ " + line)
+            if refused:
+                print(f"measure: {len(refused)} cells cannot be written as they are worded")
+                return 2
             if not changed:
                 print("measure: every measured cell already agrees with what the tools compute")
                 return 0

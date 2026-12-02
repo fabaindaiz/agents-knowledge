@@ -183,6 +183,7 @@ python3 .agents/tools/bundle.py verify                 # checksums, links, routi
 python3 meta/tools/release.py check                    # the home's CI: verify, build --check, privacy and links of meta/ and sources/, budgets, red-check of the branch, bare bundle paths in the skills
 python3 meta/tools/release.py author                   # the next commit's author and committer are the global identity; the pre-commit hook runs it
 python3 meta/tools/release.py build [--check]          # the whole release and SHA256SUMS, from sources/
+python3 meta/tools/release.py measure [--write]         # the frame's measured cells and the hand-off's words, as the tools compute them; --write puts each disagreeing cell in (run after build)
 python3 meta/tools/release.py report                   # sizes, budgets and the knowledge funnel
 python3 .agents/tools/bundle.py privacy                # nothing private, direct or reconstructible; over a proposal, a warning no allowance answered fails, as the home's intake does
 python3 .agents/tools/bundle.py privacy --commits @{u}..HEAD   # the same, over what a push sends

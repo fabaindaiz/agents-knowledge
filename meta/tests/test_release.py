@@ -654,6 +654,32 @@ class Carry(Base):
         self.assertEqual(entry["already_received"], [old.stem])
         self.assertIn("1 already received", (self.root / "out" / "gather.md").read_text())
 
+    def test_a_proposal_received_before_the_shipped_window_is_named_as_unprunable(self) -> None:
+        """The isolated review of 2026-12-02, F6: once the shipped RECEIVED.md holds only the last six
+        releases of ids, `--prune` cannot find an older one -- it keeps anything unlisted, by design, so
+        nothing is wrongly deleted and nothing is ever removed either. The gather read the home's full
+        ledger and still said the proposal was *awaiting this carrier's own prune*, which is false: it
+        waits on a hand delete, and until then it is re-offered at every gather."""
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, upstream="r-aaaaaa")
+        self.splice(repo)
+        agents = repo / ".agents"
+        ancient = a_proposal(agents, "Seen in a repository of this kind.", target="ancient-idea")
+        commit(repo, "harvest")
+        received = self.home / "meta/tracking/received.md"
+        received.parent.mkdir(parents=True, exist_ok=True)
+        rows = "".join(f"| `p-{i:010d}` | 0.0.{i} | v |\n" for i in range(2, 11))
+        received.write_text("# Proposals received\n\n| Proposal | Received at | Verdict |\n|---|---|---|\n"
+                            + f"| `{ancient.stem}` | 0.0.1 | admitted |\n" + rows)
+
+        report = self.R.gather([repo], self.root / "out", self.home)
+
+        entry = report["carriers"]["one"]
+        self.assertEqual([ancient.stem], entry["received_unlisted"])
+        text = (self.root / "out" / "gather.md").read_text()
+        self.assertIn("no longer listed", text)
+        self.assertIn("by hand", text)
+
     def test_a_fork_with_rewritten_checksums_is_still_named_by_gather(self) -> None:
         repo = make_carrier(self.root, "one")
         B.mint_carrier_id(repo, upstream="r-aaaaaa")
@@ -2049,13 +2075,14 @@ class ManifestMeasuredCellsWritten(Base):
 
     def test_a_cell_that_disagrees_is_rewritten_with_the_computed_figure_and_todays_date(self) -> None:
         text = "| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 after the cut | x | y |\n"
-        out, changed = self.R.measured_cell_rewrite(text, {"export_bytes": 1e3 + 4e2}, today="2026-12-02")
+        out, changed, refused = self.R.measured_cell_rewrite(text, {"export_bytes": 1e3 + 4e2}, today="2026-12-02")
+        self.assertEqual([], refused)
         self.assertIn("1,4" + "00 bytes, measured 2026-12-02 after the cut", out)
         self.assertEqual(1, len(changed), changed)
 
     def test_a_cell_that_already_agrees_is_left_byte_for_byte(self) -> None:
         text = "| One card | 345, measured 2026-11-30 | 360 | checked |\n"
-        out, changed = self.R.measured_cell_rewrite(text, {"largest_card": 345}, today="2026-12-02")
+        out, changed, _ = self.R.measured_cell_rewrite(text, {"largest_card": 345}, today="2026-12-02")
         self.assertEqual(text, out)
         self.assertEqual([], changed)
 
@@ -2063,15 +2090,58 @@ class ManifestMeasuredCellsWritten(Base):
         """A cell that chose `about 6.9k` is not turned into an exact count: its rounding is a decision
         about what the row is for, and rewriting the style would make the diff unreadable."""
         text = "| A coding session's reads | about 6.9k tokens, measured 2026-01-01 | x | y |\n"
-        out, _ = self.R.measured_cell_rewrite(text, {"coding_tokens": 7.6e3}, today="2026-12-02")
+        out, _, _r = self.R.measured_cell_rewrite(text, {"coding_tokens": 7.6e3}, today="2026-12-02")
         self.assertIn("about 7.6k tokens, measured 2026-12-02", out)
 
     def test_nothing_outside_the_today_column_is_touched(self) -> None:
         """The cap column states figures too, and they are decisions, not measurements."""
         text = "| One card | 345, measured 2026-11-30 | 360 (`d-5ed7e8-000001`) | checked |\n"
-        out, _ = self.R.measured_cell_rewrite(text, {"largest_card": 400}, today="2026-12-02")
+        out, _, _r = self.R.measured_cell_rewrite(text, {"largest_card": 400}, today="2026-12-02")
         self.assertIn("| 360 (`d-5ed7e8-000001`) |", out)
         self.assertIn("400, measured 2026-12-02", out)
+
+    def test_a_year_inside_the_date_is_not_mistaken_for_the_figure(self) -> None:
+        """The isolated review of 2026-12-02, F1. Taking the first number in the cell rewrote the date and
+        left the figure wrong -- and the check then passed, reading that same first number. Latent: no cell
+        is worded this way today. A generated rewrite that corrupts what it cannot parse must not pass."""
+        text = "| Export, shipped bytes | measured 2026-01-01: 1,000 bytes | x | y |\n"
+        out, changed, refused = self.R.measured_cell_rewrite(text, {"export_bytes": 1e3 + 4e2}, today="2026-12-02")
+
+        self.assertNotIn("1,4" + "00-01-01", out)
+        self.assertIn("1,4" + "00 bytes", out)
+        self.assertIn("measured 2026-12-02", out)
+
+    def test_a_cell_with_no_date_is_refused_and_not_rewritten(self) -> None:
+        """F2 of the same review: the figure went in, no date went with it, and the line printed said the
+        cell was dated. Every *Today* cell carries the date it was measured (`d-5ed7e8-f5564d`), so a cell
+        without one is not something to half-write."""
+        text = "| One card | 345 | 360 | checked |\n"
+        out, changed, refused = self.R.measured_cell_rewrite(text, {"largest_card": 400}, today="2026-12-02")
+
+        self.assertEqual(text, out)
+        self.assertEqual([], changed)
+        self.assertEqual(1, len(refused), refused)
+        self.assertIn("measured", refused[0])
+
+    def test_the_writer_and_the_check_count_descriptions_the_same_way(self) -> None:
+        """F3: the check summed descriptions over unique frontmatter names, the writer's path summed per
+        file. Equal until two skills share a name, which is the divergence the extraction claimed to end."""
+        import inspect
+        for fn in (self.R.manifest_figures, self.R.manifest_problems):
+            self.assertIn("description_lengths", inspect.getsource(fn))
+
+    def test_the_command_refuses_to_measure_a_release_the_build_would_change(self) -> None:
+        """F4 of the same review: `measure` reads `.agents/` as it sits, so run before `build` it writes
+        figures of the previous release into the frame and dates them today. The frame would then be
+        confidently wrong, which is the failure the item it closes was about."""
+        import contextlib, io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), \
+                mock.patch.object(self.R, "build", lambda root, check=False: ["x: stale"]):
+            code = self.R.main(["measure", "--write"])
+
+        self.assertEqual(2, code, out.getvalue())
+        self.assertIn("build", out.getvalue())
 
 
 class AuthorIsTheGlobalIdentity(Base):

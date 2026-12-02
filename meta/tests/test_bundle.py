@@ -5544,6 +5544,16 @@ class DecisionsAwaitingReversal(Base):
         _, _, counts = B.decision_check([log])
         self.assertEqual(0, counts["awaiting_reversal"], counts)
 
+    def test_a_confident_agent_reason_offering_a_reversal_is_still_waiting(self) -> None:
+        """The isolated review of 2026-12-02, F5: narrowing the count to rows whose Why begins
+        `unconfirmed:` made it silent on an agent row that offers a reversal with a confident reason, and
+        nothing couples the two markers. What the owner's look changes is the reason being his, so that is
+        what the count reads."""
+        log = self.a_log("| d-5ed7e8-000005 | accepted 2026-11-30 · agent s-5ed7e8-1362f0 | A thing | it was "
+                         "reversible in ten minutes; reverse: delete the row | — |")
+        _, _, counts = B.decision_check([log])
+        self.assertEqual(1, counts["awaiting_reversal"], counts)
+
 
 class SmallFindingsOfTheFirstReviewer(Base):
     """The phase's first reviewer listed eight small findings; these are the ones that survived being

@@ -123,8 +123,10 @@ knows which note contradicts something it settled on purpose.
 What this repository learned travels the other way, as proposals: `method/prompt-harvest.md` writes
 them in `proposals/`, the home gathers them at its next release (from this repository, or from one file
 `bundle.py proposals --pack` writes), and the release after lists what it received in
-`proposals/RECEIVED.md`. This repository removes those itself, with `bundle.py proposals --prune`;
-nothing the home runs deletes a proposal. `proposals/README.md` has the fields and the whole path.
+`proposals/RECEIVED.md` — the ids of its last six releases. This repository removes those itself, with
+`bundle.py proposals --prune`; nothing the home runs deletes a proposal. **A proposal of this
+repository's older than those six releases is not listed there, and that silence is not a verdict:**
+it is kept, and the home is asked. `proposals/README.md` has the fields and the whole path.
 
 ## The fields that are this repository's
 

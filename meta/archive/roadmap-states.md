@@ -5,6 +5,50 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## State replaced at the close of 2026-12-02 (`s-5ed7e8-8d493f`)
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-02 (`s-5ed7e8-bb60df`): the trigger failure's cause is named and the lever is found.**
+0.0.40 is cut, tagged and pushed, merged on every carrier one machine holds, `align` reports all sixteen
+aligned, and the template is refreshed. `plan/next-phases` carries this session's work; `main` is behind it
+and nothing is merged there.
+
+**What is now known** (`meta/reviews/2026-12-02-the-listing-is-not-the-cause.md`,
+`-instruction-pressure.md`, `-skills-from-elsewhere.md`, `-rules-that-want-a-hook.md`):
+
+1. **Not the listing and not competition.** Cutting the listing to a quarter and the tools to a tenth moved
+   nothing, and of 62 missed cases none went to a competing skill: sessions orient and do the work
+   themselves, or call no tool at all.
+2. **A general obligation is not a lever; naming the skill is.** Over 300 sessions: 0.021 with nothing said,
+   0.042 for a suggestion, 0.083 for *you must use available skills*, **0.562 when the skill is named**.
+   **Misfire stayed 0.000 at every level.** The strongest still fails the gate of 0.8.
+3. **Four skills are measured, not two** — 0.021, 0.133, 0.143, 0.625, all failing — so the problem is not
+   particular to the two the earlier runs reached.
+
+**The next session, in order:**
+
+1. **On the machine that holds the trigger cases:** repeat the two arms the five-hour limit killed, at
+   `--runs 3`. **The routing table matters most** (partial 0.083, level 2's rate): if a table naming all nine
+   skills does not reach what naming one does, the lever has no shippable form. The naming wording on a second
+   skill (partial 0.412) says whether the effect is the mechanism's. Commands are in this clone's live state.
+2. **Waiting on the owner, two gates of `meta/plans/2026-12-02-what-the-sessions-do-instead.md`:** whether an
+   obligation enters the bundle's root files (task 6, which the experiment reframed from *whether* to *which
+   form of routing*), and whether the measured-cell change is made (task 7, whose analysis found no hook
+   candidates at all).
+3. **Promoted at this close:** `i-5ed7e8-929771`, the build writing the manifest's measured cells, on its
+   third appearance — sixteen incidents in this session alone.
+4. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard
+   (`i-5ed7e8-79b1d8`); **`bundle.py close` miscounting delegates, which failed this close** — four at once
+   against a ceiling of three and sixty launched, where the session ran six and at most three; whether an agent may push what the owner
+   asks (`i-5ed7e8-4d13bb`); and the guard that assumes every session of a run saw the same listing.
+5. **The next cut** needs room made first: the export ships 31 bytes under its cap.
+
+**To continue elsewhere.** The trigger cases and fixture live on one machine only
+(`~/.config/agent-guides/`) and never travel; the fixture's bundle half is rebuilt with `release.py fixture
+PATH --tag vX.Y.Z`, its other half still drifts unwatched. Results are kept beside the cases, never
+committed. **Also waiting on the owner:** the cost calibration run, which needs his API key.
+
+
 ## State replaced at the close of 2026-12-02 (`s-5ed7e8-bb60df`)
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 

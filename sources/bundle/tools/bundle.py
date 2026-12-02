@@ -1770,6 +1770,11 @@ def _repo_root(path: Path) -> Path:
         return path.parent
 
 
+# A person's confirmation written into an agent's row (`d-5ed7e8-dbd887` set the wording in 2026-11-24):
+# the decider cell still names the agent that took it, so the reason is the only place the look shows.
+_CONFIRMED_BY_A_PERSON = re.compile(r"confirmed by (?:the owner|a person|h\d)|the owner confirmed", re.I)
+
+
 def decision_check(files: list[Path], today: datetime.date | None = None) -> tuple[list[str], list[str], dict[str, int]]:
     """What is wrong with some decisions logs, what waits on a person, and how many rows there are.
 
@@ -1845,11 +1850,15 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 # at all (2026-11-27). `reverse: <what undoing it takes>` in the Why makes the offer part
                 # of the record, and it is counted until a person is the decider.
                 # The decider stays the agent after the owner looks, since the log records who took the row:
-                # the look shows only in the Why, which stops saying `unconfirmed:`. Reading the marker alone
-                # made this count unable to fall -- five rows were confirmed one by one on 2026-12-02 and it
-                # still read five.
+                # the look shows only in the Why, which stops being an agent's and names the person who
+                # gave it. Reading the `reverse:` marker alone made this count unable to fall -- five rows
+                # were confirmed one by one on 2026-12-02 and it still read five. Reading the
+                # `unconfirmed:` prefix instead went silent on an agent row that offers a reversal with a
+                # confident reason, and nothing couples those two markers (the isolated review of the same
+                # day, F5). So what is read is the thing the owner's answer changes: a person's confirmation
+                # in the reason.
                 if ("reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent")
-                        and re.sub(r"^[\s*_`]+", "", row.why).lower().startswith("unconfirmed:")):
+                        and not _CONFIRMED_BY_A_PERSON.search(row.why)):
                     counts["awaiting_reversal"] += 1
                 # A superseded or deprecated row's enforcer is history, like its reason above: the row that
                 # replaced it has often deleted the very file it names, and asking a reader to repair that

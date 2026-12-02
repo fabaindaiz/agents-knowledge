@@ -9,6 +9,93 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-02 · s-5ed7e8-8d493f — the pending decisions walked, and the tool stopped making the writer guess a number it holds
+
+**What.** **The five decisions an agent had taken because they were reversible were walked one by one and
+confirmed** (`d-5ed7e8-551561`, `-99b9bd`, `-b39039`, `-a0e5ea`, `-6fa0a1`), one of them with a change the
+owner asked for: the live state now names its fallback session id as the fallback and says that two sessions
+in one clone write over each other. **`i-5ed7e8-929771` is closed** by `release.py measure [--write]`, which
+prints every measured cell of the frame beside what the tools compute and the hand-off's words against its
+cap, and writes each disagreeing *Today* cell — the figure and its date, in the form the cell chose, nothing
+in the cap column beside it. **The export's room** came from `d-5ed7e8-819273`: `proposals/RECEIVED.md` had
+grown to 798 rows and 30 KB with no bound and shipped to every carrier; it now holds six releases of ids, and
+the sentence the cap had cut from the 0.0.40 correction is restored. T7 of the plan is done and T6's gate
+stays open with a cheaper arm designed for it.
+
+**Areas.** `meta/tools/release.py`, `sources/bundle/tools/bundle.py` and both their test files,
+`sources/bundle/CHANGELOG.md` (and its build, which rewrote `.agents/proposals/RECEIVED.md`), `MANIFEST.md`,
+`meta/decisions.md`, `meta/plans/2026-12-02-what-the-sessions-do-instead.md`, `meta/roadmap.md`, this log.
+
+**Why.** The owner asked to continue with the pending decisions first. Four of them were answered in one
+round: T7's gate (both rules, with `--write`), the export's room (shrink what it ships), the five reversible
+rows (one by one), and T6's gate — left open, with the measurement to be made cheaper.
+
+**Architecture.** ✅ Complies. One departure, named to the owner when it happened: he chose an option whose
+wording said the tool would *count and trim* the hand-off, and the tool counts it and names the exact overage
+but does not cut the words. Which sentence goes is a judgement, and a tool that deletes prose to hit a cap
+would be the wrong kind of enforcement.
+
+**Cards relied on, and the checks that ran.** No knowledge card was consulted: the change is the home's own
+tooling and records, which the cards do not cover. Checks: `release.py check` (passed), the whole suite (805
+tests, one skipped), `bundle.py decisions`, `bundle.py ids` (772 ids, 0 errors), `bundle.py docs lint` (0
+problems), `bundle.py docs-drift` (0 blocking), `bundle.py machine --check` (0 problems), `release.py measure`
+(the new one), `bundle.py memory-diff`, `bundle.py usage needs-consent`.
+
+**Review.** `knowledge-reviewer`, isolated, over the one commit — asked for by the owner at the pre-review.
+**Six findings, all six real, all six fixed before the close commit.** None was a nit. Two were latent
+corruptions of the writer this session had just built: it took the *first* number in a cell, so a cell
+worded `measured 2026-01-01: 1,000 bytes` would have been rewritten to `measured 1,400-01-01` with the
+figure left wrong **and the check then passing, reading that same first number** (F1); and a cell with no
+`measured <date>` took the new figure, got no date, and was reported as dated (F2) — it is now refused
+instead. F3: the check and the writer summed the descriptions two different ways, which is the divergence
+the extraction claimed to have ended; one function now. F4: `measure` was named in no procedure, and reads
+`.agents/` as it sits, so run before `build` it would write the previous release's figures and date them
+today — it now refuses on a stale release, and is named in `AGENTS.md` and in the cut's order. F5: narrowing
+the awaiting count to rows marked `unconfirmed:` went silent on an agent row offering a reversal with a
+confident reason; it now reads a person's confirmation, which is the thing the owner's answer changes. F6,
+the one that reaches the carriers: `--prune` keeps whatever the shipped list does not hold, by design, so a
+proposal received before the six-release window is never pruned and never deleted, and `gather` still called
+it *awaiting this carrier's own prune* — the gather now names those as unprunable by hand, the shipped
+`README.md` says that silence is not a verdict, and a ledger row with a non-semver version stays listed.
+**Deferred:** the carrier's own `proposals` listing still prints *waiting for the home* for such a file; a
+carrier cannot tell the two apart from inside, and the README's sentence is what answers it for now.
+
+**What went wrong on the way.** **Two defects of this session's own making, both found by running the thing
+rather than by reading it.** The count of rows awaiting the owner's look read the `reverse:` marker and
+ignored whether he had looked, so it still said five after all five were confirmed and **could never have
+fallen**; and `measure --write` writes the figure and leaves the prose beside it stale — the export cell still
+read *31 bytes under the cap* after the figure changed, so that cell no longer restates a margin the tool does
+not maintain. **An estimate given to the owner was wrong by more than a factor of two:** the shrink was priced
+at about 28 KB and measured 12.4 KB, because the last six releases hold more of the list than assumed. The
+estimate is left as it was made, in the decision row and in the plan. **The export was already 316 bytes over
+its cap** when `measure` first ran, from this session's own two changes to the shipped tool: nobody had read
+that figure between builds, which is exactly what the closed item said would happen. Six times in this session a plain
+number tripped the privacy check's exact-count rule — three in the new tests, three in this entry's own
+*Measured* line — as two did in an earlier session; `i-5ed7e8-00d809` carries it.
+
+**What was left undone.** T6's arm is designed and priced but not run, at the owner's word. The 28 decisions
+he took in October whose *Why* an agent wrote stay in *Next* (`i-5ed7e8-5ffb19`); he chose to walk them in a
+later session rather than settle them with one ruling. `bundle.py close`'s delegate count is still wrong.
+
+**Not verified.** The 1,536-character cap on a skill listing entry remains unverified, as it was. Nothing here
+depended on it.
+
+**Measured.** T7: 90 minutes and 200 ktok estimated, **75 and 130** taken, counting the analysis of the
+previous session. Task 11, added at this round, took 55 minutes and 110 ktok against no estimate. The export sat
+thirty-odd bytes under its cap, went over it by a few hundred from two small changes to the shipped tool, and
+ends the session about **11 KB under**; `release.py measure` prints the figure. The received list went 798
+rows to 421. The cheaper T6 arm: 63 sessions, about 4.9 Mtok and 9 minutes, against
+75 sessions and 8.5 Mtok as it was launched, from this repository's own per-session costs (78 ktok isolated
+against 136 ordinary).
+
+**Learned.** **General:** a check that tells a writer a number is wrong, while the tool holds the right
+number, is half a guard — it converts a silent error into a refused commit and still makes a person guess; the
+remedy is to let the tool write it. And a counter of *things waiting on a person* must read the thing the
+person's answer changes, not the marker that asked the question, or it can never fall. **Local:** the two
+defects above are written in the plan's task rows; the exact-count friction, hit for the second time, goes to
+the roadmap's process section with its arithmetic; the 12.4 KB measurement is in `d-5ed7e8-819273` beside the
+estimate it corrects.
+
 ## 2026-12-02 · s-5ed7e8-bb60df — the trigger failure's cause named, the instrument repaired, and the lever found
 
 **What.** **Cause 1 of the trigger failure is excluded and the lever is found.** Taking three quarters of the

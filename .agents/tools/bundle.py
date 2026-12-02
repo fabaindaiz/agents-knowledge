@@ -1605,6 +1605,9 @@ def _repo_root(path: Path) -> Path:
         return path.parent
 
 
+_CONFIRMED_BY_A_PERSON = re.compile(r"confirmed by (?:the owner|a person|h\d)|the owner confirmed", re.I)
+
+
 def decision_check(files: list[Path], today: datetime.date | None = None) -> tuple[list[str], list[str], dict[str, int]]:
     """What is wrong with some decisions logs, what waits on a person, and how many rows there are.
 
@@ -1674,7 +1677,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                         counts["unconfirmed"] += 1
                         warnings.append(f"{where}: {row.id}: why unconfirmed; a person confirms it or gives the reason")
                 if ("reverse:" in row.why.lower() and (status.group("decider") or "").startswith("agent")
-                        and re.sub(r"^[\s*_`]+", "", row.why).lower().startswith("unconfirmed:")):
+                        and not _CONFIRMED_BY_A_PERSON.search(row.why)):
                     counts["awaiting_reversal"] += 1
                 enforced = "" if row.state.startswith(("superseded", "deprecated")) else row.enforced
                 for token in re.findall(r"`([^`\s]+)`", enforced):
