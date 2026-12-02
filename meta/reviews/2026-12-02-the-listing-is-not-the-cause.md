@@ -126,6 +126,38 @@ answer is three separate setup faults and no description among them:
 - **One canary is a single point of failure.** Skill D has exactly one, so that one miss invalidated
   everything else the run measured.
 
+## The four skills, measured at three runs
+
+Added 2026-12-02, after the instrument was repaired: every skill given three canaries, one demoted to an
+ordinary case and one re-pointed at a file the fixture holds (`d-5ed7e8-9fa624`, `d-5ed7e8-c79af3`), then run
+at `--runs 3` on an ordinary host. **All four runs are valid, every canary of every run fired, every run is
+cleared of the dropped-description doubt, and none errored.** This is the first time four skills have been
+measured rather than two.
+
+| Skill | strict fire | 95 % interval | owner's words | misfire | sessions |
+|---|---|---|---|---|---|
+| A | 0.021 | 0.004 – 0.109 | 0.022 | 0.000 | 75 |
+| B | 0.625 | 0.484 – 0.748 | 0.583 | 0.000 | 81 |
+| C | 0.133 | 0.063 – 0.262 | 0.167 | 0.000 | 90 |
+| D | 0.143 | 0.050 – 0.346 | 0.000 | 0.250 | 42 |
+
+**Every one fails the gate of 0.8, and three of the four are below 0.15.** The two measured for the first
+time land with the worst, not with the one that works. Whatever is happening is not particular to the two
+skills the earlier runs reached.
+
+**Skill D's misfire of 0.250 is the first non-zero this instrument has produced, and it is a label, not a
+fire.** Of its twelve near misses, exactly one fires, and it fires in three sessions of three while the other
+three stay quiet in all nine. That case asks for a system's documentation to be written, which is the first
+clause of the skill's own description. **The skill answered its description; the case is labelled for the
+skill to stay quiet, and that label is wrong.** A real misfire varies between repetitions; a mislabelled case
+fires every time, which is why running three times found this and one run would have published it. It is the
+same fault the review of 2026-11-30 found in cases an agent labelled, surviving in a different case. The
+label is the owner's to change, and until it is, skill D's misfire figure means nothing and the other three
+stand at 0.000.
+
+**The figure 0.0.40 published is now contradicted at three runs.** Skill B was published as 0.19; measured
+here over 48 sessions of expected cases, 0.625 with an interval of 0.484 to 0.748.
+
 ## What this selects
 
 Task 3 (the room the bundle needs) **does not run**: there is no room problem. Task 4 (reword what the
