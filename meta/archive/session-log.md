@@ -9,6 +9,83 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-02 · s-5ed7e8-bb60df — the trigger failure's cause named, the instrument repaired, and the lever found
+
+**What.** **Cause 1 of the trigger failure is excluded and the lever is found.** Taking three quarters of the
+skill listing and nine tenths of the tools away moved nothing; of 62 missed cases **none went to a competing
+skill**. Then four levels of instruction pressure: a general obligation reaches 0.083 against a baseline of
+0.021, while **naming the skill reaches 0.562, twenty-seven times the baseline, with misfire 0.000 at every
+level**. The instrument was repaired first — `--isolated` (because `--restricted` takes the project's own
+skills with the plugins), `--decides` (three runs for any figure that decides), a listing guard that reads the
+run's own fires, three canaries per skill — and **four skills are measured rather than two**, all four failing
+the gate of 0.8. The fixture was found eleven releases behind, refreshed, and given a command that rebuilds it
+from a tag. The figure 0.0.40 published for one skill is corrected in the changelog.
+
+**Areas.** `evals/skills/trigger.py`, `meta/tools/release.py` and both their test files, `evals/README.md`,
+`sources/bundle/CHANGELOG.md` (and its build), four new documents under `meta/reviews/`, one new plan under
+`meta/plans/`, `meta/decisions.md`, `meta/roadmap.md`, `MANIFEST.md`, `AGENTS.md`, this log.
+
+**Why.** The owner asked to run the previous plan's task 2 and then task 6 on the machine that holds the
+trigger cases; then to fix the fixture and re-measure; then to review the open decisions and write a plan;
+then a research round on skills elsewhere; then to continue it, leaving further runs for another session.
+
+**Architecture.** ✅ Complies. One judgement worth naming: the fixture command went into the home's tool and
+not the carriers', because `evals/` travels to no carrier — written as a `proposed` row and accepted by the
+owner at this close (`d-5ed7e8-a66165`).
+
+**Cards relied on, and the checks that ran.** `a-check-must-be-seen-to-fail` — every check written today was
+run red first: the isolated host, the mutual exclusion with `--restricted`, the three-run refusal, the
+listing guard, the fixture rebuild, and each of the three fixture defects the review found. Checks: 798 tests,
+`release.py check`, `bundle.py close`, `verify`, `docs lint`, `privacy`, `ids`, `decisions`, `docs-drift`.
+
+**Review.** The `knowledge-reviewer` subagent, isolated, on the session's whole diff: five findings, **four
+real and all four fixed**, one deferred. The severe one is the only reason this entry is accurate: the
+listing guard counted a canary's fire as proof the description was listed, and **a canary names the skill
+while the host keeps names and drops descriptions**, so it proves nothing. Deferred: the guard assumes every
+session of a run saw the same listing and never compares them.
+
+**What went wrong on the way.** **A claim was published and was wrong**: that all eight runs cleared the
+dropped-description doubt. Under the corrected rule six clear and two do not, and the two are one skill's
+isolated arm — the conclusion survives on other arms, the sentence did not. **The owner was told a case was
+his own words when the file marks it agent-written**, so declining to relabel it had been offered on a false
+ground. **Delegate durations were announced thirty times too long**, twice, after the same error was recorded
+on 2026-12-01 at twenty times; tokens came to 0.53 of estimate. **An unverified number was reported as
+verified**: the listing's per-entry cap, from a page that returned a third of itself verbatim and the rest as
+a machine summary; two rounds agreeing may have read the same summary. **The fixture command shipped three
+defects** my own tests did not reach — a git guard that fails open on any error, a rebuild that destroyed the
+directory before writing the kept files back from memory, and nested arrived files dropped. **Two eval batches
+were killed by the account's five-hour limit**, costing three verdicts and then two more. And at the close itself, **the machine register wrote a stale version for this repository** — 0.0.39 against the release's own 0.0.40, in the same minute the carriers table said 0.0.40; routed to the roadmap, untraced.
+
+**What was left undone.** The two arms that would say whether the lever scales: a routing table naming all
+nine skills (partial 0.083, no verdict) and the naming wording on a second skill (partial 0.412, no verdict).
+The owner's gates on tasks 6 and 7 of the new plan. The `preferences` usage category, permitted but not
+recorded, since it needs row-by-row confirmation that was not asked for.
+
+**Not verified.** The listing's per-entry character cap. Whether any shippable form of the lever works, which
+is the whole of the next session's first run.
+
+**Measured.** Cause 1: 113 skills and 271 tools against 29 and 27 moved both skills inside their intervals.
+Four skills at three runs: 0.021, 0.133, 0.143, 0.625; the gate is 0.8. Instruction pressure over 300
+sessions: 0.021 → 0.042 → 0.083 → 0.562, misfire 0.000 throughout. One misfire of 0.250 traced to a
+mislabelled case firing three of three. The 0.0.40 figure of 0.19 against a pooled 0.625 (0.453 – 0.771).
+Export headroom before the changelog entry: 681 bytes, and the entry was cut four times to fit. Plan
+calibration: the previous plan's actual came to 0.49 of estimate; this session's six closed tasks came to
+about 0.6. **Delegation, six runs: 271 ktok spent in the delegates against about 6 ktok of reports entering
+the controller's window — about forty-five to one** (the owner's observation, now with a figure). **The delegate count disagrees with this session's own record and the disagreement is not resolved:** `bundle.py close` reports four at once against a declared ceiling of three, and sixty launched in all, which this session cannot have done. By the controller's own trace there were six runs and at most three concurrent, the third being a resumed agent counted beside the original. The check reading beyond this session is already on the roadmap; **compliance with the ceiling is therefore claimed from the controller's trace and not proven by the check.**
+
+**Learned.** *General, for the harvest:* **a canary proves the opposite of what it looks like** — a probe that
+names its target cannot test whether the target was discoverable, and using one that way builds a guard that
+clears exactly the runs it was meant to catch. **A general obligation is not a lever**: told it must use
+available skills, a session complies about once in twelve times, while naming the one that fits moves it
+twenty-seven fold — insistence is not the variable, identification is. **A rule that must hold every time
+wants a tool that supplies the answer, not a check that demands it**: the two rules that broke sixteen times
+here both made the writer guess a number the tool had just printed. **Three runs find what one publishes**: a
+mislabelled case fires every repetition while a real misfire varies, so the repetition is what tells them
+apart. *Local:* the measured-cell and word-cap friction, on its third appearance, was promoted out of *Later*
+(`i-5ed7e8-929771`); the owner's two observations on delegation became tasks 9 and 10 of the new plan.
+Captured: 4 general learnings, 3 frictions (all routed, one promoted, one found at the close). Nothing needs you beyond the plan's
+two gates and the next session's first run.
+
 ## 2026-12-02 · s-5ed7e8-58a8de — the six work carriers reviewed and merged, and the proposals thought stranded checked
 
 **What.** The tail of `s-5ed7e8-882b48`, after its close. The six work carriers' 0.0.40 branches were reviewed (outside

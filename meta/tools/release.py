@@ -2703,33 +2703,71 @@ def _parser() -> argparse.ArgumentParser:
 FIXTURE_KEEPS = ("carrier.toml",)  # carrier-owned, never written by a release
 
 
+def inside_a_repository(path: Path) -> str | None:
+    """The work tree `path` would sit in, or None when it sits in none.
+
+    `git rev-parse` exits 128 both for *not a repository* and for *could not look* — a path not created yet,
+    a path under `.git`, a dubious-ownership refusal — so reading any failure as "not a repository" fails
+    open (review of 2026-12-02). The question is asked of the nearest ancestor that exists, and a failure
+    that is not plainly "not a repository" is treated as inside, since the cost of guessing wrong is a
+    rebuilt directory inside somebody's repository."""
+    probe = path
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    got = subprocess.run(["git", "-C", str(probe), "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True)
+    if got.returncode == 0:
+        return got.stdout.strip()
+    if "not a git repository" in got.stderr.lower():
+        return None
+    return f"{probe} (git could not say: {got.stderr.strip()[:80]})"
+
+
 def fixture_rebuild(fixture: Path, tag: str, repo: Path) -> tuple[list[str], list[str]]:
     """Replace the fixture's `.agents/` with the one in `tag`, keeping its carrier-owned files.
 
-    Returns what was written and what was kept. The fixture must not be inside a git repository: it is
-    deliberately uncommitted, and a copy committed somewhere would be a second home for it."""
+    Returns what was written and what was kept. The new tree is built beside the old one and swapped in, so
+    a failure anywhere leaves the fixture exactly as it was: the kept files used to live only in memory
+    between a delete and a copy, and a failure in between destroyed the fixture and lost them (review of
+    2026-12-02). A fixture that had no carrier file does not inherit the home's."""
     import tempfile
     agents = fixture / ".agents"
     kept: dict[str, bytes] = {}
     for name in FIXTURE_KEEPS:
         if (agents / name).is_file():
             kept[name] = (agents / name).read_bytes()
-    for own in sorted(agents.glob("proposals/p-*.md")) + sorted(agents.glob("incoming/*")):
-        if own.name != "README.md":
-            kept[str(own.relative_to(agents))] = own.read_bytes()
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp)
+    own_files = sorted(agents.glob("proposals/p-*.md")) + [
+        f for f in sorted(agents.glob("incoming/**/*")) if f.is_file() and f.name != "README.md"]
+    for own in own_files:
+        kept[str(own.relative_to(agents))] = own.read_bytes()
+    staged = Path(tempfile.mkdtemp(prefix=".agents-new-", dir=fixture))
+    aside: Path | None = None
+    try:
         archive = subprocess.run(["git", "-C", str(repo), "archive", tag, ".agents"],
                                  capture_output=True, check=True).stdout
-        subprocess.run(["tar", "-x", "-C", str(out)], input=archive, check=True)
-        if not (out / ".agents").is_dir():
+        subprocess.run(["tar", "-x", "-C", str(staged)], input=archive, check=True)
+        if not (staged / ".agents").is_dir():
             raise FileNotFoundError(f"{tag} holds no .agents/")
-        shutil.rmtree(agents, ignore_errors=True)
-        shutil.copytree(out / ".agents", agents)
-    written = sorted(str(f.relative_to(agents)) for f in agents.rglob("*") if f.is_file())
-    for name, blob in kept.items():
-        (agents / name).parent.mkdir(parents=True, exist_ok=True)
-        (agents / name).write_bytes(blob)
+        new = staged / ".agents"
+        for name in FIXTURE_KEEPS:  # the tag carries the home's own; a fixture without one keeps none
+            if name not in kept and (new / name).is_file():
+                (new / name).unlink()
+        for name, blob in kept.items():
+            (new / name).parent.mkdir(parents=True, exist_ok=True)
+            (new / name).write_bytes(blob)
+        written = sorted(str(f.relative_to(new)) for f in new.rglob("*") if f.is_file())
+        if agents.exists():
+            aside = Path(tempfile.mkdtemp(prefix=".agents-old-", dir=fixture)) / "agents"
+            shutil.move(str(agents), str(aside))
+        shutil.move(str(new), str(agents))
+    except BaseException:
+        if aside is not None and not agents.exists():
+            shutil.move(str(aside), str(agents))  # put back what was moved out of the way
+        raise
+    finally:
+        shutil.rmtree(staged, ignore_errors=True)
+        if aside is not None:
+            shutil.rmtree(aside.parent, ignore_errors=True)
     return written, sorted(kept)
 
 
@@ -2750,15 +2788,18 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             return 0
         if args.command == "fixture":
             repo = (args.repo or ROOT).resolve()
-            inside = subprocess.run(["git", "-C", str(args.path), "rev-parse", "--show-toplevel"],
-                                    capture_output=True, text=True)
-            if inside.returncode == 0:
-                print(f"  x {args.path} is inside {inside.stdout.strip()}: the fixture is never committed "
+            inside = inside_a_repository(args.path)
+            if inside is not None:
+                print(f"  x {args.path} is inside {inside}: the fixture is never committed "
                       "(d-5ed7e8-022ac2), so rebuilding it there would make a second, committed home for it")
                 return 1
             tag = args.tag or subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--abbrev=0", "--match", "v*"],
                                              capture_output=True, text=True, check=True).stdout.strip()
-            written, kept = fixture_rebuild(args.path.resolve(), tag, repo)
+            try:
+                written, kept = fixture_rebuild(args.path.resolve(), tag, repo)
+            except (OSError, subprocess.CalledProcessError, FileNotFoundError) as error:
+                print(f"  x the rebuild failed and the fixture is unchanged: {error}")
+                return 1
             print(f"fixture: {len(written)} files written from {tag}" + (f", {len(kept)} of its own kept" if kept else ""))
             print("  . the repository-shaped half beside .agents/ is not touched and still drifts: "
                   "it holds a carrier's own adaptations and cannot be committed")

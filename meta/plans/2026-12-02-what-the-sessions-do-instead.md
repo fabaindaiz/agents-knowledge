@@ -41,6 +41,8 @@ device and no production system is touched.
 - **M2 · The cause's first experiment run** — **done 2026-12-02**: an obligation barely moves firing, naming
   the skill moves it twenty-seven times, and wrong-firing stayed at zero throughout.
 - **M3 · The fix built**, whatever the experiment selects, with the measurement that says it worked.
+- **M5 · Delegating priced in quality, not only in tokens**: what a cheaper model costs by kind of task, and
+  what delegating buys in context against what it spends.
 - **M4 · The record corrected**: the figure 0.0.40 published, and the fixture that drifted.
 
 ## Running now
@@ -96,7 +98,7 @@ Gates the run may not pass on its own.
 |---|---|---|---|---|---|---|---|---|
 | 1 | The three broken canaries: demote the one another description claims, draft two more per measured skill, show them, then re-run | **done** | M1 | 60 | 70 | 140 | 165 |  `d-5ed7e8-9fa624`. Spends no case: the demoted one keeps measuring as `ambiguous`. The owner's look before they run is load-bearing, since an agent's canaries carry that agent's reading of the method. **Done:** two canaries drafted per measured skill and shown at the gate; the weak one demoted to a case and the one with no referent re-pointed, both by the owner at that gate (`d-5ed7e8-c79af3`); each skill now has three canaries. **Not done:** the validating run. Launched at `--runs 3 --decides` over all four skills, 288 sessions; three of the four stopped after three consecutive errors reading *You've hit your 5-hour limit*, so they gave **no verdict** and their partial rates must not be read. Only `edit-docs` completed: valid, canaries 9/9, cleared, fire 0.143 (0.050 – 0.346), **misfire 0.250 (0.089 – 0.532)** over 42 sessions — the first non-zero misfire this instrument has produced, and the thing to look at first. **Repeated after the limit reset:** all four runs valid, every canary of every run fired, every run cleared, no errors. Fire rates 0.021, 0.133, 0.143 and 0.625; three of the four misfire 0.000. The fourth's 0.250 is one near-miss case firing in three sessions of three, and that case is the first clause of its own skill's description, so the label is wrong and not the fire — **the owner's to change**, and until then that figure means nothing |
 | 2 | `--runs 3` written into the protocol and checked by the tool, with the rule for when one run is enough | **done** | M1 | 45 | 20 | 100 | 30 | `d-5ed7e8-573e12`. `--decides` refuses to start with fewer than three runs, naming the decision and the measurement behind it, and the protocol says one run is for exploring only. The check runs where the run is launched rather than where the figure is read, which is the only place it can bind |
-| 3 | The listing guard checks the description was listed, not only the name | **done** | M1 | 45 | 35 | 90 | 55 | Found by the research: the budget drops descriptions least-used-first and **names always stay**. Two routes were tried and one closed: the host's overflow warning does not reach this harness, checked with `--debug` in `-p` mode. The route that works needs no unverified number — a dropped description cannot be chosen, so one fire clears a run, and a run with no fire at all says so instead of reporting a rate. **All eight runs of 2026-12-02 clear**, so no published figure carried the doubt |
+| 3 | The listing guard checks the description was listed, not only the name | **done** | M1 | 45 | 35 | 90 | 55 | Found by the research: the budget drops descriptions least-used-first and **names always stay**. Two routes were tried and one closed: the host's overflow warning does not reach this harness, checked with `--debug` in `-p` mode. The route that works needs no unverified number — a dropped description cannot be chosen from, so a fire clears a run, and a run without one says so instead of reporting a rate. **Corrected by this session's own review**: the first version counted a canary's fire, which proves nothing, since a canary names the skill and the host keeps names while dropping descriptions. Under the corrected rule **six of eight runs clear and two do not** — one skill's isolated arm at both fixtures, cleared before only by its canary. Cause 1 still stands, on the arm where overflow was plausible and on the other skill's isolated arm |
 | 4 | The fixture's `.agents/` rebuilt from the release tag by a `bundle.py` command | **done** | M4 | 75 | 40 | 160 | 95 | `d-5ed7e8-022ac2`. The repository-shaped half stays local and keeps drifting, and the command says so on every run rather than letting the fixture look sound. **Built in `release.py`, not `bundle.py` as the decision's wording says**: `bundle.py` ships to every carrier and `evals/` travels nowhere, so a carrier would get a command for a directory it cannot have. The substance of the decision is untouched and the departure is a `proposed` row for the owner. Run against the live fixture: 141 files from `v0.0.40`, its carrier file kept, `verify` passing |
 
 ## Tasks: the cause
@@ -112,6 +114,21 @@ Gates the run may not pass on its own.
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 8 | The next changelog corrects the figure 0.0.40 published for one skill | **done** | M4 | 30 | 35 | 60 | 45 | `d-5ed7e8-8bfc8c`. Says what was measured again, with which model and interval, and that the earlier figure does not reproduce; it cannot say why, and does not pretend to. Written into `[Unreleased]`, so no release is cut as a side effect. **The cap bit exactly as the decision predicted, and harder:** the export had 681 bytes of headroom, so the entry was cut four times to fit and lost, among other things, the sentence telling carriers to read a trigger figure with its run count. It now ships 31 bytes under the cap. **No further entry fits until room is made**, which is a decision about what the bundle ships and belongs to the owner, not to a task |
+
+## Tasks: what delegating costs
+
+Added 2026-12-02 at the owner's observation, after six delegate runs in one session gave the first figures.
+
+**The trade-off, measured on this session.** Six delegate runs spent **271 ktok** of their own, and what came
+back into the controller's context was six reports of at most 800 words each, **about 6 ktok**. So roughly
+forty-five tokens are spent outside the controller's window for every one that enters it. The owner's reading
+is confirmed in direction and now has a number: delegating buys context at a steep token price, and the price
+is paid in initialisation and briefing, which is why it does not fall with task size.
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 9 | How much a cheaper model costs in quality, by kind of task | not started | M5 | 180 | | 400 | | **The owner's, 2026-12-02, explicitly not now.** The standing rule is already the cheapest model a task allows, and nothing measures *allows*. Needs a task taxonomy first — today's six runs were research, a page fetch and a code review, and the code review was the one that found a real defect while a research round returned a claim that was wrong. So the kinds plainly differ and the rule is applied by guess. Each kind run on two models against the same brief, graded on whether the finding survives a check. **Scoring is the hard part and the reason this is not cheap**: a research round's quality is whether its claims hold at the primary source, and a review's is whether its findings reproduce |
+| 10 | The context-versus-tokens trade-off of delegating, recorded where a session reads it | not started | M5 | 45 | | 100 | | The ratio above, re-measured over more than one session before it is written anywhere a carrier reads. One session's six runs is a figure, not a rate |
 
 ## The split
 

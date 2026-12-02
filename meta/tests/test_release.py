@@ -2153,3 +2153,42 @@ class FixtureFromTag(Base):
         with contextlib.redirect_stdout(printed):
             release().main(["fixture", str(fix), "--tag", "v0.0.9", "--repo", str(home)])
         self.assertIn("repository-shaped half", printed.getvalue())  # it still drifts, and the run says so
+
+    def test_a_path_that_does_not_exist_yet_inside_a_repository_is_refused(self) -> None:
+        # `git rev-parse` exits 128 both for "not a repository" and for "cannot look": a path not created
+        # yet, a path under .git, a dubious-ownership error. Reading any 128 as "not a repository" fails
+        # open and rebuilds the fixture inside the repository (review of 2026-12-02).
+        home = self._home()
+        inside = init_repo(self.root / "host")
+        target = inside / "not-made-yet"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(release().main(["fixture", str(target), "--tag", "v0.0.9", "--repo", str(home)]), 1)
+        self.assertIn("never committed", printed.getvalue())
+        self.assertFalse((target / ".agents").exists())
+
+    def test_a_failed_rebuild_leaves_the_fixture_as_it_was(self) -> None:
+        # The kept files lived only in memory between a delete and a copy, so a failure in between destroyed
+        # the fixture and lost them. The new tree is built aside and swapped in.
+        home, fix = self._home(), self._fixture()
+        before = (fix / ".agents" / "carrier.toml").read_text(encoding="utf-8")
+        with mock.patch.object(release().shutil, "move", side_effect=OSError("disk full")):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(release().main(["fixture", str(fix), "--tag", "v0.0.9", "--repo", str(home)]), 1)
+        self.assertEqual((fix / ".agents" / "carrier.toml").read_text(encoding="utf-8"), before)
+        self.assertTrue((fix / ".agents" / "method" / "gone.md").is_file())  # nothing was destroyed
+        self.assertIn('version: "0.0.1"', (fix / ".agents" / "README.md").read_text(encoding="utf-8"))
+
+    def test_a_nested_incoming_file_and_an_absent_carrier_file_are_handled(self) -> None:
+        home, fix = self._home(), self._fixture()
+        nested = fix / ".agents" / "incoming" / "a-bundle" / "deep.md"
+        nested.parent.mkdir(parents=True)
+        nested.write_text("arrived data\n", encoding="utf-8")
+        (fix / ".agents" / "carrier.toml").unlink()  # a fixture with none must not inherit the home's
+        (Path(str(home / ".agents" / "carrier.toml"))).write_text('carrier = "r-home00"\n', encoding="utf-8")
+        commit(home, "the home's own carrier file")
+        git(home, "tag", "-f", "v0.0.9")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(release().main(["fixture", str(fix), "--tag", "v0.0.9", "--repo", str(home)]), 0)
+        self.assertEqual(nested.read_text(encoding="utf-8"), "arrived data\n")
+        self.assertFalse((fix / ".agents" / "carrier.toml").exists())

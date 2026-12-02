@@ -38,8 +38,10 @@ A session whose init event lists skills without this one is an error, not a quie
 weaker than it looks: the host budgets the listing and, on overflow, **drops descriptions while every name
 stays**, so a name in the init event does not prove its description was there, and the host's overflow
 warning does not reach this harness (checked 2026-12-02). What the event cannot show, the run's own data can:
-a skill whose description was dropped cannot be chosen, so **one fire anywhere in a run clears that run**, and
-a run where nothing fired says plainly that a dropped description and a skill never chosen read alike in it.
+a skill whose description was dropped cannot be chosen from it, so **a fire on a case that did not name the
+skill clears that run** — a canary's fire does not, since it names the skill and the host keeps names while
+dropping descriptions — and a run without one says plainly that a dropped description and a skill never
+chosen read alike in it.
 The run prints both the number of skills listed and which of those two it is.
 
 **A figure that decides something runs three times** (`--runs 3`, `--decides` refuses less): measured
@@ -319,13 +321,20 @@ def description_listed(results: list[dict]) -> bool:
     init event proves less than it was written to prove, and the init event shows nothing either way; the
     host's overflow warning does not reach this harness's channel, which was checked.
 
-    The data answers what the event cannot. A skill whose description was dropped cannot be chosen at all, so
-    **one fire anywhere in a run proves the description was listed**, for every session of that run: the
-    listing is computed from the same skills in the same temporary repository each time. A run where nothing
-    fired, canaries included, cannot tell a dropped description from a skill never chosen, and says so.
+    The data answers what the event cannot, but only one kind of fire does. A skill whose description was
+    dropped cannot be *chosen* from its description, so a fire on a case that never named it proves the
+    description was listed, for every session of that run: the listing is computed from the same skills in the
+    same temporary repository each time.
 
-    A session that errored never ran, so its recorded call proves nothing."""
-    return any(r.get("fired") and not r.get("error") for r in results)
+    **A canary's fire proves nothing**, and counting it was the hole this function was written to close
+    (found by review, 2026-12-02). A canary names the skill outright, and the host keeps every name while
+    dropping descriptions, so a canary can fire from the name alone — exactly in the run whose description is
+    missing. A near-miss case firing is weaker evidence of anything else, but sound here: the model reached
+    for the skill without being handed its name.
+
+    A run cleared by no such fire cannot tell a dropped description from a skill never chosen, and says so. A
+    session that errored never ran, so its recorded call proves nothing either."""
+    return any(r.get("fired") and not r.get("error") and not r.get("canary") for r in results)
 
 
 def captures(results: list[dict]) -> dict[str, dict[str, int]]:
@@ -515,8 +524,11 @@ def main(argv: list[str] | None = None) -> int:
           + (", restricted host" if args.restricted else "")
           + (", isolated host: no plugins, no MCP" if args.isolated else ""), flush=True)
     cleared = description_listed(results)
-    print("listing: the description was listed, since the skill fired at least once" if cleared else
-          "listing: nothing fired, so a dropped description and a skill never chosen read alike here", flush=True)
+    print("listing: the description was listed, since the skill was chosen on a case that did not name it"
+          if cleared else
+          "listing: no fire on a case that did not name the skill, so a dropped description and a skill never "
+          "chosen read alike here (a canary's fire proves nothing: the host keeps names and drops descriptions)",
+          flush=True)
     result = verdict(results, args.gate, args.max_misfire, stopped)
     if stopped:
         print(f"no verdict: the run stopped after {len(results)} sessions, {result['errors']} of them errors")

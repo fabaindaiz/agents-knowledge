@@ -19,41 +19,45 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and
-`plan/next-phases` are the same commit.** Every carrier one machine holds has it merged, `align` reports all sixteen
-aligned, and the template is refreshed and pushed. The changelog states the trigger eval's failure as measured
-(`d-5ed7e8-137781`); one figure in it is stale, see point 4.
+**State on 2026-12-02 (`s-5ed7e8-bb60df`): the trigger failure's cause is named and the lever is found.**
+0.0.40 is cut, tagged and pushed, merged on every carrier one machine holds, `align` reports all sixteen
+aligned, and the template is refreshed. `plan/next-phases` carries this session's work; `main` is behind it
+and nothing is merged there.
 
-**The history was rewritten, so every other clone must reset first:** `git fetch --tags --force`, then
-`git reset --hard origin/<branch>` on `main` and `plan/next-phases`. Twenty-six commits and the tags v0.0.37 to
-v0.0.39 had the tests' fixture identity as author; the pre-commit hook refuses that now (`release.py author`),
-cause unfound (`i-5ed7e8-8aeaa7`).
+**What is now known** (`meta/reviews/2026-12-02-the-listing-is-not-the-cause.md`,
+`-instruction-pressure.md`, `-skills-from-elsewhere.md`, `-rules-that-want-a-hook.md`):
+
+1. **Not the listing and not competition.** Cutting the listing to a quarter and the tools to a tenth moved
+   nothing, and of 62 missed cases none went to a competing skill: sessions orient and do the work
+   themselves, or call no tool at all.
+2. **A general obligation is not a lever; naming the skill is.** Over 300 sessions: 0.021 with nothing said,
+   0.042 for a suggestion, 0.083 for *you must use available skills*, **0.562 when the skill is named**.
+   **Misfire stayed 0.000 at every level.** The strongest still fails the gate of 0.8.
+3. **Four skills are measured, not two** — 0.021, 0.133, 0.143, 0.625, all failing — so the problem is not
+   particular to the two the earlier runs reached.
 
 **The next session, in order:**
 
-1. **Done on 2026-12-02: the cause is named.** T2 and T6 ran on the machine that holds the trigger cases;
-   `meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` has the figures. **Cause 1 is excluded**: cutting the
-   listing from 113 skills and 271 tools to 29 and 27 left both skills inside their intervals, misfire 0.0 throughout.
-   Of 62 misses, none went to a competing skill: sessions orient and do the work themselves, or call no tool at all. **Cause 3 is selected; T3 and T4 do not run.** `--restricted` takes the project's own skills with the
-   plugins; `trigger.py --isolated` is the instrument that can answer this. **The work that follows is now
-   `meta/plans/2026-12-02-what-the-sessions-do-instead.md`**, with four decisions taken and three gates still the
-   owner's; `meta/reviews/2026-12-02-skills-from-elsewhere.md` holds the research it rests on.
-2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds.** Nothing waits here.
-3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard letting through
-   commands it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which counts nine
-   at once and seems to read other sessions' transcripts (the ceiling of three stands); and whether an agent may push
-   what the owner asks for (`i-5ed7e8-4d13bb`).
-4. **What the measurement opened.** The **fixture is refreshed to 0.0.40**, every arm re-run against it: a real
-   defect, **not a cause**. The second run bought the instrument's width instead — **two runs of one configuration
-   differ by a quarter of the scale**, a canary firing in one and failing in the other, so every single-run figure
-   here is softer than it reads; stage 2's `--runs 3` answers this and was not used. Still open: **a run not kept
-   cannot be checked** — the 2026-12-01 outputs were not saved and its model is nowhere, so its *three of sixteen*
-   (0.19) does not reproduce (pooled 0.625, 0.453 – 0.771) and the 0.0.40 changelog is stale there; and **a skill
-   with one canary** lets one miss invalidate a run.
+1. **On the machine that holds the trigger cases:** repeat the two arms the five-hour limit killed, at
+   `--runs 3`. **The routing table matters most** (partial 0.083, level 2's rate): if a table naming all nine
+   skills does not reach what naming one does, the lever has no shippable form. The naming wording on a second
+   skill (partial 0.412) says whether the effect is the mechanism's. Commands are in this clone's live state.
+2. **Waiting on the owner, two gates of `meta/plans/2026-12-02-what-the-sessions-do-instead.md`:** whether an
+   obligation enters the bundle's root files (task 6, which the experiment reframed from *whether* to *which
+   form of routing*), and whether the measured-cell change is made (task 7, whose analysis found no hook
+   candidates at all).
+3. **Promoted at this close:** `i-5ed7e8-929771`, the build writing the manifest's measured cells, on its
+   third appearance — sixteen incidents in this session alone.
+4. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard
+   (`i-5ed7e8-79b1d8`); **`bundle.py close` miscounting delegates, which failed this close** — four at once
+   against a ceiling of three and sixty launched, where the session ran six and at most three; whether an agent may push what the owner
+   asks (`i-5ed7e8-4d13bb`); and the guard that assumes every session of a run saw the same listing.
+5. **The next cut** needs room made first: the export ships 31 bytes under its cap.
 
-5. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
-
-**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
+**To continue elsewhere.** The trigger cases and fixture live on one machine only
+(`~/.config/agent-guides/`) and never travel; the fixture's bundle half is rebuilt with `release.py fixture
+PATH --tag vX.Y.Z`, its other half still drifts unwatched. Results are kept beside the cases, never
+committed. **Also waiting on the owner:** the cost calibration run, which needs his API key.
 
 ## Standing rules and facts
 
@@ -78,6 +82,17 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+
+- **`i-5ed7e8-1e71b8` · `bundle.py machine --write` records a stale version for the home.** Found at the close of
+  2026-12-02: it wrote `0.0.39` into `meta/tracking/machines.md` while `meta/tracking/carriers.md` and the
+  release's own `README.md` both say `0.0.40`, in the same minute. Where it reads the version from was not
+  traced. **A register that writes a number nobody checked is the class of fault this session spent itself
+  correcting**, so it is here rather than in *Later*. Half an hour to trace, with a test on the reading.
+
+- **The build writes the MANIFEST's measured cells, and a trim reports its count** (`i-5ed7e8-929771`,
+  defined under *Later* with its arithmetic and remedy). Promoted here at the close of 2026-12-02, by the
+  owner, on its third recorded appearance: sixteen incidents in one session, five refused commits and eleven
+  trims. About an hour with tests.
 
 - **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
   back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on
@@ -798,6 +813,14 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
     cell measured from the records (the hand-off's length) and another from the build (the export's size), so
     any commit that touches either must carry the file, and the file drags in the other half. A split by
     theme was attempted and refused twice before this was seen.
+    *Found again 2026-12-02, and promoted out of Later for it:* **five refused commits in one session**, each
+    fixed by transcribing a number the check had just printed — the hand-off's word count at four successive
+    values and the export's byte count once — **plus eleven trims of the hand-off** to find a 500-word cap by
+    failing at it. Sixteen incidents in one session, its third recorded appearance, and the owner's answer at
+    that session's close was to prioritise it (`meta/reviews/2026-12-02-rules-that-want-a-hook.md` §2, which
+    also establishes what it is *not*: a hook would only refuse faster what the tool already knows how to get
+    right). *Remedy, unchanged and now also covering the cap:* the tool that computes a cell writes it, and a
+    trim reports the count as it goes.
   - **`i-5ed7e8-1e9567` · Resolve the persistent privacy warnings.** The same warnings print on every
     run and none changes; a warning that is always there stops being read. Reword each line or, where the
     user explicitly decides it may stay, mark it with a reason. *Collides with:* nothing but the warned

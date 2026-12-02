@@ -4,6 +4,46 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+
+## State replaced at the close of 2026-12-02 (`s-5ed7e8-bb60df`)
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and
+`plan/next-phases` are the same commit.** Every carrier one machine holds has it merged, `align` reports all sixteen
+aligned, and the template is refreshed and pushed. The changelog states the trigger eval's failure as measured
+(`d-5ed7e8-137781`); one figure in it is stale, see point 4.
+
+**The history was rewritten, so every other clone must reset first:** `git fetch --tags --force`, then
+`git reset --hard origin/<branch>` on `main` and `plan/next-phases`. Twenty-six commits and the tags v0.0.37 to
+v0.0.39 had the tests' fixture identity as author; the pre-commit hook refuses that now (`release.py author`),
+cause unfound (`i-5ed7e8-8aeaa7`).
+
+**The next session, in order:**
+
+1. **Done on 2026-12-02: the cause is named.** T2 and T6 ran on the machine that holds the trigger cases;
+   `meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` has the figures. **Cause 1 is excluded**: cutting the
+   listing from 113 skills and 271 tools to 29 and 27 left both skills inside their intervals, misfire 0.0 throughout.
+   Of 62 misses, none went to a competing skill: sessions orient and do the work themselves, or call no tool at all. **Cause 3 is selected; T3 and T4 do not run.** `--restricted` takes the project's own skills with the
+   plugins; `trigger.py --isolated` is the instrument that can answer this. **The work that follows is now
+   `meta/plans/2026-12-02-what-the-sessions-do-instead.md`**, with four decisions taken and three gates still the
+   owner's; `meta/reviews/2026-12-02-skills-from-elsewhere.md` holds the research it rests on.
+2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds.** Nothing waits here.
+3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard letting through
+   commands it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which counts nine
+   at once and seems to read other sessions' transcripts (the ceiling of three stands); and whether an agent may push
+   what the owner asks for (`i-5ed7e8-4d13bb`).
+4. **What the measurement opened.** The **fixture is refreshed to 0.0.40**, every arm re-run against it: a real
+   defect, **not a cause**. The second run bought the instrument's width instead — **two runs of one configuration
+   differ by a quarter of the scale**, a canary firing in one and failing in the other, so every single-run figure
+   here is softer than it reads; stage 2's `--runs 3` answers this and was not used. Still open: **a run not kept
+   cannot be checked** — the 2026-12-01 outputs were not saved and its model is nowhere, so its *three of sixteen*
+   (0.19) does not reproduce (pooled 0.625, 0.453 – 0.771) and the 0.0.40 changelog is stale there; and **a skill
+   with one canary** lets one miss invalidate a run.
+
+5. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
+
+**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
+
 ## Replaced 2026-12-01 (s-5ed7e8-cc7a97)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.

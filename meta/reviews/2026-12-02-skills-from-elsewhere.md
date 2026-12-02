@@ -53,14 +53,23 @@ Two findings matter more than the list.
 instrument checked that the skill's *name* was in the session's listing and treated that as proof the
 description was seen. It is not: a name survives a drop that takes its description.
 
-**Checked, and then closed the same day.** The host's overflow warning does not reach this harness's channel:
-a session run with `--debug` in `-p` mode emitted nothing about the listing on either stream. But the doubt
-does not need the event, because the run's own data answers it — **a skill whose description was dropped
-cannot be chosen, so one fire anywhere in a run proves the description was listed for every session of that
-run**, the listing being computed from the same skills each time. The harness now says which of the two a run
-is, and **all eight runs of 2026-12-02 clear**: each had at least one fire. No figure published here carries
-the doubt. A run in which nothing fires at all, canaries included, is the case that cannot be told apart, and
-it now says so rather than reporting a rate.
+**Checked, then closed, then corrected by review the same day.** The host's overflow warning does not reach
+this harness's channel: a session run with `--debug` in `-p` mode emitted nothing about the listing on either
+stream. The doubt does not need the event, because the run's own data answers it — a skill whose description
+was dropped cannot be *chosen* from it, so a fire proves the description was listed for every session of that
+run, the listing being computed from the same skills each time.
+
+**The first version of that rule counted a canary's fire, and it should not.** A canary names the skill
+outright, and the host keeps every name while dropping descriptions, so a canary can fire from the name alone
+— precisely in the run whose description is missing. The review of this session's own diff caught it. Corrected,
+only a fire on a case that did not name the skill clears a run.
+
+**Under the corrected rule, six of the eight runs clear and two do not**, and the two are one skill's isolated
+arm at both fixtures, whose only fire was its canary. That arm listed 29 skills, far below any plausible
+budget, so its description was almost certainly there — but **its own data cannot show it**, and the earlier
+claim that all eight cleared was wrong. What carries the conclusion instead: the arm where overflow was
+actually plausible, 113 skills, clears properly, and the isolated condition is cleared independently by the
+other skill's isolated arm. **Cause 1 stands; the sentence that said every run proved it does not.**
 
 Two numbers in this section are **not verified**: the per-entry cap and the budget fraction. The page they
 come from returned about a third of itself verbatim and the rest as a machine summary, and two rounds that
@@ -112,6 +121,7 @@ Nothing here should be read as a settled literature review.
 - The open task on cause 3 has a design to borrow rather than invent, and its first question is whether an
   obligation written in the root files raises firing, measured against wrong-firing at the same time.
 - A rule that must hold every time is a hook, and the method has at least one such rule per skill.
-- The instrument's listing guard now reads the run's own fires instead of the init event's names, and every
-  figure measured on 2026-12-02 is cleared by it.
+- The instrument's listing guard now reads the run's own fires instead of the init event's names, and counts
+  only a fire the model was not handed the name for. Six of the eight runs of 2026-12-02 clear by it; the two
+  that do not are named above.
 - Nothing in the catalogues is proposed for adoption; five of the nine have no competitor at all.

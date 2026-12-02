@@ -131,7 +131,7 @@ answer is three separate setup faults and no description among them:
 Added 2026-12-02, after the instrument was repaired: every skill given three canaries, one demoted to an
 ordinary case and one re-pointed at a file the fixture holds (`d-5ed7e8-9fa624`, `d-5ed7e8-c79af3`), then run
 at `--runs 3` on an ordinary host. **All four runs are valid, every canary of every run fired, every run is
-cleared of the dropped-description doubt, and none errored.** This is the first time four skills have been
+cleared of the dropped-description doubt by a fire on a case that did not name the skill, and none errored.** This is the first time four skills have been
 measured rather than two.
 
 | Skill | strict fire | 95 % interval | owner's words | misfire | sessions |

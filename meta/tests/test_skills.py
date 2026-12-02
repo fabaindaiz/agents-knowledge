@@ -1079,8 +1079,12 @@ class TriggerEval(Base):
         # init event cannot show, the data can: a skill whose description was dropped cannot be chosen, so one
         # fire anywhere in a run proves the description was listed for every session of that run, the listing
         # being identical across them. A run with no fire at all cannot tell the two apart.
-        fired = [{"fired": True, "expect": True, "canary": True}, {"fired": False, "expect": True}]
-        self.assertTrue(self.T.description_listed(fired))
+        # A canary names the skill outright, and the host keeps every name while dropping descriptions, so a
+        # canary can fire from the name alone: it is the one fire that proves nothing here (review of
+        # 2026-12-02). Only a fire the model chose without being given the name clears a run.
+        canary_only = [{"fired": True, "expect": True, "canary": True}, {"fired": False, "expect": True}]
+        self.assertFalse(self.T.description_listed(canary_only))
+        self.assertTrue(self.T.description_listed(canary_only + [{"fired": True, "expect": True}]))
         self.assertTrue(self.T.description_listed([{"fired": False, "expect": True}, {"fired": True, "expect": False}]))
         self.assertFalse(self.T.description_listed([{"fired": False, "expect": True}]))
         self.assertFalse(self.T.description_listed([]))
@@ -1113,8 +1117,9 @@ class TriggerEval(Base):
         printed = io.StringIO()
         with contextlib.redirect_stdout(printed):
             self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude)])
-        self.assertIn("nothing fired", printed.getvalue())
+        self.assertIn("no fire on a case that did not name the skill", printed.getvalue())
         self.assertIn("a dropped description and a skill never chosen read alike", printed.getvalue())
+        self.assertIn("a canary's fire proves nothing", printed.getvalue())
 
     def test_a_deciding_figure_needs_three_runs(self) -> None:
         # d-5ed7e8-573e12: one run while exploring, three when the figure enters a changelog, closes a
