@@ -35,9 +35,9 @@ cause unfound (`i-5ed7e8-8aeaa7`).
    `meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` has the figures. **Cause 1 is excluded**: cutting the
    listing from 113 skills and 271 tools to 29 and 27 left both skills inside their intervals, misfire 0.0 throughout.
    Of 62 misses, none went to a competing skill: the sessions orient and do the work themselves, or call no tool at
-   all. **Cause 3 is selected, so T5 is the open task and T3 and T4 do not run.** `--restricted` takes the project's
-   own skills with the plugins and could not answer this; `trigger.py --isolated` is the instrument that can.
-   **Waiting on the owner:** whether T5 starts, and point 4.
+   all. **Cause 3 is selected: T5 is the open task, T3 and T4 do not run.** `--restricted` takes the project's own
+   skills with the plugins; `trigger.py --isolated` is the instrument that can answer this.
+   **No gate holds T5**; it is open. Waiting on the owner: which task is next, and point 4 below.
 2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds.** Nothing waits here.
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard letting through
    commands it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which counts nine
