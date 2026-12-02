@@ -38,9 +38,9 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    before launching. First check, on one session, that the init event's `skills` is a list of names and that its
    `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
    the owner's gates on each are decided (`meta/decisions.md`).
-2. **On the machine that holds the carriers:** the six work carriers' branches stay unmerged **by the owner's choice
-   (2026-12-02): for now only personal repositories are merged**, and all ten of those are. When the owner says so,
-   merge the six into their integration branches.
+2. **On the machine that holds the carriers:** for now only personal repositories are merged by an agent (the
+   owner's choice, 2026-12-02), and all ten are. Of the six work carriers, the owner merged one by hand; five branches
+   stay unmerged until the owner says so.
    They were reviewed on 2026-12-02 (only the release, the reviewer's copy, logs and audit exemptions outside it;
    one exemption is wider than it needs, said in that carrier's own terms there) and every one fast-forwards; the
    host's permission layer refused the agent's push, so it waits on the owner. A delegate had reported harvest
@@ -51,7 +51,7 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    The ceiling of three is not to be raised.
 4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
-**Waiting on the owner:** the six carrier branches; the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** five carrier branches; the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
