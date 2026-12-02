@@ -39,7 +39,7 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
    the owner's gates on each are decided (`meta/decisions.md`).
 2. **On the machine that holds the carriers:** for now only personal repositories are merged by an agent (the
-   owner's choice, 2026-12-02), and all ten are. Of the six work carriers, the owner merged two by hand; four branches
+   owner's choice, 2026-12-02), and all ten are. Of the six work carriers, the owner merged four by hand; two branches
    stay unmerged until the owner says so.
    They were reviewed on 2026-12-02 (only the release, the reviewer's copy, logs and audit exemptions outside it;
    one exemption is wider than it needs, said in that carrier's own terms there) and every one fast-forwards; the
@@ -51,7 +51,7 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    The ceiling of three is not to be raised.
 4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
-**Waiting on the owner:** four carrier branches; the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** two carrier branches; the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
