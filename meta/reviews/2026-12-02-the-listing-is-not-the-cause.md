@@ -5,9 +5,11 @@ trigger failure is. **Cause 1 — the skill listing is full, and the bundle's de
 before a session ever sees them — is excluded.** The evidence also narrows what is left, and it does
 not point where the plan's task 4 assumed.
 
-All four runs below are one session per case, one run per case, the same model pinned across arms, the
-same fixture, the same `.claude/` copied in. The cases are the owner's own turns and are not quoted
-here; they live outside every repository.
+Every run below is one session per case, the same model pinned across arms, the same `.claude/` copied in.
+**Each arm was run twice**: once against the fixture as it stood, a bundle eleven releases behind at 0.0.29,
+and once after the fixture was refreshed to 0.0.40. Unless a figure is marked as one run's, it is pooled over
+both, 32 sessions per arm. The cases are the owner's own turns and are not quoted here; they live outside
+every repository.
 
 ## The instrument had to be rebuilt first
 
@@ -35,28 +37,30 @@ servers do. `--isolated` and `--restricted` are refused as a pair.
 
 Taking three quarters of the listing away — 113 skills to 29, 271 tools to 27 — moves nothing:
 
-| Skill | arm | strict fire | 95 % interval | owner's words | misfire |
+| Skill | arm | strict fire, pooled | 95 % interval | owner's words | misfire |
 |---|---|---|---|---|---|
-| A | ordinary | 0.062 | 0.011 – 0.283 | 0.0 | 0.0 |
-| A | isolated | 0.000 | 0.000 – 0.194 | 0.0 | 0.0 |
-| B | ordinary | 0.750 | 0.505 – 0.898 | 0.667 | 0.0 |
-| B | isolated | 0.688 | 0.444 – 0.858 | 0.667 | 0.0 |
+| A | ordinary | 2/32 = 0.062 | 0.017 – 0.201 | 0.033 | 0/12 = 0.0 |
+| A | isolated | 0/32 = 0.000 | 0.000 – 0.107 | 0.000 | 0/12 = 0.0 |
+| B | ordinary | 20/32 = 0.625 | 0.453 – 0.771 | 0.583 | 0/16 = 0.0 |
+| B | isolated | 21/32 = 0.656 | 0.483 – 0.796 | 0.625 | 0/16 = 0.0 |
 
-Both skills move **down** under isolation, by far less than their intervals. If a full listing were
-hiding the descriptions, this is the comparison that would show it, and it shows nothing. **No rewording
-is needed to reach a description that was never listed, because it was listed.**
+Skill A moves **down** under isolation and skill B **up**, both by far less than their intervals. If a
+full listing were hiding the descriptions, this is the comparison that would show it, and it shows nothing.
+**No rewording is needed to reach a description that was never listed, because it was listed.**
 
-`misfire` stayed at 0.0 in all four arms, the one good number the plan said must not be spent.
+`misfire` stayed at 0.0 in all eight runs, the one good number the plan said must not be spent.
 
 ## What the misses actually are
 
-Across the two arms of skill A, 31 missed cases. **Not one was taken by a competing skill.**
+Across skill A's four runs, 62 missed cases. **Not one was taken by a competing skill**, and the counts
+repeat almost exactly between the two fixtures, which is the strongest sign in these runs that the shape is
+real and not a sampling accident:
 
-| What the session did instead | ordinary | isolated |
-|---|---|---|
-| oriented in the repository, then did the work itself | 10 | 11 |
-| answered with no tool call at all | 5 | 5 |
-| a competing skill took the case | 0 | 0 |
+| What the session did instead | ordinary, 0.0.29 | ordinary, 0.0.40 | isolated, 0.0.29 | isolated, 0.0.40 |
+|---|---|---|---|---|
+| oriented in the repository, then did the work itself | 10 | 10 | 11 | 11 |
+| answered with no tool call at all | 5 | 5 | 5 | 5 |
+| a competing skill took the case | 0 | 0 | 0 | 0 |
 
 Skill B's few misses are the same shape, with one exception: in both arms the same case went to the
 skill the method's own ordering rule gives it, as the review of 2026-11-30 found for a different pair.
@@ -66,24 +70,43 @@ unaided. It is not cause 1, and it is not competition. Cause 2 is not formally e
 could read a description and decline — but in these runs the sessions do not reach for the skill at all
 before acting, so a description they never weigh cannot be what they rejected.
 
+## The fixture was eleven releases behind, and it was not holding anything down
+
+The fixture every measured session reads carried a bundle at **0.0.29** while the release under test was
+0.0.40. It was refreshed between the two runs of each arm, and `verify` passes on it at 0.0.40. **The refresh
+moved nothing structural:**
+
+| | ordinary, 0.0.29 | ordinary, 0.0.40 | isolated, 0.0.29 | isolated, 0.0.40 |
+|---|---|---|---|---|
+| A | 0.062 | 0.062 | 0.000 | 0.000 |
+| B | 0.750 | 0.500 | 0.688 | 0.625 |
+
+Skill A is identical to the case, misses and all. Skill B moves, and that is the finding the refresh actually
+bought: **two runs of the same configuration differ by a quarter of the scale.** One canary fired in one run
+of B's isolated arm and failed in the other, with nothing else changed, flipping that run from valid to
+invalid on its own. Another skill's canary went from firing in neither session to firing in one of two.
+
+**At one run per case the instrument cannot resolve a quarter-point difference**, and the protocol already
+knows this: its stage 2 calls for `--runs 3`, and these runs did not use it. Every single-run figure this
+method has published should be read with that width.
+
+A stale fixture was still a real defect and is now fixed. It was not a cause.
+
 ## A number from 2026-12-01 that does not reproduce
 
-Skill B was reported on 2026-12-01 as firing on **three of sixteen** of the owner's turns. Measured
-today on the same cases with an ordinary host: **0.75**, owner's words 0.667. It still fails the gate of
-0.8, but it is nowhere near the published figure.
+Skill B was reported on 2026-12-01 as firing on **three of sixteen** of the owner's turns, a rate of 0.19.
+Pooled over 32 ordinary sessions today: **0.625, interval 0.453 – 0.771**, which excludes 0.19. It still fails
+the gate of 0.8, but the published figure is not inside the range this instrument produces, and the variance
+measured above does not reach far enough to explain it.
 
-Two differences are known and neither is ruled out: 0.0.40 changed that skill's body, so today's run
-measures a different text; and **the model of the 2026-12-01 run is recorded nowhere** — not in the
-changelog, not in the session log, and the results directory has not been written since October, so its
-output files no longer exist. Until that is settled, *three of sixteen* should not be repeated, and the
-changelog of 0.0.40, which states it, is stale in that one figure.
+Two differences are known and neither is ruled out: 0.0.40 changed that skill's body, so today's run measures
+a different text; and **the model of the 2026-12-01 run is recorded nowhere** — not in the changelog, not in
+the session log, and the results directory had not been written since October, so its output files no longer
+exist. Until that is settled, *three of sixteen* should not be repeated, and the changelog of 0.0.40, which
+states it, is stale in that one figure.
 
-Two gaps this leaves, both cheap:
-
-- **A run that is not kept cannot be checked.** The harness takes `--out` and the runs that matter were
-  not given one, or were given a scratch path.
-- **The fixture is eleven releases behind.** Every session measured so far has read a `.agents/` at
-  0.0.29. It is a confounder of every trigger figure this method has published, not only of these.
+**A run that is not kept cannot be checked.** The harness takes `--out`; the runs that mattered were not given
+one, or were given a scratch path. Today's eight runs are kept outside every repository, beside the cases.
 
 ## The instrument: why the other two runs were invalid
 
@@ -96,8 +119,10 @@ answer is three separate setup faults and no description among them:
 - **A canary answered with no tool at all**, in four of four sessions across both arms: the same
   cause 3 as above, reaching the one case whose whole job is to prove the setup works.
 - **A canary with no referent.** Skill D's only canary asks for work on a document the fixture does not
-  contain; in an ordinary host the session spends its calls searching for it and finds nothing. This is
-  the empty-repository fault of 2026-11-30, surviving in the fixture rather than in the run.
+  contain; in an ordinary host the session spends its calls searching for it by name and finds nothing. This
+  is the empty-repository fault of 2026-11-30, surviving in the fixture rather than in the run. Refreshing the
+  fixture to 0.0.40 did not fix it — the bundle adds no file whose name carries the word the session searches
+  for — though that arm did fire once in two sessions afterwards, which is the variance above, not a fix.
 - **One canary is a single point of failure.** Skill D has exactly one, so that one miss invalidated
   everything else the run measured.
 
