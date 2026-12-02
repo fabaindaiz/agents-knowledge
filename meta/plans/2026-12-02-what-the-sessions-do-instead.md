@@ -111,7 +111,7 @@ Gates the run may not pass on its own.
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 8 | The next changelog corrects the figure 0.0.40 published for one skill | not started | M4 | 30 | | 60 | | `d-5ed7e8-8bfc8c`. Says what was measured again, with which model and interval, and that the earlier figure does not reproduce; it cannot say why, and must not pretend to. The export is at 99.9 % of its cap, so room is made before the words are added |
+| 8 | The next changelog corrects the figure 0.0.40 published for one skill | **done** | M4 | 30 | 35 | 60 | 45 | `d-5ed7e8-8bfc8c`. Says what was measured again, with which model and interval, and that the earlier figure does not reproduce; it cannot say why, and does not pretend to. Written into `[Unreleased]`, so no release is cut as a side effect. **The cap bit exactly as the decision predicted, and harder:** the export had 681 bytes of headroom, so the entry was cut four times to fit and lost, among other things, the sentence telling carriers to read a trigger figure with its run count. It now ships 31 bytes under the cap. **No further entry fits until room is made**, which is a decision about what the bundle ships and belongs to the owner, not to a task |
 
 ## The split
 

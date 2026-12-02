@@ -9,6 +9,15 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+**A figure 0.0.40 published was wrong.** It gave `plan` three of sixteen; measured again over three runs,
+**0.625 (0.484 to 0.748)**, which excludes it. That run's model and output were not kept, so **why** cannot be
+said. `lanes` is confirmed low (0.021); `brief` (0.133) and `edit-docs` (0.143), unmeasured before, land with
+it. All four fail the gate of 0.8.
+
+**What it is not.** Removing the machine's plugins and MCP servers, three quarters of the listing, changed
+none of it, and of 62 misses **none went to a competing skill**: sessions orient and do the work themselves,
+or call no tool. Neither a full listing nor competition is the cause.
+
 ### Fixed
 
 - Skills name bundle files as `.agents/...`; the home refuses a bare `method/...` path in one before a cut.
