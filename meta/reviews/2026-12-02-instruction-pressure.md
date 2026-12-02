@@ -44,10 +44,34 @@ words at 0.533. Even a root file naming the skill outright leaves two of five of
   borrowed design also varies the task prompt and the system prompt, and that axis is untouched.
 - **Nothing here measures whether an invoked skill helped.** Firing is not following, and not improving.
 
+## Two further arms, stopped before they decided
+
+Both were launched against the two weakest points above and **both stopped on three consecutive errors reading
+*you have hit your 5-hour limit*, so neither has a verdict.** Their partial rates are recorded here as
+direction only, and must not be quoted as measurements:
+
+- **A routing table in the root file**, naming all nine skills and the moment each owns — the shippable shape
+  of what level 3 did for one skill by hand. Partial rate, over cases reached before the stop: **0.083**, which
+  is level 2's, not level 3's. No canary was reached. If that holds, a table does **not** buy what naming one
+  skill buys, and the method has no shippable form of the intervention yet. This is the arm to repeat first.
+- **Level 3's wording aimed at a second skill.** Partial rate **0.412** against that skill's 0.133 baseline,
+  with its canaries firing. If that holds, the effect is the mechanism's and not one skill's.
+
+**Why the router itself was not measured.** The obvious test — the root file telling the session to ask the
+bundle's own router what applies — cannot run in this harness. The refusing hook admits only read-only shell
+commands, and the router is a Python invocation; admitting it would let a measured session run arbitrary
+Python and lose the guarantee that nothing writes. Checked, not assumed. A routing table in text was the
+substitute, and it is the arm that stopped.
+
 ## What it selects
 
 The gap between level 2 and level 3 is the whole finding: the method's problem is not that sessions refuse
 procedures, it is that they do not connect a request to the procedure that fits it. **That is a routing
 problem, and this repository already built a router** — `bundle.py lookup`, which takes what the session is
 about to do and returns the rows that apply. It was built for knowledge notes, and the experiment says the
-same shape is what the skills need. Whether the method ships that, and in what form, is the owner's.
+same shape is what the skills need.
+
+**What is not yet known is whether any shippable form of it works.** Level 3 is not shippable, the table arm
+did not finish, and the router itself cannot be measured here. Until the table arm is repeated, the finding is
+that naming the skill works and nothing is known about scaling it. Whether the method ships anything, and in
+what form, is the owner's.
