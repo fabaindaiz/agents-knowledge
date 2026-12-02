@@ -1,0 +1,127 @@
+# Plan: what the sessions do instead of invoking
+
+**Measured against this repository's own record.** `bundle.py plan calibrate` over the plan of 2026-12-01:
+**actual came to 0.49 of estimate over 8 finished tasks** (the plan before it measured 0.64). Every estimate
+below is written as it was made and is never rewritten; the column beside it is the only honest thing this
+table holds. At the measured ratio the 555 minutes estimated here come to about 270.
+
+## The question now
+
+The plan of 2026-12-01 asked which of three causes the trigger failure is, and
+`meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` answered it: **not the listing, not competition.**
+Of 62 missed cases, none went to a competing skill; roughly two in three sessions oriented in the repository
+and then did the work themselves, and one in three called no tool at all. Misfire stayed at 0.0 everywhere.
+
+So the question is no longer *which cause*. It is **what a session is offered that makes acting cheaper than
+invoking, and whether that is the method's problem or the host's.** Two things found the same day narrow it:
+
+- **The host's own guidance for a rule that must hold every time is a hook, not a skill**
+  (`meta/reviews/2026-12-02-skills-from-elsewhere.md` §2). The method has been asking a listing-and-choice
+  mechanism to carry obligations.
+- **A pre-registered experiment elsewhere tests exactly this**, with an instruction-pressure arm in four
+  levels run with the skill present and absent, so firing and wrong-firing are measured together. It has
+  published no results, but the design is better than one invented here, and its baseline is this method's
+  situation.
+
+## Where we are
+
+0.0.40 is cut, tagged and carried; the previous plan's M1 and M4 are done and its T3 and T4 do not run. This
+plan takes over its M2 (the instrument) and M3 (the fix), and adds what the measurement and the research
+opened. It gates no release: the next cut takes whatever is finished.
+
+## Device runs
+
+None. Every measurement here is a headless session on the machine that holds the trigger cases; no real
+device and no production system is touched.
+
+## Milestones
+
+- **M1 · The instrument trusted**: four skills measured rather than two, the listing guard checking what it
+  claims to, and three runs behind any figure that decides something.
+- **M2 · The cause's first experiment run**: whether an obligation raises firing, and what it costs in
+  wrong-firing, measured together.
+- **M3 · The fix built**, whatever the experiment selects, with the measurement that says it worked.
+- **M4 · The record corrected**: the figure 0.0.40 published, and the fixture that drifted.
+
+## Running now
+
+| What | Since | Expected | What waits on it |
+|---|---|---|---|
+| Nothing | | | |
+
+## The owner's
+
+Gates the run may not pass on its own.
+
+**Decided 2026-12-02**, each a row in `meta/decisions.md`:
+
+- **The broken canaries are demoted and replaced, not written by the owner and not answered by relaxing
+  validity** (`d-5ed7e8-9fa624`). The drafted canaries are shown before they run; T1 waits on that look.
+- **Three runs whenever a figure decides something, one while exploring** (`d-5ed7e8-573e12`).
+- **The fixture's bundle half is generated from the tag; the fixture is not committed** (`d-5ed7e8-022ac2`).
+- **The next changelog corrects the trigger figure 0.0.40 published** (`d-5ed7e8-8bfc8c`).
+
+**Still open, and no task below may take them:**
+
+- **Whether an obligation to reach for a skill is written into the bundle's root files at all.** This is the
+  intervention the experiment tests, and shipping it would change what every carrier's sessions do, on every
+  turn, not only on the measured ones. T5 measures it; T6 would ship it and waits on this.
+- **Whether a rule that must hold every time moves out of a skill and into a hook.** It changes the bundle's
+  shape and what a carrier must install. T7 waits on this.
+- **Whether anything from another catalogue is adopted.** Nothing is proposed — five of the nine skills have
+  no competitor found at all — but the standing rule is that nothing third-party enters a repository
+  without the owner's word.
+- **Whether the trigger gate stays at 0.8** remains as decided on 2026-12-01 (`d-5ed7e8-a14e73`), reviewed
+  when a fixed skill comes near it.
+
+## Needs, risks and the fresh read
+
+- **The one good number is misfire 0.0, and this plan's central experiment is the one most likely to spend
+  it.** An obligation that makes a skill fire more will make it fire wrongly. Every arm of T5 runs with the
+  target skill absent as well as present, and a rise in wrong-firing is a failure even when firing climbs.
+- **The borrowed design is a protocol, not a result.** Its own paper reports nothing yet, and its objects are
+  synthetic where this repository's cases are a real person's turns. Borrow the shape; claim none of its
+  numbers.
+- **The instrument's variance is wide enough to fool a reader**, as the same configuration moving a quarter
+  of the scale showed. Nothing in this plan reports a deciding figure from one run.
+- **The listing guard has been weaker than its own documentation claims** since it was written: a name
+  survives a drop that takes its description. Everything measured on the ordinary arm inherits that doubt;
+  the isolated arm does not.
+- **A risk that does not go away:** the cases are one person's turns on one machine. A skill that does not
+  fire for him may fire for another carrier's owner, and nothing here measures that.
+
+## Tasks: the instrument
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 1 | The three broken canaries: demote the one another description claims, draft two more per measured skill, show them, then re-run | not started | M1 | 60 | | 140 | | `d-5ed7e8-9fa624`. Spends no case: the demoted one keeps measuring as `ambiguous`. The owner's look before they run is load-bearing, since an agent's canaries carry that agent's reading of the method |
+| 2 | `--runs 3` written into the protocol and checked by the tool, with the rule for when one run is enough | not started | M1 | 45 | | 100 | | `d-5ed7e8-573e12`. The check can only read the figure after the fact, so the rule is written where the run is launched, not only where it is reported |
+| 3 | The listing guard checks the description was listed, not only the name | not started | M1 | 45 | | 90 | | Found by the research: the budget drops descriptions least-used-first and **names always stay**, so the present guard proves less than it claims. The harness's own text already says truncation is invisible in the init event. Until this, every ordinary-arm figure carries the doubt |
+| 4 | The fixture's `.agents/` rebuilt from the release tag by a `bundle.py` command | not started | M4 | 75 | | 160 | | `d-5ed7e8-022ac2`. The repository-shaped half stays local and keeps drifting; say so where the command is documented rather than implying the fixture is now sound |
+
+## Tasks: the cause
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 5 | The instruction-pressure experiment: four levels, each with the skill present and absent, three runs, firing and wrong-firing reported together | not started | M2 | 150 | | 320 | | The borrowed shape. Levels: nothing; a suggestion; a general obligation; an obligation naming the skill. Where the words are written is a second axis the research named — root file, task prompt, system prompt — and is measured only if the first axis moves anything. **This is the task the plan exists for**; everything above it is the instrument it needs |
+| 6 | Whatever T5 selects, written into the bundle and measured again | not started | M3 | 90 | | 200 | | **Waits on the owner's open gate**: an obligation in the root files changes every carrier's every turn. Measured again at three runs |
+| 7 | Which of the method's always-rules stop being skill text and become hooks | not started | M3 | 90 | | 200 | | **Waits on the owner's open gate.** The host's own guidance for a rule that must hold every time is a hook. The method has at least one such rule per skill, and a hook is the one surface the model's choice does not stand between |
+
+## Tasks: the record
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 8 | The next changelog corrects the figure 0.0.40 published for one skill | not started | M4 | 30 | | 60 | | `d-5ed7e8-8bfc8c`. Says what was measured again, with which model and interval, and that the earlier figure does not reproduce; it cannot say why, and must not pretend to. The export is at 99.9 % of its cap, so room is made before the words are added |
+
+## The split
+
+```toml
+# lanes
+[main-thread]
+branch = "plan/next-phases"
+files = ["sources/**", "meta/**", "evals/**", ".claude/**", ".agents/**", "MANIFEST.md", "AGENTS.md", "CLAUDE.md"]
+```
+
+One lane, for the same reason as the plan before it: every task here writes the evaluation harness or the
+skills' own text, and a second lane touching those collides on its first commit. Tasks 4 and 8 are separable
+by file set, but each is under an hour and splitting them would cost more in branch handling than it saves.

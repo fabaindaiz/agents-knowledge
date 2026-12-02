@@ -48,8 +48,8 @@ system is touched.
 ## Milestones
 
 - **M1 · The cause named** — **done 2026-12-02**: cause 1 excluded, and the misses are neither competition nor a declined description. Nothing was reworded.
-- **M2 · The instrument trusted**: the two invalid runs made valid, so four skills are measured and not two.
-- **M3 · The fix built**, whichever of the three it is, with the measurement that says it worked.
+- **M2 · The instrument trusted** — **carried over 2026-12-02** to `meta/plans/2026-12-02-what-the-sessions-do-instead.md`, which holds its tasks and the decisions they wait on.
+- **M3 · The fix built** — **carried over 2026-12-02** to the same plan: the cause is cause 3, and its first experiment is that plan's task 5.
 - **M4 · The release decided**: cut with the skills measured, or cut with the failure recorded as
   `d-5ed7e8-4bee20` recorded 0.0.39's, and said plainly in the changelog.
 

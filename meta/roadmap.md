@@ -34,10 +34,10 @@ cause unfound (`i-5ed7e8-8aeaa7`).
 1. **Done on 2026-12-02: the cause is named.** T2 and T6 ran on the machine that holds the trigger cases;
    `meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` has the figures. **Cause 1 is excluded**: cutting the
    listing from 113 skills and 271 tools to 29 and 27 left both skills inside their intervals, misfire 0.0 throughout.
-   Of 62 misses, none went to a competing skill: the sessions orient and do the work themselves, or call no tool at
-   all. **Cause 3 is selected: T5 is the open task, T3 and T4 do not run.** `--restricted` takes the project's own
-   skills with the plugins; `trigger.py --isolated` is the instrument that can answer this.
-   **No gate holds T5**; it is open. Waiting on the owner: which task is next, and point 4 below.
+   Of 62 misses, none went to a competing skill: sessions orient and do the work themselves, or call no tool at all. **Cause 3 is selected; T3 and T4 do not run.** `--restricted` takes the project's own skills with the
+   plugins; `trigger.py --isolated` is the instrument that can answer this. **The work that follows is now
+   `meta/plans/2026-12-02-what-the-sessions-do-instead.md`**, with four decisions taken and three gates still the
+   owner's; `meta/reviews/2026-12-02-skills-from-elsewhere.md` holds the research it rests on.
 2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds.** Nothing waits here.
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); the zsh guard letting through
    commands it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which counts nine
