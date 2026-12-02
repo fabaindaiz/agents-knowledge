@@ -999,6 +999,66 @@ class TriggerEval(Base):
         self.assertFalse(settings_file.exists())  # cleaned up with the session
         self.assertNotIn("trigger-", settings_file.parent.name)  # never inside the repository the session reads
 
+    def test_an_isolated_run_drops_the_plugins_and_keeps_the_skill_under_test(self) -> None:
+        # Measured on 2026-12-02: `--restricted` takes the project's own skills away with the plugins, so the
+        # skill under test is not in the listing and every case is an error. `--setting-sources project,local`
+        # drops the user settings, where the machine's plugins live, and keeps the project's -- the skills and
+        # the refusing hook in settings.json -- so the hook needs no `--settings` of its own.
+        plain = self.T.command("claude", "a request")
+        self.assertNotIn("--setting-sources", plain)
+        cmd = self.T.command("claude", "a request", isolated=True)
+        self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project,local")
+        self.assertIn("--strict-mcp-config", cmd)
+        self.assertNotIn("--restricted", cmd)
+        self.assertNotIn("--tools", cmd)
+        self.assertNotIn("--settings", cmd)
+
+        seen = self.root / "seen.json"
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(
+            "a = sys.argv\n"
+            "s = json.load(open('.claude/settings.json'))\n"
+            f"json.dump({{'argv': a, 'settings': s}}, open({str(seen)!r}, 'w'))\n"
+            f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        ran = self.T.run_case(str(claude), skill, "close", "close it", 5, session_timeout=8, isolated=True)
+        self.assertIsNone(ran["error"])
+        got = json.loads(seen.read_text(encoding="utf-8"))
+        self.assertNotIn("--settings", got["argv"])  # the project's settings.json carries the hook
+        hooks = got["settings"]["hooks"]["PreToolUse"]
+        self.assertTrue(any("--hook" in h["hooks"][0]["command"] for h in hooks))
+
+    def test_isolated_and_restricted_are_not_both_asked_for(self) -> None:
+        # They answer the same question two ways and compose into a host with no skills at all.
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        complaint = io.StringIO()
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(complaint):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--restricted", "--isolated"])
+        self.assertIn("not allowed with", complaint.getvalue())  # refused as a pair, not as an unknown flag
+
+    def test_an_isolated_run_is_recorded_as_one(self) -> None:
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close", "a", "b"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        out = self.root / "out.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude), "--isolated",
+                         "--out", str(out)])
+        saved = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(saved["isolated"])
+        self.assertIsNone(saved["tools"])  # no --tools list is given under isolation
+
     def test_a_session_whose_listing_lacks_the_skill_measured_nothing(self) -> None:
         # A restricted host may drop project skills as well as plugins; a miss then says nothing of the cause.
         call = json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {}}]}})

@@ -39,11 +39,19 @@ listing dropped measures nothing. The run prints how many skills the session lis
 the description was not *truncated*, which the init event does not show. Each session's tokens and wall time
 are recorded and summed (`cost` in `--out`), so the next run of the same cases can be priced before it is spent.
 
-With `--restricted` the host ignores user, project and local settings, and with them the machine's installed
-plugins, and `--strict-mcp-config` drops the machine's MCP servers too, so the skill meets its own repository's
-competition and the built-in tools; `--tools` gives back the built-in tools,
-Bash among them, so a session can still orient. The refusing hook then travels through `--settings`, the one
-settings source a restricted host still reads.
+To take the machine's installed plugins out of the competition (cause 1 of
+`meta/plans/2026-12-01-the-skills-that-do-not-fire.md`), use `--isolated`: the host reads the project's and
+local settings only, so the plugins and the MCP servers, which are configured for the user, are gone, while
+the skill under test and the refusing hook, which live in the project, stay. Measured on 2026-12-02 against an
+ordinary session: 29 skills listed instead of 113, and the same built-in tools but for the three that exist
+only because MCP servers do.
+
+`--restricted` does **not** answer that question, though it was written for it. Measured the same day: a
+restricted host drops the project's skills along with the plugins, so the skill under test is not in the
+listing and every case is an error, and it leaves 11 tools where an ordinary session has 271 — of the 13
+`--tools` names, three never arrive. It is kept for what it does do, a host stripped to the built-in tools,
+with `--tools` giving Bash back so a session can still orient and the refusing hook travelling through
+`--settings`, the one settings source a restricted host still reads. The two are refused as a pair.
 """
 
 from __future__ import annotations
@@ -323,14 +331,24 @@ RESTRICTED_TOOLS = "Bash,Read,Grep,Glob,Edit,Write,NotebookEdit,Skill,ToolSearch
 
 
 def command(claude: str, request: str, model: str | None = None, restricted: bool = False,
-            tools: str = RESTRICTED_TOOLS, settings: Path | None = None) -> list[str]:
-    """The host's command line. `restricted` makes the host ignore user, project and local settings, and with
-    them the machine's installed plugins (cause 1 of `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`);
-    the refusing hook then travels in `settings`, the one settings source a restricted host still reads."""
+            tools: str = RESTRICTED_TOOLS, settings: Path | None = None, isolated: bool = False) -> list[str]:
+    """The host's command line, in one of three shapes.
+
+    `isolated` answers cause 1 of `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`: it drops the user
+    settings, where the machine's installed plugins live, and keeps the project's, where the skill under test
+    and the refusing hook are, so the hook needs no `--settings` of its own.
+
+    `restricted` also removes the plugins, but **measured on 2026-12-02 it removes the project's skills with
+    them**: the skill under test was absent from a restricted session's listing, and it drops the built-in
+    tools too (271 in an ordinary session, 11 under `--restricted --tools`). It cannot answer cause 1; it is
+    kept for what it was written for, a host stripped to the built-in tools. The refusing hook then travels
+    in `settings`, the one settings source a restricted host still reads."""
     out = [claude, "-p", request, "--output-format", "stream-json", "--verbose", "--no-session-persistence"] \
         + (["--model", model] if model else [])
     if restricted:
         out += ["--restricted", "--tools", tools, "--strict-mcp-config"]  # restricted alone keeps MCP servers
+    if isolated:  # the user's settings gone, the project's kept; MCP is configured for the user, so it goes too
+        out += ["--setting-sources", "project,local", "--strict-mcp-config"]
     if settings is not None:
         out += ["--settings", str(settings)]
     return out
@@ -338,7 +356,8 @@ def command(claude: str, request: str, model: str | None = None, restricted: boo
 
 def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
              claude_dir: Path | None = None, fixture: Path | None = None, model: str | None = None,
-             session_timeout: int = 300, restricted: bool = False, tools: str = RESTRICTED_TOOLS) -> dict:
+             session_timeout: int = 300, restricted: bool = False, tools: str = RESTRICTED_TOOLS,
+             isolated: bool = False) -> dict:
     """One session on one request: its first tool calls, why it measured nothing if it did not, and what it loaded."""
     work = Path(tempfile.mkdtemp(prefix="trigger-"))
     side = Path(tempfile.mkdtemp(prefix="hook-")) if restricted else None  # outside the repository the session reads
@@ -358,7 +377,7 @@ def run_case(claude: str, skill: Path, name: str, request: str, timeout: int,
             extra = side / "settings.json"
             extra.write_text(json.dumps(deny_hook_settings(None), indent=2), encoding="utf-8")
         started = time.monotonic()
-        with subprocess.Popen(command(claude, request, model, restricted, tools, extra), cwd=work, stdout=subprocess.PIPE,
+        with subprocess.Popen(command(claude, request, model, restricted, tools, extra, isolated), cwd=work, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True) as proc:
             seen: list[str] = []
             errors: list[str] = []  # drained as it comes: a full pipe would block the session until the watchdog
@@ -415,9 +434,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-misfire", type=float, default=MISFIRE,
                         help="the near misses' bound; raise it only by a decision (d-5ed7e8-7a95b5)")
     parser.add_argument("--max-errors", type=int, default=3, help="consecutive errors that stop the run")
-    parser.add_argument("--restricted", action="store_true",
-                        help="the host ignores user, project and local settings, and so the machine's plugins; "
-                             "the refusing hook travels through --settings")
+    hosts = parser.add_mutually_exclusive_group()  # they answer the same question two ways and compose into
+    hosts.add_argument("--restricted", action="store_true",  # a host with no skills at all
+                       help="the host ignores user, project and local settings, and so the machine's plugins "
+                            "AND the project's own skills (measured 2026-12-02): the skill under test is not "
+                            "listed, so this cannot answer cause 1; the refusing hook travels through --settings")
+    hosts.add_argument("--isolated", action="store_true",
+                       help="the host reads the project's and local settings only: the machine's plugins and MCP "
+                            "servers are gone, the skill under test and the refusing hook stay")
     parser.add_argument("--tools", default=RESTRICTED_TOOLS,
                         help="with --restricted, the built-in tools given back (Bash among them, so a session can orient)")
     args = parser.parse_args(argv)
@@ -428,7 +452,7 @@ def main(argv: list[str] | None = None) -> int:
     for case in json.loads(args.cases.read_text(encoding="utf-8")):
         for _ in range(args.runs):
             ran = run_case(args.claude, args.skill, name, case["request"], args.timeout, args.claude_dir, args.fixture,
-                           args.model, args.session_timeout, args.restricted, args.tools)
+                           args.model, args.session_timeout, args.restricted, args.tools, args.isolated)
             calls = ran["calls"]
             judged = judge(calls, name, tuple(args.router))
             first = f"{calls[0][0]}:{calls[0][1]}" if calls and calls[0][1] else (calls[0][0] if calls else "None")
@@ -455,7 +479,8 @@ def main(argv: list[str] | None = None) -> int:
           + (f", {cost['usd']} USD over the {len(paid)} sessions that reported it" if paid else ""), flush=True)
     listing = next((len(s["skills"]) for s in sessions if isinstance(s.get("skills"), list)), None)
     print(f"listing: {listing if listing is not None else 'unknown'} skills"
-          + (", restricted host" if args.restricted else ""), flush=True)
+          + (", restricted host" if args.restricted else "")
+          + (", isolated host: no plugins, no MCP" if args.isolated else ""), flush=True)
     result = verdict(results, args.gate, args.max_misfire, stopped)
     if stopped:
         print(f"no verdict: the run stopped after {len(results)} sessions, {result['errors']} of them errors")
@@ -479,6 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         args.out.write_text(json.dumps({"skill": name, "claude_version": version, "model": args.model,
                                         "routers": args.router, "restricted": args.restricted,
+                                        "isolated": args.isolated,
                                         "tools": args.tools if args.restricted else None, "sessions": sessions[:1], "cost": cost, "verdict": result,
                                         "captures": captures(results), "results": results},
                                        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
