@@ -1073,6 +1073,63 @@ class TriggerEval(Base):
         self.assertIsNone(self.T.session_error(stream(None), "", "close"))  # a host that does not say: not judged
         self.assertIsNone(self.T.session_error(stream(["plan"])))  # no name given: the old behaviour
 
+    def test_a_fire_proves_the_description_was_listed(self) -> None:
+        # The listing is budgeted: on overflow the host drops descriptions and keeps names, so the guard that
+        # looks for the name in the init event proves less than it claims (research of 2026-12-02). What the
+        # init event cannot show, the data can: a skill whose description was dropped cannot be chosen, so one
+        # fire anywhere in a run proves the description was listed for every session of that run, the listing
+        # being identical across them. A run with no fire at all cannot tell the two apart.
+        fired = [{"fired": True, "expect": True, "canary": True}, {"fired": False, "expect": True}]
+        self.assertTrue(self.T.description_listed(fired))
+        self.assertTrue(self.T.description_listed([{"fired": False, "expect": True}, {"fired": True, "expect": False}]))
+        self.assertFalse(self.T.description_listed([{"fired": False, "expect": True}]))
+        self.assertFalse(self.T.description_listed([]))
+        self.assertFalse(self.T.description_listed([{"error": "boom", "fired": True, "expect": True}]))  # never ran
+
+    def test_the_run_says_whether_the_description_was_listed(self) -> None:
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close", "a"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
+        claude = self.fake_claude(f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        out = self.root / "out.json"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude), "--out", str(out)])
+        self.assertIn("description was listed", printed.getvalue())
+        self.assertTrue(json.loads(out.read_text(encoding="utf-8"))["description_listed"])
+
+    def test_a_run_with_no_fire_says_its_figure_cannot_be_cleared(self) -> None:
+        init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close", "a"]})
+        call = json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {}}]}})
+        claude = self.fake_claude(f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--claude", str(claude)])
+        self.assertIn("nothing fired", printed.getvalue())
+        self.assertIn("a dropped description and a skill never chosen read alike", printed.getvalue())
+
+    def test_a_deciding_figure_needs_three_runs(self) -> None:
+        # d-5ed7e8-573e12: one run while exploring, three when the figure enters a changelog, closes a
+        # milestone or carries a decision. Measured 2026-12-02: one configuration moved a quarter of the
+        # scale between two runs, and a canary fired in one and failed in the other.
+        skill = self.root / "SKILL.md"
+        skill.write_text("---\nname: close\n---\n", encoding="utf-8")
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([{"request": "close it", "expect": True}]), encoding="utf-8")
+        complaint = io.StringIO()
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(complaint):
+            self.T.main(["--skill", str(skill), "--cases", str(cases), "--decides", "--runs", "1"])
+        self.assertIn("--runs 3", complaint.getvalue())
+        self.assertIn("d-5ed7e8-573e12", complaint.getvalue())
+
     def test_a_run_prints_how_many_skills_the_session_listed(self) -> None:
         init = json.dumps({"type": "system", "subtype": "init", "model": "m", "skills": ["close", "a", "b"]})
         call = json.dumps({"type": "assistant", "message": {"content": [

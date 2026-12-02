@@ -34,9 +34,18 @@ them is written into the description it tests. They live in the carrier that run
 `LOCAL.md`, because they are its people's own words; cases that mix several repositories' words live outside
 every repository, in `~/.config/agent-guides/trigger-cases/` on the machine that runs them: never here.
 
-A session whose init event lists skills without this one is an error, not a quiet answer: a description the
-listing dropped measures nothing. The run prints how many skills the session listed. Still check by hand that
-the description was not *truncated*, which the init event does not show. Each session's tokens and wall time
+A session whose init event lists skills without this one is an error, not a quiet answer. That check is
+weaker than it looks: the host budgets the listing and, on overflow, **drops descriptions while every name
+stays**, so a name in the init event does not prove its description was there, and the host's overflow
+warning does not reach this harness (checked 2026-12-02). What the event cannot show, the run's own data can:
+a skill whose description was dropped cannot be chosen, so **one fire anywhere in a run clears that run**, and
+a run where nothing fired says plainly that a dropped description and a skill never chosen read alike in it.
+The run prints both the number of skills listed and which of those two it is.
+
+**A figure that decides something runs three times** (`--runs 3`, `--decides` refuses less): measured
+2026-12-02, one configuration moved a quarter of the scale between two runs, and a canary fired in one and
+failed in the other, flipping that run from valid to invalid with nothing else changed (`d-5ed7e8-573e12`).
+One run is for exploring. Each session's tokens and wall time
 are recorded and summed (`cost` in `--out`), so the next run of the same cases can be priced before it is spent.
 
 To take the machine's installed plugins out of the competition (cause 1 of
@@ -302,6 +311,23 @@ def verdict(results: list[dict], gate: str = "strict", max_misfire: float = MISF
             "ambiguous": {"cases": len(unsure), "agreed": sum(bool(r.get("fired")) == r["expect"] for r in unsure)}}
 
 
+def description_listed(results: list[dict]) -> bool:
+    """Whether this run's figures can be cleared of the dropped-description doubt.
+
+    The host budgets the skill listing, and on overflow it **drops descriptions and keeps names**
+    (`meta/reviews/2026-12-02-skills-from-elsewhere.md` §2). So `session_error`'s look for the name in the
+    init event proves less than it was written to prove, and the init event shows nothing either way; the
+    host's overflow warning does not reach this harness's channel, which was checked.
+
+    The data answers what the event cannot. A skill whose description was dropped cannot be chosen at all, so
+    **one fire anywhere in a run proves the description was listed**, for every session of that run: the
+    listing is computed from the same skills in the same temporary repository each time. A run where nothing
+    fired, canaries included, cannot tell a dropped description from a skill never chosen, and says so.
+
+    A session that errored never ran, so its recorded call proves nothing."""
+    return any(r.get("fired") and not r.get("error") for r in results)
+
+
 def captures(results: list[dict]) -> dict[str, dict[str, int]]:
     """For each request, how often each first call took it: which competitor captured the case."""
     table: dict[str, Counter] = {}
@@ -434,6 +460,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-misfire", type=float, default=MISFIRE,
                         help="the near misses' bound; raise it only by a decision (d-5ed7e8-7a95b5)")
     parser.add_argument("--max-errors", type=int, default=3, help="consecutive errors that stop the run")
+    parser.add_argument("--decides", action="store_true",
+                        help="this run's figure enters a changelog, closes a milestone or carries a decision, "
+                             "so it needs --runs 3 (d-5ed7e8-573e12)")
     hosts = parser.add_mutually_exclusive_group()  # they answer the same question two ways and compose into
     hosts.add_argument("--restricted", action="store_true",  # a host with no skills at all
                        help="the host ignores user, project and local settings, and so the machine's plugins "
@@ -445,6 +474,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tools", default=RESTRICTED_TOOLS,
                         help="with --restricted, the built-in tools given back (Bash among them, so a session can orient)")
     args = parser.parse_args(argv)
+    if args.decides and args.runs < 3:
+        parser.error("a figure that decides something runs three times: pass --runs 3. Measured 2026-12-02, "
+                     "one configuration moved a quarter of the scale between two runs and a canary fired in "
+                     "one and failed in the other (d-5ed7e8-573e12)")
     text = args.skill.read_text(encoding="utf-8")
     name = next(line.split(":", 1)[1].strip().strip('"') for line in text.split("\n") if line.startswith("name:"))
     results, sessions, streak = [], [], 0
@@ -481,6 +514,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"listing: {listing if listing is not None else 'unknown'} skills"
           + (", restricted host" if args.restricted else "")
           + (", isolated host: no plugins, no MCP" if args.isolated else ""), flush=True)
+    cleared = description_listed(results)
+    print("listing: the description was listed, since the skill fired at least once" if cleared else
+          "listing: nothing fired, so a dropped description and a skill never chosen read alike here", flush=True)
     result = verdict(results, args.gate, args.max_misfire, stopped)
     if stopped:
         print(f"no verdict: the run stopped after {len(results)} sessions, {result['errors']} of them errors")
@@ -504,7 +540,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         args.out.write_text(json.dumps({"skill": name, "claude_version": version, "model": args.model,
                                         "routers": args.router, "restricted": args.restricted,
-                                        "isolated": args.isolated,
+                                        "isolated": args.isolated, "description_listed": cleared,
+                                        "decides": args.decides,
                                         "tools": args.tools if args.restricted else None, "sessions": sessions[:1], "cost": cost, "verdict": result,
                                         "captures": captures(results), "results": results},
                                        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

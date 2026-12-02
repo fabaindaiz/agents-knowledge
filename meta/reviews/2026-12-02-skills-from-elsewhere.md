@@ -50,11 +50,22 @@ The method's skills use `name`, `description`, `allowed-tools` and a body. The f
 Two findings matter more than the list.
 
 **The listing is budgeted, and when it overflows the descriptions go while the names stay.** The method's own
-instrument checks that the skill's *name* is in the session's listing and treats its presence as proof the
-description was seen. It is not: a name survives a drop that takes its description. The isolated arm of
-2026-12-02 listed 29 skills, far below any plausible budget, so cause 1 stays excluded on that arm's
-evidence; the ordinary arm's guard is weaker than it was written to be. The harness already says in its own
-text that truncation is not visible in the init event, which is the same hole seen from the other side.
+instrument checked that the skill's *name* was in the session's listing and treated that as proof the
+description was seen. It is not: a name survives a drop that takes its description.
+
+**Checked, and then closed the same day.** The host's overflow warning does not reach this harness's channel:
+a session run with `--debug` in `-p` mode emitted nothing about the listing on either stream. But the doubt
+does not need the event, because the run's own data answers it — **a skill whose description was dropped
+cannot be chosen, so one fire anywhere in a run proves the description was listed for every session of that
+run**, the listing being computed from the same skills each time. The harness now says which of the two a run
+is, and **all eight runs of 2026-12-02 clear**: each had at least one fire. No figure published here carries
+the doubt. A run in which nothing fires at all, canaries included, is the case that cannot be told apart, and
+it now says so rather than reporting a rate.
+
+Two numbers in this section are **not verified**: the per-entry cap and the budget fraction. The page they
+come from returned about a third of itself verbatim and the rest as a machine summary, and two rounds that
+agree may have read the same summarised path. The behaviour that matters — descriptions dropped, names kept —
+is what the instrument is now built against, and it is built so that it does not depend on either number.
 
 **For a rule that must hold every time, the host's own guidance is a hook, not a skill.** This is the single
 most useful sentence the round returned, because it says the method has been asking a listing-and-choice
@@ -101,5 +112,6 @@ Nothing here should be read as a settled literature review.
 - The open task on cause 3 has a design to borrow rather than invent, and its first question is whether an
   obligation written in the root files raises firing, measured against wrong-firing at the same time.
 - A rule that must hold every time is a hook, and the method has at least one such rule per skill.
-- The instrument's listing guard needs to check the description, not the name.
+- The instrument's listing guard now reads the run's own fires instead of the init event's names, and every
+  figure measured on 2026-12-02 is cleared by it.
 - Nothing in the catalogues is proposed for adoption; five of the nine have no competitor at all.

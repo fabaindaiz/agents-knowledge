@@ -90,8 +90,15 @@ misses (its docstring says how). The protocol, set on 2026-10-05 (`meta/reviews/
 2. **Held-out cases in the carrier**, never here: requests that expect the skill, near misses, and the owner's
    own phrasings marked `"owner": true`; the owner labels the ambiguous ones (about twenty minutes).
 3. **Stage 1**, one run per case, to find the cases that capture or misfire; **stage 2**, `--runs 3`, with a
-   prediction written down before it runs.
-4. **A pass**: strict fire at least 0.8, misfire at most 0.1, the owner's words alone at least 0.8, every rate
+   prediction written down before it runs. **One run is for exploring only.** Any figure that enters a
+   changelog, closes a milestone or carries a decision runs three times, and `--decides` refuses to start
+   with fewer (`d-5ed7e8-573e12`): measured 2026-12-02, one configuration moved a quarter of the scale
+   between two runs of it, and a canary fired in one and failed in the other.
+4. **Read whether the run was cleared.** The listing is budgeted and overflow drops descriptions while names
+   stay, so a name in the init event proves nothing. A run in which the skill fired at least once is cleared;
+   a run in which nothing fired, canaries included, cannot tell a dropped description from a skill never
+   chosen, and the run prints which it is.
+5. **A pass**: strict fire at least 0.8, misfire at most 0.1, the owner's words alone at least 0.8, every rate
    reported with its interval and the capture table read for which competitor took each missed case.
 
 The run itself waits on `i-5ed7e8-578c22`; cost (assumption) a couple of hours of headless sessions.
