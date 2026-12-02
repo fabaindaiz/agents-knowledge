@@ -38,9 +38,11 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    before launching. First check, on one session, that the init event's `skills` is a list of names and that its
    `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
    the owner's gates on each are decided (`meta/decisions.md`).
-2. **On the machine that holds the carriers:** the owner reviews and merges the six carrier branches. Two of those
-   carriers keep harvest proposals only on a local `chore/agent-guides-0.0.35` branch, on no remote: gather them
-   (`release.py gather` names the branch) before that branch is deleted.
+2. **On the machine that holds the carriers:** merge the six carrier branches into their integration branches.
+   They were reviewed on 2026-12-02 (only the release, the reviewer's copy, logs and audit exemptions outside it;
+   one exemption is wider than it needs, said in that carrier's own terms there) and every one fast-forwards; the
+   host's permission layer refused the agent's push, so it waits on the owner. A delegate had reported harvest
+   proposals kept only on local branches: checked, **every one was received at 0.0.33 or 0.0.34**, nothing is lost.
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
    through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
    counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
