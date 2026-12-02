@@ -9,6 +9,40 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-02 · s-5ed7e8-58a8de — the six work carriers reviewed and merged, and the proposals thought stranded checked
+
+**What.** The tail of `s-5ed7e8-882b48`, after its close. The six work carriers' 0.0.40 branches were reviewed (outside
+the release: the reviewer's copy, logs, and audit exemptions for the release's new files) and each fast-forwards onto
+its integration branch; the owner merged all six by hand after the host refused the agent's push. A delegate's report
+of harvest proposals stranded on local branches was checked: every one had been received at 0.0.33 or 0.0.34.
+
+**Areas.** `meta/roadmap.md`, `meta/tracking/machines.md`, `MANIFEST.md`, this log.
+
+**Why.** The owner asked to do what only this machine could, then to merge only personal repositories, then merged
+the work ones themselves.
+
+**Architecture.** ✅ Complies.
+
+**Cards relied on, and the checks that ran.** None consulted. Ran: each carrier's ancestry check for a fast-forward,
+`trailers` over each range, the carrier's own linter on the one audit file changed (the same 21 findings on base and
+branch), `close`, the gate per commit.
+
+**Review.** The controller read every change outside the release in the six branches. One low finding: one carrier
+exempts two bundle file names for all its documents rather than only its skill files, so a dead pointer with those
+names elsewhere is no longer seen; said here, left in that carrier's hands.
+
+**What went wrong on the way.** A delegate's claim that proposals were stranded was written into the hand-off and the
+machine row before it was checked, and was false: the rule says a surprising claim is verified before it is repeated.
+The host refused the agent's pushes again (`i-5ed7e8-4d13bb`). A zsh `$ref:path` was read as a variable modifier.
+
+**What was left undone.** Nothing on this machine. Tasks 2 and 6 of the plan wait on the other machine.
+
+**Measured.** About 40 minutes; no delegate.
+
+**Learned.** General: a delegate's report of something missing is a claim to check against the source before it enters
+any record. Local: the push refusal routed to the roadmap (`i-5ed7e8-4d13bb`). Captured: 1 learning, 2 frictions
+(push refused 3, a delegate's claim repeated unchecked 1). Nothing needs you beyond the hand-off's list.
+
 ## 2026-12-01 · s-5ed7e8-882b48 — 0.0.40 cut and carried to sixteen carriers; the history rewritten to its author
 
 **What.** On a second machine without the trigger cases: the trigger harness gained a restricted mode (the plan's

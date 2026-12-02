@@ -19,7 +19,7 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-01 (`s-5ed7e8-882b48`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
+**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
 same commit.** Every carrier one machine holds has it merged into its integration branch — ten by an agent, six by the
 owner after review — and `align` reports all sixteen aligned. The
 template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
@@ -43,7 +43,8 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
    through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
    counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
-   The ceiling of three is not to be raised.
+   The ceiling of three is not to be raised. And whether an agent may push what the owner asks for, which the host keeps refusing
+   (`i-5ed7e8-4d13bb`).
 4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
 **Waiting on the owner:** the cost calibration run, which needs the owner's API key.
@@ -72,6 +73,14 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
+  back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on
+  2026-12-01/02 — a template's push and six pushes to other repositories' integration branches, each run by the owner
+  with `!` after the refusal. The rule and the host disagree, so every incident costs a turn and a hand-back the rule
+  forbids. Options for the owner: a permission rule in the user settings allowing a fast-forward push to the remotes
+  the owner names (`d-` row needed: it widens what an agent may send out), or the rule reworded to say that a
+  refused push is handed back with the exact command. *Estimate:* 15 min either way. *Collides with:*
+  `AGENTS.md` §*Rules that are easy to break here*, the global instruction file's same rule.
 - **`i-5ed7e8-443cff` · Three lows the closing review of 2026-12-01 left, none breaking today.** (1) The trigger eval's listing
   check strips a plugin prefix, so a plugin skill of the same name satisfies it where the project's own was dropped
   (`evals/skills/trigger.py` `session_error`; `judge` strips the same way). (2) The bare-path rule in `release.py`
