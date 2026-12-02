@@ -19,33 +19,37 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
-same commit.** Every carrier one machine holds has it merged into its integration branch — ten by an agent, six by the
-owner after review — and `align` reports all sixteen aligned. The
-template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
-(`d-5ed7e8-137781`). The session log entry `s-5ed7e8-882b48` says what went wrong.
+**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and
+`plan/next-phases` are the same commit.** Every carrier one machine holds has it merged, and `align` reports all
+sixteen aligned. The template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as
+measured (`d-5ed7e8-137781`); one figure in it is now known to be stale, see point 4.
 
-**The history was rewritten, so every other clone must reset first:**
-`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the same
-for `main`. Twenty-six commits and the tags v0.0.37 to v0.0.39 had the tests' fixture identity as author; the
-pre-commit hook now refuses that (`release.py author`), though the override's cause is not found (`i-5ed7e8-8aeaa7`).
+**The history was rewritten, so every other clone must reset first:** `git fetch --tags --force`, then
+`git reset --hard origin/<branch>` on `main` and `plan/next-phases`. Twenty-six commits and the tags v0.0.37 to
+v0.0.39 had the tests' fixture identity as author; the pre-commit hook now refuses that (`release.py author`),
+though the override's cause is not found (`i-5ed7e8-8aeaa7`).
 
 **The next session, in order:**
 
-1. **On the machine that holds the trigger cases** (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
-   they never travel): reset the clone as above, read `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`, then
-   run its task 2 with `evals/skills/trigger.py --restricted` — about an hour and fifteen headless sessions; say so
-   before launching. First check, on one session, that the init event's `skills` is a list of names and that its
-   `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
-   the owner's gates on each are decided (`meta/decisions.md`).
-2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds**, the ten personal ones by an
-   agent and the six work ones by the owner by hand, after their review. Nothing waits here.
+1. **Done on 2026-12-02: the cause is named.** T2 and T6 ran on the machine that holds the trigger cases;
+   `meta/reviews/2026-12-02-the-listing-is-not-the-cause.md` has the figures. **Cause 1 is excluded**: taking the
+   listing from 113 skills and 271 tools to 29 and 27 moved both skills *down*, inside their intervals, misfire 0.0
+   throughout. Of 31 misses, none went to a competing skill: the sessions orient and do the work themselves, or call
+   no tool at all. **Cause 3 is selected, so T5 is the open task and T3 and T4 do not run.** `--restricted` turned out
+   to take the project's own skills with the plugins and could not answer the question; `trigger.py --isolated` is the
+   instrument that can. **What waits on the owner:** whether T5 starts, and the three gaps below.
+2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds.** Nothing waits here.
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
-   through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
-   counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
-   The ceiling of three is not to be raised. And whether an agent may push what the owner asks for, which the host keeps refusing
-   (`i-5ed7e8-4d13bb`).
-4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
+   through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which counts
+   nine at once and appears to read other sessions' transcripts (the ceiling of three is not to be raised); and
+   whether an agent may push what the owner asks for (`i-5ed7e8-4d13bb`).
+4. **Three gaps the measurement opened**, none of them touched yet: the **fixture is at 0.0.29**, eleven releases
+   behind, so every trigger figure ever published was measured against a stale method; **a run that is not kept cannot
+   be checked** — the 2026-12-01 outputs were not saved and its model is recorded nowhere, which is why its *three of
+   sixteen* did not reproduce today (0.75 on an ordinary host) and why the changelog of 0.0.40 is stale in that one
+   figure; and **a skill with one canary** makes a single miss invalidate a whole run.
+
+5. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
 **Waiting on the owner:** the cost calibration run, which needs the owner's API key.
 

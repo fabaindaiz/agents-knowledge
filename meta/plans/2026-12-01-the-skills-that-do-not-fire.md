@@ -24,9 +24,14 @@ three need different work and only one of them is a wording problem:
    answers, and a skill is a cost it sees no reason to pay. If this is the cause, the fix is not in the
    description at all.
 
-A probe has run and narrowed it: with the method's own sibling skills removed, nothing changed — `lanes`
-still fired on none of the probe's requests. Cause 1 is not yet excluded, because the harness keeps the machine's own
-plugins loaded in every run; T2 settles that.
+**Answered on 2026-12-02** (`meta/reviews/2026-12-02-the-listing-is-not-the-cause.md`). A first probe
+removed the method's own sibling skills and nothing changed. T2 then removed the machine's plugins and MCP
+servers as well — three quarters of the listing, nine tenths of the tools — and nothing changed there either:
+both skills moved *down*, by far less than their intervals. **Cause 1 is excluded.** Of the 31 missed cases on
+the worst skill, **none was taken by a competing skill**: two in three oriented and then did the work
+themselves, one in three called no tool at all. **Cause 3 is what the runs show.** Cause 2 is not formally
+excluded, but the sessions never reach for the skill before acting, so a description they never weigh cannot
+be what they declined.
 
 ## Where we are
 
@@ -42,7 +47,7 @@ system is touched.
 
 ## Milestones
 
-- **M1 · The cause named**, with the probe's figures beside the full run's. Nothing is reworded first.
+- **M1 · The cause named** — **done 2026-12-02**: cause 1 excluded, and the misses are neither competition nor a declined description. Nothing was reworded.
 - **M2 · The instrument trusted**: the two invalid runs made valid, so four skills are measured and not two.
 - **M3 · The fix built**, whichever of the three it is, with the measurement that says it worked.
 - **M4 · The release decided**: cut with the skills measured, or cut with the failure recorded as
@@ -96,16 +101,16 @@ The gates as they were put:
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 1 | The competition probe: the same requests with the repository's own skill set removed | **done** | M1 | 20 | 15 | 60 | 35 | the skill fired on none of them, canary 1/1, lenient 0.2 — the same as the full run. **It narrows rather than settles:** the harness leaves the machine's own configuration loaded on purpose, so the several hundred plugin skills were present in both runs. What it does settle is that competition from the method's own sibling skills is not the cause |
-| 2 | Settle cause 1: run the same cases with the host's own plugin skills gone | **harness ready; the run waits on the cases** | M1 | 60 | | 120 | | Method found while writing this plan: `--restricted` makes the host ignore user and project settings, and so the installed plugins, while `--tools` gives Bash back so the session can still orient. If the rate is unchanged, the listing is not the cause and only causes 2 and 3 remain. **Harness, done:** `trigger.py --restricted [--tools]`; a restricted host ignores the project's settings.json, so the refusing hook travels through `--settings`, and a session whose listing lacks the skill is now an error rather than a miss, so a host that dropped the project's skills too cannot read as cause 1 excluded. The run prints the listing's size, which is how the plugins' absence is verified. After the closing review: `--strict-mcp-config` is passed too, since `--restricted` alone keeps the machine's MCP servers; and the `--tools` list is **not verified** to match an ordinary session's tools, so compare the two init events' `tools` before reading any rate. The cases and fixture are not on every machine: the run happens where they are |
-| 3 | If cause 1: the room the bundle needs, and whether it may be asked of a machine setting | not started | M1 | 90 | | 200 | | **Owner's gate, taken** (`d-5ed7e8-3d21a5`): it may, as a documented setup step that a tool checks, so the dependency is never hidden |
-| 4 | If cause 2: reword only what the probe condemns, cases held out, and re-run those | not started | M3 | 120 | | 250 | | **Owner's gate, taken** (`d-5ed7e8-73f71a`): not before task 2 names the cause. Spends cases, which are scarce |
-| 5 | If cause 3: what a session is offered that makes acting cheaper than invoking, and whether that is wrong | not started | M3 | 120 | | 250 | | The hardest, and the one no rewording touches |
+| 2 | Settle cause 1: run the same cases with the host's own plugin skills gone | **done** | M1 | 60 | 55 | 120 | 85 | **Cause 1 is excluded** (`meta/reviews/2026-12-02-the-listing-is-not-the-cause.md`): from 113 skills and 271 tools to 29 and 27, both skills moved *down* by far less than their intervals, and misfire stayed 0.0 in all four arms. **`--restricted` could not answer it and the plan was wrong to name it:** a restricted host takes the project's own skills away with the plugins, so the skill under test is not listed and every case is an error; the guard added on 2026-12-01 caught it on the first session. The instrument is now `--isolated` (`--setting-sources project,local --strict-mcp-config`), whose built-in tools differ from an ordinary session's only by the three that exist because MCP servers do. Four arms, 96 headless sessions, 9.0 Mtok of their own. **Of 31 misses on the worst skill, none was taken by a competing skill**: two in three oriented and then did the work themselves, one in three called no tool at all. That is cause 3 |
+| 3 | If cause 1: the room the bundle needs, and whether it may be asked of a machine setting | **does not run**: cause 1 is excluded | M1 | 90 | 0 | 200 | 0 | **Owner's gate, taken** (`d-5ed7e8-3d21a5`): it may, as a documented setup step that a tool checks, so the dependency is never hidden |
+| 4 | If cause 2: reword only what the probe condemns, cases held out, and re-run those | **nothing to condemn**: no miss was a declined description | M3 | 120 | 0 | 250 | 0 | **Owner's gate, taken** (`d-5ed7e8-73f71a`): not before task 2 names the cause. Spends cases, which are scarce |
+| 5 | If cause 3: what a session is offered that makes acting cheaper than invoking, and whether that is wrong | **selected by T2; waits on the owner** | M3 | 120 | | 250 | | The hardest, and the one no rewording touches |
 
 ## Tasks: the instrument
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 6 | `brief`'s canary fired twice of three, `edit-docs`'s not at all: find why and make both runs valid | not started | M2 | 90 | | 200 | | Until this, two of the four skills are unmeasured |
+| 6 | `brief`'s canary fired twice of three, `edit-docs`'s not at all: find why and make both runs valid | **cause named; the fix waits on the owner** | M2 | 90 | 30 | 200 | 25 | Re-run today, two runs per canary in both arms, 16 sessions, 959 ktok. Three setup faults and no description among them: one canary is a sentence another skill's own description claims almost verbatim, and that skill took it in three of four sessions; one canary is answered with no tool at all in four of four, the same cause 3; one canary asks for work on a document the fixture does not hold, the empty-repository fault of 2026-11-30 surviving in the fixture. And one skill has exactly one canary, so a single miss invalidates everything else the run measured. Fixing a canary rewrites a case, which spends it |
 | 7 | The harness records its cost per run, so a trigger eval can be priced before it is spent | **done** | M2 | 60 | 20 | 120 | 60 | The same gap as task 18 of the previous plan. Each session's tokens (summed once per assistant message) and wall time go into `--out` and the printed `cost:` line; dollars only when the host's result event reports them, which a session the harness ends early never sends, so none is estimated. Unverified against a real stream until the next run |
 
 ## Tasks: the release
