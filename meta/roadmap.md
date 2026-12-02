@@ -20,8 +20,8 @@ something else depends on — because that is what decides its order.
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
 **State on 2026-12-01 (`s-5ed7e8-882b48`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
-same commit.** Every carrier one machine holds has it — ten merged into their default branches, six on pushed
-`chore/agent-guides-0.0.40` branches awaiting their own review — and `align` reports all sixteen aligned. The
+same commit.** Every carrier one machine holds has it merged into its integration branch — ten by an agent, six by the
+owner after review — and `align` reports all sixteen aligned. The
 template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
 (`d-5ed7e8-137781`). The session log entry `s-5ed7e8-882b48` says what went wrong.
 
@@ -38,20 +38,15 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
    before launching. First check, on one session, that the init event's `skills` is a list of names and that its
    `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
    the owner's gates on each are decided (`meta/decisions.md`).
-2. **On the machine that holds the carriers:** for now only personal repositories are merged by an agent (the
-   owner's choice, 2026-12-02), and all ten are. Of the six work carriers, the owner merged four by hand; two branches
-   stay unmerged until the owner says so.
-   They were reviewed on 2026-12-02 (only the release, the reviewer's copy, logs and audit exemptions outside it;
-   one exemption is wider than it needs, said in that carrier's own terms there) and every one fast-forwards; the
-   host's permission layer refused the agent's push, so it waits on the owner. A delegate had reported harvest
-   proposals kept only on local branches: checked, **every one was received at 0.0.33 or 0.0.34**, nothing is lost.
+2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds**, the ten personal ones by an
+   agent and the six work ones by the owner by hand, after their review. Nothing waits here.
 3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
    through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
    counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
    The ceiling of three is not to be raised.
 4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
 
-**Waiting on the owner:** two carrier branches; the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
 
 ## Standing rules and facts
 
