@@ -364,6 +364,31 @@ The owner meant the whole repository, not this conversation. The summary given, 
 8. **Carrying works, at a price**: sixteen carriers aligned through the splice, with proposals content-hashed and each
    carrier free to adapt or decline; the price is every release touching every repository.
 
+## Turn 6 (2026-12-03): try more, measure less
+
+22. **The owner: less measurement, more launching and trying; if it works, it is fine.** To be an objective
+    compatible with what is already planned. *Decided*: `d-5ed7e8-5aa03e`; its reconciliation below is the
+    session's proposal, to confirm.
+
+### How it fits what exists (proposal)
+
+- **`MANIFEST.md` aim 4, *Evidence of its own*,** becomes *evidence where it is needed*: the repository tries a
+  change in real use and keeps it if it works; a controlled study runs only where a claim leaves the repository
+  (a presentation, a published benefit) or where a cost visibly rises. The aim's honesty stays: what was not
+  measured is not claimed.
+- **The three test layers** become two: always the gate (automatic, costs nothing to the owner); and real use,
+  judged by whether the work went better. The cost pilot and the trigger eval leave the per-release duty and
+  become tools taken out when a doubt calls for them.
+- **"Works"** needs a cheap, concrete sign, or it means "nobody complained": the session finished without the owner
+  stepping in, the gate passed first time, a stop that used to happen did not. These come from the transcripts the
+  tools already read (`bundle.py close`, `usage`), so trying stays cheap to judge.
+- **The next session's first task** (the restricted trigger eval, about an hour and fifteen headless sessions) is
+  the clearest case: under this objective, try the change instead — skills that do not fire become commands, hooks
+  or a plugin, used for some days, kept if the sessions go better.
+- **Fits the talk's other turns:** check after rather than ask before (J), bet on the host improving (F), and
+  prune (E) all favour trying and reverting over planning and proving. Reversibility is what makes it safe: work on
+  a branch, try, keep or drop.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
