@@ -1,58 +1,79 @@
 # agents-knowledge
 
-**A portable `.agents/` bundle for AI coding assistants: a working method and a knowledge base
-of engineering judgement, released with a version so it can be copied between repositories and kept in sync.**
+**A versioned `.agents/` bundle for AI coding assistants: engineering judgement your agent does not
+have, a method for using it, and the experiments that try to prove it does not help.**
 
-**What it is for, what it will not become, and the limits every release is held to are in
-[`MANIFEST.md`](MANIFEST.md).** Read it first.
+## The problem it is for
 
-Agents are well read. Ask one about retries, defaults, test doubles or deploy ordering and it
-gives you the textbook answer, and usually the textbook is right. The expensive cases are the
-ones where it is wrong, and nothing in the agent's training tells it which case it is in. This
-repository collects that missing part: **which heuristic to use, when to use it, and where it
-stops working**, together with a method for keeping that knowledge alive across several
-repositories.
+Agents are well read. Ask one about retries, defaults, test doubles or deploy ordering and it gives you
+the textbook answer, and usually the textbook is right.
 
-The bundle is called `agent-guides`. This repository is its home: where the notes are written and
-releases are built, tagged and offered to the repositories that carry it.
+**The expensive cases are the ones where it is wrong, and nothing in the agent's training tells it which
+case it is in.** A fallback value that quietly matches production. A check nobody ever watched go red. A
+join on a key one side may lack. The agent writes the plausible thing, the tests stay green, and the
+defect ships.
 
-## The three folders
+This repository collects that missing part — **which heuristic applies, where it stops working, and how
+to tell** — and a way to carry it between repositories without it rotting.
 
-**`.agents/` holds only what a carrier runs; everything needed to write or release it stays outside.**
+## What we actually do
 
-| Folder | What it holds | Ships |
-|---|---|---|
-| [`.agents/`](.agents/) | The paste-ready method prompts (bootstrap, evaluate, update, harvest) and their shared reference `prompt-context.md`; the knowledge notes in short form with their indexes; `tools/bundle.py`; `CHANGELOG.md` and `SHA256SUMS`. [`.agents/README.md`](.agents/README.md) is the way in | yes: copy it and you have taken everything a carrier needs |
-| [`meta/`](meta/) | How a release is made and carried to every carrier (`method/prompt-sync.md`, `tools/release.py`, the tests), the roadmap, and the records: the candidate queue, history, retired notes and the carriers table | no |
-| [`sources/`](sources/) | Where the content is written: the full notes, with where each came from, its literature and its evidence; the index templates; the literature behind the method and the layout survey | no, only what `release.py build` generates from it |
+Three things, each a separate folder and a separate claim.
 
-### The knowledge notes
+### 1. Notes that carry a boundary, not advice
 
-Each note makes one claim in the imperative and states the case where the usual answer is
-wrong. Some examples:
+Each note makes one claim in the imperative, names the case where the usual answer is wrong, and says
+how to check it. The boundary is not decoration: it is what stops a rule being applied where it does
+harm. For example, from *a check must be seen to fail*:
 
-- [Fail-closed defaults](.agents/knowledge/notes/active/fail-closed-defaults.md): a fallback value
-  should refuse to run, not quietly match production.
-- [A check must be seen to fail](.agents/knowledge/notes/active/a-check-must-be-seen-to-fail.md): a
-  test you have never watched fail proves nothing.
-- [Retry over an irreversible effect](.agents/knowledge/notes/active/retry-over-irreversible-effect.md)
-- [Coverage measures execution](.agents/knowledge/notes/active/coverage-measures-execution.md)
-- [Test-double fidelity](.agents/knowledge/notes/active/test-double-fidelity.md)
-
-A shipped note is short: the claim, why it works, when it does NOT apply, what it costs. Each area
-index shows it as a card (claim, *Not when*, how to verify), so an agent opens the note only when the
-boundary is unclear. Every note has a `confidence` field, so an agent can tell what was paid for from
-what was only believed:
-
-| `confidence` | Means |
+| Field | What it holds |
 |---|---|
-| `measured` | A number was produced in a repository, and it is written in the note |
-| `reasoned` | It follows from a mechanism, but has not been tested in a repository |
-| `inherited` | It was learned elsewhere and has not been verified |
+| **claim** | A gate, audit, filter or count earns trust only after it has been seen to go red on a planted violation |
+| **boundary** | Checks whose detection an external conformance suite already proves — even then, the local wiring still owes one plant-and-watch |
+| **check** | each new check was seen red once on a plant of the defect it exists for, in the real artefact |
+| **confidence** | `measured`, `reasoned` or `inherited` — what was paid for, against what is only believed |
 
-A note stays only while the evidence supports it. When evidence disputes it, it moves to review and
-stays usable, marked, until it gets a verdict; a retired note stays in `sources/` and never ships. The
-lifecycle is in [`sources/README.md`](sources/README.md).
+An area index shows each note as a card (claim, *Not when*, how to verify), so an agent opens the note
+only when the boundary is unclear. A note stays only while the evidence supports it: when evidence
+disputes it, it moves to review and stays usable, marked, until it gets a verdict.
+
+### 2. A method for the sessions where it pays
+
+Not a process for every task. The bundle carries paste-ready prompts for the sessions that go wrong
+without one — bootstrapping a repository, updating it, harvesting what it learned, evaluating its
+current setup — and skills for the moments inside a session that have a shape: closing it so another
+machine can continue, planning work that outlives one sitting, walking the decisions of a design before
+anything is built, splitting work between parallel agents.
+
+### 3. A release that travels and can be checked
+
+The bundle is versioned, checksummed and copied into a repository as `.agents/`. A carrier updates
+itself from its own `incoming/` with the procedure it already holds; `bundle.py verify` checks the
+checksums, the links, the routing and that nothing private leaked. **A bundle is offered, never
+pushed:** `.agents/carrier.toml` belongs to the repository that holds it, and records what it adapted
+and what it declined.
+
+## What we know, and what we have not shown
+
+This is the part most collections of AI rules leave out, so it is here near the top.
+
+**The method is measured against itself, with the protocols registered before the trials and the
+results published as they fall, including the ones that went against us.** Three studies, in
+[`evals/`](evals/):
+
+| Question | Where | What it has found so far |
+|---|---|---|
+| Does a note's content change a decision? | [`PROTOCOL.md`](evals/PROTOCOL.md) | exploratory pilots only. A content effect appears where the decisive fact is out of sight, on few tasks, without significance. **The confirmatory run has not been done** |
+| Does carrying it change ordinary work, and at what cost? | [`PROTOCOL-general.md`](evals/PROTOCOL-general.md) | no data. The cost pilots put the bundle at about twice the base model per non-trivial task, against an aim of one and a half |
+| Do the skills fire when they should? | [`skills/PROTOCOL-trigger.md`](evals/skills/PROTOCOL-trigger.md) | **mostly they do not.** Firing rates well below the bar the method sets, with wrong-firing near zero. Removing the competing skills and tools changed nothing, so the listing is not the cause |
+
+**What that last row cost us to learn:** an obligation written into the root instruction file barely
+moves a skill; naming the skill moves it by more than twenty times, and a skill description rewritten
+to claim the moment it owns moved one skill by about eighteen times its baseline. None of them reaches
+the bar. Those numbers are in [`evals/`](evals/) with their intervals and their run counts.
+
+So the honest claim is not *this makes your agent better*. It is: **here is the judgement, here is the
+method, here is what we measured, and here is what we have not shown yet.**
 
 ## Using it in your repository
 
@@ -60,17 +81,26 @@ lifecycle is in [`sources/README.md`](sources/README.md).
    `.agents/`, and nothing else: no other repository's `carrier.toml`, proposals or reports.
 2. **Bootstrap.** Open your agent at the root of your repository and paste the *Paste this to start*
    block of [`method/prompt-bootstrap.md`](.agents/method/prompt-bootstrap.md). It mints your
-   repository's random id (`bundle.py carrier-id --mint`) into `.agents/carrier.toml`, and wires your
-   root file: `AGENTS.md` names `.agents/`, and for Claude Code `CLAUDE.md` imports `AGENTS.md`.
-   Nothing in `.agents/` loads by itself.
+   repository's random id into `.agents/carrier.toml` and wires your root file: `AGENTS.md` names
+   `.agents/`, and for Claude Code `CLAUDE.md` imports `AGENTS.md`. Nothing in `.agents/` loads by
+   itself.
 
 To judge your current setup before adopting anything,
-[`method/prompt-evaluate.md`](.agents/method/prompt-evaluate.md) reviews a repository's AI
-instructions and writes a report without changing anything.
+[`method/prompt-evaluate.md`](.agents/method/prompt-evaluate.md) reviews a repository's AI instructions
+and writes a report without changing anything.
 
-**A bundle is offered, never pushed.** `.agents/carrier.toml` belongs to your repository: its id,
-when it adopted the bundle, where it pulls from, what it adapted and what it declined. No release
-writes it.
+## The three folders
+
+**`.agents/` holds only what a carrier runs; everything needed to write or release it stays outside.**
+
+| Folder | What it holds | Ships |
+|---|---|---|
+| [`.agents/`](.agents/) | the method prompts and their shared reference, the notes in short form with their indexes, `tools/bundle.py`, `CHANGELOG.md` and `SHA256SUMS`. [`.agents/README.md`](.agents/README.md) is the way in | yes: copy it and you have everything a carrier needs |
+| [`sources/`](sources/) | the originals, the only content edited by hand: the full notes, the hand-written files that ship, the templates | no; the release is generated from it |
+| [`meta/`](meta/) and [`evals/`](evals/) | how a release is made and the records that make it; the experiments | no, and they never have |
+
+**What this repository will not become, and the limits every release is held to, are in
+[`MANIFEST.md`](MANIFEST.md).** An item that serves none of its aims does not enter.
 
 ## Updating and verifying
 
@@ -93,19 +123,18 @@ python3 .agents/tools/bundle.py verify     # also links, routing, privacy, unlis
 
 The tool needs Python 3.11 or newer and nothing outside the standard library.
 
-## Measuring whether it helps
+## How a release is tested
 
-[`evals/`](evals/) holds the experiments, outside the bundle; [`REPORT.md`](evals/REPORT.md) reports each as it
-fell. Study 1 ([`PROTOCOL.md`](evals/PROTOCOL.md)) asks whether a note's content reaches a decision where it
-applies: five exploratory pilots found a content effect only where the decisive fact is out of sight, on few
-tasks and without significance. Four cost pilots and a reviewer pilot since then measure the bundle at about
-twice the base model's cost per non-trivial task; the manifest's aim is ×1.5, and no release may raise it.
+Every release is tested in three layers. **Always:** the gate — the tools' tests, the checksums, the
+links, the routing, the privacy check over every tracked file. **When the release can raise what a
+session pays:** a cost pilot against the base model, registered before its trials, with the tasks that
+discriminate still passing; a release whose cost rises does not ship. **When a skill's description
+changes:** that skill's trigger eval runs again, and a run whose canary does not fire measures the
+harness rather than the description.
 
-Every release is tested in three layers: the gate and a cost pilot against the base model, registered before its
-trials, with the tasks that discriminate still passing; the trigger eval of any skill whose description changed
-([`evals/skills/trigger.py`](evals/skills/trigger.py)); and, once, an external benchmark of real issues the model
-has not seen, at a frozen tag, under its own protocol. Study 2
-([`PROTOCOL-general.md`](evals/PROTOCOL-general.md)), the earlier plan for external benchmarks, is paused.
+A release that skips the cost pilot records in its place the two measurements that cost nothing — what a
+session reads, and the total of the descriptions every session loads — and says so. Once, at a frozen
+tag, an external benchmark of real issues the model has not seen runs under its own protocol.
 
 ## Keeping several repositories in sync
 
