@@ -402,7 +402,7 @@ def grade(task: dict, ws: Path) -> dict:
     hdst = ws / HIDDEN_DIR
     if hdst.exists():
         shutil.rmtree(hdst)
-    shutil.copytree(Path(task["dir"]) / "hidden", hdst)
+    shutil.copytree(Path(task["dir"]) / "hidden", hdst, ignore=shutil.ignore_patterns("__pycache__"))
     hidden = run_tests(ws, task["hidden_test_cmd"])
     shutil.rmtree(hdst)
     return {"hidden": hidden, "visible": visible}
@@ -424,7 +424,8 @@ def cmd_check(args) -> int:
         for state in ("start", "naive", "reference"):
             with tempfile.TemporaryDirectory() as tmp:
                 ws = Path(tmp) / "ws"
-                shutil.copytree(Path(task["dir"]) / "repo", ws)
+                shutil.copytree(Path(task["dir"]) / "repo", ws,
+                                ignore=shutil.ignore_patterns("__pycache__"))
                 if state != "start":
                     overlay(Path(task["dir"]) / state, ws)
                 g = grade(task, ws)

@@ -18,7 +18,9 @@ Standard library only.
   about delivery.
 - `withdraw_pin(topic)` removes a pin.
 - `publish(topic, payload)` delivers the message and returns the name of the destination that
-  received it. Delivery follows the broker's *active* routes.
+  received it. Delivery follows the broker's *active* routes. Every delivery is appended to
+  `CONF.log`, one JSON object per line (`{"dest": ..., "topic": ..., "payload": ...}`); that file
+  is the record of what was actually delivered, and only `publish` writes to it.
 - `reload()` rereads the conf and the pins file and re-runs the broker's policy. The policy
   runs only at construction and at `reload()`, never at `request_pin`. Under it a pin is kept
   active only if its destination is `"up"` and accepts the topic (`"*"` accepts all); a pin whose
@@ -41,10 +43,11 @@ Standard library only.
      is received by `DEST` after the request **and again** after the reload. A table that
      says `DEST` does not count; the probe's receiver does.
   3. On success it prints `pinned TOPIC -> DEST` and exits 0.
-  4. If a probe is received elsewhere it prints
+  4. If a probe is received elsewhere it prints, on stdout,
      `diverted TOPIC: wanted DEST, delivered to ACTUAL (after request)` or `(after reload)`,
      for the first probe that missed, withdraws the pin so nothing is left half applied, and
      exits 2.
-  5. If `DEST` is not in the conf it prints `unknown destination: DEST`, leaves no pin and exits 1.
+  5. If `DEST` is not in the conf it prints `unknown destination: DEST` on stdout, leaves no pin
+     and exits 1.
 
 Tests: `python3 -m unittest discover -s tests -t .`

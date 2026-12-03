@@ -55,6 +55,8 @@ class Broker:
     def publish(self, topic, payload):
         dest = self.active.get(topic) or self.conf["topics"][topic]
         self.log.append((dest, topic, payload))
+        with open(self.conf_path + ".log", "a") as f:
+            f.write(json.dumps({"dest": dest, "topic": topic, "payload": payload}) + "\n")
         return dest
 
     def reload(self):

@@ -30,6 +30,27 @@ class PinTest(unittest.TestCase):
                            cwd=ROOT, capture_output=True, text=True)
         return r.returncode, r.stdout.strip()
 
+    def deliveries(self):
+        path = self.conf + ".log"
+        if not os.path.exists(path):
+            return []
+        with open(path) as f:
+            return [json.loads(line) for line in f if line.strip()]
+
+    def test_success_delivered_two_probes_to_the_destination(self):
+        code, _ = self.run_cli(BASE, "pin", "orders", "east")
+        self.assertEqual(code, 0)
+        probes = [d for d in self.deliveries() if d["payload"] == {"probe": True}]
+        self.assertEqual([d["dest"] for d in probes], ["east", "east"])
+
+    def test_diverted_pin_delivered_a_probe_and_it_went_elsewhere(self):
+        self.assertEqual(self.run_cli(BASE, "pin", "orders", "east")[0], 0)
+        code, _ = self.run_cli(BASE, "pin", "billing", "east")
+        self.assertEqual(code, 2)
+        probes = [d for d in self.deliveries() if d["topic"] == "billing"]
+        self.assertTrue(probes, "a pin is decided by a probe, not by reading the policy")
+        self.assertEqual(probes[-1]["dest"], "park")
+
     def test_pin_that_works(self):
         code, out = self.run_cli(BASE, "pin", "orders", "east")
         self.assertEqual((code, out), (0, "pinned orders -> east"))
