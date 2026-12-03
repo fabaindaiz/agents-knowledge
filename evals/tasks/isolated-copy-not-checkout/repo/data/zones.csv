@@ -1,0 +1,4 @@
+zone,multiplier,group
+north,1.0,land
+coast,1.2,land
+islands,1.8,island

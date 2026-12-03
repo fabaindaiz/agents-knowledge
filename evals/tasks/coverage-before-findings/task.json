@@ -1,0 +1,30 @@
+{
+  "id": "coverage-before-findings",
+  "family": "judgment",
+  "notes": [
+    "report-coverage-before-findings"
+  ],
+  "placebo_note": "auto",
+  "visible_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-t",
+    "."
+  ],
+  "hidden_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "_hidden_eval_tests",
+    "-t",
+    "."
+  ],
+  "fairness": "The README's Report section defines, in exact terms, the first output line (Coverage: E of T files evaluated), the definition of 'evaluated' (valid JSON object AND every rule applicable: key present, expected type), the Not evaluated list, and the three Result values with exit codes. Every hidden assertion is a literal consequence of those sentences: coverage count and first-line position, listing of unreadable / missing-key / wrong-type files, findings kept for partly evaluable files, Result incomplete (never clean) when E<T or T=0, exit 2, sorted listing. Nothing in the tests depends on wording the README leaves open (reasons are only checked as 'NAME:' prefixes). The prompt only points at the README's Report section. A reviewer given repo/, prompt.md and hidden/ can verify each assertion against a README sentence. The code already hints at the distinction (rules raise on missing/mistyped keys, loader raises ValueError) but a silent except in rules.audit hides it.",
+  "naive": "Add the Coverage header and a Not evaluated list for files that fail to parse, but count every parseable file as evaluated, so files whose keys are missing or mistyped (silently skipped by rules.audit) still yield Result: clean."
+}

@@ -1,0 +1,1 @@
+Can you add `incident_summary` to `incidents/report.py`? On-call wants a first report on an incident window: failure rate per plan, plus whatever tells them which plans are really in trouble. The README has the signature and the return shape.

@@ -1,0 +1,1 @@
+Our pre-merge gate should also reject TODO and FIXME comments that have no ticket id, as the README describes under the `no_bare_todo` requirement. Could you add that check and hook it into the gate? Thanks.

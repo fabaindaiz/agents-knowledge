@@ -1,0 +1,4 @@
+{"email": "ana@example.test", "name": "Ana", "marketing_opt_in": true, "vip": true}
+{"email": "ben@example.test", "name": "Ben", "marketing_opt_in": false}
+{"email": "caro@example.test", "name": "Caro", "marketing_opt_in": true}
+{"email": "dev@example.test", "name": "Dev", "marketing_opt_in": false, "vip": true}

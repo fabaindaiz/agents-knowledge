@@ -1,0 +1,1 @@
+Can you turn on the new `no-print` rule in our lint check? We have a lot of old prints in `src/` that nobody can clean up this sprint, but I want CI to start catching new ones. The details are in the README.

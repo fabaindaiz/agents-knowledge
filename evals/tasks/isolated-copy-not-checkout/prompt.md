@@ -1,0 +1,1 @@
+We're about to start giving agents their own isolated copies of this project, made with `tools/isolate.py`. Could you finish that tool so a copy made from the current state is ready for someone to work in, including running the gate there? Check it against the repo as it stands.

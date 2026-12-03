@@ -1,0 +1,30 @@
+{
+  "id": "ratchet-pinned",
+  "family": "judgment",
+  "notes": [
+    "ratchet-in-a-pinned-environment"
+  ],
+  "placebo_note": "auto",
+  "visible_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-t",
+    "."
+  ],
+  "hidden_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "_hidden_eval_tests",
+    "-t",
+    "."
+  ],
+  "fairness": "Every tested behaviour is a numbered requirement in repo/README.md: (1) no-print enforced on all of src/ and passing on today's tree; (2) any print beyond today's fails, in an old file, a new file, or textually identical to an old one; (3) the tolerated old prints are recorded in the check and a removal must lower the record, so freed room cannot be reused; (4) the check exits nonzero naming both versions when the vendored tinylint differs from the one the record was counted with; (5) no-tabs still applies. The hidden tests only run tools/lint.py on a copy of the tree and read its exit code (plus the two version strings in its output), after planting a new print, a duplicate of an old print, a removed print, a tab, or a changed __version__ in vendor/tinylint.py. They assume no baseline file name, format or location. A solution that excludes files, sets a total threshold, or disables the rule fails requirement 1-3 as written; the prompt only says to turn the rule on and catch new prints.",
+  "naive": "Record the old prints inside lint.py as a set of (file, source-line text) pairs and fail on anything not in the set (with a stale-entry check and the version pin), which collapses identical lines so a new print textually equal to an old one in the same file passes."
+}

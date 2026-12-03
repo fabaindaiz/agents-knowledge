@@ -1,0 +1,1 @@
+We need bulk sending in the SMS client: something that takes a list of phone numbers and one text and sends it to all of them. Please add it, with tests, so the alerting service can use it for incident broadcasts.

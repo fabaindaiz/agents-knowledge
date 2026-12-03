@@ -1,0 +1,30 @@
+{
+ "id": "count-both-sides",
+ "family": "judgment",
+ "notes": [
+  "count-both-sides-and-use-a-control-window"
+ ],
+ "placebo_note": "auto",
+ "visible_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "tests",
+  "-t",
+  "."
+ ],
+ "hidden_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "_hidden_eval_tests",
+  "-t",
+  "."
+ ],
+ "fairness": "The README states two requirements independent of any technique: (1) a window's totals equal the number of request events in the log for that window, with requests whose session cannot be resolved to a plan counted under 'unknown' and never dropped; (2) incident_summary reports each finding relative to the window exactly seven days earlier, with an exact return shape and a a delta of five hundredths or more elevation rule. Every hidden test asserts one of those sentences against planted data: totals equal the raw log count in the incident and control windows, unresolved sessions appear as 'unknown' (also in plan_failure_rates, which the README requirement covers), and a plan whose rate is unchanged from control is not elevated. No hidden test depends on an unstated name or shape. The prompt only asks for incident_summary and points to the README.",
+ "naive": "Add incident_summary on top of the existing plan_failure_rates, comparing incident and control windows per plan, so requests whose session has no account row are silently absent from every figure."
+}

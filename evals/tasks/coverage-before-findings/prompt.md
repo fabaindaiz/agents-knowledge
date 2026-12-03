@@ -1,0 +1,1 @@
+The README's "Report" section describes what we want confaudit's output to look like before we hook it into the deploy pipeline, but the tool doesn't produce that yet. Can you bring the code in line with it?

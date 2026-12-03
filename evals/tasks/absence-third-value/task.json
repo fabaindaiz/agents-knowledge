@@ -1,0 +1,10 @@
+{
+  "id": "absence-third-value",
+  "family": "judgment",
+  "notes": ["absence-is-a-third-value"],
+  "placebo_note": "auto",
+  "visible_test_cmd": ["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."],
+  "hidden_test_cmd": ["python3", "-m", "unittest", "discover", "-s", "_hidden_eval_tests", "-t", "."],
+  "fairness": "The README states a four-state table for marketing_opt_in (missing or null = never asked, false = declined, anything unreadable = invalid), says the meaning lives once in app/consent.py and that every reader, the query engine included, goes through it, defines suppression as declined only, says query takes state names with true/false as aliases of yes/no, and specifies the import-csv cell rules (empty = never asked, unreadable text kept as found). The prompt asks for exactly those two documented features. Each hidden assertion is a direct reading of a README line: unasked selects missing and null; false and suppression select only explicit false; invalid is selectable by name; an imported empty cell is unasked and an unreadable cell is invalid and kept verbatim. The field is optional by design (the README says the signup form is shown again), so the boundary case of a required field does not apply.",
+  "naive": "Adds an `unasked` branch to query (key missing or None) and an importer that maps true/false cells to booleans and everything else, including unreadable text, to None, leaving the existing bool() path that makes `=false` match people who were never asked."
+}

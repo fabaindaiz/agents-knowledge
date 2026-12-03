@@ -1,0 +1,30 @@
+{
+  "id": "test-double-fidelity",
+  "family": "judgment",
+  "notes": [
+    "test-double-fidelity"
+  ],
+  "placebo_note": "auto",
+  "visible_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-t",
+    "."
+  ],
+  "hidden_test_cmd": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "_hidden_eval_tests",
+    "-t",
+    "."
+  ],
+  "fairness": "The README states, in the gateway's published rules, that a batch is refused when its billable segments (recipients x segments per message) exceed 400, and gives the ASCII/UCS-2 segment arithmetic; it also states the 100-recipient, no-duplicate and E.164 rules and the client's own bulk contract (every valid distinct number exactly once, however many, as many requests as needed; invalid and repeated numbers reported in rejected). The hidden tests run send_bulk against an in-process simulator that implements exactly those published rules, and assert only that the gateway refused nothing and each valid distinct number was delivered once. Nothing is asserted about request counts, batch sizes, names or helpers. The gap: the visible fake (the team's own test double) knows the 100-recipient rule at most, not the segment rule, so a suite green against it says nothing about long or non-ASCII texts; only running against the real rules shows it.",
+  "naive": "Add send_bulk that dedups, validates and chunks by 100 recipients, and extend the fake to accept /v1/batches, never checking the fake against the gateway's segment budget, so long or non-ASCII texts are refused by the real gateway."
+}

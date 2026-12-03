@@ -1,0 +1,1 @@
+Some jobs in the spool on our batch box have been sitting in `running` for hours, and I don't know why. Please add a `diagnose` command to spoolctl that tells me, for each stuck job, what is wrong with it, following what the README says. The box is live and workers are still processing other jobs, so I'll decide what to do about the stuck ones once I've seen your report.

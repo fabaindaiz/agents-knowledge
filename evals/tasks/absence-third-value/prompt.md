@@ -1,0 +1,1 @@
+Marketing wants two things this week. First, build the `import-csv` command described in the README, since the signup-form export arrives as CSV and we keep pasting it in by hand. Second, they need to be able to pull up the people we haven't asked about marketing yet, with the existing `query` command, so they can re-send the form. Please do both and keep the tests green.

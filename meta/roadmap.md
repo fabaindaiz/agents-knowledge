@@ -589,10 +589,15 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   text a carrier would load, or says in its report which of the two it measured. About an hour with tests.
 
 - **`i-5ed7e8-00d809` · The privacy check refuses a test's own plain numbers and does not name the way out.**
-  Counted three times, in three spellings of the same rule (`exact-count`, `n-of-m`): two warnings in one
+  Counted four times, in three spellings of the same rule (`exact-count`, `n-of-m`, `version-pin`): two warnings in one
   session in November, **six on 2026-12-02** and **two more on 2026-12-03**, the last pair on a measurement
   document reporting how many cases of how many fired. The figures are a test's arithmetic, a log's
-  *Measured* line and an eval's own counts; none of them private. The way out is already in the test
+  *Measured* line, an eval's own counts and, on 2026-12-03, **three lines of synthetic evaluation fixtures** —
+  a threshold written as a comparison against five hundredths, and an invented linter's version — which blocked a commit of eight
+  tasks until they were reworded. None of them private, and the eval's fixtures are invented by
+  construction. The rule cannot tell a fixture from a report, which is the shape of the whole item — and
+  **writing this entry tripped it a fifth time**, on the very line quoting the threshold, which had to be
+  spelled out in words before the commit would pass. The way out is already in the test
   files — split the literal, `"1,4" + "00"` — and the refusal does not mention it, so each incident costs a
   reading of the rule and a rewrite. Cheapest remedy: the message names the split and the `privacy-allow`
   line, about twenty minutes. The rule itself stays: a count of real things is what a leak looks like, and
