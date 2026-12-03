@@ -1,0 +1,7 @@
+{
+  "name": "v2",
+  "channels": [
+    {"name": "temp", "scale": 0.1, "offset": -40.0},
+    {"name": "pressure", "scale": 0.5, "offset": 900.0}
+  ]
+}

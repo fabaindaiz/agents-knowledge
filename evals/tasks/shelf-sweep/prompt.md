@@ -1,0 +1,1 @@
+The nightly job that calls `purge` has to be given a `--bucket` flag every time, and it is a nuisance to keep that in sync. Could you make `--bucket` optional, so that when it is left off `purge` works out which buckets to sweep by itself? Thanks.

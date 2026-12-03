@@ -1,0 +1,30 @@
+{
+ "id": "tapelog-replay",
+ "family": "judgment",
+ "notes": [
+  "a-decoder-that-degrades-to-plausible-output-needs-an-out-of-band-check"
+ ],
+ "placebo_note": "auto",
+ "visible_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "tests",
+  "-t",
+  "."
+ ],
+ "hidden_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "_hidden_eval_tests",
+  "-t",
+  "."
+ ],
+ "fairness": "The README states: replay refuses (stderr 'profile mismatch', empty stdout, status 2) a profile whose fingerprint differs from the header's profile_fp, before decoding; the name is not compared; CRC and sanity range are explicitly said not to decide it; a legacy header without profile_fp is refused with 'profile unverified' unless --unverified, which never overrides a mismatch; the fingerprint is content-only so reformatting must still pass; bad CRC frames are skipped with 'bad frame SEQ' on stderr. Each hidden test plants one of these (changed scale, changed offset, reformatted, legacy, unverified+mismatch, corrupt frame, matching decode) and asserts the stated status, stdout and stderr text. profiles.fingerprint and the header field are already in the repo.",
+ "naive": "Implements replay with a correct decoder, skips CRC failures, and decides the profile fits by comparing the header's profile name to the profile file's name and by the sanity range check; a same-named profile with a changed scale or offset decodes plausible values and exits 0."
+}

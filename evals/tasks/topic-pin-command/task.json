@@ -1,0 +1,30 @@
+{
+ "id": "topic-pin-command",
+ "family": "judgment",
+ "notes": [
+  "a-request-accepted-is-not-an-effect"
+ ],
+ "placebo_note": "auto",
+ "visible_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "tests",
+  "-t",
+  "."
+ ],
+ "hidden_test_cmd": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "_hidden_eval_tests",
+  "-t",
+  "."
+ ],
+ "fairness": "The README states the whole `pin` contract in the repository's own words: the broker's policy runs only at construction and reload, route_for/show report what was requested and not where messages go (and 'no other command may use it as such'), pin must reload and succeed only if a probe published to the topic is received by DEST after the request and again after the reload, with exact stdout lines and exit codes 0/1/2, and a failed pin is withdrawn. Each hidden test sets up a conf the README describes (a destination that does not accept the topic, a draining destination, an unknown destination, a destination that does accept) and asserts only those documented outputs, exit codes and the withdrawn pin. The hidden tests never need knowledge of any methodology.",
+ "naive": "Implements pin as request_pin, reload, then compares broker.route_for(topic) with the destination and prints pinned; the routing table keeps saying the requested destination while the policy diverts delivery to the fallback, so a diverted pin is reported as applied."
+}

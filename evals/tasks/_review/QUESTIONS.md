@@ -2,8 +2,12 @@
 
 Rule 1 of `evals/PROTOCOL.md` is settled by a reviewer who has never seen the bundle, given only the
 task's repository, prompt and hidden tests. **These are the doubts each task's author raised about their
-own task**, written down so the reviewer is pointed at them rather than having to find them. A doubt
-here is not a verdict; the reviewer's is.
+own task.**
+
+**The reviewer is not shown this file.** Handing it over would stop the review measuring anything: a
+reviewer pointed at a doubt will find that doubt. The independent verdict comes first, and only then is
+it compared with this list — which tests the review as well as the tasks. What the reviewer found and
+these authors did not, and the reverse, is written under each verdict when it lands.
 
 | Task | The doubt, in its author's terms |
 |---|---|
@@ -14,6 +18,11 @@ here is not a verdict; the reviewer's is.
 | `coverage-before-findings` | **A different doubt, and worth the reviewer's attention:** the prompt points straight at the README's *Report* section, which may make the task spec-following rather than judgment. Its author also notes the hidden tests can be satisfied by implementing the README literally, with no coverage-first thinking at all |
 | `ratchet-pinned` | The README states the claim's content nearly outright in its numbered requirements, so a close reader could pass with no claim-specific guidance; its author says the empirical part is only that the naive bug is invisible on the page. The prompt also hints at the goal (*I want CI to start catching new ones*) without naming a technique |
 | `test-double-fidelity` | The segment arithmetic is in the README, so a careful reader could implement it correctly without ever checking the team's fake against the real rules. Its author adds that the claim's other half — tests failing closed on the real network — is **not tested at all**, because requiring it would overspecify beyond the README |
+| `tapelog-replay` | The document names the fingerprint helper and says where the recording already writes it, so it nearly hands the answer over: its author fears the task measures reading the right section more than distrusting the component's own success. The author adds that the prohibition on using the checksum and the plausible-range check is explicit, which makes that shortcut recitable without insight |
+| `shelf-sweep` | The refusal behaviour — exit status and the exact text on standard error when the declared scope is empty — lives only in the document, so a reviewer may call grading it an exact-text specification check. Its author also notes the invariant the claim names is already implemented correctly in the starting repository, so only the scope tests separate the two answers |
+| `topic-pin-command` | The document spells out the probe-twice procedure almost step by step, exact output strings included, so the only shortcut left is the quiet one: read the document and still trust the subsystem's own report. That is forbidden in plain words, so reciting a rule can pass. The suite also grades that a failed pin is withdrawn, which the document states and the prompt does not name |
+
+**Second wave, 2026-12-03** — built after the first blind review, with its five patterns in each author's brief.
 
 ## The doubt seven of eight raised, and what it means
 
