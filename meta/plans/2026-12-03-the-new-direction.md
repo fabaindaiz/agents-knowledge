@@ -1,7 +1,7 @@
 # Plan: 0.0.41, the new direction all at once
 
-State on 2026-12-03: the twelve decisions of the walk and the commit decision are recorded (`meta/decisions.md`,
-`d-5ed7e8-c20d99` to `d-5ed7e8-37c343`); `MANIFEST.md` carries the direction; nothing is built yet. Branch
+State on 2026-12-03, later: lanes C and B done but for the owner's parts, lane A done but for the per-plugin budget
+and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; lanes D and E not started. Branch
 `ideas/talk-context-and-tooling`.
 
 ## The question now
@@ -94,29 +94,29 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| C1 | Privacy split: the real-leak class blocks; a generic shape takes an agent's allowance with its reason, listed for the cut (`d-5ed7e8-37c343`) | waiting | M1 | 90 | | 400 | | |
-| C2 | Figures the tools compute are written into `MANIFEST.md` by a command, not checked against hand cells | waiting | M1 | 45 | | 200 | | |
-| C3 | Permissions: the ten `ask` rules on generated files leave; guards stay; the push rule (owner's settings) | waiting | M1 | 20 | | 80 | | |
-| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | waiting | M1 | 90 | | 400 | | |
-| C5 | `bundle.py brief` checks a brief for the goal, done, known, hard, boundaries, carried rules and the answer's shape | waiting | M1 | 45 | | 200 | | |
+| C1 | Privacy split: the real-leak class blocks; a generic shape takes an agent's allowance with its reason, listed for the cut (`d-5ed7e8-37c343`) | done `be4a377` | M1 | 90 | not timed | 400 | not timed | |
+| C2 | Figures the tools compute are written into `MANIFEST.md` by a command, not checked against hand cells | done `ce4a8b5` | M1 | 45 | not timed | 200 | not timed | |
+| C3 | Permissions: the ten `ask` rules on generated files leave; guards stay; the push rule (owner's settings) | half: repo `fc03e63`; the push rule waits on the owner | M1 | 20 | not timed | 80 | not timed | |
+| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | half: boundary written once `06fda3c`; strength and §15 wait on the owner | M1 | 90 | not timed | 400 | not timed | |
+| C5 | `bundle.py brief` checks a brief for the goal, done, known, hard, boundaries, carried rules and the answer's shape | done `226cde0` | M1 | 45 | not timed | 200 | not timed | |
 
 ## Tasks: the automatic triggers
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| B1 | `SessionStart`: live state, the hand-off's first lines, the situation line, the code principles | waiting | M2 | 45 | | 200 | | |
-| B2 | `UserPromptSubmit`: `bundle.py lookup` on the request, at most three rows, silent when it declines | waiting | M2 | 45 | | 200 | | |
-| B3 | `PostToolUse` on edits: the carrier's declared checks, `docs lint`, `shell-check`, the generic privacy shapes; informs | waiting | M2 | 60 | | 300 | | |
-| B4 | `PostToolUse` model judge on code files, within its bounds | waiting | M2 | 45 | | 200 | | |
-| B5 | `Stop`: the close's deterministic checks, informing | waiting | M2 | 45 | | 200 | | |
+| B1 | `SessionStart`: live state, the hand-off's first lines, the situation line, the code principles | done `cfc3d60`, wired `2dbab51` | M2 | 45 | not timed | 200 | not timed | |
+| B2 | `UserPromptSubmit`: `bundle.py lookup` on the request, at most three rows, silent when it declines | done `cfc3d60`, `86e147f` | M2 | 45 | not timed | 200 | not timed | |
+| B3 | `PostToolUse` on edits: the carrier's declared checks, `docs lint`, `shell-check`, the generic privacy shapes; informs | done `cfc3d60` | M2 | 60 | not timed | 300 | not timed | |
+| B4 | `PostToolUse` model judge on code files, within its bounds | done `2dbab51` (wiring only) | M2 | 45 | not timed | 200 | not timed | |
+| B5 | `Stop`: the close's deterministic checks, informing | done `cfc3d60` | M2 | 45 | not timed | 200 | not timed | |
 
 ## Tasks: plugins and the marketplace
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| A3 | Budgets: the export cap raised; a per-plugin every-turn budget; local caps kept | waiting | M3 | 30 | | 150 | | |
-| A1 | `release.py build` generates `plugins/{core,app,docs,home}/` and `.claude-plugin/marketplace.json`, marked generated | waiting | M3 | 120 | | 600 | | |
-| A2 | `build --check`, `SHA256SUMS`, `claude plugin validate` and an isolated install cover the plugins | waiting | M3 | 60 | | 300 | | |
+| A3 | Budgets: the export cap raised; a per-plugin every-turn budget; local caps kept | done `0d92aa4`; per-plugin budget not yet | M3 | 30 | not timed | 150 | not timed | |
+| A1 | `release.py build` generates `plugins/{core,app,docs,home}/` and `.claude-plugin/marketplace.json`, marked generated | done `cacd0dc` | M3 | 120 | not timed | 600 | not timed | |
+| A2 | `build --check`, `SHA256SUMS`, `claude plugin validate` and an isolated install cover the plugins | half: build --check covers plugins; validate and an isolated install run by hand, passed | M3 | 60 | not timed | 300 | not timed | |
 
 ## Tasks: the meta-session and the carriers
 
