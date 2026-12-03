@@ -730,6 +730,56 @@ class Turns(Base):
         self.assertIn("(free text)", out)
 
 
+class HeldOutCases(Base):
+    """The cases are held out: none of them is written into the description it tests. That rule was kept by
+    hand until 2026-12-03, when a candidate description was written for the first time since the cause was
+    named (`d-5ed7e8-73f71a`) -- a rewrite aimed at the requests it is measured on would measure the
+    rewriting, not the description."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        from meta.tests.support import ROOT, _load
+        self.T = _load("trigger", ROOT / "evals/skills/trigger.py")
+
+    def cases(self, *requests: str) -> list[dict]:
+        return [{"request": r} for r in requests]
+
+    def test_a_description_that_copies_a_case_is_named(self) -> None:
+        found = self.T.held_out_problems(
+            "Use when the user says: trabaja con hasta tres agentes paralelos en esto.",
+            self.cases("trabaja con hasta tres agentes paralelos en esto", "cierra la sesion"))
+
+        self.assertEqual(1, len(found), found)
+        self.assertIn("trabaja con hasta tres", found[0])
+
+    def test_a_translated_case_is_not_caught_and_the_guard_says_so(self) -> None:
+        """The limit, written down rather than discovered later: the check is lexical, and the cases are in
+        the owner's language while the shipped description is in English (`AGENTS.md`). A description that
+        translates a case passes this guard, so a rewrite is read by a person as well."""
+        found = self.T.held_out_problems(
+            "Use when the user says work with up to three parallel agents on this.",
+            self.cases("trabaja con hasta tres agentes paralelos en esto"))
+
+        self.assertEqual([], found)
+        self.assertIn("lexical", self.T.held_out_problems.__doc__ or "")
+
+    def test_ordinary_shared_vocabulary_is_not_a_copy(self) -> None:
+        """The mechanism under test is that a request's words reach the skill, so overlap as such cannot be
+        the alarm; a run of the case's own words, in its own order, is."""
+        found = self.T.held_out_problems(
+            "Use when the user asks to split work between parallel agents, and only when they ask.",
+            self.cases("Puedes trabajar con hasta 3 agentes paralelos", "arma el plan completo"))
+
+        self.assertEqual([], found)
+
+    def test_the_accents_and_the_case_of_the_request_do_not_hide_a_copy(self) -> None:
+        found = self.T.held_out_problems(
+            "USE WHEN THE USER ASKS: revisemos las decisiones pendientes antes de construir.",
+            self.cases("Revisemos las decisiones pendientes antes de construir"))
+
+        self.assertEqual(1, len(found), found)
+
+
 class TriggerEval(Base):
     """The trigger eval reads a session's stream and stops at its first tool call."""
 

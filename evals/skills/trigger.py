@@ -69,6 +69,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import unicodedata
 import json
 import math
 import shlex
@@ -311,6 +312,47 @@ def verdict(results: list[dict], gate: str = "strict", max_misfire: float = MISF
             "canary": {"cases": len(canaries), "fired": sum(bool(r.get("fired")) for r in canaries),
                        "errors": len(planted) - len(canaries)},
             "ambiguous": {"cases": len(unsure), "agreed": sum(bool(r.get("fired")) == r["expect"] for r in unsure)}}
+
+
+def _folded(text: str) -> list[str]:
+    """A request's words, lowercased, accent-folded and stripped of punctuation."""
+    flat = unicodedata.normalize("NFKD", text.lower())
+    flat = "".join(c for c in flat if not unicodedata.combining(c))
+    return re.findall(r"[a-z0-9]+", flat)
+
+
+HELD_OUT_RUN = 4  # words of a case, in its own order, that make a copy rather than shared vocabulary
+
+
+def held_out_problems(description: str, cases: list[dict]) -> list[str]:
+    """Each case whose own words appear in `description`, in the case's order (`HELD_OUT_RUN` of them).
+
+    The cases are held out: none of them is written into the description it tests. Until 2026-12-03 that
+    rule was kept by hand, and it had never been tested, because no description had been rewritten since
+    the cases were drawn -- the owner's rule was that nothing is reworded before the cause has a name
+    (`d-5ed7e8-73f71a`), and the cause was named on 2026-12-02.
+
+    **The check is lexical, and that is its limit:** the cases are in the owner's language while a shipped
+    description is in English, so a description that *translates* a case passes it. A rewrite is read by a
+    person too; this catches the copy that reading misses.
+
+    **Shared vocabulary is not the alarm.** What the eval measures is whether a request's words reach the
+    skill, so a description and a request are *expected* to share terms; `lanes` says "parallel agents"
+    where a request says "agentes paralelos", and still fires in one session of fifty. What would measure
+    the rewriting instead of the description is a run of the request's own words in its own order.
+    """
+    want = _folded(description)
+    runs = {" ".join(want[i:i + HELD_OUT_RUN]) for i in range(len(want) - HELD_OUT_RUN + 1)}
+    found = []
+    for case in cases:
+        words = _folded(str(case.get("request", "")))
+        for i in range(len(words) - HELD_OUT_RUN + 1):
+            run = " ".join(words[i:i + HELD_OUT_RUN])
+            if run in runs:
+                found.append(f"the description carries {HELD_OUT_RUN} words of a held-out case in its own "
+                             f"order: {run!r}")
+                break
+    return found
 
 
 def description_listed(results: list[dict]) -> bool:
