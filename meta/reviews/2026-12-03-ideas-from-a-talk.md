@@ -319,6 +319,26 @@ The owner's observations:
 - **Prune the records (20) is part of this:** a smaller roadmap and decisions log are cheaper to read when a
   session does read them.
 
+## Turn 4 (2026-12-03): the main learnings so far
+
+The owner asked for a summary of the most relevant learnings. As given:
+
+1. **The context is a built artifact**: measure what enters every turn (the per-message inventory, A.4) before
+   optimising it; every installed plugin, MCP server and hook that prints is paid there.
+2. **Global versus per repository**: what is about a repository (its decisions, roadmap, `carrier.toml`, gate) is
+   versioned there; what is global (skills, agents, hooks, `bundle.py`) fits a plugin from a local marketplace,
+   split by role. That would thin the sixteen-repository splice.
+3. **CLI over MCP**: a command on `PATH` (a plugin's `bin/`) costs nothing until called; tool search lowered MCP's
+   cost but its names and instructions still load.
+4. **Verification is the lever**: strong for this repository's own changes, weak for the method itself (skills that
+   do not fire, few discriminating tasks).
+5. **Check after, not ask before**: reversible acts run and are checked by tools; only irreversible ones stop.
+   Decisions gather in batches at named points.
+6. **The blockers are manual cases**: data on one machine, a key not shared, merges and pushes by hand, unconfirmed
+   decisions. Each needs its way out written down.
+7. **The records grew more than the release**: deleting nothing is dropped (`d-5ed7e8-9b6493`); git keeps history.
+8. **Bet on the host improving**: each workaround names the gap it covers and retires when the host closes it.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
