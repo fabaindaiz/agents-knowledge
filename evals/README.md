@@ -1,12 +1,13 @@
 # evals — does the bundle change what an agent does?
 
-This folder is not part of the bundle and never travels to a carrier. It holds two studies, which ask
+This folder is not part of the bundle and never travels to a carrier. It holds three studies, which ask
 different questions and must not be read as one.
 
 | Study | Question | Pre-registration | State |
 |---|---|---|---|
 | **1: instruction transfer** (roadmap `i-5ed7e8-0d9b6a`) | On a task where a note applies, does its content change the decision, rather than the extra context or the routing? | [`PROTOCOL.md`](PROTOCOL.md) | twelve exploratory pilot runs and three reviewer runs, reported in [`REPORT.md`](REPORT.md) §4.1 to §4.16 — five measure efficacy, the rest the cost of a release or a variant; confirmatory run not started |
 | **2: general performance** (roadmap `i-5ed7e8-bf5663`) | On work nobody chose to suit the bundle, does carrying it change success, and at what cost? | [`PROTOCOL-general.md`](PROTOCOL-general.md) | draft 2, reviewed adversarially and checked against its data sources; not frozen, no data |
+| **3: do the skills fire** (roadmap `i-5ed7e8-9dfbde`) | Does a skill's description carry enough for a session to choose it on the requests it is for, and to stay quiet on the ones near them? | [`skills/PROTOCOL-trigger.md`](skills/PROTOCOL-trigger.md) | registered 2026-12-03, after the instrument had run without one; everything measured before that date is a pilot, including a candidate description at 0.375 against 0.021 (post hoc p = 0.031). The confirmatory arm has not run |
 
 **Why two.** Study 1's tasks were written from the notes, each hidden test checks its note's claim,
 and one arm receives the note itself. So Study 1 can show that a note's content reaches a decision, but
@@ -28,6 +29,8 @@ measures 0.0.22, not the v0.0.21 the pilots carried. Study 2's frozen digest bec
 | `PROTOCOL.md` | Study 1's pre-registration: six arms, judgment, boundary and neutral tasks, the analysis plan and its deviations |
 | `REPORT.md` | Study 1's pilots, written as they happened, with the instrument defects found and corrected |
 | `PROTOCOL-general.md` | Study 2's protocol: competing explanations, falsifiable hypotheses with their severity, five task blocks, routed controls, gates G0–G4, forecasts, the decision map, threats, what must be built, and what changed from draft 1 |
+| `skills/PROTOCOL-trigger.md` | Study 3's pre-registration: the conditions, four hypotheses, the unit, the exact sign-flip test, the validity rule and what each outcome decides |
+| `skills/trigger.py` | Study 3's harness: one headless session per case, the first choice after orientation judged, canaries deciding a run's validity |
 | `PROTOCOL-usage.md` | The ablation of consented usage preferences, on against off per session: registered before any measurement, with its counting rules, verdict rule and threats |
 | `harness.py` | validates the tasks, freezes a plan, runs trials in isolation, grades them (Study 1; Study 2's arms and adapters are listed in `PROTOCOL-general.md` §16) |
 | `analyze.py` | Study 1's pre-registered analysis of a run |
