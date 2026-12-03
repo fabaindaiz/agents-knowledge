@@ -1243,6 +1243,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
                       f"the rule fails on a request the router misses, and tightens when this reaches 0"]
                      if request_waiting else [])
     problems += queue_problems(root) + manifest_problems(root) + answered_still_queued(root)
+    stale_cells = manifest_stale_cells(root)
     slug_problems, slug_warnings = tracking_slug_problems(root)
     problems += slug_problems
     log = root / "meta/decisions.md"  # the home's own decisions log, in the format artifact 6 asks of carriers
@@ -1251,7 +1252,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     red_problems, red_notes = red_check_problems(root)
     problems += red_problems
     over = export_over_cap(root, EXPORT_CAP)
-    return problems, (request_notes + privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
+    return problems, (stale_cells + request_notes + privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
                       + [f"  ! decisions: {w}" for w in warnings]
                       + ([f"  ! WARN {over}"] if over else []) + [f"  ! {w}" for w in slug_warnings]
                       + [f"  ! {w}" for w in B.user_deny_warnings(root)])
@@ -1472,6 +1473,83 @@ def measured_cell_problems(text: str, figures: dict[str, float]) -> list[str]:
     return problems
 
 
+def write_measured_cells(text: str, figures: dict[str, float], today: str) -> str:
+    """Each *Today* cell the tools can compute, rewritten with their figure and today's date (`d-5ed7e8-37c343`).
+
+    The cell keeps its style: an exact figure stays exact with its separators, one written `about 6.9k` stays
+    `about` and in thousands to the same digits; the words after the figure stay, and `measured <date>` takes
+    today. A cell that states no figure, or whose figure the tools do not compute, is left as it was.
+    """
+    out = []
+    for line in text.split("\n"):
+        cells = line.split("|")
+        if not line.startswith("|") or len(cells) < 4:
+            out.append(line)
+            continue
+        name = cells[1].strip()
+        key = next((k for label, k in MEASURED_CELLS.items() if name.startswith(label)), None)
+        match = re.search(r"(about\s+)?(\d[\d,]*\d(?:\.\d+)?|\d(?:\.\d+)?)(k\b)?", cells[2]) if key in figures else None
+        if not match:
+            out.append(line)
+            continue
+        about, digits, kilo = match.group(1), match.group(2), match.group(3)
+        actual = float(figures[key])
+        if kilo:
+            places = len(digits.split(".")[1]) if "." in digits else 0
+            figure = f"{actual / 1000:.{places}f}k"
+        elif about and "." in digits:
+            figure = f"{actual:,.{len(digits.split('.')[1])}f}"
+        else:
+            figure = f"{actual:,.0f}"
+        cell = cells[2][:match.start()] + (about or "") + figure + cells[2][match.end():]
+        cells[2] = re.sub(r"measured \d{4}-\d{2}-\d{2}", f"measured {today}", cell)
+        out.append("|".join(cells))
+    return "\n".join(out)
+
+
+def manifest_figures(root: Path = ROOT) -> dict[str, float]:
+    """What the tools compute for each *Today* cell of `MANIFEST.md`."""
+    tree = root / ".agents"
+    described = sorted(tree.glob("method/skills/*/SKILL.md")) + sorted(tree.glob("agents/*.md"))
+    chars = sum(len(str(B.read_frontmatter(f.read_text(encoding="utf-8"), str(f))[0].get("description", "")))
+                for f in described)
+    data = B.report(tree)
+    figures = {
+        "export_bytes": data["total"]["bytes"],
+        "description_chars": chars,
+        "coding_tokens": data["sessions"].get("coding", {}).get("tokens_estimate", 0),
+        "review_tokens": data["sessions"].get("review", {}).get("tokens_estimate", 0),
+        "largest_card": B.largest_card(tree)[1],
+    }
+    roadmap = root / "meta/roadmap.md"
+    if roadmap.is_file():
+        section = re.search(r"^## Where we are[ \t]*\r?\n(.*?)(?=^## |\Z)", roadmap.read_text(encoding="utf-8"), re.S | re.M)
+        if section:
+            figures["handoff_words"] = len(section.group(1).split())
+    return figures
+
+
+def manifest_stale_cells(root: Path = ROOT) -> list[str]:
+    """The *Today* cells the tools compute differently: a note for `check`, rewritten by `build`."""
+    frame = root / "MANIFEST.md"
+    if not frame.is_file():
+        return []
+    return [f"  ! {p}; `release.py build` writes it" for p in
+            measured_cell_problems(frame.read_text(encoding="utf-8"), manifest_figures(root))]
+
+
+def write_manifest_cells(root: Path = ROOT, today: str | None = None) -> bool:
+    """Rewrites `MANIFEST.md`'s computed cells in place; True when it changed."""
+    frame = root / "MANIFEST.md"
+    if not frame.is_file():
+        return False
+    text = frame.read_text(encoding="utf-8")
+    written = write_measured_cells(text, manifest_figures(root), today or datetime.date.today().isoformat())
+    if written != text:
+        frame.write_text(written, encoding="utf-8")
+    return written != text
+
+
 def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descriptions_cap: int = DESCRIPTIONS_CAP,
                       handoff_cap: int = HANDOFF_CAP) -> list[str]:
     """The limits `MANIFEST.md` marks as checked: what every turn loads and the hand-off (the export binds at the cut)."""
@@ -1499,22 +1577,8 @@ def manifest_problems(root: Path = ROOT, export_cap: int = EXPORT_CAP, descripti
             problems.append("meta/roadmap.md: no *Where we are* section, so the hand-off cap cannot be read")
         elif words > handoff_cap:
             problems.append(f"meta/roadmap.md: the hand-off is {words} words, over the manifest's cap of {handoff_cap}")
-    # And the frame's own *Today* column against the same figures (`i-5ed7e8-876368`): every one of these
-    # is already computed above or by `report`, so the comparison costs nothing and ends a row that was
-    # prose a reader had to re-measure.
-    frame = root / "MANIFEST.md"
-    if frame.is_file():
-        data = B.report(tree)
-        figures = {
-            "export_bytes": data["total"]["bytes"],
-            "description_chars": chars,
-            "coding_tokens": data["sessions"].get("coding", {}).get("tokens_estimate", 0),
-            "review_tokens": data["sessions"].get("review", {}).get("tokens_estimate", 0),
-            "largest_card": B.largest_card(tree)[1],
-        }
-        if roadmap.is_file() and section:
-            figures["handoff_words"] = words
-        problems += measured_cell_problems(frame.read_text(encoding="utf-8"), figures)
+    # The frame's own *Today* column is no longer a failure (`d-5ed7e8-37c343`): the tools write what they
+    # compute (`build`), and `check` notes a stale cell (`manifest_stale_cells`).
     return problems
 
 # --- carriers: gather, intake, lost, splice, register, align ------------------------------------------
@@ -2706,6 +2770,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print("build: up to date" if not lines else f"build: {len(lines)} problems")
                 return 1 if lines else 0
             print(f"build: {len(lines)} files changed; SHA256SUMS written")
+            if write_manifest_cells(ROOT):
+                print("MANIFEST.md: the computed *Today* cells written (d-5ed7e8-37c343)")
             return 0
         if args.command == "release":
             print(f"released {args.version}; now commit, then tag it:\n  {release(args.version)}")

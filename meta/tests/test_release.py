@@ -2014,6 +2014,19 @@ class ManifestMeasuredCells(Base):
     def test_a_row_the_check_cannot_compute_is_left_alone(self) -> None:
         self.assertEqual([], self.R.measured_cell_problems("| Something else | about 3 | x | y |", {}))
 
+    def test_the_tool_writes_the_figure_it_computes(self) -> None:
+        """`d-5ed7e8-37c343`: a figure the tools compute is written by the tools, so a stale cell is never a
+        stop for anyone. The rewrite keeps the cell's style (an exact figure stays exact, `about` stays
+        about) and dates it."""
+        text = ("| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 after the cut | x | y |\n"
+                "| A coding session's reads | about 6.9k tokens, measured 2026-01-01 | x | y |\n"
+                "| Something else | about 3 | x | y |\n")
+        written = self.R.write_measured_cells(text, {"export_bytes": 1234, "coding_tokens": 7412}, "2026-02-02")  # privacy-allow: agent: invented test figures, no carrier's
+        self.assertIn("| 1,234 bytes, measured 2026-02-02 after the cut |", written)  # privacy-allow: agent: invented test figures, no carrier's
+        self.assertIn("| about 7.4k tokens, measured 2026-02-02 |", written)
+        self.assertIn("| Something else | about 3 |", written)
+        self.assertEqual([], self.R.measured_cell_problems(written, {"export_bytes": 1234, "coding_tokens": 7412}))  # privacy-allow: agent: invented test figures, no carrier's
+
     def test_the_live_manifest_is_checked_against_the_live_figures(self) -> None:
         """The check reaches the real file: with a figure deliberately wrong, it must say so."""
         row = "| One card | at most 999 | 360 | checked (existing) |"
