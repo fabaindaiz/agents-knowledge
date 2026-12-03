@@ -339,6 +339,31 @@ The owner asked for a summary of the most relevant learnings. As given:
 7. **The records grew more than the release**: deleting nothing is dropped (`d-5ed7e8-9b6493`); git keeps history.
 8. **Bet on the host improving**: each workaround names the gap it covers and retires when the host closes it.
 
+## Turn 5 (2026-12-03): what the repository learned before the talk
+
+The owner meant the whole repository, not this conversation. The summary given, each line from the record named:
+
+1. **The bundle's benefit is narrow and its cost real.** About ×2.7 against a two-line instruction file, measured on
+   0.0.30 and unmeasured for eight releases since (`MANIFEST.md`). Only three of sixteen tasks discriminate, and what
+   decides is not distance but whether anything the agent reads already points to the safe action; where nothing
+   does, the model sees the hazard, says so and builds the literal thing anyway
+   (`meta/reviews/2026-11-27-why-three-of-sixteen-discriminated.md`).
+2. **Real sessions consult little**: the bundle about 9 % of returned bytes, the knowledge base about 1 %, mostly the
+   gate running; two sessions in three open the index at least once (`meta/reviews/2026-11-26-the-bundle-in-real-sessions.md`).
+   About nine tenths of the export had no measured use (`meta/reviews/2026-10-07-adversarial-shrink-review.md`).
+3. **Skills do not fire reliably**, and the instrument failed before the skills did: the eval counted orientation as
+   the choice and ran in empty repositories (`meta/reviews/2026-11-30-what-the-trigger-eval-measured.md`).
+4. **Compaction keeps ids, loses failures**: record ids about two thirds, paths about a sixth, the exact text of a
+   failure none of twelve (`meta/reviews/2026-11-26-context-and-compaction.md` §3b).
+5. **What is enforced holds; what is written drifts**: privacy holds through hooks and the gate; the release is
+   generated and checked; written promises (a release a month, the pilot at every release, dated figures) slipped.
+6. **Delegates need checking**: a surprising claim was wrong; estimates were off by a factor of two on tokens and
+   twenty on time; each launch misses the parent's cache (`meta/reviews/2026-10-15-cost-as-a-principle.md`).
+7. **Tool bugs were found by running, not by reasoning**: a fail-open `except` that let a guard block nothing, an
+   option that erased its subcommand, a threshold measured on the wrong population (`meta/archive/session-log.md`).
+8. **Carrying works, at a price**: sixteen carriers aligned through the splice, with proposals content-hashed and each
+   carrier free to adapt or decline; the price is every release touching every repository.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
