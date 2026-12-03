@@ -12,8 +12,12 @@ enter. Changing it takes a decision row by the owner in `meta/decisions.md`. It 
 3. **A lineage, not a single copy.** Each home is one author's line of the protocol. Record ids, carrier ids,
    `upstream` and content-hashed proposals exist so that lines can diverge without colliding and later be merged,
    keeping the best of each.
-4. **Evidence of its own.** The repository measures whether the bundle helps and what it costs (`evals/`),
-   registered before the trials and reported as it fell, so that a claim of benefit rests on data, not on belief.
+4. **Evidence where it is needed** (`d-5ed7e8-346102`, replacing *evidence of its own*). A change is tried in real
+   use and kept if it works; a controlled measurement (`evals/`) runs only when a claim leaves the repository or a
+   cost visibly rises, registered before its trials and reported as it fell. What was not measured is not claimed.
+5. **Context, tools and the way to verify** (`meta/reviews/2026-12-03-ideas-from-a-talk.md`). The job is to give an
+   agent the context it needs, the tools to act, and above all how to check what it did; processes run themselves
+   rather than waiting for someone to start them (`d-5ed7e8-4cec8e`).
 
 ## What we are not
 
@@ -74,6 +78,31 @@ must re-measure.
 
 ## Direction
 
+**The direction since 2026-12-03**, from the talk's review (`meta/reviews/2026-12-03-ideas-from-a-talk.md`, its
+summary first), each line decided by the owner:
+
+- **The context is built, not accumulated.** What enters every turn is listed and earns its place; what fits the
+  request is injected when it is asked (`bundle.py lookup` at the prompt), and the live state is re-injected at the
+  start and after a compaction.
+- **Code solves; the tool verifies.** A rule that matters ends in a command an agent runs and reads; a principle no
+  script covers is judged by a small model after each edit (`d-5ed7e8-d25333`).
+- **Processes run themselves** (`d-5ed7e8-4cec8e`): hooks at session start, at each prompt, after each edit and at
+  the stop (`d-5ed7e8-0d46c2`); the meta-session is one command with one stop, the owner's word at the cut
+  (`d-5ed7e8-dd2ad3`).
+- **Check after, ask before only what cannot be undone** (`d-5ed7e8-27df4f`): triggers inform and the work goes on;
+  only an edit of a guard and an irreversible act stop for the owner.
+- **What is global travels as plugins; what is a repository's stays in it** (`d-5ed7e8-cc64db`,
+  `d-5ed7e8-8ef284`, `d-5ed7e8-cdccdc`): four plugins by kind of work from a marketplace generated here, and a thin
+  splice for `carrier.toml`, the records and a few root lines.
+- **The terminal before MCP**: tools cost no context until they are called.
+- **Try more, measure less** (`d-5ed7e8-5aa03e`), and bet on the host improving: each workaround names the gap it
+  covers and leaves when the host closes it.
+- **Records are pruned** (`d-5ed7e8-9b6493`, `d-5ed7e8-8b1320`): rules list what nothing reads, the agent judges each
+  case, the owner sees the batch; git keeps what leaves.
+- **The export's cap is raised; the local caps hold** (`d-5ed7e8-ff1637`).
+
+The lines below predate it and stand where it does not change them.
+
 - **Shrink before adding.** What the pilots measured as used is the index lookup and the cards; the rest has to
   prove itself or leave the export (`meta/reviews/2026-10-07-adversarial-shrink-review.md`).
 - **A carrier's copy is self-sufficient; what only the home needs stays in the home** (`i-5ed7e8-7618c2`). The
@@ -81,7 +110,8 @@ must re-measure.
   from its own `incoming/` without one, so the changelog it reads to do that travels, while the release machinery,
   the candidate queue, the history and the tracking records do not and never have. Where the export needs to
   shrink, that is the line to look along — not the newest content.
-- **Every release is tested, in three layers, and the first layer now says what is done** (`d-5ed7e8-3c9cfe`,
+- **Superseded from 0.0.41 by two layers, the gate and real use** (`d-5ed7e8-346102`); kept as written until that
+  release. **Every release is tested, in three layers, and the first layer now says what is done** (`d-5ed7e8-3c9cfe`,
   after it said *always* and was skipped at two releases running). Always: the gate. **When the release can raise
   what a session pays:** an internal cost pilot against `minimal`, registered before its trials, its discriminating
   tasks still passing (`d-5ed7e8-7cac23`); a release whose cost rises does not ship. A release that skips the pilot

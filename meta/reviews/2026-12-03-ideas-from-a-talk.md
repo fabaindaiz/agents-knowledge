@@ -1,9 +1,42 @@
 # Ideas from a talk on AI agents: context, tools and delegates
 
 2026-12-03, at the owner's request, on branch `ideas/talk-context-and-tooling` cut from `plan/next-phases` after
-its close. **Brainstorm only: nothing here is decided or to be implemented yet.** The owner will add observations
-in later turns; each is appended to the log below as it arrives, then mapped to what the repository already has.
-The observations are the owner's, paraphrased and translated; the talk itself is not named.
+its close. It began as a brainstorm and ended as the project's new direction: the owner confirmed the summary
+below and asked for it to stand as documentation and as the objectives that change the project's course
+(`MANIFEST.md` aims 4 and 5, *Direction*). The log after it keeps every turn as it was said. The observations are
+the owner's, paraphrased and translated; the talk itself is not named.
+
+## Summary: what we take from the talk
+
+**The job.** Give the agent context, tools and, above all, the way to verify its own work; then get out of its way.
+
+**The principles, each decided by the owner on 2026-12-03:**
+
+1. **The context is built, not accumulated.** Measure what enters every turn before optimising it; every installed
+   plugin, MCP server and printing hook is paid there. Inject what fits the request; re-inject the live state after
+   a compaction, which keeps ids and loses the exact text of failures.
+2. **Uncleared context is valuable**; one main thread keeps the decisive context, and typed delegates with narrow
+   briefs do the rest, verified before their claims are repeated.
+3. **Code solves; the tool verifies.** What is enforced holds and what is written drifts, so each rule that matters
+   ends in a command; principles no script covers get a small model's judgement after each edit (`d-5ed7e8-d25333`).
+4. **Processes run themselves** (`d-5ed7e8-4cec8e`): hooks at start, prompt, edit and stop that inform
+   (`d-5ed7e8-0d46c2`); the meta-session as one command with one stop (`d-5ed7e8-dd2ad3`). A skill that must be
+   remembered to fire marks a process not yet automatic.
+5. **Check after; ask before only what cannot be undone** (`d-5ed7e8-27df4f`). Decisions an agent can reverse it
+   takes, recorded with how to undo them, and the owner sees them in batches at named points. Decisions are taken
+   in the open, in the repository, and plans are made together and validated.
+6. **Global as plugins, per repository in the repository** (`d-5ed7e8-cc64db`, `d-5ed7e8-8ef284`,
+   `d-5ed7e8-cdccdc`): a local marketplace generated here, four plugins by kind of work, a thin splice.
+7. **The terminal before MCP**: a command costs nothing until called.
+8. **Cut the manual cases**: data an agent cannot reach, secrets it cannot use, hand merges and pushes, decisions in
+   private messages; each wait states what would remove it.
+9. **Try more, measure less** (`d-5ed7e8-5aa03e`, `d-5ed7e8-346102`): kept if it works in use; measured when a claim
+   leaves the repository or a cost rises. **Bet on the host improving**: each workaround names its gap and retires.
+10. **Prune** (`d-5ed7e8-9b6493`, `d-5ed7e8-8b1320`): the records grew more than the release; nothing is kept only
+    because deleting was forbidden.
+
+**The release that carries it:** 0.0.41 takes all of it at once (`d-5ed7e8-c20d99`); its twelve decisions are in
+turn 9 below, its plan next.
 
 ## The log of the conversation
 

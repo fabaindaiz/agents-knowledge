@@ -74,6 +74,10 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **0.0.41 · The new direction, all at once** (`d-5ed7e8-c20d99`). The talk's summary and the twelve decisions are in
+  `meta/reviews/2026-12-03-ideas-from-a-talk.md`; `MANIFEST.md` carries the direction. Next: the plan, priced, with
+  the owner's gates; two figures to confirm in it (the new export cap, the model judge's bounds).
+
 - **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
   back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on
   2026-12-01/02 — a template's push and six pushes to other repositories' integration branches, each run by the owner
