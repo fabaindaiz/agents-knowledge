@@ -406,6 +406,30 @@ The owner meant the whole repository, not this conversation. The summary given, 
     private one-page report in Spanish, same content, nine numbered parts and a closing line. The deck is kept
     until the owner says whether to delete it.
 
+## Turn 8 (2026-12-03): processes run themselves
+
+26. **The owner: processes should not be run by hand; we are on the way to replacing manual runs with automatic
+    ones.** *Decided*: `d-5ed7e8-4cec8e`; the mapping below is the session's proposal.
+
+### What is manual today, and what could start it instead (proposal)
+
+| Process, started by hand today | Automatic trigger it could have |
+|---|---|
+| The gate before a commit | already automatic: the git hook and `release.py commit` |
+| Privacy over what is pushed | already automatic: the pre-push hook and CI |
+| The close's deterministic checks (`bundle.py close`) | a `Stop` hook, so a session cannot end with them failing |
+| Orientation at the start (`next`, the hand-off read) | a `SessionStart` hook that injects *Where we are* and the live state |
+| Consulting the knowledge base | a `UserPromptSubmit` hook running `bundle.py lookup` on the request |
+| Code-principle checks | a `PostToolUse` hook on edits, quiet on success |
+| The meta-session (`gather`, `intake`, `build`, `check`, `release`, tag) | one command, then a CI job on a tag or a schedule |
+| Carrying a release to each repository (`splice`, merge, `align`) | a plugin update from the local marketplace, pinned by version; the thin per-repository part by a scheduled job opening a branch |
+| Pruning the records | a check at each cut that lists what nothing cites, for the owner's batch |
+| The trigger eval and the cost pilot | no longer per release (`d-5ed7e8-5aa03e`); a scheduled job only when a doubt is raised |
+
+**What this changes in the reading of the skills that do not fire:** a process that only happens when a skill
+fires depends on the model remembering it. Moving the process to a trigger removes that dependency; the skill
+keeps the judgement a trigger cannot make (what to decide, how to word a hand-off).
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
