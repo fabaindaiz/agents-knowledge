@@ -1495,7 +1495,9 @@ class CommitCommand(Base):
             self.R.commit_files("docs: x", ["sources/bundle/knowledge/README.md"], home, gate=self.PASS)
         self.assertIn("build", str(caught.exception))
         with contextlib.redirect_stdout(out):
-            code = self.R.commit_files("docs: x", ["sources/bundle/knowledge/README.md", ".agents"], home, gate=self.PASS)
+            # the plugins carry the release too (`d-5ed7e8-8ef284`), so they are named with it
+            code = self.R.commit_files("docs: x", ["sources/bundle/knowledge/README.md", ".agents", "plugins",
+                                                   ".claude-plugin"], home, gate=self.PASS)
         self.assertEqual(code, 0, out.getvalue())
 
     def test_a_file_changed_in_the_same_second_at_the_same_size_is_exported_as_it_is(self) -> None:
@@ -2108,3 +2110,37 @@ class SkillPathsCheckedAtHome(Base):
 
     def test_the_rule_is_the_homes_and_not_the_shipped_tools(self) -> None:
         self.assertFalse(hasattr(bundle, "skill_path_problems"))
+
+
+class PluginsFromTheRelease(Base):
+    """`d-5ed7e8-8ef284`, `d-5ed7e8-cdccdc`: the build generates four plugins and a marketplace from the
+    release, so a carrier installs the global parts instead of receiving a copy of them."""
+
+    R = release()
+
+    def test_the_marketplace_lists_four_plugins_each_with_its_manifest(self) -> None:
+        out = self.R.plugin_outputs(ROOT)
+        market = json.loads(out[".claude-plugin/marketplace.json"])
+        names = [p["name"] for p in market["plugins"]]
+        self.assertEqual(sorted(names), sorted(self.R.PLUGINS))
+        for entry in market["plugins"]:
+            manifest = json.loads(out[f"{entry['source'][2:]}/.claude-plugin/plugin.json"])
+            self.assertEqual(entry["name"], manifest["name"])
+            self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+
+    def test_each_skill_lands_in_the_plugin_for_its_kind_of_work(self) -> None:
+        out = self.R.plugin_outputs(ROOT)
+        for name, spec in self.R.PLUGINS.items():
+            for skill in spec["skills"]:
+                self.assertIn(f"plugins/{name}/skills/{skill}/SKILL.md", out, (name, skill))
+        self.assertIn("plugins/ag-home/skills/cut/SKILL.md", out)
+
+    def test_the_core_carries_the_release_and_never_a_carriers_own_files(self) -> None:
+        out = self.R.plugin_outputs(ROOT)
+        tool = out["plugins/ag-core/bundle/tools/bundle.py"]
+        self.assertEqual(tool, (ROOT / ".agents/tools/bundle.py").read_bytes())
+        self.assertNotIn("plugins/ag-core/bundle/carrier.toml", out)
+        self.assertFalse([k for k in out if "/bundle/proposals/p-" in k])
+        hooks = json.loads(out["plugins/ag-core/hooks/hooks.json"])["hooks"]
+        self.assertEqual(sorted(hooks), ["PostToolUse", "SessionStart", "Stop", "UserPromptSubmit"])
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py", json.dumps(hooks))

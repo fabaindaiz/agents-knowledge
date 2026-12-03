@@ -1,0 +1,9 @@
+{
+  "name": "ag-app",
+  "version": "0.0.40",
+  "description": "Work on an app a person uses: observations from use, and flows walked as failing tests.",
+  "author": {
+    "name": "agent-guides"
+  },
+  "license": "MIT"
+}

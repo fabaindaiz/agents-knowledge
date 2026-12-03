@@ -1,0 +1,9 @@
+{
+  "name": "ag-docs",
+  "version": "0.0.40",
+  "description": "Documentation in any direction, with its meaning kept checked.",
+  "author": {
+    "name": "agent-guides"
+  },
+  "license": "MIT"
+}

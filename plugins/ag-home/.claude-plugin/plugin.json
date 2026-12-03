@@ -1,0 +1,9 @@
+{
+  "name": "ag-home",
+  "version": "0.0.40",
+  "description": "Only for the home repository: cutting and carrying a release.",
+  "author": {
+    "name": "agent-guides"
+  },
+  "license": "MIT"
+}
