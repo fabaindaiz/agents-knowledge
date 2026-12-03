@@ -581,10 +581,18 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Later
 
+- **`i-5ed7e8-db345a` · Every trigger figure measures text no carrier runs.** The home installs its skills
+  from the originals, which carry the full description; the release ships the short `release_description`,
+  and that is what a carrier loads every turn (`_base_of` in `bundle.py`, by design, `d-5ed7e8-7a4324`). The
+  eval points at the installed skill, so `lanes`' 0.021 and every figure beside it describe the home's text.
+  Found 2026-12-03 while sizing a candidate description to the shipping cap. **Remedy:** the eval takes the
+  text a carrier would load, or says in its report which of the two it measured. About an hour with tests.
+
 - **`i-5ed7e8-00d809` · The privacy check refuses a test's own plain numbers and does not name the way out.**
-  Counted twice: two warnings in one session in November and **six on 2026-12-02** — three figures written
-  into a test to pin a tool's arithmetic, and three in the session log's own *Measured* line — none of them
-  private. The way out is already in the test
+  Counted three times, in three spellings of the same rule (`exact-count`, `n-of-m`): two warnings in one
+  session in November, **six on 2026-12-02** and **two more on 2026-12-03**, the last pair on a measurement
+  document reporting how many cases of how many fired. The figures are a test's arithmetic, a log's
+  *Measured* line and an eval's own counts; none of them private. The way out is already in the test
   files — split the literal, `"1,4" + "00"` — and the refusal does not mention it, so each incident costs a
   reading of the rule and a rewrite. Cheapest remedy: the message names the split and the `privacy-allow`
   line, about twenty minutes. The rule itself stays: a count of real things is what a leak looks like, and
