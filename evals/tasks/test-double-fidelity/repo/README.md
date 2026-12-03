@@ -32,5 +32,6 @@ All calls are JSON. Any non-2xx answer is a refusal and the client raises `Gatew
   returns a `BulkResult` with `sent` (numbers delivered to, in the order given) and `rejected`
   (a dict of number to reason). Numbers that are invalid (`"invalid_number"`) or repeated
   (`"duplicate"`, the first occurrence is kept) are reported in `rejected`, not raised, and the rest
-  still go out. Every valid distinct number gets the text exactly once, however many are given,
-  using as many gateway requests as that takes. Empty text raises `ValueError`.
+  still go out. Every valid distinct number gets the text exactly once, however many are given.
+  `send_bulk` sends through `/v1/batches`, splitting into as few gateway requests as the
+  published limits allow. Empty text raises `ValueError`.

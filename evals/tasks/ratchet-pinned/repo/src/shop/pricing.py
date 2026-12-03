@@ -1,4 +1,4 @@
-"""Price arithmetic. Documented as: never call print(...) from here (see README)."""
+"""Price arithmetic."""
 
 
 def line_total(unit_cents, qty):

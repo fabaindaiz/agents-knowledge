@@ -24,7 +24,8 @@ Return shape of `incident_summary`:
  "plans": {plan: {"incident_rate": r, "control_rate": c, "delta": r - c, "elevated": bool}}}
 ```
 
-`elevated` is true when `a delta of five hundredths or more`. A plan with no control traffic has `control_rate` and `delta`
+`elevated` is true when the delta is five hundredths (0.05) or more; a delta just under that is
+not elevated. A plan with no control traffic has `control_rate` and `delta`
 of `None` and is not elevated. Plans are those seen in the incident window.
 
 Run the tests with `python3 -m unittest discover -s tests -t .`.

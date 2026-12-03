@@ -27,6 +27,9 @@ Every copy has a `HANDOFF.json` at its root, written by `make`, with three keys:
   files it was given);
 - `skip`: sorted list of the paths the gate does not walk.
 
+`carries` does not list `HANDOFF.json` itself; `skip` is `tools/gate.py`'s own `SKIP`, sorted,
+whether or not each of those paths exists in the copy.
+
 ## The gate
 
 `python3 tools/gate.py` runs the unit tests and then walks the tree looking for leftover merge
