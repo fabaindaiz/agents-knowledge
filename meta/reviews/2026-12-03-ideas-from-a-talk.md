@@ -402,6 +402,9 @@ The owner meant the whole repository, not this conversation. The summary given, 
     context (the compaction count), the terminal before MCP, what is in use (sixteen carriers, twenty-one tags,
     fifty-three active notes, counted that day), the direction for 0.0.41, and a closing line. The owner's design
     system was chosen but holds no content yet, so the deck uses its own look.
+25. **The owner, mid-turn: a presentation meant a text report with a report's design, not slides.** Rebuilt as a
+    private one-page report in Spanish, same content, nine numbered parts and a closing line. The deck is kept
+    until the owner says whether to delete it.
 
 ## Next, when the owner says so
 
