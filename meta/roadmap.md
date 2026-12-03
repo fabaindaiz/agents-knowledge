@@ -32,7 +32,8 @@ pre-commit hook now refuses that (`release.py author`), though the override's ca
 
 **The next session, in order:**
 
-1. **On the machine that holds the trigger cases** (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
+1. **Deferred until after 0.0.41 (`d-5ed7e8-e41a58`); 0.0.41's scope is the twelve decisions of 2026-12-03
+   (`meta/reviews/2026-12-03-ideas-from-a-talk.md`, turn 9).** On the machine that holds the trigger cases (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
    they never travel): reset the clone as above, read `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`, then
    run its task 2 with `evals/skills/trigger.py --restricted` — about an hour and fifteen headless sessions; say so
    before launching. First check, on one session, that the init event's `skills` is a list of names and that its
