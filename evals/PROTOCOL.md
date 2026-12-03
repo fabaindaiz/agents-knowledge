@@ -129,8 +129,8 @@ assistant session that had read the notes. For the confirmatory set:
 - the fairness review (rule 1) is done by a reviewer, human or a model from another family, who never sees
   the bundle;
 - which notes get tasks is decided by a rule, not by preference: every active note whose claim a hidden
-  test can check in a small repository, listed here before tasks are written, with the notes left out and
-  why;
+  test can check in a small repository, listed in [`eligible-notes.md`](eligible-notes.md) before tasks are
+  written, with the notes left out and why;
 - the set, the list and this protocol are committed before the first confirmatory trial.
 
 ### Sizes
