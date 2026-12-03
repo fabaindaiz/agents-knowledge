@@ -485,6 +485,59 @@ keeps the judgement a trigger cannot make (what to decide, how to word a hand-of
 
 Still the agent's, to confirm in the plan: the new export cap (proposed: double the present one) and the model judge's bounds.
 
+## Turn 10 (2026-12-03): commits that wait on a person, and a public skills plugin read
+
+28. **The owner: commits must no longer be blocked by a direct interaction with the user; think through how to fix
+    it.** And: read a public skills plugin the owner pointed to (MIT-licensed, about twenty skills, Spanish and
+    English) and use it to improve how we work with Claude. Its text is not copied here; only ideas, paraphrased.
+
+### What can stop a commit today, and who unblocks it
+
+| Stop | Who unblocks it today | Seen |
+|---|---|---|
+| Tests or `check` fail on the work | the agent fixes it | normal |
+| A generic privacy shape (an exact count, an *n of m*, a figure) | the agent rewords; only the owner may write `privacy-allow` | three times this session, four in an earlier one |
+| A real private term (this machine's list), an e-mail, a path | the owner; this is a real leak | rare |
+| A figure in `MANIFEST.md` the tools compute differently | the agent re-measures by hand | once this session |
+| An `ask` permission on a guard's edit | the owner, at a prompt | by decision `d-5ed7e8-27df4f` |
+| The host refusing a push the owner asked for | the owner, typing the command | `i-5ed7e8-4d13bb` |
+
+**Proposal (to decide):** only a real leak stops a commit for a person. The generic shapes are the check's guesses,
+and the agent resolves them itself — by rewording or by an allowance it writes with its reason — and the owner
+sees those allowances in the batch at the cut, as with every other agent decision (`d-5ed7e8-0d46c2`). Figures
+the tools compute are written by the tools, not checked against hand-written cells. A `PostToolUse` check at
+edit time finds the shapes before the commit does. A permission rule lets the agent fast-forward a push the owner
+asked for. This changes `AGENTS.md`'s "overrides need the user's explicit instruction" for the generic shapes only.
+
+### What the plugin teaches about working with Claude
+
+1. **The authorization boundary is written once.** When "ask first" is repeated across many places, the model
+   asks for approval of safe, expected actions. Here it is repeated in the global instruction file, `AGENTS.md`,
+   `prompt-context.md` §15, the skills and a guard: one statement of what runs without asking, what needs
+   confirmation, who confirms and what happens when nobody can answer would cut the stops at their source.
+2. **Strength is calibrated.** Capitals, bold and *never* on many lines make a model apply each rule too widely;
+   absolutes belong to true invariants only. `AGENTS.md` is dense with them.
+3. **A rule that must hold every time is code; a prompt states policy.** The same as our principle, and the plugin
+   applies it to its own principles: a `SessionStart` hook prints the code-principles skill's body into every
+   session, so they never depend on the skill firing. That is decision 8's cheapest form.
+4. **Tell the model its situation**: whether someone watches, whether the context is compacted automatically,
+   what happens to the output. A model told the run is unattended stops asking questions nobody will answer.
+5. **Live state goes as a short factual message at the end, never by changing the system prompt**, and reminders
+   stay few and factual; frequent notices read as pressure. This session receives many injected reminders.
+6. **Stable content first, volatile last**, so the provider's prefix cache holds: tool definitions, system
+   prompt, stable references, conversation, then what changes per request.
+7. **"Check again" without a new signal does little**; verification needs an outside signal (tests, a validator, a
+   render, a fresh-context reviewer). A reviewer is told what counts as a finding, or it finds some in sound work.
+8. **A delegation brief carries** the goal and what it serves, what done looks like, what is known and ruled out,
+   what makes it hard, the boundaries and budget, the rules that carry over, and the answer's shape, separating
+   verified from inferred. A large result goes to a file, returned as a path. `bundle.py brief` can check for these.
+9. **A skill is tested in two layers**: activation (positive, negative, ambiguous requests; fixed in the
+   description) and execution (fixed in the body). Our trigger eval measures only the first.
+10. **For the plugins of 0.0.41**: one root manifest and a marketplace file, a local validator plus the host's
+    `claude plugin validate`, and an install test in an isolated config directory before release; a plugin only
+    updates when its version rises, and auto-update is off by default for a third-party marketplace, so carriers
+    either enable it or the scheduled job of `d-5ed7e8-dd2ad3` updates them.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
