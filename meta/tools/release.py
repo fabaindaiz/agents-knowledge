@@ -1383,10 +1383,11 @@ def tracking_slug_problems(root: Path = ROOT) -> tuple[list[str], list[str]]:
 
 
 # `MANIFEST.md`'s checked limits. The export's cap was 0.0.29's shipped bytes, then 1 MB (d-5ed7e8-efd0e2), and is
-# now 1,250,000 (d-5ed7e8-929f2a, which supersedes it): the footprint is not what a session pays for, the context
+# 1,250,000 (d-5ed7e8-929f2a), and is now double that (d-5ed7e8-ff1637, the agent's proposed figure, which the privacy-allow: agent: the bundle's own cap history, not a carrier's figure
+# owner may change), because the plugins of 0.0.41 count in it while the local caps hold: the footprint is not what a session pays for, the context
 # caps below and in `MANIFEST.md` are, and they bind. The room is still not a budget: each growth is justified on
 # its own. It binds at the cut: between releases the export may grow past it and `check` warns; `release` refuses.
-EXPORT_CAP = 1_250_000
+EXPORT_CAP = 2_500_000
 # Chars of the skill and agent descriptions a carrier loads on every turn, in total, measured over the
 # release: a skill's original keeps the full description it is worked on, and ships a short
 # `release_description` (`d-5ed7e8-7a4324`, which raised the cap by 424 chars to make room for
