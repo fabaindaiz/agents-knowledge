@@ -265,6 +265,60 @@ The present blockers are almost all of the kind observation 16 names:
 - **Plans together:** `decision-review` and `plan` exist; what is missing is a recorded *validated by the owner on
   DATE* on each plan before its first task runs, so an unattended run can check it.
 
+## Turn 3 (2026-12-03): fewer stops, more automatic checks
+
+The owner's observations:
+
+18. **Fewer manual validations when commands are launched**: allow more breaking, but validate with tools what is
+    being attempted and what resulted.
+19. **The objective is to automate the flow as far as possible without human intervention**: gather the decisions
+    and validate at specific steps, without interrupting the work.
+20. **Drop the rule of deleting nothing; judge case by case.** The owner wants the records reduced and improved
+    at this point. *Decided*: `d-5ed7e8-9b6493` in `meta/decisions.md` (its scope is the session's reading, to
+    confirm).
+21. **Hooks for code principles; improve how context information is handled.**
+
+### The session's observations
+
+**J. From asking before to checking after (18, 19)**
+
+- **Where the stops are today:** the project settings hold thirteen `ask` rules and one `deny`; the git hooks and
+  the privacy gate refuse commits and pushes; the method's principle 15 brings each decision to the owner; the
+  host refuses some pushes the owner asked for. Each is a check *before* the act, and each stops the agent.
+- **The other shape:** let the act happen where it can be undone, and check it right after. The pieces exist:
+  a worktree or branch bounds what can break; `PostToolUse` hooks can run a check after each edit or command and
+  feed the result back; the gate already judges what would be committed. What needs a *before* check is only what
+  cannot be undone: a push to a shared branch, a deletion outside git, anything sent outside the machine.
+- **A rule to discuss:** *reversible acts run and are checked after; irreversible acts are checked before.* The
+  `ask` rules would shrink to the second kind; the rest move to `PostToolUse` checks that report, not block.
+- **Decisions without interrupting:** the agent takes the reversible ones itself, recording each with its
+  `reverse:` (the decisions log already supports it), keeps working, and brings the batch to the owner at named
+  points — the end of a plan task, a close, before a push. Unattended plans already declare gates; the batch is
+  what the owner sees at each.
+- **Measure first:** how often does a session stop on a permission prompt or a question, and on what? The
+  transcripts hold it; the count would show which `ask` rules cost most.
+
+**K. Hooks for code principles (21)**
+
+- **Today the principles are text** in notes and `prompt-context.md`; the agent applies them if it reads them.
+  Only privacy, questions and state are enforced by hooks.
+- **Shapes a hook can take:** after an edit (`PostToolUse` on `Edit`/`Write`), run the carrier's linters and the
+  checks that encode a principle (`red-check` for test-first, `docs lint`, `shell-check`) and return only failures;
+  at `Stop`, run the close's deterministic checks so the agent cannot claim done with them failing; a `prompt`-type
+  hook can ask a small model whether a change breaks a named principle, for those no script can check.
+- **Cost:** each hook's output enters the context; quiet on success, short on failure.
+
+**L. Handling the context (21, and A)**
+
+- **Inject what fits the request, not everything:** `bundle.py lookup` already returns at most three index rows for
+  a task; a `UserPromptSubmit` hook could run it on each request and inject those rows, instead of the agent
+  reading the index or nothing.
+- **Make what is re-injected small and current:** the live state (`bundle.py now`) and the privacy reminder are
+  re-injected at start and after compaction; the inventory (A.4) would show what else enters every turn and whether
+  it earns its place.
+- **Prune the records (20) is part of this:** a smaller roadmap and decisions log are cheaper to read when a
+  session does read them.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
