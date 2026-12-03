@@ -4920,9 +4920,9 @@ def hook_session_start(repo: Path, event: dict) -> str:
 
 def hook_prompt(repo: Path, event: dict) -> str:
     """The bundle's rows that may apply to the request, at most three, or nothing when the router declines."""
-    tree = repo / ".agents"
+    tree = next((t for t in (repo / ".agents", OWN_BUNDLE) if (t / "knowledge/INDEX.md").is_file()), None)
     prompt = str(event.get("prompt") or "")
-    if not prompt.strip() or not (tree / "knowledge").is_dir():
+    if not prompt.strip() or tree is None:
         return ""
     try:
         hits = lookup(tree, lookup_query(prompt), 3)
@@ -4932,7 +4932,9 @@ def hook_prompt(repo: Path, event: dict) -> str:
         return ""
     lines = ["Rows of the bundle that may apply to this request (`bundle.py lookup`; read the card before acting):"]
     for hit in hits:
-        lines.append(f"- {hit.do} -> .agents/{hit.card}" + (f" (wrong when: {hit.wrong_when})" if hit.wrong_when else ""))
+        card = tree / hit.card
+        shown = card.relative_to(repo).as_posix() if card.resolve().is_relative_to(repo.resolve()) else str(card)
+        lines.append(f"- {hit.do} -> {shown}" + (f" (wrong when: {hit.wrong_when})" if hit.wrong_when else ""))
     return _hook_cap("\n".join(lines))
 
 

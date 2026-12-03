@@ -5723,7 +5723,11 @@ class AutomaticTriggers(Base):
         self.assertIn(".agents/", out)
         self.assertLessEqual(len(out), B.HOOK_BUDGET)
         self.assertEqual("", B.hook_prompt(ROOT, {"prompt": "hello"}))
-        self.assertEqual("", B.hook_prompt(self.root, {"prompt": "write a database migration"}))  # no bundle here
+        # a carrier on the thin splice holds no knowledge of its own: the plugin's copy, beside the tool, answers
+        with mock.patch.object(B, "OWN_BUNDLE", ROOT / ".agents"):
+            bare = B.hook_prompt(self.root, {"prompt": "write a database migration that renames a column in production"})
+        self.assertIn("knowledge/cards/", bare)
+        self.assertNotIn(".agents/.agents", bare)
 
     def test_an_edit_hears_about_a_leak_and_a_clean_edit_hears_nothing(self) -> None:
         leaky, clean = self.root / "leaky.md", self.root / "clean.md"
