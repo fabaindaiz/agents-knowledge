@@ -1060,9 +1060,10 @@ patterns (addresses, home paths, forge URLs, currency amounts, time-zone
 offsets, pinned versions, chosen ids, code identifiers in evidence, a record id
 beside a domain noun) and against this machine's own
 `~/.config/agent-guides/private-terms.txt`, which is never committed;
-`bundle.py verify` runs it. The one override is a `privacy-allow: <reason>` marker on the line,
-written only when the user explicitly says so; every run lists every allowance,
-so none is silent.
+`bundle.py verify` runs it. The override is a `privacy-allow: <reason>` marker on the line,
+written when the user explicitly says so; an agent may answer a warning, never a
+failure, with `privacy-allow: agent: <reason>`, and the owner sees each one at the
+cut. Every run lists every allowance, so none is silent.
 <!-- release: as -->
 **Privacy wins over record-keeping.** Where this rule meets "never lose
 information", this rule wins. Sensitive detail is generalised while the lesson

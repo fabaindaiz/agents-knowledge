@@ -46,9 +46,12 @@ You do not have to remember this for it to hold:
   per clone: `git config core.hooksPath .githooks`.
 - CI runs the same check.
 
-**Overrides need the user's explicit instruction**, and only then: write `privacy-allow: <reason>`
-on that line. Every allowance is listed on every run, so none is silent. Forgetting the rule, or
-not having loaded this file, is never a reason to skip it.
+**Only a real leak stops for the owner** (`d-5ed7e8-37c343`): a private term, an address, a path, any FAIL. A
+generic shape (an exact count, an *n of m*, a long quote: a WARN) the agent answers itself, by rewording or with
+`privacy-allow: agent: <reason>` on that line, which never waives a FAIL; the owner sees every such allowance in
+the batch at the cut. Any other override needs the owner's explicit instruction: `privacy-allow: <reason>`. Every
+allowance is listed on every run, so none is silent. Forgetting the rule, or not having loaded this file, is never
+a reason to skip it.
 
 ## The five jobs
 

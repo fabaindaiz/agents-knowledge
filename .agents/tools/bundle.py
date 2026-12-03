@@ -407,6 +407,7 @@ LARGE_NUMBER = re.compile(r"(?<![\w.,:/#@$€£¥-])(\d{1,3}(?:[,\u00a0\u202f ]\
 N_OF_M = re.compile(r"\b\d+\s+(?:of|out of)\s+(?:the\s+)?\d+\b")
 STANDARD_NUMBER = re.compile(r"\b(?:RFC|ISO|IEC|IEEE|PEP)[\s-]*(?:\d+\s*/\s*)*$")
 PRIVACY_ALLOW = re.compile("privacy-" + r"allow:[ \t]*([^`\n|]*?)[ \t]*(?:-->|\||$)")
+AGENT_WAIVER = re.compile(r"agent:\s*\S")
 IDS_ALLOW = re.compile("ids-" + r"allow:[ \t]*([^`\n]*?)[ \t]*(?:-->|$)")
 PLACEHOLDER_REASON = re.compile(r"^<[^>]*>$")
 PLACEHOLDER = re.compile(r"<[A-Za-z][\w .-]*>|\bexample\.(?:com|org|net)\b|\b(?:owner|OWNER)/(?:repo|REPO)\b|\b(?:YOUR|your)[-_]")
@@ -645,10 +646,16 @@ class PrivacyReport:
     def warnings(self) -> list[Finding]:
         return [f for f in self.findings if f.level == "WARN"]
 
+    @property
+    def agent_allowances(self) -> list[tuple[str, str]]:
+        """The waivers an agent wrote on its own judgement, for the owner's batch at the cut."""
+        return [(where, reason) for where, reason in self.allowances if AGENT_WAIVER.match(reason)]
+
     def notes(self) -> list[str]:
         """The warnings, every waiver, and which terms were checked: printed whether or not anything failed."""
         return ([f"  ! WARN {f.where} {f.rule}: {f.match}" for f in self.warnings]
-                + [f"  . allowed {where}: {reason}" for where, reason in self.allowances]
+                + [f"  . allowed {where}" + (" by an agent" if AGENT_WAIVER.match(reason) else "") + f": {reason}"
+                   for where, reason in self.allowances]
                 + [f"  ! WARN {self.terms}" if self.partial else f"  . {self.terms}"]
                 + ([f"  . {self.skipped}"] if self.skipped else []))
 
@@ -1113,7 +1120,7 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
                 found.append(Finding("FAIL", "allow-without-reason", where, "a waiver must say why, and who asked"))
             elif marker:
                 allowances.append((where, reason))
-                found = []
+                found = [f for f in found if f.level == "FAIL"] if AGENT_WAIVER.match(reason) else []
             findings += found
     said = (f"private terms on line{'s' if len(skipped) > 1 else ''} {', '.join(map(str, sorted(skipped)))} of the terms file "
             "skipped inside the repository they name (its folder or its origin remote); its proposals still checked") if skipped else ""
@@ -7133,9 +7140,10 @@ def _parser() -> argparse.ArgumentParser:
                        description="Checks the tree against this machine's own `private-terms.txt`, which is never "
                                    "committed, and against generic patterns: addresses, home paths, forge URLs, "
                                    "currency amounts, time-zone offsets, pinned versions, chosen ids, code identifiers "
-                                   "in evidence, and a record id beside a domain noun. The one override is a "
-                                   "`privacy-allow: <reason>` marker on the line, written only when the user explicitly "
-                                   "says so; every run lists every allowance, so none is silent.")
+                                   "in evidence, and a record id beside a domain noun. The override is a "
+                                   "`privacy-allow: <reason>` marker on the line, written when the user explicitly "
+                                   "says so; an agent may answer a WARN, never a FAIL, with `privacy-allow: agent: "
+                                   "<reason>`. Every run lists every allowance, an agent's marked, so none is silent.")
     p.add_argument("tree", nargs="?", default=str(OWN_BUNDLE), help="the bundle whose files are read")
     p.add_argument("--paths", nargs="+", metavar="FILE", help="read these files instead of the tree, anywhere (a repository's README, a staged file)")
     p.add_argument("--terms", metavar="FILE", help="the private terms file (default: $XDG_CONFIG_HOME or ~/.config, agent-guides/private-terms.txt)")

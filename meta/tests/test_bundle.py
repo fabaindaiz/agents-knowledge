@@ -800,6 +800,21 @@ class Privacy(Base):
         self.assertEqual(sorted(self.rules(report)), ["allow-without-reason", "currency"])
         self.assertEqual(len(report.allowances), 1)
 
+    def test_an_agents_waiver_answers_a_warning_never_a_leak(self) -> None:
+        """`d-5ed7e8-37c343`: only a real leak stops a commit for a person. An agent answers a generic shape with
+        an allowance of its own, listed apart for the owner's batch at the cut; it never waives a FAIL."""
+        agents = make_bundle(self.root)
+        by_agent = " <!-- privacy-" + "allow: agent: a plan's own estimate, not a carrier's figure -->"
+        plant(agents / "method/prompt-context.md", "It took 12," + "345 runs to settle." + by_agent)
+        plant(agents / "method/prompt-context.md", self.PLANTED["email"] + by_agent)
+
+        report = B.privacy_check(agents)
+
+        self.assertEqual(self.rules(report), ["email"])
+        self.assertEqual(self.rules(report, "WARN"), [])
+        self.assertEqual(len(report.agent_allowances), 2)
+        self.assertTrue(any("by an agent" in line for line in report.notes()))
+
     def test_what_is_not_a_leak_is_not_reported(self) -> None:
         agents = make_bundle(self.root)
         plant(agents / "method/prompt-context.md", "\n".join([

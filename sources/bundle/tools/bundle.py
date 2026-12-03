@@ -357,8 +357,9 @@ def reachability_problems(tree: Path) -> list[str]:
 #
 # A FAIL is a leak. A WARN is advisory: a large exact count or a long quote is sometimes the evidence
 # itself, and only a reader tells a fingerprint from a round number. `privacy-allow: <reason>` on a line
-# (in markdown, inside an HTML comment) waives that line, only on the user's explicit instruction, and
-# every waiver is printed on every run, so none is silent.
+# (in markdown, inside an HTML comment) waives that line, on the user's explicit instruction; an agent may
+# write `privacy-allow: agent: <reason>`, which answers a WARN and never a FAIL (`d-5ed7e8-37c343`). Every
+# waiver is printed on every run, an agent's marked as such, so none is silent.
 
 # Where the evidence of a note is written. What a carrier's own code said is quoted and named there,
 # so there, and in all of `tracking/`, code names and long quotes are read as what they usually are.
@@ -486,6 +487,9 @@ N_OF_M = re.compile(r"\b\d+\s+(?:of|out of)\s+(?:the\s+)?\d+\b")
 STANDARD_NUMBER = re.compile(r"\b(?:RFC|ISO|IEC|IEEE|PEP)[\s-]*(?:\d+\s*/\s*)*$")
 # The waiver. Assembled, so that this file's own source does not read as a waiver of this line.
 PRIVACY_ALLOW = re.compile("privacy-" + r"allow:[ \t]*([^`\n|]*?)[ \t]*(?:-->|\||$)")
+# A waiver whose reason begins `agent:` was written by an agent on its own judgement: it answers a WARN, never a
+# FAIL, and is listed apart so the owner sees every one in the batch at the cut.
+AGENT_WAIVER = re.compile(r"agent:\s*\S")
 # The same shape for the record-id scan (0.0.32, d-5ed7e8-9e947a): an append-only entry that quotes an
 # id-shaped placeholder is never rewritten, so without a marker its line is red for ever.
 IDS_ALLOW = re.compile("ids-" + r"allow:[ \t]*([^`\n]*?)[ \t]*(?:-->|$)")
@@ -739,10 +743,16 @@ class PrivacyReport:
     def warnings(self) -> list[Finding]:
         return [f for f in self.findings if f.level == "WARN"]
 
+    @property
+    def agent_allowances(self) -> list[tuple[str, str]]:
+        """The waivers an agent wrote on its own judgement, for the owner's batch at the cut."""
+        return [(where, reason) for where, reason in self.allowances if AGENT_WAIVER.match(reason)]
+
     def notes(self) -> list[str]:
         """The warnings, every waiver, and which terms were checked: printed whether or not anything failed."""
         return ([f"  ! WARN {f.where} {f.rule}: {f.match}" for f in self.warnings]
-                + [f"  . allowed {where}: {reason}" for where, reason in self.allowances]
+                + [f"  . allowed {where}" + (" by an agent" if AGENT_WAIVER.match(reason) else "") + f": {reason}"
+                   for where, reason in self.allowances]
                 + [f"  ! WARN {self.terms}" if self.partial else f"  . {self.terms}"]
                 + ([f"  . {self.skipped}"] if self.skipped else []))
 
@@ -957,7 +967,7 @@ def held_proposal_warnings(result: "PrivacyResult") -> list:
 # and case folded. Never the line's text or the value matched, so the file itself discloses nothing; and no
 # line number, so a line that moves within its file keeps its fingerprint. A run with the baseline prints a
 # new warning in full and counts the known ones. Writing it creates it when absent and afterwards only drops
-# what is no longer found: a new warning is reworded, or allowed on its line by the owner (`privacy-allow`).
+# what is no longer found: a new warning is reworded, or allowed on its line (`privacy-allow`, an agent's `agent:`).
 # A FAIL is never fingerprinted, so no baseline can hide one.
 PRIVACY_BASELINE_HEADER = (
     "# The privacy ratchet's baseline (d-5ed7e8-af36e9): one known warning per line, as path, rule and a short\n"
@@ -1227,7 +1237,8 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
                 found.append(Finding("FAIL", "allow-without-reason", where, "a waiver must say why, and who asked"))
             elif marker:
                 allowances.append((where, reason))
-                found = []
+                # An agent's waiver (`d-5ed7e8-37c343`) answers only a warning: a leak still stops for a person.
+                found = [f for f in found if f.level == "FAIL"] if AGENT_WAIVER.match(reason) else []
             findings += found
     said = (f"private terms on line{'s' if len(skipped) > 1 else ''} {', '.join(map(str, sorted(skipped)))} of the terms file "
             "skipped inside the repository they name (its folder or its origin remote); its proposals still checked") if skipped else ""
@@ -7621,9 +7632,10 @@ def _parser() -> argparse.ArgumentParser:
                        description="Checks the tree against this machine's own `private-terms.txt`, which is never "
                                    "committed, and against generic patterns: addresses, home paths, forge URLs, "
                                    "currency amounts, time-zone offsets, pinned versions, chosen ids, code identifiers "
-                                   "in evidence, and a record id beside a domain noun. The one override is a "
-                                   "`privacy-allow: <reason>` marker on the line, written only when the user explicitly "
-                                   "says so; every run lists every allowance, so none is silent.")
+                                   "in evidence, and a record id beside a domain noun. The override is a "
+                                   "`privacy-allow: <reason>` marker on the line, written when the user explicitly "
+                                   "says so; an agent may answer a WARN, never a FAIL, with `privacy-allow: agent: "
+                                   "<reason>`. Every run lists every allowance, an agent's marked, so none is silent.")
     p.add_argument("tree", nargs="?", default=str(OWN_BUNDLE), help="the bundle whose files are read")
     p.add_argument("--paths", nargs="+", metavar="FILE", help="read these files instead of the tree, anywhere (a repository's README, a staged file)")
     p.add_argument("--terms", metavar="FILE", help="the private terms file (default: $XDG_CONFIG_HOME or ~/.config, agent-guides/private-terms.txt)")
