@@ -6704,15 +6704,20 @@ def now_write(repo: Path, values: dict[str, str], session: str | None = None) ->
 
 BRIEF_GAPS = {
     "task": "<< the task, in one line: what comes back, not how to get it >>",
+    "why": "<< what the result is for and who uses it: a delegate that knows does better than one with a bare task >>",
+    "done": "<< what done looks like, and when to stop and report instead of going on >>",
+    "hard": "<< what makes it hard: the approach that looks right and is wrong, if there is one >>",
+    "rules": "<< the rules that bind this session and must bind the delegate too: they do not carry over unless stated >>",
     "reads": "<< the files to read first, and why each one >>",
     "settled": "<< what is already settled, so it is not re-derived >>",
     "avoid": "<< what this delegate must not change: the files another lane holds >>",
     "scratch": "<< the scratch directory, outside the repository: everything written goes there >>",
     "price": "<< the estimate before launching: model, tokens, wall time >>",
-    "report": "<< what comes back, and in what form >>",
+    "report": "<< what comes back, in what form, what was verified apart from what was inferred, and where it looked when it found nothing; a large result to a file, its path returned >>",
 }
-BRIEF_ORDER = ("reads", "settled", "avoid", "scratch", "price", "report")
-BRIEF_LABELS = {"reads": "Read first", "settled": "Already settled", "avoid": "Do not touch",
+BRIEF_ORDER = ("why", "done", "reads", "settled", "hard", "avoid", "rules", "scratch", "price", "report")
+BRIEF_LABELS = {"why": "What it serves", "done": "Done when", "hard": "What makes it hard",
+                "rules": "Rules that carry over", "reads": "Read first", "settled": "Already settled", "avoid": "Do not touch",
                 "scratch": "Scratch", "price": "Price", "report": "Report back"}
 
 
@@ -7298,6 +7303,10 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--repo", default=".")
     p = sub.add_parser("brief", help="the brief a delegated agent receives, composed from this session's live state")
     p.add_argument("--task", help="the task, in one line: what comes back, not how to get it")
+    p.add_argument("--why", help="what the result is for and who uses it")
+    p.add_argument("--done", help="what done looks like, and when to stop and report")
+    p.add_argument("--hard", help="what makes the task hard: the approach that looks right and is wrong")
+    p.add_argument("--rules", help="the rules that bind this session and must bind the delegate too")
     p.add_argument("--reads", help="the files the delegate reads first, and why each one")
     p.add_argument("--settled", help="what is already settled, so the delegate does not re-derive it")
     p.add_argument("--avoid", help="what this delegate must not change")

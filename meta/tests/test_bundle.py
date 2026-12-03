@@ -5208,6 +5208,22 @@ class Brief(Base):
         for gap in (B.BRIEF_GAPS["scratch"], B.BRIEF_GAPS["price"], B.BRIEF_GAPS["avoid"]):
             self.assertIn(gap, out)
 
+    def test_a_brief_asks_what_the_work_serves_when_it_is_done_what_is_hard_and_what_rules_carry(self) -> None:
+        """A delegate sees only its brief: a one-line brief is the commonest cause of delegated work that repeats
+        effort or solves an easier problem (`meta/reviews/2026-12-03-ideas-from-a-talk.md`, turn 10)."""
+        repo = self.a_repo()
+        with mock.patch.dict(os.environ, {"AGENT_SESSION_ID": "s-b"}):
+            code, out = run("brief", "--task", "read the notes", "--repo", str(repo))
+
+        self.assertEqual(0, code, out)
+        for key in ("why", "done", "hard", "rules"):
+            self.assertIn(B.BRIEF_GAPS[key], out, key)
+        self.assertIn("verified", B.BRIEF_GAPS["report"])
+        with mock.patch.dict(os.environ, {"AGENT_SESSION_ID": "s-b"}):
+            code, out = run("brief", "--task", "t", "--done", "a table of every note", "--repo", str(repo))
+        self.assertIn("a table of every note", out)
+        self.assertNotIn(B.BRIEF_GAPS["done"], out)
+
     def test_the_scratch_gap_says_outside_the_repository_because_nothing_enforces_it(self) -> None:
         self.assertIn("outside the repository", B.BRIEF_GAPS["scratch"])
 
