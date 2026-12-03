@@ -389,6 +389,20 @@ The owner meant the whole repository, not this conversation. The summary given, 
   prune (E) all favour trying and reverting over planning and proving. Reversibility is what makes it safe: work on
   a branch, try, keep or drop.
 
+## Turn 7 (2026-12-03): a plan for the release, then a deck
+
+23. **The owner: adopt the talk's learnings as the plan for this release.** The `plan` skill opened the decision
+    round: twelve decisions listed (scope, plugin beside or instead of the splice, where the marketplace lives, its
+    budget against the export cap, the split by role, skills that do not fire, permissions, code-principle hooks,
+    prompt-time context injection, pruning, the manifest, the trigger eval). None walked yet; the walk resumes there.
+    A probe settled one fact: the host (2.1.x) has `claude plugin details`, `validate`, `eval`, `enable`/`disable`.
+24. **The owner: a deck presenting the project**, from today's learnings, not weighed down by what is unmeasured:
+    code solves, some rigour, and use has validated it many times. Built as a private artifact in Spanish, ten
+    slides: the problem, what the bundle is, *code solves, the tool verifies*, the rules and their checks, the
+    context (the compaction count), the terminal before MCP, what is in use (sixteen carriers, twenty-one tags,
+    fifty-three active notes, counted that day), the direction for 0.0.41, and a closing line. The owner's design
+    system was chosen but holds no content yet, so the deck uses its own look.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
