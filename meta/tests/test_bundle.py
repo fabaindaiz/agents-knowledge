@@ -5706,3 +5706,39 @@ class TheSessionsDelegatesAreCounted(Base):
     def test_no_ceiling_declared_is_no_problem_reported(self) -> None:
         repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8), ("Explore", 2, 7)])
         self.assertEqual([], B.delegate_problems(repo, home=self.root / "home"))
+
+
+class AutomaticTriggers(Base):
+    """`d-5ed7e8-4cec8e`, `d-5ed7e8-0d46c2`: the processes run themselves, at the session's start, at each
+    request, after each edit and at the stop, and they inform rather than block. Each is quiet when it has
+    nothing to say, because whatever a hook prints is paid for in the context."""
+
+    def test_the_start_states_the_situation(self) -> None:
+        out = B.hook_session_start(self.root, {"source": "startup"})
+        self.assertIn("compact", out)
+        self.assertLessEqual(len(out), B.HOOK_BUDGET)
+
+    def test_a_request_gets_the_rows_that_may_apply_and_a_greeting_gets_nothing(self) -> None:
+        out = B.hook_prompt(ROOT, {"prompt": "write a database migration that renames a column in production"})
+        self.assertIn(".agents/", out)
+        self.assertLessEqual(len(out), B.HOOK_BUDGET)
+        self.assertEqual("", B.hook_prompt(ROOT, {"prompt": "hello"}))
+        self.assertEqual("", B.hook_prompt(self.root, {"prompt": "write a database migration"}))  # no bundle here
+
+    def test_an_edit_hears_about_a_leak_and_a_clean_edit_hears_nothing(self) -> None:
+        leaky, clean = self.root / "leaky.md", self.root / "clean.md"
+        leaky.write_text("# A note\n\nWrite to " + "jdoe" + "@" + "corp-mail.io" + " for access.\n")
+        clean.write_text("# A note\n\nNothing to see.\n")
+        out = B.hook_after_edit(self.root, {"tool_name": "Write", "tool_input": {"file_path": str(leaky)}})
+        self.assertIn("email", out)
+        self.assertEqual("", B.hook_after_edit(self.root, {"tool_name": "Write", "tool_input": {"file_path": str(clean)}}))
+        self.assertEqual("", B.hook_after_edit(self.root, {"tool_name": "Write", "tool_input": {"file_path": str(self.root / "gone.md")}}))
+
+    def test_the_stop_tells_once_and_never_loops(self) -> None:
+        repo = init_repo(self.root / "repo")
+        failing = lambda: [B.CloseStep("verify", True, ("one problem",)), B.CloseStep("ids", False, ())]
+        first = B.hook_stop(repo, {"session_id": "s-1", "stop_hook_active": False}, failing)
+        self.assertIn("verify", first)
+        self.assertEqual("", B.hook_stop(repo, {"session_id": "s-1", "stop_hook_active": False}, failing))
+        self.assertEqual("", B.hook_stop(repo, {"session_id": "s-2", "stop_hook_active": True}, failing))
+        self.assertEqual("", B.hook_stop(repo, {"session_id": "s-3", "stop_hook_active": False}, lambda: []))

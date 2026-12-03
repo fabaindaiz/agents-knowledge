@@ -114,6 +114,7 @@ import statistics
 import subprocess
 import tarfile
 import tempfile
+import shlex
 import tomllib
 import unicodedata
 from collections import Counter
@@ -5263,6 +5264,124 @@ def _red_remember(repo: Path, key: str) -> None:
         pass
 
 
+# --- the automatic triggers ---------------------------------------------------------------------------
+# The processes run themselves (`d-5ed7e8-4cec8e`): at the session's start, at each request, after each edit
+# and at the stop. Each informs and the work goes on (`d-5ed7e8-0d46c2`); each is quiet when it has nothing to
+# say and never prints more than `HOOK_BUDGET`, because whatever a hook prints is paid for in the context.
+# `bundle.py hook EVENT` reads the host's event as JSON on stdin; the host's wiring is a line per event.
+
+HOOK_BUDGET = 3 * 500  # characters: a short paragraph, well under the host's own cap on what a hook adds
+HOOK_SITUATION = ("Situation: the host compacts the context on its own, so nothing ends early to save room. "
+                  "Checks run after each edit and at the stop and report here; they inform, and the work goes on to "
+                  "fix what they find. Only a real leak, an edit of a guard, an irreversible act or a release's cut "
+                  "stops for the owner; other questions wait for one batch at a named point.")
+
+
+def _hook_cap(text: str) -> str:
+    return text if len(text) <= HOOK_BUDGET else text[:HOOK_BUDGET - 40].rstrip() + "\n... (cut at the hook's budget)"
+
+
+def hook_session_start(repo: Path, event: dict) -> str:
+    """The session's situation, stated once at its start and again after a compaction."""
+    return _hook_cap(HOOK_SITUATION)
+
+
+def hook_prompt(repo: Path, event: dict) -> str:
+    """The bundle's rows that may apply to the request, at most three, or nothing when the router declines."""
+    tree = repo / ".agents"
+    prompt = str(event.get("prompt") or "")
+    if not prompt.strip() or not (tree / "knowledge").is_dir():
+        return ""
+    try:
+        hits = lookup(tree, lookup_query(prompt), 3)
+    except (OSError, ValueError, RefusedError):
+        return ""
+    if not hits:
+        return ""
+    lines = ["Rows of the bundle that may apply to this request (`bundle.py lookup`; read the card before acting):"]
+    for hit in hits:
+        lines.append(f"- {hit.do} -> .agents/{hit.card}" + (f" (wrong when: {hit.wrong_when})" if hit.wrong_when else ""))
+    return _hook_cap("\n".join(lines))
+
+
+def _after_edit_commands(repo: Path) -> list[str]:
+    """The checks a carrier declares for an edited file, `[hooks] after_edit` in its carrier file, `{file}` replaced."""
+    carrier = read_carrier(repo / ".agents") if (repo / ".agents").is_dir() else None
+    hooks = (carrier or {}).get("hooks") or {}
+    commands = hooks.get("after_edit") if isinstance(hooks, dict) else None
+    return [c for c in commands if isinstance(c, str)] if isinstance(commands, list) else []
+
+
+def hook_after_edit(repo: Path, event: dict) -> str:
+    """What the checks find in the file just edited: a leak or a warning, a Markdown problem, a carrier's own check."""
+    tool_input = event.get("tool_input") or {}
+    raw = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
+    path = Path(raw)
+    if not raw or not path.is_file():
+        return ""
+    found: list[str] = []
+    report = privacy_check(paths=[path])
+    found += [f"privacy {f.level} {f.rule}: {f.match}" for f in report.findings]
+    if path.suffix == ".md":
+        problems, _ = docs_lint(path)
+        found += [f"docs: {p}" for p in problems]
+    for command in _after_edit_commands(repo):
+        done = subprocess.run(command.replace("{file}", shlex.quote(str(path))), shell=True, cwd=repo,
+                              capture_output=True, text=True, timeout=120)
+        if done.returncode != 0:
+            tail = (done.stdout + done.stderr).strip().splitlines()[-6:]
+            found += [f"`{command}` exited {done.returncode}"] + [f"  {line}" for line in tail]
+    if not found:
+        return ""
+    return _hook_cap(f"After the edit of {path.name}, the checks found (fix it, or answer a warning on its line):\n"
+                     + "\n".join(f"- {line}" for line in found))
+
+
+def _stop_seen_file(repo: Path) -> Path:
+    git_dir = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-dir").strip())
+    return git_dir / "agent-guides" / "stop-seen.json"
+
+
+def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | None = None) -> str:
+    """The close's deterministic checks that fail, told once per session and per set of failures, never in a loop."""
+    if event.get("stop_hook_active"):
+        return ""
+    failed = [s for s in (steps or (lambda: close_report(repo)))() if s.failed]
+    if not failed:
+        return ""
+    key = ",".join(sorted(s.name for s in failed))
+    session = str(event.get("session_id") or "")
+    try:
+        seen_file = _stop_seen_file(repo)
+        seen = json.loads(seen_file.read_text(encoding="utf-8")) if seen_file.is_file() else {}
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        seen_file, seen = None, {}
+    if seen.get(session) == key:
+        return ""
+    if seen_file is not None:
+        seen[session] = key
+        seen_file.parent.mkdir(parents=True, exist_ok=True)
+        seen_file.write_text(json.dumps(seen), encoding="utf-8")
+    lines = ["Before stopping: these checks of the close fail (`bundle.py close`). Fix what is yours, or say why not:"]
+    for step in failed:
+        lines.append(f"- {step.name}: " + "; ".join(step.lines[:2]))
+    return _hook_cap("\n".join(lines))
+
+
+HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop}
+
+
+def hook_output(name: str, text: str) -> str:
+    """What the host reads from a hook: plain context at the start and at a request, a JSON message otherwise."""
+    if not text:
+        return ""
+    if name == "after-edit":
+        return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
+    if name == "stop":
+        return json.dumps({"decision": "block", "reason": text})
+    return text
+
+
 # --- the close's deterministic part ----------------------------------------------------------------
 # A close is mostly judgement (the entry's words, what went wrong, the hand-off); the checks around it are not,
 # and were run by hand one by one. `bundle.py close` runs them in order and fails on any (`method/skills/close`).
@@ -7746,6 +7865,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--top", type=int, default=3)
     p.add_argument("--cards", action="store_true", help="also print each card's Not when and Check")
     p.add_argument("--bundle", default=str(OWN_BUNDLE))
+    p = sub.add_parser("hook", help="an automatic trigger: reads the host's event as JSON on stdin, prints what the session should hear",
+                       description="The processes that run themselves (d-5ed7e8-4cec8e): session-start states the "
+                                   "situation, prompt offers the bundle's rows for the request, after-edit runs the "
+                                   "checks on the edited file, stop runs the close's checks once. Each informs, is "
+                                   "quiet with nothing to say, and prints at most HOOK_BUDGET characters.")
+    p.add_argument("event", choices=sorted(HOOKS))
+    p.add_argument("--repo", default=".", help="the repository (default: the working directory)")
     p = sub.add_parser("close", help="the close's deterministic checks in one command: verify, trailers, ids, decisions, docs-drift, memory, machines, "
                        "red-check (exit 1 on any)")
     p.add_argument("--repo", default=str(OWN_REPO))
@@ -8448,6 +8574,19 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
                     if m := re.search(rf"\*\*{key}\.\*\* (.+)", card):
                         print(f"  {key.lower()}: {m.group(1)}")
         print("Not matched, or not sure? Read .agents/knowledge/INDEX.md, *By what you are about to do*.")
+        return 0
+    if args.command == "hook":
+        try:
+            event = json.loads(sys.stdin.read() or "{}")
+        except ValueError:
+            event = {}
+        try:
+            text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
+        except Exception as exc:  # noqa: BLE001 - a hook that fails informs; it never stops the session
+            text = f"bundle.py hook {args.event} failed: {exc}" if args.event != "prompt" else ""
+        out = hook_output(args.event, text)
+        if out:
+            print(out)
         return 0
     if args.command == "close":
         steps = close_report(Path(args.repo), args.base)
