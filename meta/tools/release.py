@@ -1107,6 +1107,82 @@ def plugin_build(root: Path = ROOT, check: bool = False) -> list[str]:
     return changes
 
 
+# --- pruning the records -----------------------------------------------------------------------------
+# `d-5ed7e8-8b1320`: rules list what the records no longer need; the agent judges each case, deletes, and the owner
+# sees the whole list in one message at the cut. Ids stay frozen; a carrier's proposal is its own to remove. This
+# lists and never deletes: git keeps whatever leaves, and the commit that removes it says why.
+
+RECORD_BUDGET_LINES = 600
+RECORD_FILES = ("meta/roadmap.md", "meta/decisions.md", "meta/archive/*.md", "meta/tracking/*.md")
+
+
+@dataclass(frozen=True)
+class PruneCandidate:
+    rule: str
+    path: str
+    item: str
+    why: str
+
+
+def _texts_for_citations(root: Path) -> dict[str, str]:
+    """Every text file a citation could live in, {relative path: text}: what git tracks, else every file."""
+    try:
+        rels = [r for r in str(git("ls-files", repo=root)).splitlines() if r]
+    except (subprocess.CalledProcessError, OSError):
+        rels = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and ".git" not in p.parts]
+    out = {}
+    for rel in rels:
+        path = root / rel
+        if path.suffix in (".md", ".py", ".toml", ".json", ".txt") and path.is_file():
+            try:
+                out[rel] = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+    return out
+
+
+def prune_candidates(root: Path = ROOT, cutoff: str | None = None) -> list[PruneCandidate]:
+    """What the records no longer need, by rule. `cutoff`: *Done* entries dated before it have stayed one release
+    (default: the date of the release before the latest)."""
+    if cutoff is None:
+        dates = tag_dates(root)
+        ordered = [dates[t] for t in tags(root) if t in dates]
+        cutoff = ordered[-2] if len(ordered) >= 2 else "0000-00-00"
+    found: list[PruneCandidate] = []
+    roadmap = root / "meta/roadmap.md"
+    if roadmap.is_file():
+        done = re.search(r"^## Done[ \t]*\n(.*?)(?=^## |\Z)", roadmap.read_text(encoding="utf-8"), re.S | re.M)
+        for m in re.finditer(r"^- \*\*((\d{4}-\d{2}-\d{2})[^*]*?)\*\*", done.group(1) if done else "", re.M):
+            if m.group(2) < cutoff:
+                found.append(PruneCandidate("done-after-a-release", "meta/roadmap.md", m.group(1).strip(),
+                                            f"done before {cutoff}, so it has stayed one release"))
+    texts = _texts_for_citations(root)
+    log = root / "meta/decisions.md"
+    if log.is_file():
+        for line in log.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) < 2 or not re.fullmatch(r"d-[0-9a-f]{6}-[0-9a-f]{6}", cells[0]):
+                continue
+            if not cells[1].startswith(("superseded", "declined")):
+                continue
+            cited = [rel for rel, text in texts.items() if rel != "meta/decisions.md" and cells[0] in text]
+            if not cited:
+                found.append(PruneCandidate("decision-cited-by-nothing", "meta/decisions.md", cells[0],
+                                            f"{cells[1].split(' ')[0]}, and no other file cites it"))
+    for review in sorted((root / "meta/reviews").glob("*.md")):
+        rel = review.relative_to(root).as_posix()
+        if not any(review.name in text for other, text in texts.items() if other != rel):
+            found.append(PruneCandidate("review-cited-by-nothing", rel, rel, "no other file names it"))
+    for pattern in RECORD_FILES:
+        for path in sorted(root.glob(pattern)):
+            lines = path.read_text(encoding="utf-8").count("\n")
+            if lines > RECORD_BUDGET_LINES:
+                rel = path.relative_to(root).as_posix()
+                found.append(PruneCandidate("record-over-budget", rel, rel,
+                                            f"{lines} lines, over the budget of {RECORD_BUDGET_LINES}"))
+    return found
+
+
 # --- versions, tags and the release ------------------------------------------------------------------
 
 
@@ -2828,6 +2904,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     p = sub.add_parser("build", help="the generated knowledge and SHA256SUMS, from sources/")
     p.add_argument("--check", action="store_true", help="compare instead of writing; exit 1 on any difference")
+    p = sub.add_parser("prune", help="what the records no longer need, by rule (d-5ed7e8-8b1320); lists, never deletes")
     p = sub.add_parser("release", help="version and date into the README, then build; prints the tag command")
     p.add_argument("version", metavar="X.Y.Z")
     p = sub.add_parser("author", help="the next commit's author and committer are the global identity (the pre-commit hook runs it)")
@@ -2887,6 +2964,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"build: {len(lines)} files changed; SHA256SUMS written")
             if write_manifest_cells(ROOT):
                 print("MANIFEST.md: the computed *Today* cells written (d-5ed7e8-37c343)")
+            return 0
+        if args.command == "prune":
+            found = prune_candidates(ROOT)
+            for c in found:
+                print(f"  {c.rule}: {c.item} — {c.why}" + (f" ({c.path})" if c.path != c.item else ""))
+            print(f"prune: {len(found)} candidates; judge each, delete what is not needed, list it for the cut")
             return 0
         if args.command == "release":
             print(f"released {args.version}; now commit, then tag it:\n  {release(args.version)}")

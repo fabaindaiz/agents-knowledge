@@ -2144,3 +2144,36 @@ class PluginsFromTheRelease(Base):
         hooks = json.loads(out["plugins/ag-core/hooks/hooks.json"])["hooks"]
         self.assertEqual(sorted(hooks), ["PostToolUse", "SessionStart", "Stop", "UserPromptSubmit"])
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py", json.dumps(hooks))
+
+
+class PruneCandidates(Base):
+    """`d-5ed7e8-8b1320`: rules list what the records no longer need; the agent judges each case and the owner
+    sees the batch at the cut. The listing deletes nothing."""
+
+    R = release()
+
+    def test_each_rule_lists_its_candidates_and_spares_what_is_still_read(self) -> None:
+        home = self.root / "h"
+        (home / "meta/reviews").mkdir(parents=True)
+        (home / "meta/roadmap.md").write_text(
+            "# Roadmap\n\n## Done\n\n- **2026-01-01: an old thing.** Gone.\n- **2026-03-01: a new thing.** Kept.\n")
+        (home / "meta/decisions.md").write_text(
+            "| Id | Status | Decision | Why | Enforced in |\n|---|---|---|---|---|\n"
+            "| d-aaaaaa-111111 | superseded by d-aaaaaa-333333 2026-01-01 · h1 | x | y | — |\n"
+            "| d-aaaaaa-222222 | declined 2026-01-01 · h1 | x | y | — |\n"
+            "| d-aaaaaa-333333 | accepted 2026-01-01 · h1 | x | y | — |\n")
+        (home / "meta/reviews/2026-01-01-cited.md").write_text("# Cited\n")
+        (home / "meta/reviews/2026-01-01-alone.md").write_text("# Alone\n")
+        (home / "AGENTS.md").write_text("See meta/reviews/2026-01-01-cited.md and d-aaaaaa-222222.\n")
+
+        found = self.R.prune_candidates(home, cutoff="2026-02-01")
+        items = {(c.rule, c.item) for c in found}
+
+        self.assertIn(("done-after-a-release", "2026-01-01: an old thing."), items)
+        self.assertNotIn(("done-after-a-release", "2026-03-01: a new thing."), items)
+        self.assertIn(("decision-cited-by-nothing", "d-aaaaaa-111111"), items)
+        self.assertNotIn(("decision-cited-by-nothing", "d-aaaaaa-222222"), items)  # AGENTS.md cites it
+        self.assertNotIn(("decision-cited-by-nothing", "d-aaaaaa-333333"), items)  # accepted
+        self.assertIn(("review-cited-by-nothing", "meta/reviews/2026-01-01-alone.md"), items)
+        self.assertNotIn(("review-cited-by-nothing", "meta/reviews/2026-01-01-cited.md"), items)
+        self.assertTrue((home / "meta/reviews/2026-01-01-alone.md").is_file())  # listed, never deleted
