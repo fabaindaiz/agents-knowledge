@@ -339,6 +339,9 @@ def prepare(task: dict, condition: str, ws: Path) -> dict:
             for agent in sorted((ws / ".agents/agents").glob("*.md")):
                 shutil.copyfile(agent, ws / ".claude/agents" / agent.name)
         if condition == "ablated":
+            # The release as copied, before the ablation rewrites its checksums: the digest the plan
+            # froze. Without this the arm refuses itself, because removing a note changes SHA256SUMS.
+            info["release_digest"] = hashlib.sha256((ws / ".agents/SHA256SUMS").read_bytes()).hexdigest()[:12]
             info["ablation"] = ablate(ws / ".agents", task["notes"])
         if condition == "bundle_v29_d2":
             # The release as copied, before the split rewrites its checksums: the digest the plan froze.
@@ -478,10 +481,20 @@ def check_config_dir(cfg) -> list[str]:
         return [f"{cfg} does not exist"]
     if cfg.resolve() == (Path.home() / ".claude").resolve():
         problems.append("the config dir is ~/.claude: use a dedicated clean one")
-    for name in ("CLAUDE.md", "CLAUDE.local.md", "rules", "skills", "agents", "commands", "plugins",
+    for name in ("CLAUDE.md", "CLAUDE.local.md", "rules", "skills", "agents", "commands",
                  "output-styles", "hooks"):
         if (cfg / name).exists():
             problems.append(f"{cfg / name} exists and would shape every condition")
+    # The CLI writes its own built-in plugin descriptors into whatever configuration directory it is
+    # pointed at, the default one included, and it does so on every invocation. They are the same in
+    # every arm, so they are not what this guard is for; a plugin a person installed is.
+    plugins = cfg / "plugins"
+    if plugins.is_dir():
+        installed = [q for q in plugins.rglob("*")
+                     if q.is_file() and not (q.parent == plugins / "store" and "_builtin-" in q.name)]
+        stray = [q for q in plugins.iterdir() if q.name != "store"]
+        if installed or stray:
+            problems.append(f"{plugins} holds a plugin that would shape every condition")
     s = cfg / "settings.json"
     if s.exists():
         try:
