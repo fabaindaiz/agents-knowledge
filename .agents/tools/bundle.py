@@ -4635,15 +4635,16 @@ def delegates_step(repo: Path) -> "CloseStep":
     Reported at every close, with or without a ceiling: a count nobody sees is a count nobody acts on,
     and the number is the one thing a controller cannot judge from inside its own run.
     """
-    problems = delegate_problems(repo)
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+    problems = delegate_problems(repo, session=session)
     if problems:
         return CloseStep("delegates", True, tuple(problems))
-    report = delegates(repo)
+    report = delegates(repo, session=session)
     if not report["launched"]:
         return CloseStep("delegates", False, ("none launched",))
     kinds = ", ".join(f"{n} {kind}" for kind, n in sorted(report["by_type"].items(), key=lambda p: -p[1]))
     return CloseStep("delegates", False, (f"{report['launched']} launched, at most {report['most_at_once']} "
-                                          f"at once ({kinds})",))
+                                          f"at once ({kinds}; {report['scope']})",))
 
 
 def machine_step(repo: Path) -> "CloseStep":
@@ -5743,8 +5744,12 @@ def transcript_dirs(repo: Path, home: Path | None = None) -> list[Path]:
     return [p for i, p in enumerate(found) if p.is_dir() and p not in found[:i]]
 
 
-def delegates(repo: Path, home: Path | None = None) -> dict:
+def delegates(repo: Path, home: Path | None = None, session: str | None = None) -> dict:
     """How many subagents this repository's sessions launched, and the most that ran at once.
+
+    With `session`, the host's id for one session, only that session's are counted: the ceiling binds a
+    controller, and summing every session's agents failed one close over another session's nine (found
+    2026-12-04). Without it, every session's are counted, and the report says `"scope": "every session"`.
 
     The ceiling a controller works under is the owner's, and it used to live only in one machine's
     instruction file, where every other machine silently lacks it (`p-f6936c42e5`, admitted 2026-12-01).
@@ -5759,7 +5764,7 @@ def delegates(repo: Path, home: Path | None = None) -> dict:
     kinds: collections.Counter = collections.Counter()
     spans: list[tuple[str, str]] = []
     for folder in transcript_dirs(repo, home):
-        for meta_path in sorted(folder.glob("*/subagents/*.meta.json")):
+        for meta_path in sorted(folder.glob(f"{session or '*'}/subagents/*.meta.json")):
             try:
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
@@ -5786,10 +5791,11 @@ def delegates(repo: Path, home: Path | None = None) -> dict:
     for _, kind in events:
         at_once += 1 if kind else -1
         most = max(most, at_once)
-    return {"launched": sum(kinds.values()), "most_at_once": most, "by_type": dict(kinds)}
+    return {"launched": sum(kinds.values()), "most_at_once": most, "by_type": dict(kinds),
+            "scope": "this session" if session else "every session"}
 
 
-def delegate_problems(repo: Path, home: Path | None = None) -> list[str]:
+def delegate_problems(repo: Path, home: Path | None = None, session: str | None = None) -> list[str]:
     """The sessions' delegates against the ceiling this repository declares, in `carrier.toml`:
 
         [delegates]
@@ -5806,11 +5812,11 @@ def delegate_problems(repo: Path, home: Path | None = None) -> list[str]:
     ceiling = int(raw) if isinstance(raw, str) and raw.strip().isdigit() else 0
     if ceiling < 1:
         return []
-    report = delegates(repo, home)
+    report = delegates(repo, home, session)
     if report["most_at_once"] <= ceiling:
         return []
-    return [f"{report['most_at_once']} delegates ran at once, over the {ceiling} this repository declares "
-            f"in carrier.toml [delegates]; {report['launched']} were launched in all"]
+    return [f"{report['most_at_once']} delegates ran at once ({report['scope']}), over the {ceiling} this "
+            f"repository declares in carrier.toml [delegates]; {report['launched']} were launched in all"]
 
 
 def _content_text(content: object) -> str:

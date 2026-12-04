@@ -5716,6 +5716,27 @@ class TheSessionsDelegatesAreCounted(Base):
         found = B.delegate_problems(repo, home=self.root / "home")
         self.assertTrue(any("3" in p and "2" in p for p in found), found)
 
+    def test_only_the_named_sessions_delegates_are_counted(self) -> None:
+        """Found 2026-12-04: the close counted every session of the repository, so one session's nine overlapping
+        agents failed another's close that launched two, one at a time. With the host's session id, the count is
+        that session's alone; without one, it is every session's, and says so."""
+        repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8), ("Explore", 2, 7)])
+        other = self.root / "home/.claude/projects" / B._encoded(repo) / "s2" / "subagents"
+        other.mkdir(parents=True)
+        (other / "agent-000.meta.json").write_text(json.dumps({"agentType": "researcher", "spawnDepth": 1}))
+        (other / "agent-000.jsonl").write_text("".join(json.dumps({"timestamp": f"2026-12-01T00:01:0{s}.000Z"}) + "\n"
+                                                       for s in (0, 5)))
+        (repo / ".agents").mkdir(parents=True, exist_ok=True)
+        (repo / ".agents/carrier.toml").write_text('carrier = "r-aaaaaa"\n\n[delegates]\nat_once = "2"\n')
+
+        mine = B.delegates(repo, home=self.root / "home", session="s2")
+        every = B.delegates(repo, home=self.root / "home")
+
+        self.assertEqual((mine["launched"], mine["most_at_once"]), (1, 1))
+        self.assertEqual(every["launched"], 4)
+        self.assertEqual([], B.delegate_problems(repo, home=self.root / "home", session="s2"))
+        self.assertTrue(B.delegate_problems(repo, home=self.root / "home", session="s1"))
+
     def test_no_ceiling_declared_is_no_problem_reported(self) -> None:
         repo = self.a_session([("general-purpose", 0, 9), ("researcher", 1, 8), ("Explore", 2, 7)])
         self.assertEqual([], B.delegate_problems(repo, home=self.root / "home"))
