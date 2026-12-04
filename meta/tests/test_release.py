@@ -685,6 +685,21 @@ class Carry(Base):
         self.assertEqual(code, 0, out)
         self.assertIn("id-beside-domain-nearby", out)
 
+    def test_a_proposal_quoting_the_release_is_not_held_for_the_quote(self) -> None:
+        """Found 2026-12-04 on a carrier's pack: a proposal quoted a sentence of a shipped card, and the intake
+        held it, because it read the quotes against the originals' tools and method, where the generated cards
+        are not. The release is what carriers read, so a quote of it is the bundle's own words."""
+        own = self.root / "release"
+        (own / "knowledge/cards").mkdir(parents=True)
+        (own / "knowledge/cards/a.md").write_text("A note says that an odd value is read as nothing at all, quietly.\n")
+        item = {"kind": "knowledge", "target": "a-note", "claim": "Another occurrence.", "seen": "2026-12-01",
+                "evidence": 'Extends the card\'s "an odd value is read as nothing at all" with a tool that did it.',
+                "carrier": "r-aaaaaa", "action": "extends"}
+        item["id"] = B.proposal_id(B.Proposal(**item))
+
+        self.assertEqual({}, self.R.proposal_privacy([item], own=own))
+        self.assertIn(item["id"], self.R.proposal_privacy([item], own=self.root / "elsewhere"))
+
     def test_a_topic_on_a_note_is_another_occurrence_of_that_note(self) -> None:
         repo = make_carrier(self.root, "one")
         B.mint_carrier_id(repo, upstream="r-aaaaaa")

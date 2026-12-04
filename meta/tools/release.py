@@ -1952,10 +1952,14 @@ def _offered(tree: Path, base: Path | None) -> tuple[list[dict], list[str]]:
     return offered, problems
 
 
-def proposal_privacy(offered: list[dict], listed: dict[str, list[str]] | None = None) -> dict[str, list[str]]:
+def proposal_privacy(offered: list[dict], listed: dict[str, list[str]] | None = None,
+                     own: Path | None = None) -> dict[str, list[str]]:
     """Each proposal's privacy findings, read as the carrier's own file is read: a FAIL, or a WARN that no
     `privacy-allow: <reason>` on its line answered, keeps it out of the intake until the carrier generalises
-    it or its owner answers. Only the rule and the line are reported, never what matched."""
+    it or its owner answers. Only the rule and the line are reported, never what matched.
+
+    `own` is the release a quote is read against: a carrier quotes what it reads, the release with its cards,
+    which the originals' tools and method do not hold (found 2026-12-04, a quote of a card held back)."""
     import tempfile
 
     found: dict[str, list[str]] = {}
@@ -1968,7 +1972,7 @@ def proposal_privacy(offered: list[dict], listed: dict[str, list[str]] | None = 
             path.write_text(B.render_proposal(proposal), encoding="utf-8")
             # A nearby id warns and is listed, but holds nothing back (`d-5ed7e8-feeec8`): its window reads a
             # wrapped line, where a word like "controller" on the next line is the usual match.
-            every = B.privacy_check(paths=[path]).findings
+            every = B.privacy_check(paths=[path], own=own).findings
             if listed is not None and (shown := [f for f in every if f.rule in B.PRIVACY_LISTED_ONLY]):
                 listed[proposal.id] = [f"{f.level} {f.rule} at line {f.where.rsplit(':', 1)[-1]}" for f in shown]
             findings = [f for f in every if f.rule not in B.PRIVACY_LISTED_ONLY]
@@ -2041,7 +2045,7 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
         entry["harvested_gaps"] = [str(g) for g in gaps] if isinstance(gaps, list) else [str(gaps)]
         entry["later_harvests"] = [] if home else later_harvests(repo, received)
         nearby: dict[str, list[str]] = {}
-        entry["privacy"] = [f"{pid}: {'; '.join(found)}" for pid, found in proposal_privacy(entry["proposals"], nearby).items()]
+        entry["privacy"] = [f"{pid}: {'; '.join(found)}" for pid, found in proposal_privacy(entry["proposals"], nearby, root / ".agents").items()]
         entry["privacy_listed"] = [f"{pid}: {'; '.join(found)}" for pid, found in nearby.items()]
         report["carriers"][name] = entry
         offered = entry["proposals"]
@@ -2069,7 +2073,7 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
             problems += issues
             if proposal is not None and not issues:
                 found.append({**asdict(proposal), "source": f"{pack.name}:{name}"})
-        flagged = [f"{pid}: {'; '.join(f)}" for pid, f in proposal_privacy(found).items()]
+        flagged = [f"{pid}: {'; '.join(f)}" for pid, f in proposal_privacy(found, own=root / ".agents").items()]
         report["packs"][pack.name] = {"proposals": found, "problems": problems, "privacy": flagged}
         lines += [f"## pack {pack.name}", "", f"- offers {len(found)} proposals",
                   *[f"- not readable as a proposal: {p}" for p in problems],
@@ -2188,7 +2192,7 @@ def _intake(out: Path, version: str, root: Path, report: dict, wrote: list[bool]
             # Read again here, whatever gather said: gather.json is a file anyone can edit, and a pack or a
             # carrier without the hooks never ran the check. A warning no owner answered stays out too.
             nearby: dict[str, list[str]] = {}
-            flagged = proposal_privacy([offered], nearby).get(p.id)
+            flagged = proposal_privacy([offered], nearby, root / ".agents").get(p.id)
             result["privacy_listed"] += [f"{name}: {p.id}: {'; '.join(found)}" for found in nearby.values()]
             if flagged:
                 result["privacy"].append(f"{name}: {p.id}: {'; '.join(flagged)}")
