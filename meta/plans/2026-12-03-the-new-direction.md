@@ -1,7 +1,7 @@
 # Plan: 0.0.41, the new direction all at once
 
 State on 2026-12-03, later: lanes C and B done but for the owner's parts, lane A done but for the per-plugin budget
-and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; lanes D and E not started. Branch
+and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; D1 done, D4 half; D2, D3 and lane E wait on the owner's answers. Branch
 `ideas/talk-context-and-tooling`.
 
 ## The question now
@@ -122,8 +122,8 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| D4 | `release.py prune --list` by the rules of `d-5ed7e8-8b1320`; the first batch | waiting | M4 | 90 | | 400 | | |
-| D1 | `release.py cycle`: gather, intake, verdicts, build, check; one stop; cut on yes | waiting | M4 | 120 | | 600 | | |
+| D4 | `release.py prune --list` by the rules of `d-5ed7e8-8b1320`; the first batch | half: `release.py prune` `e4c1980`; first batch `5aa2cec` (three *Done* items); reviews and decisions wait on the owner | M4 | 90 | not timed | 400 | not timed | |
+| D1 | `release.py cycle`: gather, intake, verdicts, build, check; one stop; cut on yes | done `e110630`; tried on this machine: 13 proposals, 17 candidates, gate passes | M4 | 120 | not timed | 600 | not timed | |
 | D2 | The thin splice: `carrier.toml`, records and root lines; a carrier's full `.agents/` copy migrated away | waiting | M4 | 120 | | 600 | | |
 | D3 | The scheduled job per machine: plugin update and one branch per carrier | waiting | M4 | 60 | | 300 | | |
 
