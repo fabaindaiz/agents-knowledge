@@ -538,6 +538,29 @@ asked for. This changes `AGENTS.md`'s "overrides need the user's explicit instru
     updates when its version rises, and auto-update is off by default for a third-party marketplace, so carriers
     either enable it or the scheduled job of `d-5ed7e8-dd2ad3` updates them.
 
+## Turn 11 (2026-12-04): rewrites proposed for the strength of the rules
+
+29. **The owner, on lowering the strength of `AGENTS.md` and `prompt-context.md` §15: "propose rewrites of
+    this"** (`d-5ed7e8-1857d0`). Nothing below is applied; the owner picks.
+
+Counted on 2026-12-04: `AGENTS.md` holds 49 bold spans and 23 *never* in 258 lines; §15's first 140 lines hold
+38 bold spans and 8 *never*. The rule proposed for every rewrite: **bold only the name of a rule, never a whole
+sentence; an absolute word only for a true invariant; and where a tool enforces the rule, name the tool instead
+of the absolute**, since the tool is what holds and the word only repeats it.
+
+| # | Now (`AGENTS.md` unless named) | Proposed |
+|---|---|---|
+| 1 | **The release is never edited by hand**: every file in `.agents/` but this repository's own ... is generated. ... Move a note between states with `release.py note-state`, never by hand. | **The release is generated.** Edit the original in `sources/` and run `release.py build`; `build --check` refuses a hand edit at the commit. A note changes state through `release.py note-state`. |
+| 2 | **The owner's word is the authorization to merge or push**: ... a fast-forward with the gate and the trailers checked, never forced. ... never hand the command back for the owner to run. | **A merge or push the owner asks for, the agent does**: a fast-forward with the gate and the trailers checked; a forced push is the owner's to ask for. From an isolated worktree, push `HEAD:main` or leave the worktree first. |
+| 3 | **Never renumber, never reuse numbers.** Records that parallel sessions write ... take ids from `bundle.py id`; once minted, an id is frozen. | **Ids are frozen.** Records that parallel sessions write take ids from `bundle.py id`, and an id once written is never reused, since other sessions cite it. (Kept absolute: a true invariant.) |
+| 4 | **A proposal is never edited and never removed by the home.** Every learning a carrier offers ... | **A carrier's proposal is its own.** The home records it (`intake`), the next release lists it as received, and the carrier removes it (`proposals --prune`). |
+| 5 | **No project nouns** there ... Never write a carrier id next to a description of it. | **No project nouns** there: no repository names, remotes, products or trackers; a carrier id stands alone, without a description beside it (`bundle.py privacy` reads for it). |
+| 6 | §15: **Theirs** when different answers produce **materially different work** ... **Reversibility is not the only test:** ... | **Theirs** when different answers produce materially different work ... Reversibility is not the only test: what the user sees, the stack and content the owner authored stay theirs. (Two bold spans become one: the label.) |
+| 7 | §15: **Say which of four modes is running**, because each has its own shape. / **The three parts do different work, and a procedure that lists them without saying so is answered as a formality.** | Say which of four modes is running, because each has its own shape. / The three parts do different work; listed without saying so, they are answered as a formality. (The headings already carry the structure.) |
+
+What stays absolute, because it is an invariant a tool also enforces: the privacy rule, the sole-author rule,
+English only in the home's records, and a guard's edit asking first.
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
