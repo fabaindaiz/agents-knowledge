@@ -1705,6 +1705,8 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                                   f"but {by}'s Why does not say `supersedes {row.id}`")
             for old_id in SUPERSEDES.findall(row.why):
                 old = rows.get(old_id)
+                if old is None and f"supersedes {old_id} (removed:" in row.why:
+                    continue
                 if old is None:
                     errors.append(f"{row.where}: {row.id}: supersedes {old_id}, which this log does not hold")
                     continue

@@ -2042,6 +2042,19 @@ class Decisions(Base):
         self.assertFalse(any("gone.txt`, which is no file here" in w and "d-abcdef-111111" in w for w in warnings), warnings)
         self.assertTrue(any("also-gone.txt" in w and "d-abcdef-333333" in w for w in warnings), warnings)
 
+    def test_a_pruned_predecessor_lives_on_as_its_successors_summary(self) -> None:
+        """`d-5ed7e8-93ce92`: a superseded row nothing else cites may leave the log, its successor keeping one line
+        on it, `supersedes d-… (removed: what it said)`. A bare `supersedes` of a missing row is still an error."""
+        path = self.log(
+            "| d-abcdef-222222 | accepted 2026-10-02 · h1 | The check is removed | supersedes d-abcdef-111111 "
+            "(removed: the build checked the cues against a list); it cost more than it caught | `tools/audit.py` |\n"
+            "| d-abcdef-333333 | accepted 2026-10-03 · h1 | A live rule | supersedes d-abcdef-444444 | `tools/audit.py` |\n")
+
+        errors, _, _ = self.check(path)
+
+        self.assertFalse(any("d-abcdef-111111" in e for e in errors), errors)
+        self.assertTrue(any("d-abcdef-444444" in e for e in errors), errors)
+
     def test_a_well_formed_log_passes_and_its_rows_are_counted(self) -> None:
         path = self.log(
             "| d-abcdef-111111 | accepted 2026-09-01 · h1 | Writes go through one store | a second path drifted twice; accepting: one extra hop | `tools/audit.py` |\n"
