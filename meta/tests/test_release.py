@@ -2150,6 +2150,32 @@ class PluginsFromTheRelease(Base):
                 self.assertIn(f"plugins/{name}/skills/{skill}/SKILL.md", out, (name, skill))
         self.assertIn("plugins/ag-home/skills/cut/SKILL.md", out)
 
+    def test_each_plugin_is_held_to_its_every_turn_budget(self) -> None:
+        """A3 of the 0.0.41 plan: what a plugin puts in every turn is the names and descriptions of its skills and
+        agents. Each plugin has its own ceiling, so one that grows cannot hide inside the total."""
+        sizes = self.R.plugin_every_turn(self.R.plugin_outputs(ROOT))
+        self.assertEqual(sorted(sizes), sorted(self.R.PLUGINS))
+        self.assertEqual([], self.R.plugin_budget_problems(sizes))
+        over = {name: self.R.PLUGIN_EVERY_TURN_BYTES[name] + 1 for name in sizes}
+        self.assertEqual(len(self.R.plugin_budget_problems(over)), len(sizes))
+
+    def test_the_host_validates_the_plugins_where_it_is_installed(self) -> None:
+        """A2 of the 0.0.41 plan: the host's own validator runs in `check` wherever the host is installed; where it is
+        not, as in CI, the check says so instead of passing in silence."""
+        home = self.root / "h"
+        (home / ".claude-plugin").mkdir(parents=True)
+        with mock.patch.object(self.R.shutil, "which", return_value=None):
+            problems, notes = self.R.plugin_validate(home)
+        self.assertEqual(problems, [])
+        self.assertIn("not installed", " ".join(notes))
+        fake = self.root / "bin/claude"
+        fake.parent.mkdir()
+        fake.write_text("#!/bin/sh\necho 'x invalid manifest'\nexit 1\n")
+        fake.chmod(0o755)
+        with mock.patch.object(self.R.shutil, "which", return_value=str(fake)):
+            problems, _ = self.R.plugin_validate(home)
+        self.assertTrue(problems and "invalid manifest" in problems[0], problems)
+
     def test_the_core_carries_the_release_and_never_a_carriers_own_files(self) -> None:
         out = self.R.plugin_outputs(ROOT)
         tool = out["plugins/ag-core/bundle/tools/bundle.py"]

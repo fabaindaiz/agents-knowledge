@@ -1082,6 +1082,50 @@ def plugin_outputs(root: Path = ROOT) -> dict[str, bytes]:
     return out
 
 
+# What a plugin costs in every turn: the name and description of each skill and agent it carries, which the host
+# lists to the model at every step (A3 of the 0.0.41 plan). Measured 2026-12-04 and set about a fifth above it,
+# per plugin, so a plugin that grows is seen on its own and not averaged away in the total.
+PLUGIN_EVERY_TURN_BYTES = {"ag-core": 27 * 100, "ag-app": 460, "ag-docs": 310, "ag-home": 430}
+
+
+def plugin_every_turn(out: dict[str, bytes]) -> dict[str, int]:
+    """{plugin: bytes of the skill and agent names and descriptions it puts in every turn}."""
+    sizes = {name: 0 for name in PLUGINS}
+    for rel, data in out.items():
+        parts = rel.split("/")
+        if parts[0] != "plugins" or len(parts) < 4 or parts[1] not in sizes:
+            continue
+        if not (rel.endswith("/SKILL.md") and parts[2] == "skills") and not (parts[2] == "agents" and rel.endswith(".md")):
+            continue
+        meta, _ = B.read_frontmatter(data.decode("utf-8"), rel)
+        sizes[parts[1]] += len(str(meta.get("name", "")).encode()) + len(str(meta.get("description", "")).encode())
+    return sizes
+
+
+def plugin_budget_problems(sizes: dict[str, int]) -> list[str]:
+    return [f"plugin {name}: {size} bytes in every turn, over its budget of {PLUGIN_EVERY_TURN_BYTES[name]} "
+            f"(release.py PLUGIN_EVERY_TURN_BYTES)" for name, size in sorted(sizes.items())
+            if size > PLUGIN_EVERY_TURN_BYTES.get(name, 0)]
+
+
+def plugin_validate(root: Path = ROOT) -> tuple[list[str], list[str]]:
+    """The host's own validator over the marketplace and its plugins (A2 of the 0.0.41 plan): a failure is a
+    problem; a host not installed, as in CI, is a note, so the check never passes in silence."""
+    if not (root / ".claude-plugin").is_dir():
+        return [], []
+    host = shutil.which("claude")
+    if host is None:
+        return [], ["  . plugins: the host is not installed here, so `claude plugin validate` did not run"]
+    try:
+        ran = subprocess.run([host, "plugin", "validate", str(root)], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return [], [f"  ! plugins: `claude plugin validate` did not finish ({exc.__class__.__name__})"]
+    if ran.returncode != 0:
+        tail = " / ".join(line.strip() for line in (ran.stdout + ran.stderr).strip().splitlines()[-3:])
+        return [f"plugins: `claude plugin validate` failed: {tail}"], []
+    return [], ["  . plugins: `claude plugin validate` passed"]
+
+
 def plugin_build(root: Path = ROOT, check: bool = False) -> list[str]:
     """Writes the plugins, or with `check` lists every one that is stale, missing or no longer produced."""
     out = plugin_outputs(root)
@@ -1464,6 +1508,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     problems += ratchet
     problems += B.invisible_characters(root, [p.relative_to(root).as_posix() for p in home_files(root)])
     problems += home_link_problems(root) + home_session_problems(root) + home_skill_problems(root) + B.budget_problems(bundle)
+    problems += plugin_budget_problems(plugin_every_turn(plugin_outputs(root))) if (root / ".claude-plugin").is_dir() else []
     problems += [f"meta/tracking/candidates.md: {s}: *Since* is not a release version" for s in funnel(root)["since_invalid"]]
     # The cross-domain requests against the router (`d-5ed7e8-45fdf9`). The backlog is counted, not failed:
     # see `request_report`.
@@ -1483,7 +1528,9 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     red_problems, red_notes = red_check_problems(root)
     problems += red_problems
     over = export_over_cap(root, EXPORT_CAP)
-    return problems, (stale_cells + request_notes + privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
+    validated, validate_notes = plugin_validate(root)
+    problems += validated
+    return problems, (validate_notes + stale_cells + request_notes + privacy.notes() + home.notes()[len(home.warnings):] + ratchet_notes + red_notes
                       + [f"  ! decisions: {w}" for w in warnings]
                       + ([f"  ! WARN {over}"] if over else []) + [f"  ! {w}" for w in slug_warnings]
                       + [f"  ! {w}" for w in B.user_deny_warnings(root)])
