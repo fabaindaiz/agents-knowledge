@@ -5742,6 +5742,39 @@ class TheSessionsDelegatesAreCounted(Base):
         self.assertEqual([], B.delegate_problems(repo, home=self.root / "home"))
 
 
+class AThinCarrierReadsThePlugin(Base):
+    """D2 of the 0.0.41 plan (`d-5ed7e8-6a42f6`): a thin carrier holds the tool but not the knowledge, so a command
+    that reads the knowledge finds it in the installed plugin, at the version the carrier holds when there is one.
+    The host lists what it installed in `plugins/installed_plugins.json` under its configuration folder
+    (seen 2026-12-04 on an isolated install)."""
+
+    def a_plugin(self, config: Path, version: str) -> Path:
+        install = config / "plugins/cache/m" / version
+        (install / "bundle/knowledge").mkdir(parents=True)
+        (install / "bundle/knowledge/INDEX.md").write_text(f"# Index {version}\n")
+        return install
+
+    def test_a_tree_without_its_knowledge_is_read_from_the_plugin_at_its_version(self) -> None:
+        config = self.root / "config"
+        older, held = self.a_plugin(config, "0.0.40"), self.a_plugin(config, "0.0.41")
+        registry = {"version": 2, "plugins": {B.PLUGIN_ID: [
+            {"installPath": str(older), "version": "0.0.40"}, {"installPath": str(held), "version": "0.0.41"}]}}
+        (config / "plugins/installed_plugins.json").write_text(json.dumps(registry))
+        thin = self.root / "repo/.agents"
+        thin.mkdir(parents=True)
+        (thin / "README.md").write_text(B.dump_frontmatter({"bundle": "agent-guides", "version": "0.0.40"}) + "\n# B\n")
+
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(config)}):
+            self.assertEqual(B.release_tree(thin), older / "bundle")
+            (thin / "knowledge").mkdir()
+            (thin / "knowledge/INDEX.md").write_text("# mine\n")
+            self.assertEqual(B.release_tree(thin), thin)
+
+    def test_no_plugin_installed_leaves_the_tree_as_it_is(self) -> None:
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.root / "none")}):
+            self.assertEqual(B.release_tree(self.root), self.root)
+
+
 class AutomaticTriggers(Base):
     """`d-5ed7e8-4cec8e`, `d-5ed7e8-0d46c2`: the processes run themselves, at the session's start, at each
     request, after each edit and at the stop, and they inform rather than block. Each is quiet when it has

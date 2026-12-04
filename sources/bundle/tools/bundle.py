@@ -2270,6 +2270,39 @@ THIN_FILES = ("README.md", "SHA256SUMS", "tools/bundle.py", "proposals/README.md
               "incoming/README.md")
 
 
+PLUGIN_ID = "ag-core@agent-guides"  # the core plugin as the host registers it: name @ marketplace
+
+
+def release_tree(tree: Path, needs: str = "knowledge/INDEX.md") -> Path:
+    """The tree that holds `needs`: `tree` itself, or else the installed core plugin's copy of the release.
+
+    A thin carrier (`d-5ed7e8-6a42f6`) keeps the tool and not the knowledge, so a command reading the knowledge
+    finds it in the plugin the host installed, listed in `plugins/installed_plugins.json` under the host's
+    configuration folder (`$CLAUDE_CONFIG_DIR`, else `~/.claude`). The version the carrier holds wins over a newer
+    one, so a carrier reads the release it adopted. With no plugin, `tree` comes back as it is.
+    """
+    if (tree / needs).is_file():
+        return tree
+    registry = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    try:
+        entries = json.loads(registry.read_text(encoding="utf-8")).get("plugins", {}).get(PLUGIN_ID, [])
+    except (OSError, ValueError, AttributeError):
+        return tree
+    found = [(str(e.get("version", "")), Path(e["installPath"]) / "bundle") for e in entries
+             if isinstance(e, dict) and e.get("installPath") and (Path(e["installPath"]) / "bundle" / needs).is_file()]
+    if not found:
+        return tree
+    held = bundle_version(tree) if (tree / "README.md").is_file() else None
+    same = [path for version, path in found if version == held]
+    if same:
+        return same[0]
+
+    def key(version: str) -> tuple[int, ...]:
+        return tuple(int(n) for n in version.split(".")) if SEMVER.match(version) else (-1,)
+
+    return max(found, key=lambda pair: key(pair[0]))[1]
+
+
 def is_thin(tree: Path) -> bool:
     """Whether the carrier declares the thin layout. A carrier file that does not read is not thin: `verify`
     reports the file itself."""
@@ -5316,7 +5349,8 @@ def hook_prompt(repo: Path, event: dict) -> str:
     """The bundle's rows that may apply to the request, at most three, or nothing when the router declines."""
     # The repository's own release first; a carrier on the thin splice (`d-5ed7e8-cc64db`) has none, and the
     # knowledge is the one the plugin carries, beside this tool.
-    tree = next((t for t in (repo / ".agents", OWN_BUNDLE) if (t / "knowledge/INDEX.md").is_file()), None)
+    tree = next((t for t in (repo / ".agents", OWN_BUNDLE, release_tree(repo / ".agents"))
+                 if (t / "knowledge/INDEX.md").is_file()), None)
     prompt = str(event.get("prompt") or "")
     if not prompt.strip() or tree is None:
         return ""
@@ -8577,7 +8611,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             raise RefusedError(f"{log}: no session log there to write into; create it, or name the log this repository "
                                f"keeps in `.agents/{CARRIER_FILE}`'s `log` (or pass --log)")
         title = " ".join(args.parts)
-        template, added, lacking = entry_format(log, Path(args.bundle))
+        template, added, lacking = entry_format(log, release_tree(Path(args.bundle), "method/prompt-context.md"))
         minted = record_id("s", title, repo_carrier_id(repo))
         entry = new_entry(title, repo_carrier_id(repo), args.date or datetime.date.today().isoformat(), template,
                           level=entry_level(log.read_text(encoding="utf-8")) if log.is_file() else 2)
@@ -8595,7 +8629,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
                   "add the ones you want, in the log's own words")
         return 0
     if args.command == "lookup":
-        tree = Path(args.bundle)
+        tree = release_tree(Path(args.bundle))
         diff = None
         if args.diff is not None:
             diff = git(tree.parent, "diff", *([args.diff] if args.diff else []))
