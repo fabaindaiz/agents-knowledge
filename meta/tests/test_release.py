@@ -2177,3 +2177,28 @@ class PruneCandidates(Base):
         self.assertIn(("review-cited-by-nothing", "meta/reviews/2026-01-01-alone.md"), items)
         self.assertNotIn(("review-cited-by-nothing", "meta/reviews/2026-01-01-cited.md"), items)
         self.assertTrue((home / "meta/reviews/2026-01-01-alone.md").is_file())  # listed, never deleted
+
+
+class OneCycleOneStop(Base):
+    """`d-5ed7e8-dd2ad3`: the meta-session is one command that runs without stopping and shows the owner one
+    batch: what the carriers offered, what pruning would remove, the allowances agents wrote, and whether the
+    gate passes. The cut waits for the owner's yes; nothing before it asks."""
+
+    R = release()
+
+    def test_the_batch_names_every_part_the_owner_decides_on(self) -> None:
+        home = self.root / "h"
+        (home / "meta/reviews").mkdir(parents=True)
+        (home / "meta/roadmap.md").write_text("# Roadmap\n\n## Done\n\n- **2026-01-01: old.** x\n")
+        (home / "notes.md").write_text("It took 12," + "345 runs. <!-- privacy-" + "allow: agent: an invented figure -->\n")
+        calls = []
+        batch = self.R.cycle_report(home, self.root / "out", [],
+                                    gather_fn=lambda repos, out: calls.append("gather") or {"proposals": 2},
+                                    check_fn=lambda root: (["one problem"], []), cutoff="2026-02-01")
+        text = "\n".join(batch)
+        self.assertEqual(calls, ["gather"])
+        self.assertIn("proposals: 2", text)
+        self.assertIn("done-after-a-release", text)
+        self.assertIn("by an agent", text)
+        self.assertIn("one problem", text)
+        self.assertIn("--cut", text)

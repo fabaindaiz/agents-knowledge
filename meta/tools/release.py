@@ -1183,6 +1183,46 @@ def prune_candidates(root: Path = ROOT, cutoff: str | None = None) -> list[Prune
     return found
 
 
+# --- one cycle, one stop -----------------------------------------------------------------------------
+# `d-5ed7e8-dd2ad3`: the meta-session is one command. It gathers what the carriers offer, lists what pruning would
+# remove and the allowances agents wrote, and runs the gate, without stopping; then it shows the owner one batch.
+# The cut (`cycle --cut X.Y.Z`) runs only after the owner's yes: release, commit, tag. Nothing is pushed.
+
+def _offered_count(report: dict) -> int:
+    if "proposals" in report and isinstance(report["proposals"], int):
+        return report["proposals"]
+    return sum(len(c.get("proposals") or []) for c in (report.get("carriers") or {}).values())
+
+
+def cycle_report(root: Path, out: Path, repos: list[Path], gather_fn=None, check_fn=None,  # noqa: ANN001
+                 cutoff: str | None = None) -> list[str]:
+    """The one batch the owner sees: offered proposals, pruning candidates, agents' allowances, the gate."""
+    report = (gather_fn or (lambda r, o: gather(r, o, root=root)))(repos, out)
+    lines = [f"## The batch for the owner, {datetime.date.today().isoformat()}", "",
+             f"- proposals: {_offered_count(report)} offered by the carriers read; verdicts go in "
+             f"{out / 'gather.md'} before `intake`"]
+    for c in prune_candidates(root, cutoff=cutoff):
+        lines.append(f"- prune, {c.rule}: {c.item} — {c.why}")
+    texts = _texts_for_citations(root)
+    allowed = B.privacy_check(paths=[root / rel for rel in texts]).agent_allowances if texts else []
+    lines += [f"- allowed by an agent: {where}: {reason}" for where, reason in allowed]
+    problems, _ = (check_fn or check)(root)
+    lines += [f"- gate: {p}" for p in problems] or ["- gate: passes"]
+    lines += ["", "On the owner's yes: `release.py cycle --cut X.Y.Z` (release, commit, tag; nothing pushed)."]
+    return lines
+
+
+def cycle_cut(version: str, root: Path = ROOT) -> list[str]:
+    """After the owner's yes: the release, its commit through the gate, and the tag. Nothing is pushed."""
+    tag_command = release(version, root)
+    changed = [line[3:] for line in str(git("status", "--porcelain", repo=root)).splitlines() if line[3:]]
+    code = commit_files(f"build: release {version}", changed, root)
+    if code != 0:
+        return [f"cut {version}: the gate refused the release commit; nothing tagged"]
+    git("tag", "-a", f"v{version}", "-m", f"v{version}", repo=root)
+    return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); push when the owner says"]
+
+
 # --- versions, tags and the release ------------------------------------------------------------------
 
 
@@ -2904,6 +2944,10 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     p = sub.add_parser("build", help="the generated knowledge and SHA256SUMS, from sources/")
     p.add_argument("--check", action="store_true", help="compare instead of writing; exit 1 on any difference")
+    p = sub.add_parser("cycle", help="the meta-session in one command and one stop (d-5ed7e8-dd2ad3); --cut after the owner's yes")
+    p.add_argument("repos", nargs="*")
+    p.add_argument("--out", help="the gather's directory, outside the repository (required without --cut)")
+    p.add_argument("--cut", metavar="X.Y.Z", help="after the owner's yes: release, commit through the gate, tag")
     p = sub.add_parser("prune", help="what the records no longer need, by rule (d-5ed7e8-8b1320); lists, never deletes")
     p = sub.add_parser("release", help="version and date into the README, then build; prints the tag command")
     p.add_argument("version", metavar="X.Y.Z")
@@ -2964,6 +3008,18 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"build: {len(lines)} files changed; SHA256SUMS written")
             if write_manifest_cells(ROOT):
                 print("MANIFEST.md: the computed *Today* cells written (d-5ed7e8-37c343)")
+            return 0
+        if args.command == "cycle":
+            if args.cut:
+                lines = cycle_cut(args.cut)
+            else:
+                if not args.out:
+                    raise RefusedError("cycle: --out DIR, outside the repository, for the gather")
+                scope = B.workspace(args.repos)
+                lines = cycle_report(ROOT, Path(args.out), list(scope.repos),
+                                     gather_fn=lambda r, o: gather(r, o, missing=scope.missing))
+            for line in lines:
+                print(line)
             return 0
         if args.command == "prune":
             found = prune_candidates(ROOT)

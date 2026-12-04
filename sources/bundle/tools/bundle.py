@@ -7762,8 +7762,9 @@ def _parser() -> argparse.ArgumentParser:
                                    "currency amounts, time-zone offsets, pinned versions, chosen ids, code identifiers "
                                    "in evidence, and a record id beside a domain noun. The override is a "
                                    "`privacy-allow: <reason>` marker on the line, written when the user explicitly "
-                                   "says so; an agent may answer a WARN, never a FAIL, with `privacy-allow: agent: "
-                                   "<reason>`. Every run lists every allowance, an agent's marked, so none is silent.")
+                                   "says so; an agent may answer a WARN, never a FAIL, with "
+                                   "`privacy-allow: agent: <reason>`. Every run lists every allowance, an agent's "
+                                   "marked, so none is silent.")
     p.add_argument("tree", nargs="?", default=str(OWN_BUNDLE), help="the bundle whose files are read")
     p.add_argument("--paths", nargs="+", metavar="FILE", help="read these files instead of the tree, anywhere (a repository's README, a staged file)")
     p.add_argument("--terms", metavar="FILE", help="the private terms file (default: $XDG_CONFIG_HOME or ~/.config, agent-guides/private-terms.txt)")
