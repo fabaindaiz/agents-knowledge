@@ -483,6 +483,49 @@ class Carry(Base):
         self.assertTrue((agents / "evaluation-2026-01-05-abcdef.md").exists())
         self.assertEqual(B.verify_problems(agents), [])
 
+    def test_a_thin_carrier_keeps_only_its_own_files_and_the_tool_and_still_verifies(self) -> None:
+        """D2 of the 0.0.41 plan (`d-5ed7e8-6a42f6`): a carrier that declares `thin = "yes"` receives the tool, the
+        version and the proposal ledger, and the knowledge, method and skills come from the plugin. Its full copy is
+        migrated away by the same splice, and its gate still verifies it without the plugin."""
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, today="2026-01-05", upstream="r-aaaaaa")
+        self.splice(repo)
+        agents = repo / ".agents"
+        mine = a_proposal(agents)
+        B.write_carrier(agents, {**B.read_carrier(agents), "thin": "yes"})
+        commit(repo, "thin")
+
+        self.splice(repo)
+
+        held = set(B.all_files(agents))
+        own = {r for r in held if B.is_carrier_owned(r)}
+        self.assertEqual(held - own, {r for r in B.THIN_FILES if (self.home / ".agents" / r).is_file()})
+        self.assertTrue(mine.is_file())
+        self.assertEqual(B.verify_problems(agents), [])
+        (agents / "tools/bundle.py").write_text("# edited by hand\n")
+        self.assertTrue(any("tools/bundle.py: changed" in p for p in B.verify_problems(agents)))
+
+    def test_gather_reads_a_thin_carrier_as_holding_its_release(self) -> None:
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, today="2026-01-05", upstream="r-aaaaaa")
+        self.splice(repo)
+        B.write_carrier(repo / ".agents", {**B.read_carrier(repo / ".agents"), "thin": "yes"})
+        commit(repo, "thin")
+        self.splice(repo)
+        commit(repo, "spliced thin")
+
+        gathered = self.R.gather([repo], self.root / "out", self.home)
+
+        self.assertEqual(gathered["carriers"]["one"]["forked"], [])
+
+    def test_a_carrier_not_declared_thin_still_fails_on_a_missing_release_file(self) -> None:
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, today="2026-01-05", upstream="r-aaaaaa")
+        self.splice(repo)
+        index = repo / ".agents/knowledge/INDEX.md"
+        index.unlink()
+        self.assertTrue(any("knowledge/INDEX.md: listed" in p for p in B.verify_problems(repo / ".agents")))
+
     def test_a_backup_on_or_above_the_carrier_is_refused_and_nothing_is_lost(self) -> None:
         repo = make_carrier(self.root, "one")
         B.mint_carrier_id(repo, today="2026-01-05", upstream="r-aaaaaa")

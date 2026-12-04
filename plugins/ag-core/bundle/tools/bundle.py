@@ -2066,8 +2066,19 @@ def dump_frontmatter(data: dict, comment: str | None = None, plain: bool = False
 CARRIER_FILE = "carrier.toml"
 CARRIER_TABLES = ("skills", "red_check", "delegates")
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
-               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates")
+               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates", "thin")
 VISIBILITIES = ("public", "private")
+THIN_FILES = ("README.md", "SHA256SUMS", "tools/bundle.py", "proposals/README.md", "proposals/RECEIVED.md",
+              "incoming/README.md")
+
+
+def is_thin(tree: Path) -> bool:
+    """Whether the carrier declares the thin layout. A carrier file that does not read is not thin: `verify`
+    reports the file itself."""
+    try:
+        return str((read_carrier(tree) or {}).get("thin", "")).strip().lower() == "yes"
+    except RefusedError:
+        return False
 HARVEST_SPAN = re.compile(r"^(?P<span>\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2})(?::\s*(?P<unread>\S.*))?$")
 
 
@@ -2595,8 +2606,11 @@ def read_checksums(tree: Path) -> dict[str, str]:
     return listed
 
 
-def checksum_problems(tree: Path) -> list[str]:
+def checksum_problems(tree: Path, thin: bool = False) -> list[str]:
     """Every shipped file that is missing, changed, or not listed; `sha256sum -c` sees only the first two.
+
+    With `thin`, a listed file outside `THIN_FILES` may be absent: the plugin carries it. One present is still
+    held to its checksum.
 
     A file that differs only by CRLF line endings gets a hint: a checkout that rewrote them changed the
     bytes, which is exactly what a checksum is for.
@@ -2611,7 +2625,8 @@ def checksum_problems(tree: Path) -> list[str]:
     for rel, digest in listed.items():
         path = tree / rel
         if not path.is_file():
-            problems.append(f"{rel}: listed in {CHECKSUMS} and missing")
+            if not (thin and rel not in THIN_FILES):
+                problems.append(f"{rel}: listed in {CHECKSUMS} and missing")
         elif sha256_file(path) != digest:
             data = path.read_bytes()
             hint = " (CRLF line endings: check out with eol=lf)" if b"\r\n" in data and hashlib.sha256(
@@ -3003,8 +3018,12 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
         if unreadable:
             return unreadable
     problems = [] if bundle_version(tree) else ["README.md: its frontmatter has no Semantic Versioning `version`"]
-    sessions = session_problems(tree)
-    problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + router_problems(tree) + sessions
+    thin = not release and is_thin(tree)
+    if thin:
+        problems += checksum_problems(tree, thin=True)
+    else:
+        sessions = session_problems(tree)
+        problems += checksum_problems(tree) + link_problems(tree) + reachability_problems(tree) + topic_problems(tree) + router_problems(tree) + sessions
     privacy = privacy if privacy is not None else privacy_check(tree)
     problems += [f"privacy: {f.where} {f.rule}: {f.match}" for f in privacy.failures]
     problems += [f"privacy: {f.where} {f.rule}: {f.match} — a warning in a proposal, which the home's intake holds "
@@ -3039,7 +3058,7 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
             problems += docs_map_problems(tree.parent) + docs_ref_problems(tree.parent)
         problems += private_folder_problems(tree.parent, carrier)
     problems += usage_file_problems(tree.parent)
-    return problems + incoming_problems(tree) + installed_skill_problems(tree.parent, tree)
+    return problems + incoming_problems(tree) + ([] if thin else installed_skill_problems(tree.parent, tree))
 
 
 def usage_file_problems(repo: Path) -> list[str]:
@@ -3094,7 +3113,8 @@ def check_local(repo: Path) -> list[str]:
     the release as one left uncommitted, and git status saw only the second. The carrier's own files
     (its carrier file, its proposals, `incoming/`, evaluation reports) are never in the checksums.
     """
-    return [p for p in checksum_problems(repo / ".agents") if not p.startswith("incoming/")]
+    tree = repo / ".agents"
+    return [p for p in checksum_problems(tree, thin=is_thin(tree)) if not p.startswith("incoming/")]
 
 
 def check_local_all(repos: list[Path]) -> list[tuple[str, list[str]]]:

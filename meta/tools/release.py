@@ -2033,7 +2033,8 @@ def _forked_from(base: Path, tree: Path) -> list[str]:
     ours, theirs = set(B.shipped(base)), set(B.shipped(tree))
     out = [f"{rel}: differs from the tagged release" for rel in sorted(ours & theirs)
            if (base / rel).read_bytes() != (tree / rel).read_bytes()]
-    out += [f"{rel}: missing, the tagged release ships it" for rel in sorted(ours - theirs)]
+    absent = ours - theirs - (ours - set(B.THIN_FILES) if B.is_thin(tree) else set())  # thin: the plugin carries the rest
+    out += [f"{rel}: missing, the tagged release ships it" for rel in sorted(absent)]
     out += [f"{rel}: not in the tagged release" for rel in sorted(theirs - ours)]
     return out
 
@@ -2421,6 +2422,8 @@ def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, a
     if rows and not B.CARRIER_ID.match(carrier):
         raise RefusedError(f"{repo}: {len(rows)} outbox rows cannot become proposals without a carrier id; mint one first")
     ships, present = set(B.shipped(source)) | {B.CHECKSUMS}, set(B.all_files(target))
+    if B.is_thin(target):  # `d-5ed7e8-6a42f6`: the plugin carries the rest, and the full copy leaves with this splice
+        ships &= set(B.THIN_FILES)
     keep = {r for r in present if B.is_carrier_owned(r) and not (r.startswith("tracking/") and (legacy or r in B.OUTBOX))}
     actions = [f"write {r}" for r in sorted(ships, key=str.encode)]
     actions += [f"remove {r}" for r in sorted(present - ships - keep, key=str.encode)]
