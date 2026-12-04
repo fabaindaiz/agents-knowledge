@@ -802,3 +802,17 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-c6045cdb07` | 0.0.38 | queued as `reordering-a-float-sum-changes-it` |
 | `p-cc00fe80fe` | 0.0.38 | queued as `a-benchmark-measures-what-it-ran` |
 | `p-f6113591da` | 0.0.38 | queued as `a-guarantee-stops-at-its-own-boundary` |
+| `p-0294a387fb` | 0.0.41 | refused by its harvest; recorded in the history |
+| `p-0466d8ed0e` | 0.0.41 | another occurrence of `cite-or-read-before-asserting`, to merge |
+| `p-38cacc04e3` | 0.0.41 | queued as `red-check-collects-only-class-methods` |
+| `p-42cb8476f9` | 0.0.41 | another occurrence of `prompt-context/enforcement-ladder`, to merge |
+| `p-48c137d5c7` | 0.0.41 | queued as `tool-word-matching-assumes-english` |
+| `p-572b9458fa` | 0.0.41 | another occurrence of `absence-is-a-third-value`, to merge |
+| `p-6dcb654509` | 0.0.41 | another occurrence of `prompt-context/usage-data`, to merge |
+| `p-8018334e51` | 0.0.41 | another occurrence of `an-inventory-of-live-branches-with-its-merge-order`, to merge |
+| `p-9d70af53ce` | 0.0.41 | queued as `a-write-deny-on-tracked-paths-breaks-tree-changing-git` |
+| `p-be017ea94f` | 0.0.41 | another occurrence of `a-probe-catalogue-is-an-allow-list-not-a-shell`, to merge |
+| `p-ca7470c8fc` | 0.0.41 | another occurrence of `ratchet-in-a-pinned-environment`, to merge |
+| `p-f9e4c9332e` | 0.0.41 | another occurrence of `parallel-sessions-partition-by-write-surface`, to merge |
+| `p-fa95428226` | 0.0.41 | refused by its harvest; recorded in the history |
+| `p-fbbd2d568e` | 0.0.41 | another occurrence of `repeated-friction-becomes-a-build-check`, to merge |

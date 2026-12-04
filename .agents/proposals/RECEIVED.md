@@ -17,12 +17,14 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-01e514753f` | 0.0.33 | — |
 | `p-02684c9994` | 0.0.30 | — |
 | `p-0269bfb314` | 0.0.33 | — |
+| `p-0294a387fb` | 0.0.41 | refused by its harvest; recorded in the history |
 | `p-029f0e713d` | 0.0.29 | — |
 | `p-031ead1231` | 0.0.32 | — |
 | `p-0387720a28` | 0.0.33 | — |
 | `p-03af58edfc` | 0.0.31 | — |
 | `p-03b03290a3` | 0.0.33 | — |
 | `p-03e34f7f8f` | 0.0.34 | — |
+| `p-0466d8ed0e` | 0.0.41 | another occurrence of `cite-or-read-before-asserting`, to merge |
 | `p-04cf6a510d` | 0.0.33 | — |
 | `p-0552658ad3` | 0.0.33 | — |
 | `p-055c3ccdef` | 0.0.29 | — |
@@ -182,6 +184,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-38220cdf69` | 0.0.33 | — |
 | `p-384d7d5f31` | 0.0.33 | — |
 | `p-38a48d40f6` | 0.0.31 | — |
+| `p-38cacc04e3` | 0.0.41 | queued as `red-check-collects-only-class-methods` |
 | `p-38d4f4f130` | 0.0.26 | — |
 | `p-38de499a55` | 0.0.33 | — |
 | `p-3921c05ae2` | 0.0.33 | — |
@@ -214,6 +217,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-428932cd54` | 0.0.27 | — |
 | `p-4299e95d58` | 0.0.32 | — |
 | `p-42c4bba691` | 0.0.27 | — |
+| `p-42cb8476f9` | 0.0.41 | another occurrence of `prompt-context/enforcement-ladder`, to merge |
 | `p-42cc550005` | 0.0.26 | — |
 | `p-42cd3ebe8d` | 0.0.27 | — |
 | `p-42fea0af36` | 0.0.27 | — |
@@ -231,6 +235,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-4805279808` | 0.0.33 | — |
 | `p-480f968069` | 0.0.30 | — |
 | `p-486cadec03` | 0.0.27 | — |
+| `p-48c137d5c7` | 0.0.41 | queued as `tool-word-matching-assumes-english` |
 | `p-48fbda6d86` | 0.0.33 | — |
 | `p-497b9879db` | 0.0.33 | — |
 | `p-49bcc0921b` | 0.0.38 | queued as `superlinear-cost-in-a-cheap-looking-step` |
@@ -271,6 +276,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-56092db9f7` | 0.0.24 | — |
 | `p-570bfaa188` | 0.0.33 | — |
 | `p-5720a81212` | 0.0.30 | — |
+| `p-572b9458fa` | 0.0.41 | another occurrence of `absence-is-a-third-value`, to merge |
 | `p-575fca0206` | 0.0.33 | — |
 | `p-577dd2f78f` | 0.0.34 | — |
 | `p-57a7b60f83` | 0.0.34 | — |
@@ -327,6 +333,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-6d3bb86eb5` | 0.0.33 | — |
 | `p-6d6cdea1bb` | 0.0.27 | — |
 | `p-6dabc6b60b` | 0.0.24 | — |
+| `p-6dcb654509` | 0.0.41 | another occurrence of `prompt-context/usage-data`, to merge |
 | `p-6dfbef0661` | 0.0.33 | — |
 | `p-6e1ddf12d1` | 0.0.38 | queued as `kernel-memory-defaults-are-trade-offs` |
 | `p-6e2034080b` | 0.0.27 | — |
@@ -381,6 +388,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-7ef44f43d4` | 0.0.33 | — |
 | `p-7f494ce585` | 0.0.38 | merged into `a-decision-page-is-kept-with-its-decision` |
 | `p-80072dc30b` | 0.0.34 | — |
+| `p-8018334e51` | 0.0.41 | another occurrence of `an-inventory-of-live-branches-with-its-merge-order`, to merge |
 | `p-80486d03e9` | 0.0.30 | — |
 | `p-804b98e40c` | 0.0.38 | queued as `concurrency-past-the-bottleneck-adds-latency` |
 | `p-80e0071ad9` | 0.0.38 | merged into `a-granted-parallelism-is-kept-filled` |
@@ -447,7 +455,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-91486eed54` | 0.0.27 | — |
 | `p-91673f2e26` | 0.0.33 | — |
 | `p-91cac5014e` | 0.0.33 | — |
-| `p-920709a5b4` | 0.0.36 | queued as `researcher-returns-its-report-in-the-reply` |
+| `p-920709a5b4` | 0.0.36 | — |
 | `p-9243a43766` | 0.0.30 | — |
 | `p-9266137a9d` | 0.0.34 | — |
 | `p-933d6dd2d0` | 0.0.32 | — |
@@ -484,6 +492,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-9ce408ea7a` | 0.0.32 | — |
 | `p-9ce95c6cd8` | 0.0.27 | — |
 | `p-9d64b4aa5b` | 0.0.32 | — |
+| `p-9d70af53ce` | 0.0.41 | queued as `a-write-deny-on-tracked-paths-breaks-tree-changing-git` |
 | `p-9db5e0b622` | 0.0.33 | — |
 | `p-9e406b711e` | 0.0.27 | — |
 | `p-9e9ad8fdf2` | 0.0.27 | — |
@@ -576,6 +585,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-bd85188ec9` | 0.0.27 | — |
 | `p-bde82faab4` | 0.0.24 | — |
 | `p-bdfc8f7fcc` | 0.0.27 | — |
+| `p-be017ea94f` | 0.0.41 | another occurrence of `a-probe-catalogue-is-an-allow-list-not-a-shell`, to merge |
 | `p-be515ef967` | 0.0.30 | — |
 | `p-be7f469024` | 0.0.29 | — |
 | `p-be8c106a62` | 0.0.27 | — |
@@ -626,6 +636,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-c9dfcc677b` | 0.0.33 | — |
 | `p-c9fae607bd` | 0.0.34 | — |
 | `p-ca617d2726` | 0.0.32 | — |
+| `p-ca7470c8fc` | 0.0.41 | another occurrence of `ratchet-in-a-pinned-environment`, to merge |
 | `p-cabae99b5e` | 0.0.26 | — |
 | `p-cacafbf6a4` | 0.0.26 | — |
 | `p-caf6eb5f4f` | 0.0.33 | — |
@@ -782,11 +793,14 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-f99c1f6cc1` | 0.0.26 | — |
 | `p-f9a5484ffc` | 0.0.26 | — |
 | `p-f9ca8f11f7` | 0.0.26 | — |
+| `p-f9e4c9332e` | 0.0.41 | another occurrence of `parallel-sessions-partition-by-write-surface`, to merge |
 | `p-fa58a0105d` | 0.0.32 | — |
 | `p-fa6b50e13c` | 0.0.33 | — |
+| `p-fa95428226` | 0.0.41 | refused by its harvest; recorded in the history |
 | `p-fafd1e6405` | 0.0.24 | — |
 | `p-fb8691e1a5` | 0.0.34 | — |
 | `p-fb89d1188c` | 0.0.34 | — |
+| `p-fbbd2d568e` | 0.0.41 | another occurrence of `repeated-friction-becomes-a-build-check`, to merge |
 | `p-fbc5e24561` | 0.0.32 | — |
 | `p-fc3163ca1b` | 0.0.24 | — |
 | `p-fc57dd0369` | 0.0.30 | — |

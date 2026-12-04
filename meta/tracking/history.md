@@ -6,6 +6,13 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Refused by carriers' harvests, taken in at 0.0.41
+
+| Candidate | Where it went |
+|---|---|
+| `translation-adds-what-the-source-lacks` | refused: restates a local decision (d-7985ee-74424b), with one occurrence, and no learning of the period fits it |
+| `combinable-options-offered-as-alternatives` | refused: restates the owner's global instruction file (a middle ground between two absolutes), one occurrence, and no other learning of the period fits it |
+
 ## Taken out of the queue for the release 0.0.38
 
 | Candidate | Where it went |

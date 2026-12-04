@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (297)
+## Candidates in the queue (300)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -314,13 +314,26 @@ None.
 - `a-benchmark-measures-what-it-ran` — K, since 0.0.38 · lacks an occurrence in a carrier; the sources read at abstract or summary level for some boundaries …
 - `a-guarantee-stops-at-its-own-boundary` — K, since 0.0.38 · lacks an occurrence in a carrier; the sources read at abstract or summary level for some boundaries …
 - `a-newest-first-log-conflicts-on-every-parallel-merge` — M, since 0.0.38 · lacks a second carrier; the one-file-per-entry option built and measured
+- `red-check-collects-only-class-methods` — M, since 0.0.41 · lacks a second carrier with function-style tests
+- `tool-word-matching-assumes-english` — M, since 0.0.41 · lacks a second carrier writing in another language; the literature
+- `a-write-deny-on-tracked-paths-breaks-tree-changing-git` — M, since 0.0.41 · lacks a carrier under a second owner; the host's sandbox documentation
 
-## Offered again, to merge (0)
+## Offered again, to merge (9)
 
-None.
+- `cite-or-read-before-asserting` — another occurrence to merge
+- `prompt-context/enforcement-ladder` — another occurrence to merge
+- `absence-is-a-third-value` — another occurrence to merge
+- `prompt-context/usage-data` — another occurrence to merge
+- `an-inventory-of-live-branches-with-its-merge-order` — another occurrence to merge
+- `a-probe-catalogue-is-an-allow-list-not-a-shell` — another occurrence to merge
+- `ratchet-in-a-pinned-environment` — another occurrence to merge
+- `parallel-sessions-partition-by-write-surface` — another occurrence to merge
+- `repeated-friction-becomes-a-build-check` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (343)
+## Answered: admitted, folded, refused or dropped (345)
 
+- `translation-adds-what-the-source-lacks` — refused: restates a local decision (d-7985ee-74424b), with one occurrence, and no learning of the period fits it
+- `combinable-options-offered-as-alternatives` — refused: restates the owner's global instruction file (a middle ground between two absolutes), one occurrence, and no other learning of the …
 - `a-board-of-what-is-active-while-agents-run` — **merged at 0.0.38**: merged into a-granted-parallelism-is-kept-filled: the board and the lane schedule are one card, with the carrier's …
 - `changelog-order-is-checked` — **merged at 0.0.38**: merged into a-newest-first-log-conflicts-on-every-parallel-merge, with the proposals p-0ac8fbdcd1 and p-a4f59815b0 …
 - `nested-partial-update-replaces` — **extended**, applying the queued 0.0.21 row: the embedded document store's semantics, measured rather than assumed (a nested object …
