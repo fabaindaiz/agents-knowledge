@@ -1792,9 +1792,11 @@ heading's id. It is minted once with `bundle.py id i "<idea>"` when the item is
 written, and it does not change when the item's state or wording does.
 
 **The roadmap is a ledger, not a wish list, and that means it is written to when
-work finishes as well as when it starts.** Give every entry one of five states,
-and never delete an entry — a deleted idea comes back next quarter with no
-memory of why it left:
+work finishes as well as when it starts.** An entry leaves only once its reason
+lives somewhere that lasts — a decision, a changelog entry, the history — and a
+rule proposes which ones may go while the owner sees the batch: an idea deleted
+with no reason recorded comes back next quarter with no memory of why it left.
+Give every entry one of five states:
 
 | State | What the entry must then say |
 |---|---|

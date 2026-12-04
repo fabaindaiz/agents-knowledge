@@ -1,7 +1,7 @@
 # Plan: 0.0.41, the new direction all at once
 
 State on 2026-12-03, later: lanes C and B done but for the owner's parts, lane A done but for the per-plugin budget
-and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; D1 and D4 done; D2's shape decided (`d-5ed7e8-6a42f6`) and next; D3 and lane E wait on the owner's word. Branch
+and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; Lanes A, B and C done; D1, D2 (tool side), D4 and E1 done; D3, E2 and E3 wait on the owner's word. Branch
 `ideas/talk-context-and-tooling`.
 
 ## The question now
@@ -114,9 +114,9 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| A3 | Budgets: the export cap raised; a per-plugin every-turn budget; local caps kept | done `0d92aa4`; per-plugin budget not yet | M3 | 30 | not timed | 150 | not timed | |
+| A3 | Budgets: the export cap raised; a per-plugin every-turn budget; local caps kept | done: cap `0d92aa4`; per-plugin every-turn budget `b9dc692` | M3 | 30 | not timed | 150 | not timed | |
 | A1 | `release.py build` generates `plugins/{core,app,docs,home}/` and `.claude-plugin/marketplace.json`, marked generated | done `cacd0dc` | M3 | 120 | not timed | 600 | not timed | |
-| A2 | `build --check`, `SHA256SUMS`, `claude plugin validate` and an isolated install cover the plugins | half: build --check covers plugins; validate and an isolated install run by hand, passed | M3 | 60 | not timed | 300 | not timed | |
+| A2 | `build --check`, `SHA256SUMS`, `claude plugin validate` and an isolated install cover the plugins | done: build --check covers plugins; `claude plugin validate` in `check` where the host is installed `b9dc692` | M3 | 60 | not timed | 300 | not timed | |
 
 ## Tasks: the meta-session and the carriers
 
@@ -124,14 +124,14 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 |---|---|---|---|---|---|---|---|---|
 | D4 | `release.py prune --list` by the rules of `d-5ed7e8-8b1320`; the first batch | done: `release.py prune` `e4c1980`; batches `5aa2cec`, `c11c3ed` (three *Done* items, five decisions into their successors, three reviews) | M4 | 90 | not timed | 400 | not timed | |
 | D1 | `release.py cycle`: gather, intake, verdicts, build, check; one stop; cut on yes | done `e110630`; tried on this machine: 13 proposals, 17 candidates, gate passes | M4 | 120 | not timed | 600 | not timed | |
-| D2 | The thin splice: `carrier.toml`, records and root lines; a carrier's full `.agents/` copy migrated away | waiting | M4 | 120 | | 600 | | |
+| D2 | The thin splice: `carrier.toml`, records and root lines; a carrier's full `.agents/` copy migrated away | done in the tool: `thin = "yes"` read by splice, verify, check-local and gather `e7bcbb3`; lookup, `new` and the prompt hook read the installed plugin `299516c`; moving the carriers is E3 | M4 | 120 | | 600 | | |
 | D3 | The scheduled job per machine: plugin update and one branch per carrier | waiting | M4 | 60 | | 300 | | |
 
 ## Tasks: the release
 
 | # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|
-| E1 | Documents true again: `AGENTS.md`, `README`, `prompt-sync.md`, the roadmap's "never delete" | waiting | M5 | 60 | | 300 | | |
+| E1 | Documents true again: `AGENTS.md`, `README`, `prompt-sync.md`, the roadmap's "never delete" | done: `AGENTS.md` (map, phase 1, commands), `prompt-sync.md` (cycle, thin splice), the bundle README (plugins, `thin`), the roadmap artifact's leaving rule, the changelog's Unreleased | M5 | 60 | | 300 | | |
 | E2 | Changelog, build, check, cut 0.0.41 on the owner's word | waiting | M5 | 45 | | 200 | | |
 | E3 | Carry to the carriers; then the restricted trigger eval (`d-5ed7e8-e41a58`) | waiting | M5 | 120 | | 500 | | |
 

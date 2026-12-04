@@ -9,6 +9,27 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Added
+
+- Plugins: `ag-core` (the tool, the knowledge, the method, the agents and the automatic triggers), `ag-app`, `ag-docs`
+  and `ag-home`, with their marketplace, built from each release.
+- The automatic triggers, `bundle.py hook session-start|prompt|after-edit|stop`: the situation at the start, the
+  index rows a request matches, the checks after an edit, and the close's checks at the stop. They inform; only an
+  irreversible act or a real leak stops.
+- A thin carrier: `thin = "yes"` in `carrier.toml` keeps only the tool, the version, the checksums and the proposal
+  ledger; `verify`, `check-local` and the home's splice and gather read that layout, and `lookup` reads the installed
+  plugin's copy.
+- An agent may answer a privacy warning, never a failure, with `privacy-allow: agent: <reason>`; every run lists
+  those apart.
+- A brief asks what the work serves, when it is done, what makes it hard and which rules carry over, and asks the
+  delegate to mark what it verified apart from what it inferred.
+
+### Changed
+
+- The roadmap artifact: an entry may leave once its reason lives in a decision, a changelog entry or the history;
+  a rule proposes which, and the owner sees the batch.
+- The delegate count at a close is this session's alone when the host names the session.
+
 ### Fixed
 
 - Skills name bundle files as `.agents/...`; the home refuses a bare `method/...` path in one before a cut.
