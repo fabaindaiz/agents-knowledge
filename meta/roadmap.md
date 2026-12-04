@@ -77,6 +77,11 @@ never committed; the names of private carriers are in the local private-terms li
 - **0.0.41 · The new direction, all at once** (`d-5ed7e8-c20d99`). The talk's summary and the twelve decisions are in
   `meta/reviews/2026-12-03-ideas-from-a-talk.md`; `MANIFEST.md` carries the direction. Next: the plan, priced, with
   the owner's gates; two figures to confirm in it (the new export cap, the model judge's bounds).
+  Parked from the talk's slides (turn 12 there), each with its recommendation, for the owner's batch at the cut:
+  a check gamed by an agent that keeps its letter (a home proposal extending the ladder); a deny for a push to `main`
+  outside an asked fast-forward, since the irreversible is held by withholding the means; skill descriptions read
+  against the phrases a person would say, in the trigger evaluation; principle 7 noting that the host now loads tool
+  definitions on demand; D3 reading where an agent wakes; plugins pinned to a release tag rather than auto-updated.
 
 - **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
   back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on

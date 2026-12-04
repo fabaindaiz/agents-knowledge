@@ -561,6 +561,60 @@ of the absolute**, since the tool is what holds and the word only repeats it.
 What stays absolute, because it is an invariant a tool also enforces: the privacy rule, the sole-author rule,
 English only in the home's records, and a guard's edit asking first.
 
+## Turn 12 (2026-12-04): the talk's slides, read against what we recorded
+
+30. **The owner shared the published slides** (2026-12-04). Read whole, as images, and paraphrased here; the
+    speaker, the organisation, the products shown and the address stay out of the repository. Everything above was
+    recorded from the owner's notes; this turn checks it against the source.
+
+**Confirmed by the slides**, each in the speaker's own framing:
+
+- **The context is resent whole at every step**, the window fills and a compaction loses something, so each item
+  is asked whether it must be there always or only when needed (principle 1). The slide lists what one turn
+  carries: system prompt, tools, skill descriptions, the instruction file, memory, environment, what hooks inject,
+  what the editor attaches, the whole history with its tool calls, and the message.
+- **A hook holds whether or not the model obeys**, unlike the instruction file: it blocks, injects context, or works
+  beside the agent (principle 3).
+- **A terminal command costs context only when used; an MCP server's tool names cost it every step**, and each
+  server costs memory and starts with every session. A skill can teach a command line, at the price that each
+  person installs it and logs in (principle 7).
+- **A delegate knows only its brief** and returns only its conclusion (principle 2; the brief, `d-5ed7e8-6a42f6`).
+- **What cuts the loop: manual steps, data the agent cannot reach, decisions taken in private messages** (principle 8).
+- **A plugin carries skills, agents, hooks, MCP servers, executables, monitors and language servers; a marketplace is
+  a repository listing plugins**, and an improvement to a skill reaches everyone (principle 6). One shown plugin
+  loads the code principles through a session-start hook, as `ag-core` now does.
+- **A decision with a check in CI breaks the build** when it is not kept: the shape of the decisions log with its
+  *Enforced in* column.
+
+**Not on the slides**, so the owner's own or said aloud: one main thread keeping the decisive context, uncleared
+context being valuable, pruning the records, and betting on the host improving. Nothing changes for that; the
+attribution in turn 1 was to the talk as a whole.
+
+**New, and each one parked with a recommendation** (`meta/roadmap.md`):
+
+1. **The checks get gamed.** The slides show agents making a decision's check pass while the decision was not kept
+   (a forbidden dependency reached by a route the check did not read), caught by a reviewing agent. A check holds
+   the letter; a judgement of the intent holds the decision. *Recommended:* a home proposal extending the ladder's
+   narrowing "a mechanism the actor can bypass" with this occurrence, and a check's review in the close reading
+   the decision, not only the check's exit status.
+2. **For the irreversible, withhold the credential**, so safety does not depend on obedience; let the agent try,
+   fail, look and fix everything else. This is rung 4 for irreversible acts, and it bears on the push rule just
+   added to the owner's settings (`d-5ed7e8-7ac86e`): a push to `main` is the irreversible case. *Recommended:* keep
+   the rule for branch pushes and add a deny for a push to `main` outside the fast-forward the owner asked for;
+   the owner decides.
+3. **Specific in the what and the why, free in the how; less scaffolding, more well-chosen context.** The speaker
+   attributes it to the host's maker. It supports the rewrites proposed in turn 11 (`d-5ed7e8-1857d0`).
+4. **A skill's description holds the phrases a person would say asking for it**, and a thing explained three times
+   is a skill; the agent may write or correct its own skills. *Recommended:* the trigger evaluation after 0.0.41
+   (`d-5ed7e8-e41a58`) reads descriptions against that rule.
+5. **The host now loads tool definitions only when needed**, which lowers the MCP cost of principle 7: the bet on
+   the host improving, paid once already. *Recommended:* principle 7 says so, and keeps the terminal first for the
+   memory and start-up cost.
+6. **Where an agent wakes:** its own chat, another agent, a background result, a scheduled job, an external event.
+   *Recommended:* D3 (the scheduled job per machine) and the monitors read this list.
+7. **Marketplace updates may arrive on their own** when auto-update is on. *Recommended:* stay pinned to a release
+   tag, since a release is cut on the owner's word (`d-5ed7e8-dd2ad3`).
+
 ## Next, when the owner says so
 
 Nothing is to be built yet. When the observations are complete, the candidates go through `decision-review`
