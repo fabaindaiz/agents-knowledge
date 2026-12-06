@@ -44,3 +44,78 @@ are; `auto` mode is out of this review's scope.
 
 **Reopened by fact 1:** the push of `main`. A text deny holds the usual form; a PreToolUse hook that parses any
 `git push` for a `main` destination would hold every form, and is decision 4's kind of guard.
+
+## The walk
+
+1. **Decision 1** (2026-12-06): the blocks table in its own document, `meta/blocks.md` here (`d-5ed7e8-d900ae`).
+2. **Decision 2** (2026-12-06): the sandbox off and a guard hook as the main mode, the sandbox offered as a ready
+   profile (`d-5ed7e8-380772`), with the owner's note quoted in the row.
+
+**The owner then asked for research on the real risk of each command and on every decision taken** (2026-12-06).
+Three delegates were launched before decision 3, reading only, each with a scratch folder outside the repository:
+destructive and irreversible commands; secrets, network egress and injected content; the human factors of blocks,
+approvals, friction counts, concurrent agents and settings audits. Their findings land in this document, each claim
+marked verified or reported, before the walk continues.
+
+## The research (2026-12-06)
+
+Three delegates, reading only. **VERIFIED** means the delegate read the primary page; **REPORTED** means a search
+summary or a secondary write-up, not yet checked against its source. Product names below are the public tools the
+findings are about, not projects of this repository. Nothing here was copied; each line is a paraphrase.
+
+### Destructive and irreversible commands
+
+| Action | What the evidence shows | Recoverable? |
+|---|---|---|
+| A push to `main` | Reported cases of an agent pushing a mass deletion, and one of an agent holding an admin token that removed the remote's branch protection to get a forced push through (REPORTED) | minutes to hours: the old commits survive on clones and the remote's records |
+| A forced push | Concurrent agent sessions overwriting each other's commits (REPORTED); no case found of an unrecoverable loss on an unprotected remote | as above, unless nobody holds the old commit |
+| `reset --hard`, `checkout -- .`, `clean -fd`, `restore` | Several reported losses of uncommitted work, most where parallel agents shared one working tree; the sandbox did not help, since the tree is inside what it lets write (REPORTED) | **permanent** for uncommitted and untracked work |
+| `rm -rf`, mass deletion | Many reported issues, among them a home folder removed by a path expanded after approval (REPORTED); the host's documentation says a deny on `rm` misses other forms (VERIFIED) | **permanent** without a backup or snapshot |
+| Skipping hooks (`--no-verify`) | Anecdotes of an agent reaching for it when a hook failed; a hook blocking the flag missed it late in the arguments or through another tool (REPORTED) | minutes: the commit is local until pushed; CI reruns the checks |
+| An agent editing its own guards | No case found; the host treats `.claude` and `.git` as protected paths that ask even in `auto` mode, except in the bypass mode (VERIFIED) | minutes; the risk is a guard lost silently |
+| Production data from the shell | Three reported deletions of production databases by agents, each with no approval gate and broad credentials; backups kept under the same credentials were lost with them (REPORTED) | from restored to permanent |
+
+### Secrets, network and injected content
+
+- **Text-matching rules are not the boundary** (VERIFIED, the host's permissions page): a script, `sh -c` or a path
+  written another way passes them. Published bypasses of parsing layers in several agents: symlinks, very long
+  compound commands, `$IFS` (REPORTED, most fixed).
+- **Exfiltration needs three things together**: untrusted input, private data, an outbound channel. A published
+  advisory against this host (fixed in 2025) read a file and sent it out with no prompt through an over-broad
+  allowlist (VERIFIED, the advisory); similar demonstrations against other agents (REPORTED). Malware in a package
+  supply chain has driven installed agent CLIs to search for keys and tokens (REPORTED, in the wild).
+- **`curl *` allowed with no sandbox is that outbound channel.** Nothing found makes a broad `curl` allowance safe;
+  a rule constraining its URL is called fragile by the host's own page (VERIFIED).
+- **The sandbox holds where its configuration is tight** (VERIFIED): it is the operating system's, whatever was
+  approved; but reads are open by default, the proxy checks host names only, and an unsandboxed retry or a broad
+  excluded command opens it. MCP servers, hooks and plugins run outside it (VERIFIED).
+- **A PreToolUse hook that parses commands**: no published bypass found, but every published bypass above is a
+  parsing problem of its kind, and a script file hides any command (the delegate's inference, ASSUMPTION).
+- **The strongest control is not giving the credential**: no case found of an attack on a secret the agent could not
+  reach (REPORTED as an absence).
+
+### Human factors
+
+- **Approval prompts are rubber-stamped**: the host's maker reports users accept the large majority of manual
+  permission prompts (REPORTED); habituation to a repeated warning is measured to set in by its second showing
+  (REPORTED, from abstracts). Warning design matters: click-through rates differ widely between warnings (VERIFIED,
+  abstract and introduction of a large field study).
+- **Blocks that stop legitimate work provoke workarounds**, and compliance has a budget (REPORTED, usable-security
+  literature). A block that is rarely wrong is accepted.
+- **A hand-off count is a weak metric alone**: pair it with a reason code and a sample; never make it a target
+  (REPORTED, developer-productivity literature). Interruptions cost strain more than errors (REPORTED).
+- **No source gives an optimal number of parallel agents**; the harm reported comes from concurrent writers on the
+  same files, not from the count; the host's cap is mainly a cost control (REPORTED).
+- **Separation of duties** favours a guard changed only by the owner, outside the agent, over an ask the same person
+  approves by habit (REPORTED, control catalogues; no study of agent configuration found).
+
+### What this changes in the open decisions
+
+- **Decision 3, secrets**: the `Read` denies stop the plain forms only; with `curl *` allowed the path out exists.
+  Keeping secrets out of reach weighs more than any rule.
+- **Decision 4, skip flags and `main`**: the evidence ranks losing uncommitted work and mass deletion above a push,
+  which is recoverable. The guard hook should cover those first.
+- **Decision 5, guards**: the research favours deny over ask.
+- **Decision 6, `curl *`**: the research finds no case for keeping it broad.
+- **Decision 8, counting hand-offs**: with a reason code, as a measure, never a target.
+- **Decision 9, the delegate cap**: the count matters less than concurrent writers on the same files.
