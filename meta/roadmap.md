@@ -573,6 +573,8 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Later
 
+- **`i-5ed7e8-2991ac` · Guard edits move from ask to deny with a draft (`d-5ed7e8-c343b6`).** Planned: the owner chose deny, with the agent writing a draft in an ignored folder and the owner applying it in one command, and kept the ask for now. **Reopens when** the owner says so; the guard hook's ask on Bash writes to a guard becomes a refusal in the same change. *Estimate:* 30 min. *Collides with:* the guard hook (`d-5ed7e8-5cedf9`).
+
 - **`i-5ed7e8-17f776` · Topic-based export, deferred (`d-5ed7e8-66e39b`).** The export stays whole. **Reopens when** the `seen_in`
   field (`d-5ed7e8-ab488f`) shows a topic whose occurrences sit in one domain with two or more independent sources; then a
   carrier declines a topic in its `carrier.toml`, never by inference from its domain. *Estimate:* 45 min, 100k

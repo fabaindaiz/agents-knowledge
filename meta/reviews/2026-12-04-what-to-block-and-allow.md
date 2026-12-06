@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04. **For:** `d-5ed7e8-d16704` (the owner placed this review inside 0.0.41, before the cut) and the
 carrier proposal `p-42cb8476f9` (a blocks table, a host-settings check, handed-back commands counted at the close).
-**Status:** the decision walk is open; each answer is recorded in `meta/decisions.md` as it arrives.
+**Status:** walked 2026-12-06, every decision answered; each answer was recorded in `meta/decisions.md` as it arrives.
 
 ## What holds today, on this machine
 
@@ -50,6 +50,19 @@ are; `auto` mode is out of this review's scope.
 1. **Decision 1** (2026-12-06): the blocks table in its own document, `meta/blocks.md` here (`d-5ed7e8-d900ae`).
 2. **Decision 2** (2026-12-06): the sandbox off and a guard hook as the main mode, the sandbox offered as a ready
    profile (`d-5ed7e8-380772`), with the owner's note quoted in the row.
+
+3. **Decision 3**: secrets held by the guard hook on named secret paths, `denyRead` in the sandbox profile; the
+   residual risk of a script that builds the path written in the table (`d-5ed7e8-ed03e4`).
+4. **Decision 4**: the guard hook refuses a push to `main`, the hook-skipping flags, discarding uncommitted work and a
+   removal outside the repository (`d-5ed7e8-5cedf9`).
+5. **Decision 5**: guard edits go to deny with a draft, kept as an ask for now, in the owner's words
+   (`d-5ed7e8-c343b6`; the move parked as `i-5ed7e8-2991ac`).
+6. **Decision 6**: the broad `curl` allowance removed; the guard hook refuses uploads from the disk and pipes to a
+   shell (`d-5ed7e8-d58e6a`).
+7. **Decision 7**: four warnings in `check-local`, chosen after each candidate was simulated on this machine
+   (`d-5ed7e8-88af7c`).
+8. **Decision 8**: the close counts commands handed to the owner, with a reason, never a target (`d-5ed7e8-ad9578`).
+9. **Decision 9**: the host's delegate cap set in the project settings, verified by a probe (`d-5ed7e8-7e7d0b`).
 
 **The owner then asked for research on the real risk of each command and on every decision taken** (2026-12-06).
 Three delegates were launched before decision 3, reading only, each with a scratch folder outside the repository:
