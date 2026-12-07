@@ -32,10 +32,9 @@ guard hook reads every form.
 **To continue, on any machine:**
 
 1. `git fetch && git switch ideas/talk-context-and-tooling` (pushed 2026-12-07). Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
-2. **Lane F, test-first**, in the plan's order: F1 the guard hook (`bundle.py hook guard`), F2 its secret and network
-   rules, F3 wiring and the delegate cap's probe (a guard edit: the owner approves), F4 the sandbox profile, F5 the four
-   `check-local` warnings, F6 the close's count of handed-back commands, F7 the table's rows held and the method's text.
-   Each decision id is on its row.
+2. **Lane F is done (2026-12-07)**: the guard (`bundle.py hook guard`) wired here and in `ag-core`, seen refusing
+   live; the delegate cap held by the host; the blocks template and its two modes; `check-local` reading the
+   settings against `meta/blocks.md`; the close's count of hand-offs. M6 is reached; the owner disabled the bypass mode.
 3. **An isolated review of the branch** before the cut: no code of this release has been reviewed in a fresh context.
 4. **The cut (E2)**, `release.py cycle --cut 0.0.41`, then the carry (E3) to the carriers open on the machine, full
    copies; the thin layout waits until the plugins are installed on that machine.

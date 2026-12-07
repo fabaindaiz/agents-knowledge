@@ -37,7 +37,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
   check after an edit and at the stop · waiting — lane B.
 - **M3** · `claude plugin install` from this repository's marketplace, in an isolated config directory, gives a
   working session · waiting — lane A.
-- **M6** · every intended row of `meta/blocks.md` has an enforcer seen to refuse, and `check-local` says so · reached 2026-12-07 but the bypass mode, the owner's setting — lane F.
+- **M6** · every intended row of `meta/blocks.md` has an enforcer seen to refuse, and `check-local` says so · reached 2026-12-07, the bypass mode disabled by the owner the same day — lane F.
 - **M4** · one command takes a release from gather to the owner's yes; a carrier updates by plugin and one branch ·
   waiting — lane D.
 - **M5** · 0.0.41 cut, tagged and carried · waiting — lane E, the owner's word.
