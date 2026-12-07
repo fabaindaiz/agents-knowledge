@@ -1280,7 +1280,9 @@ def cycle_cut(version: str, root: Path = ROOT) -> list[str]:
     tag_command = release(version, root)
     code = commit_files(f"build: release {version}", touched(), root)
     if code != 0:
-        raise B.RefusedError(f"cut {version}: the gate refused the release commit; nothing tagged")
+        raise B.RefusedError(f"cut {version}: the gate refused the release commit; nothing tagged. The files left changed "
+                             "are the release's own: fix what the gate found, commit them with `release.py commit`, "
+                             f"then `git tag -a v{version}`")
     git("tag", "-a", f"v{version}", "-m", f"v{version}", repo=root)
     return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); push when the owner says"]
 

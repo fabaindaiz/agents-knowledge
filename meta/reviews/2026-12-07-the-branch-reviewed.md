@@ -31,3 +31,15 @@ cheap minor ones are fixed test-first for 0.0.42 (`i-5ed7e8-7860b6`); 0.0.41's c
 
 **Nothing found** in the preferences, the brief, the hand-off count after its fixes, the thin carrier's resolution, the
 pruning candidates, the tests (no test that cannot fail), or the documents beyond the over-claim of finding 3.
+
+## The fixes reviewed (second round, the same day)
+
+A fresh review of `v0.0.41..` found what the first fixes missed: git takes a long option's prefix down to `--x`
+(`git reset --h`, `git clean --f`), so every prefix is now read as the option; a quoted `)` moved the subshell's
+directory stack, so a quoted parenthesis is now text; the local and user settings files were asked about only from
+Bash, so the settings now ask before an Edit of either; a flag cluster ending in a valued flag (`-eo pipefail`,
+`-EW ignore`); a heredoc marker after a comment's `#`; a glob in a recursive removal (`rm -rf .g*`), now read as what
+it matches; the guard's timer restoring an earlier timer and handler; the cut's refusal naming the files it leaves.
+What held: the fallback fires only when the guard cannot start, never doubling a verdict; the timeout cannot be
+swallowed; the stop and after-edit hooks still run in the home and in a thin carrier; the cut's refusals.
+Each is a case in `meta/tests/test_guard.py` (`TheFixesReviewed`).

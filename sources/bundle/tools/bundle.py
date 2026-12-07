@@ -100,6 +100,7 @@ import collections
 import datetime
 import fnmatch
 import functools
+import glob
 import hashlib
 import html
 import io
@@ -115,6 +116,7 @@ import subprocess
 import tarfile
 import tempfile
 import shlex
+import time
 import tomllib
 import unicodedata
 from collections import Counter
@@ -5663,7 +5665,7 @@ def _guard_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
 
 
 def _guard_quoted(line: str, at: int) -> bool:
-    """Whether position `at` of a line sits inside quotes."""
+    """Whether position `at` of a line is text: inside quotes, or after an unquoted `#` that starts a comment."""
     quote, i = "", 0
     while i < at:
         ch = line[i]
@@ -5674,6 +5676,8 @@ def _guard_quoted(line: str, at: int) -> bool:
             quote = "" if ch == quote else quote
         elif ch in "'\"":
             quote = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t;&|("):
+            return True
         i += 1
     return bool(quote)
 
@@ -5734,16 +5738,22 @@ def _guard_tokens(text: str) -> list[str]:
             quote = "" if ch == quote else quote
         elif ch in "'\"":
             quote = ch
-        out.append(" ; " if ch == "\n" and not quote else ch)
+        if quote and ch in "()":
+            out.append(_QUOTED_PAREN[ch])  # text, not an operator, once shlex has dropped the quotes
+            continue
+        out.append("\n ; " if ch == "\n" and not quote else ch)  # the newline ends a comment, the `;` the command
     flat = "".join(out).replace("$(", " ( ").replace("`", " ; ")
     try:
         lexer = shlex.shlex(flat, posix=True, punctuation_chars=True)
         lexer.whitespace_split = True
-        return [part for token in lexer for part in _guard_split_punctuation(token)]
+        tokens = [part for token in lexer for part in _guard_split_punctuation(token)]
+        return [t if t in _QUOTED_PAREN.values() else t.translate(_UNQUOTE_PAREN) for t in tokens]
     except ValueError:
         return [w.strip("'\"") for w in re.findall(r"&&|\|\||[;&|()<>]+|[^\s;&|()<>]+", flat)]
 
 
+_QUOTED_PAREN = {"(": "\ue000", ")": "\ue001"}
+_UNQUOTE_PAREN = str.maketrans({v: k for k, v in _QUOTED_PAREN.items()})
 _PUNCTUATION = ("<<<", "&&", "||", ";;", "|&", ">>", "<<", ">&", "<&", "&>", ">|", "<>", ";", "&", "|", "(", ")", "<", ">")
 
 
@@ -5850,14 +5860,15 @@ def _guard_branch(cwd: Path) -> str:
         return ""
 
 
-def _guard_opt(words: list[str], option: str, least: int) -> bool:
-    """Whether git would read one of the words as `option`: git takes any unambiguous prefix of a long option, and
-    the guard reads a prefix of at least `least` characters as it (refusing an ambiguous one git would refuse too)."""
+def _guard_opt(words: list[str], option: str) -> bool:
+    """Whether git could read one of the words as `option`: git takes any unambiguous prefix of a long option, down to
+    `--x`, so every prefix is read as it; an ambiguous one is refused by git as well, and over-reading it costs
+    nothing (the review of 0.0.42's fixes)."""
     for word in words:
         if word == "--":
             return False
         flag = word.split("=", 1)[0]
-        if flag.startswith("--") and len(flag) >= least and option.startswith(flag):
+        if flag.startswith("--") and len(flag) >= 3 and option.startswith(flag):
             return True
     return False
 
@@ -5883,7 +5894,7 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
     if i >= len(args):
         return found
     sub, rest = args[i], args[i + 1:]
-    if _guard_opt(rest, "--no-verify", 6):
+    if _guard_opt(rest, "--no-verify"):
         found.append(("deny", f"`git {sub} --no-verify` skips the git hooks; fix what the hook found instead"))
     if sub == "commit":
         for word in rest:
@@ -5914,7 +5925,7 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     takes = {"-o", "--push-option", "--receive-pack", "--exec"}
     words, i = [], 0
     while i < len(rest):
-        if rest[i] in takes or (rest[i].startswith("--") and "=" not in rest[i] and _guard_opt([rest[i]], "--repo", 5)):
+        if rest[i] in takes or (rest[i].startswith("--") and "=" not in rest[i] and _guard_opt([rest[i]], "--repo")):
             i += 2
             continue
         words.append(rest[i])
@@ -5923,9 +5934,9 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     positional = [w for w in words if not w.startswith("-")]
     owner = ("deny", "a push to `main` is the owner's (`d-5ed7e8-0ccf86`): hand the owner `git push origin main` "
                      "after the gate, the trailers and `privacy --commits` have printed")
-    if any(_guard_opt([f], o, 4) for f in flags for o in ("--all", "--mirror", "--branches")):
+    if any(_guard_opt([f], o) for f in flags for o in ("--all", "--mirror", "--branches")):
         return [owner]
-    named_remote = _guard_opt(rest, "--repo", 5)
+    named_remote = _guard_opt(rest, "--repo")
     specs = positional if named_remote else positional[1:]
     if not specs:
         return [owner] if _guard_branch(cwd) in GUARD_PROTECTED else []
@@ -5945,27 +5956,27 @@ def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]
                          "`git stash` or commit first, or ask the owner")] if count else []
 
     shorts = "".join(w[1:] for w in rest if w.startswith("-") and not w.startswith("--"))
-    forced = _guard_opt(rest, "--force", 5) or "f" in shorts
+    forced = _guard_opt(rest, "--force") or "f" in shorts
     if sub == "reset":
-        hard = _guard_opt(rest, "--hard", 4)
+        hard = _guard_opt(rest, "--hard")
         return lose(_guard_git_dirty(cwd, untracked=False), "uncommitted changes") if hard else []
     if sub == "rm":
-        if not forced or _guard_opt(rest, "--cached", 5):
+        if not forced or _guard_opt(rest, "--cached"):
             return []
         named = rest[rest.index("--") + 1:] if "--" in rest else [w for w in rest if not w.startswith("-")]
         return lose(_guard_git_dirty(cwd, untracked=False, paths=named), "uncommitted changes")
     if sub == "clean":
-        dry = "n" in shorts or _guard_opt(rest, "--dry-run", 5)
+        dry = "n" in shorts or _guard_opt(rest, "--dry-run")
         if dry or not forced:
             return []
         return lose(_guard_git_dirty(cwd, untracked=True, ignored="x" in shorts or "X" in shorts), "untracked files")
     if sub == "restore":
-        staged_only = (_guard_opt(rest, "--staged", 5) or "S" in shorts) and not (
-            _guard_opt(rest, "--worktree", 4) or "W" in shorts)
+        staged_only = (_guard_opt(rest, "--staged") or "S" in shorts) and not (
+            _guard_opt(rest, "--worktree") or "W" in shorts)
         named = rest[rest.index("--") + 1:] if "--" in rest else [w for w in rest if not w.startswith("-")]
         return [] if staged_only else lose(_guard_git_dirty(cwd, untracked=False, paths=named), "uncommitted changes")
     if sub == "switch":
-        forced = forced or _guard_opt(rest, "--discard-changes", 5)
+        forced = forced or _guard_opt(rest, "--discard-changes")
         return lose(_guard_git_dirty(cwd, untracked=False), "uncommitted changes") if forced else []
     # checkout: forced, or given paths (after `--`, or a word that names a path here)
     if "-b" in rest or "-B" in rest:
@@ -6012,14 +6023,14 @@ def _guard_reads_program(name: str, args: list[str]) -> bool:
     if not (name in _SHELLS or _INTERPRETERS.match(name)):
         return False
     inline = {"perl": "eE", "node": "ep", "php": "r", "ruby": "e"}.get(name, "c" if name in _SHELLS else "cm")
-    valued = {"-o", "+o", "-O", "+O"} if name in _SHELLS else {"-W", "-X", "-I", "-r"} if name.startswith("python") else set()
+    valued = "oO" if name in _SHELLS else "WX" if name.startswith("python") else ""
     skip = False
     for word in args:
         if skip:
             skip = False
             continue
-        if word in valued:
-            skip = True
+        if valued and re.fullmatch(r"[-+][A-Za-z]+", word) and word[-1] in valued:
+            skip = True  # `-o pipefail`, `-eo pipefail`, `-EW ignore`: the last flag takes the next word
             continue
         if word == "-":
             return True
@@ -6099,7 +6110,12 @@ def _guard_rm(args: list[str], cwd: Path, repo: Path, local: dict[str, str] | No
     if not recursive:
         return []
     targets = args[args.index("--") + 1:] if "--" in args else [w for w in args if not w.startswith("-")]
+    expanded: list[str] = []
     for target in targets:
+        word = _guard_expand(target, local)
+        matches = sorted(glob.glob(str(cwd / word), include_hidden=True)) if word and re.search(r"[*?\[]", word) else []
+        expanded += matches or [target]
+    for target in expanded:
         path = _guard_path(target, cwd, local)
         if path is None:
             return [("deny", f"`rm -r {target}`: a value not known before the command runs would make the path "
@@ -6428,12 +6444,15 @@ def _guard_timed(repo: Path, command: str, cwd: Path) -> tuple[str, str]:
         raise GuardTimeout(f"no verdict within {GUARD_BUDGET:g} s")
 
     previous = signal.signal(signal.SIGALRM, expire)
-    signal.setitimer(signal.ITIMER_REAL, GUARD_BUDGET)
+    started = time.monotonic()
+    delay, interval = signal.setitimer(signal.ITIMER_REAL, GUARD_BUDGET)
     try:
         return guard_verdict(repo, command, cwd)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, previous)
+        signal.signal(signal.SIGALRM, previous if previous is not None else signal.SIG_DFL)
+        if delay:  # an earlier timer, less the time this took
+            signal.setitimer(signal.ITIMER_REAL, max(delay - (time.monotonic() - started), 0.001), interval)
 
 
 def _guard_failures_file(repo: Path) -> Path:

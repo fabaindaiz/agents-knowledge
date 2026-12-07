@@ -110,6 +110,8 @@
     "ask": [
       "Edit(/.claude/hooks/**)",
       "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(~/.claude/settings.json)",
       "Edit(/.githooks/**)"
     ]
   },

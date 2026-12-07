@@ -29,6 +29,9 @@ version it holds with `bundle.py changelog --since <its version>`.
   turned off.
 - The plugin's stop and after-edit hooks say nothing in a repository with no bundle, and write nothing there.
 - A `[hooks]` table in `carrier.toml` is read, no longer refused.
+- The guard reads every prefix git takes for a long option (`--h`, `--f`), a glob in a recursive removal as what it
+  matches, a quoted parenthesis and a commented `<<` as text, and a flag cluster ending in a valued flag; a host
+  setting asks before an Edit of the local and user settings files.
 
 ## [0.0.41] - 2026-12-07
 
