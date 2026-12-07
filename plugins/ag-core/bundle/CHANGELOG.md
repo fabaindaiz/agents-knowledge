@@ -26,7 +26,9 @@ version it holds with `bundle.py changelog --since <its version>`.
 - The guard, `bundle.py hook guard`, a PreToolUse hook on Bash wired in `ag-core`: it refuses a push to `main`, the
   flags that skip git hooks, discarding uncommitted work, a recursive removal outside the repository, a command
   naming a secret, an upload from the disk and a download piped to a shell, in any spelling it can parse; it asks
-  before a Bash write to a guard.
+  before a Bash write to a guard. It reads through shell keywords, line continuations, wrappers with their flags,
+  command and process substitutions and input redirections; a command it cannot read is asked of the owner, and the
+  close lists each such failure.
 - `method/templates/blocks.md`: the table of every restriction, intended or accidental, with the enforcer that holds
   it, and the two modes (the guard alone, or the sandbox as well, with a profile to start from).
 - `check-local` reads the host's settings against that table: a named rule, variable or guard the settings lack, a

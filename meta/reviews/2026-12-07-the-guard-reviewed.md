@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-07. **What:** an isolated review of lane F's code (`bundle.py hook guard`, `settings_warnings`,
 `handoffs`), by a delegate that ran each case against a throwaway repository; findings marked INFERRED were not run.
-**Status:** findings recorded; the fixes land test-first before the cut (`d-5ed7e8-d16704`).
+**Status:** fixed test-first on 2026-12-07 but the tenth, kept as the parser's declared limit (`d-5ed7e8-75125a`);
+each finding is a case in `meta/tests/test_guard.py` (`TheReviews*`).
 
 ## Bypasses (an act the guard should refuse, passed)
 

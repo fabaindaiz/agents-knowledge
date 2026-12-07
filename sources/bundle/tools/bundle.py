@@ -5039,7 +5039,7 @@ def machine_write(path: Path, waits: str | None, today: str | None = None) -> st
 # `d-5ed7e8-ad9578`: a count alone is a weak measure, so each hand-off carries its reason; it is reported at the close
 # and never made a target. An accidental block it reveals becomes a row of the blocks table. Nothing read is printed.
 
-HANDOFF_DENIED = re.compile(r"denied by your permission settings|PreToolUse:Bash hook error|has been denied")
+HANDOFF_DENIED = re.compile(r"denied by your permission settings|PreToolUse:Bash hook error: guard \(")
 HANDOFF_DECLINED = "The user doesn't want to proceed with this tool use"
 _BASH_INPUT = re.compile(r"<bash-input>(.*?)</bash-input>", re.S)
 
@@ -5073,20 +5073,31 @@ def handoffs(repo: Path, home: Path | None = None, session: str | None = None) -
                 message = entry.get("message") if isinstance(entry, dict) else None
                 if not isinstance(message, dict):
                     continue
-                texts = _entry_texts(message.get("content"))
+                content = message.get("content")
+                texts = _entry_texts(content)
                 if message.get("role") == "assistant":
                     said = "\n".join(texts) or said
                     continue
                 for text in texts:
-                    ran = _BASH_INPUT.search(text)
+                    ran = [m.group(1).strip() for m in _BASH_INPUT.finditer(text)]
                     if ran:
-                        command = ran.group(1).strip()
-                        counts["handed back" if command and command in said else "run on the owner's own"] += 1
+                        for command in ran:
+                            counts["handed back" if _written_out(command, said) else "run on the owner's own"] += 1
                     elif HANDOFF_DECLINED in text:
                         counts["declined by the owner"] += 1
                     elif HANDOFF_DENIED.search(text):
                         counts["denied by a rule"] += 1
+                if isinstance(content, list) and any(_as_dict(i).get("type") == "tool_result" for i in content):
+                    said = ""  # the work went on after it: what was said before is no longer a hand-off
     return dict(counts)
+
+
+def _written_out(command: str, said: str) -> bool:
+    """Whether the agent's last words gave this command whole: in backticks, or alone on a line."""
+    if not command:
+        return False
+    return f"`{command}`" in said or any(line.strip().removeprefix("$ ").strip() == command
+                                         for line in said.splitlines())
 
 
 def handoff_line(counts: dict[str, int]) -> str:
@@ -5507,15 +5518,33 @@ def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | No
 GUARD_PROTECTED = ("main",)
 GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".githooks/")
 SECRET_TEXT = re.compile(
-    r"(?<![\w\\])(?:\.ssh(?:/|\b)|\.aws/(?:credentials|config)\b|\.config/gcloud\b|\.docker/config\.json"
-    r"|\.config/containers/auth\.json|\.env(?!\.(?:example|sample|template|dist)\b)(?:\.[\w-]+)?\b)")
+    r"(?<![\w\\])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
+    r"|\.docker/config\.json|\.config/containers/auth\.json"
+    r"|\.env(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))")
+SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")  # a word with spaces: only a path's end
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
-_WRAPPERS = {"sudo", "nohup", "time", "command", "exec", "builtin", "caffeinate"}
 _OPERATORS = {"&&", "||", ";", "&", "|", "(", ")", ";;", "|&"}
+_KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "{", "}", "!", "fi", "done", "esac"}
+# A wrapper runs the command after it; each with its flags that take a value, so the value is not read as the command
+_WRAPPERS = {
+    "sudo": {"-u", "-g", "-h", "-p", "-C", "-D", "-r", "-t", "-U", "-T", "--user", "--group", "--host", "--prompt",
+             "--chdir", "--close-from", "--other-user", "--role", "--type", "--command-timeout"},
+    "doas": {"-u", "-C"}, "nice": {"-n", "--adjustment"}, "nohup": set(), "time": set(), "command": set(),
+    "builtin": set(), "exec": {"-a"}, "caffeinate": {"-t", "-w"}, "setsid": set(), "stdbuf": {"-i", "-o", "-e"},
+    "ionice": {"-c", "-n", "-p", "-P", "-u"}, "arch": {"-arch"}, "watch": {"-n", "--interval"},
+    "timeout": {"-s", "--signal", "-k", "--kill-after"}, "env": {"-u", "--unset", "-C", "--chdir"},
+    "xargs": {"-I", "-L", "-n", "-P", "-s", "-d", "-E", "-a", "--max-args", "--max-procs", "--delimiter",
+              "--arg-file", "--max-lines", "--max-chars", "--replace"},
+    "chrt": set(), "taskset": set(), "unbuffer": set(),
+}
 _HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][\w-]*)\1")
 _MKTEMP = re.compile(r"\$\(\s*mktemp\b[^)]*\)")
 GUARD_TEMP = "/__mktemp__"  # a fresh `mktemp` folder: the command made it, so removing it loses nothing
+GUARD_SUBST = "${__guard_subst__}"  # a substitution's value: unknown before the command runs
+GUARD_FETCH = "${__guard_fetch__}"  # the same, when what it runs is a download
+_GIT_ENV_HOOKS = re.compile(r"(?i)\bGIT_CONFIG_(?:KEY_\d+|PARAMETERS)=\S*core\.hookspath")
+_GREPS = {"grep", "egrep", "fgrep", "rg", "ag", "ack"}
 
 
 def _guard_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
@@ -5532,9 +5561,57 @@ def _guard_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
                 i += 1
             i += 1
             segment = re.split(r"&&|\|\||[;|(]", line[:match.start()])[-1].split()
-            owner = next((w for w in segment if not re.match(r"^\w+=", w) and w not in _WRAPPERS), "")
+            owner = (_guard_unwrap(segment)[0] or [""])[0]
             bodies.append((Path(owner).name, "\n".join(body)))
     return "\n".join(kept), bodies
+
+
+def _guard_substitutions(text: str) -> tuple[str, list[str]]:
+    """The command with each `$(...)`, backtick and `<(...)` replaced by a value unknown before it runs, and their
+    bodies, each a command of its own; a body that runs a download leaves a mark a shell or `eval` is refused on."""
+    out, bodies, i, quote = [], [], 0, ""
+    while i < len(text):
+        ch = text[i]
+        if quote == "'":
+            quote = "" if ch == "'" else quote
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < len(text):
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        if ch == "'" and not quote:
+            quote = "'"
+        elif ch == '"':
+            quote = "" if quote == '"' else '"'
+        if text.startswith(("$(", "<(", ">("), i) and not text.startswith("$((", i):
+            depth, j = 1, i + 2
+            while j < len(text) and depth:
+                depth += {"(": 1, ")": -1}.get(text[j], 0)
+                j += 1
+            body = text[i + 2:j - 1 if not depth else j]
+        elif ch == "`":
+            j = text.find("`", i + 1)
+            j = len(text) if j < 0 else j + 1
+            body = text[i + 1:j - 1]
+        else:
+            out.append(ch)
+            i += 1
+            continue
+        bodies.append(body)
+        mark = GUARD_FETCH if _guard_fetches(body) else GUARD_SUBST
+        out.append(mark if ch != ">" else "/dev/null")
+        i = j
+    return "".join(out), bodies
+
+
+def _guard_fetches(body: str) -> bool:
+    """Whether a command's first program is a download."""
+    tokens = _guard_tokens(body)
+    first = tokens[:next((k for k, t in enumerate(tokens) if t in _OPERATORS), len(tokens))]
+    words = _guard_unwrap(first)[0]
+    return bool(words) and Path(words[0]).name in ("curl", "wget")
 
 
 def _guard_tokens(text: str) -> list[str]:
@@ -5553,6 +5630,44 @@ def _guard_tokens(text: str) -> list[str]:
         return list(lexer)
     except ValueError:
         return [w.strip("'\"") for w in re.findall(r"&&|\|\||[;&|()<>]+|[^\s;&|()<>]+", flat)]
+
+
+def _guard_unwrap(words: list[str]) -> tuple[list[str], set[str]]:
+    """The command a line runs, and the wrappers it runs through: keywords, assignments, wrappers and their flags
+    stripped; `env -S`'s string read as words."""
+    seen: set[str] = set()
+    while words:
+        head = words[0]
+        if head in _KEYWORDS or re.match(r"^[A-Za-z_]\w*=", head):
+            words = words[1:]
+            continue
+        name = Path(head).name
+        if name not in _WRAPPERS:
+            break
+        seen.add(name)
+        takes, i = _WRAPPERS[name], 1
+        while i < len(words) and words[i].startswith("-") and words[i] != "-":
+            word = words[i]
+            if word == "--":
+                i += 1
+                break
+            if name == "env" and (word in ("-S", "--split-string") or word.startswith(("-S", "--split-string="))):
+                split = word.split("=", 1)[1] if "=" in word else word[2:] if word.startswith("-S") and word != "-S" \
+                    else (words[i + 1] if i + 1 < len(words) else "")
+                rest = words[i + 1:] if (word != "-S" and word != "--split-string") else words[i + 2:]
+                try:
+                    return _guard_unwrap(shlex.split(split) + rest)[0], seen
+                except ValueError:
+                    return split.split() + rest, seen
+            i += 2 if word in takes else 1
+        if name == "timeout" and i < len(words):
+            i += 1  # the duration
+        if name == "chrt" and i < len(words):
+            i += 1  # the priority
+        if name == "taskset" and i < len(words):
+            i += 1  # the mask
+        words = words[i:]
+    return words, seen
 
 
 def _guard_expand(word: str, local: dict[str, str] | None = None) -> str | None:
@@ -5617,6 +5732,8 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
             continue
         if flag.startswith("--config-env="):
             configs.append(flag.split("=", 1)[1])
+        elif flag.startswith("-c") and len(flag) > 2:
+            configs.append(flag[2:])
         i += 1
     if any(c.lower().startswith("core.hookspath") for c in configs):
         found.append(("deny", "a `core.hooksPath` override skips the repository's git hooks; the gate always runs"))
@@ -5633,7 +5750,7 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
                 for letter in word[1:]:
                     if letter == "n":
                         found.append(("deny", "`git commit -n` skips the git hooks; fix what the hook found instead"))
-                    if letter in "mFcCtS":
+                    if letter in "mFcCtSu":  # each takes a value: the rest of the word is it
                         break
     elif sub == "push":
         found += _guard_push(rest, cwd)
@@ -5645,7 +5762,7 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
             if any(w in ("--unset", "--unset-all") for w in rest) or (
                     value is not None and "--get" not in rest and value != ".githooks"):
                 found.append(("deny", "`core.hooksPath` points git at the repository's hooks; only `.githooks` is set"))
-    elif sub in ("reset", "checkout", "restore", "switch", "clean"):
+    elif sub in ("reset", "checkout", "restore", "switch", "clean", "rm"):
         found += _guard_discard(sub, rest, cwd)
     return found
 
@@ -5665,7 +5782,8 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
                      "after the gate, the trailers and `privacy --commits` have printed")
     if any(f in ("--all", "--mirror", "--branches") for f in flags):
         return [owner]
-    specs = positional[1:]
+    named_remote = any(w == "--repo" or w.startswith("--repo=") for w in rest)
+    specs = positional if named_remote else positional[1:]
     if not specs:
         return [owner] if _guard_branch(cwd) in GUARD_PROTECTED else []
     for spec in specs:
@@ -5673,8 +5791,7 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
         dst = spec.split(":", 1)[1] if ":" in spec else spec
         if dst == "HEAD" or (not dst and ":" not in spec):
             dst = _guard_branch(cwd)
-        dst = dst.removeprefix("refs/heads/")
-        if dst in GUARD_PROTECTED:
+        if any(fnmatch.fnmatchcase(p, dst) for b in GUARD_PROTECTED for p in (b, f"refs/heads/{b}")):
             return [owner]
     return []
 
@@ -5687,6 +5804,12 @@ def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]
     shorts = "".join(w[1:] for w in rest if w.startswith("-") and not w.startswith("--"))
     if sub == "reset":
         return lose(_guard_git_dirty(cwd, untracked=False), "uncommitted changes") if "--hard" in rest else []
+    if sub == "rm":
+        forced = "--force" in rest or "f" in shorts
+        if not forced or "--cached" in rest:
+            return []
+        named = rest[rest.index("--") + 1:] if "--" in rest else [w for w in rest if not w.startswith("-")]
+        return lose(_guard_git_dirty(cwd, untracked=False, paths=named), "uncommitted changes")
     if sub == "clean":
         dry = "n" in shorts or "--dry-run" in rest
         if dry or not ("f" in shorts or "--force" in rest):
@@ -5711,27 +5834,82 @@ def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]
     return []
 
 
+def _guard_names_secret(name: str, args: list[str]) -> bool:
+    """Whether a command names a secret as something to read. What `echo`, `printf` and git write or name is data, and
+    so is a search's pattern or glob; a word with spaces counts only when it ends in a secret's path."""
+    if name in ("echo", "printf", "git", ":", "true"):
+        return False
+    skip, pattern = False, name in _GREPS
+    for word in args:
+        if skip:
+            skip = False
+            continue
+        if name in _GREPS:
+            if word in ("-g", "--glob", "--iglob", "--exclude", "--include", "--exclude-dir", "-e", "--regexp"):
+                skip, pattern = True, pattern and word not in ("-e", "--regexp")
+                continue
+            if word.startswith(("--glob=", "--iglob=", "--exclude=", "--include=", "--exclude-dir=", "--regexp=")):
+                pattern = pattern and not word.startswith("--regexp=")
+                continue
+            if pattern and not word.startswith("-"):
+                pattern = False
+                continue
+        if re.search(r"\s", word):
+            if SECRET_PATH.search(word):
+                return True
+        elif any(SECRET_TEXT.search(part) for part in word.split("=")):
+            return True
+    return False
+
+
+def _guard_reads_program(name: str, args: list[str]) -> bool:
+    """Whether a shell or an interpreter takes its program from standard input, rather than from a script or flag."""
+    if not (name in _SHELLS or _INTERPRETERS.match(name)):
+        return False
+    inline = "c" if name in _SHELLS else "ceEmr" + ("p" if name == "node" else "")
+    for word in args:
+        if word == "-":
+            return True
+        if word == "--":
+            continue
+        if word.startswith("--"):
+            if word in ("--eval", "--print", "--command") or word.startswith(("--eval=", "--print=")):
+                return False
+            continue
+        if word.startswith("-"):
+            if name in _SHELLS and "s" in word[1:]:
+                return True
+            if any(ch in inline for ch in word[1:]):
+                return False
+            continue
+        return False
+    return True
+
+
 def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
-                  local: dict[str, str] | None = None) -> list[tuple[str, str]]:
+                  local: dict[str, str] | None = None, stdin_file: bool = False) -> list[tuple[str, str]]:
     """The findings for one simple command, already split from its operators and redirections."""
-    while words and (re.match(r"^\w+=", words[0]) or words[0] in _WRAPPERS):
-        words = words[1:]
-    if words and words[0] == "env":
-        words = words[1:]
-        while words and (re.match(r"^\w+=", words[0]) or words[0].startswith("-")):
-            words = words[1:]
-    if words and words[0] in ("nice", "timeout"):
-        words = [w for w in words[1:] if not w.startswith("-")][1 if words[0] == "timeout" else 0:]
+    words = _guard_unwrap(words)[0]
     if not words:
         return []
-    name, args = Path(words[0]).name, words[1:]
+    name, args = (words[0] if words[0] == "." else Path(words[0]).name), words[1:]
     found: list[tuple[str, str]] = []
     secret = ("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner for what it holds")
-    for word in words:
-        if not re.search(r"\s", word) and any(SECRET_TEXT.search(part) for part in word.split("=")):
-            found.append(secret)
-            break
-    inline = next((args[i + 1] for i, w in enumerate(args[:-1]) if w in ("-c", "-e", "--eval")), None)
+    fetched = ("deny", "a download run as a program runs code nobody read (`d-5ed7e8-d58e6a`); download it, read it, "
+                       "then run it")
+    if _guard_names_secret(name, args):
+        found.append(secret)
+    inline_at = next((i + 1 for i, w in enumerate(args[:-1]) if w in ("-c", "-e", "--eval")), None)
+    inline = args[inline_at] if inline_at is not None else None
+    if name in ("eval", "source", "."):
+        if any(GUARD_FETCH in w for w in args):
+            found.append(fetched)
+        if name == "eval":
+            found += guard_findings(" ".join(args), cwd, repo)
+    elif name in _SHELLS or _INTERPRETERS.match(name):
+        script = next((w for w in args if not w.startswith("-")), None) if inline is None else inline
+        if script is not None and GUARD_FETCH in script:
+            found.append(fetched)
     if inline is not None and name in _SHELLS:
         found += guard_findings(inline, cwd, repo)
     elif inline is not None and _INTERPRETERS.match(name) and SECRET_TEXT.search(inline):
@@ -5740,7 +5918,7 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
         found += _guard_git(args, cwd, raw)
     elif name == "rm":
         found += _guard_rm(args, cwd, repo, local)
-    elif name in ("grep", "egrep", "rg", "ag", "ack", "find"):
+    elif name in _GREPS or name == "find":
         recursive = name in ("rg", "ag", "ack") or (name == "find" and any(  # find lists names; it reads with these
             w in ("-exec", "-execdir", "-ok", "-okdir", "-delete") for w in args)) or any(
             w in ("--recursive", "-r", "-R") or (re.match(r"^-[a-zA-Z]+$", w) and set(w[1:]) & {"r", "R"})
@@ -5750,10 +5928,15 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
             found.append(("deny", "a recursive search over the home folder or the root reads every secret on the "
                                   "machine (`d-5ed7e8-ed03e4`); search the repository"))
     elif name in ("curl", "wget"):
-        found += _guard_upload(name, args)
-    writers = {"tee", "cp", "mv", "rm", "chmod", "chown", "truncate", "ln", "install", "touch"}
-    if name in writers or (name == "sed" and any(w.startswith("-i") or w == "--in-place" for w in args)):
+        found += _guard_upload(name, args, stdin_file)
+    writers = {"tee", "cp", "mv", "rm", "chmod", "chown", "truncate", "ln", "install", "touch", "sponge"}
+    in_place = (name == "sed" and any(re.match(r"^-[a-zA-Z]*i", w) or w.startswith("--in-place") for w in args)) or (
+        name == "perl" and any(re.match(r"^-[a-zA-Z]*i", w) for w in args)) or (
+        name in ("awk", "gawk") and ("inplace" in args or "-iinplace" in args))
+    if name in writers or in_place:
         found += _guard_write([w for w in args if not w.startswith("-")], cwd, repo, local)
+    elif name == "dd":
+        found += _guard_write([w[3:] for w in args if w.startswith("of=")], cwd, repo, local)
     return found
 
 
@@ -5766,27 +5949,53 @@ def _guard_rm(args: list[str], cwd: Path, repo: Path, local: dict[str, str] | No
     for target in targets:
         path = _guard_path(target, cwd, local)
         if path is None:
-            return [("deny", f"`rm -r {target}`: a variable with no value here would make the path anything; "
-                             "name the path")]
+            return [("deny", f"`rm -r {target}`: a value not known before the command runs would make the path "
+                             "anything; name the path")]
         if not _guard_inside(path, repo):
             return [("deny", f"`rm -r {target}` removes {path}, outside the repository, which no git can bring "
                              "back; remove inside the repository, or ask the owner")]
     return []
 
 
-def _guard_upload(name: str, args: list[str]) -> list[tuple[str, str]]:
-    upload = ("deny", f"`{name}` would send a file from the disk (`d-5ed7e8-d58e6a`); ask the owner")
-    data = ("-d", "--data", "--data-binary", "--data-raw", "--data-urlencode", "--json")
-    for i, word in enumerate(args):
-        nxt = args[i + 1] if i + 1 < len(args) else ""
-        if word in ("-T", "--upload-file") or word.startswith(("--post-file", "--body-file", "-T")) and word != "-T":
-            return [upload]
-        if word in data and nxt.startswith("@") and word != "--data-raw":
-            return [upload]
-        if any(word.startswith(d + "=@") or (d == "-d" and word.startswith("-d@")) for d in data):
-            return [upload]
-        if word in ("-F", "--form") and re.search(r"=[@<]", nxt):
-            return [upload]
+def _guard_upload(name: str, args: list[str], stdin_file: bool = False) -> list[tuple[str, str]]:
+    """Whether `curl` or `wget` sends a file from the disk: `@file`, `name@file`, `<file`, an upload flag, or
+    standard input when the command reads it from a file."""
+    upload = [("deny", f"`{name}` would send a file from the disk (`d-5ed7e8-d58e6a`); ask the owner")]
+
+    def from_disk(flag: str, value: str) -> bool:
+        if flag in ("-T", "--upload-file", "--post-file", "--body-file"):
+            return value != "-" or stdin_file
+        if flag in ("-d", "--data", "--data-binary", "--data-ascii", "--json"):
+            return value.startswith("@") and (value != "@-" or stdin_file)
+        if flag == "--data-urlencode":
+            return bool(re.match(r"^[^=@]*@", value)) and (not value.endswith("@-") or stdin_file)
+        if flag in ("-F", "--form"):
+            return bool(re.search(r"=[@<](?!-(?:;|$))", value)) or (bool(re.search(r"=[@<]-", value)) and stdin_file)
+        return False
+
+    longs = {"--upload-file", "--post-file", "--body-file", "--data", "--data-binary", "--data-ascii", "--json",
+             "--data-urlencode", "--form"}
+    shorts = {"d": "-d", "T": "-T", "F": "-F"} if name == "curl" else {}
+    valued = set("oHXAeuUxEKbcwmrCPQyYz")  # curl's other short flags that take a value
+    i = 0
+    while i < len(args):
+        word, nxt = args[i], args[i + 1] if i + 1 < len(args) else ""
+        if word.startswith("--"):
+            flag, eq, value = word.partition("=")
+            if flag in longs:
+                if from_disk(flag, value if eq else nxt):
+                    return upload
+                i += 1 if eq else 2
+                continue
+        elif word.startswith("-") and len(word) > 1:
+            for k, ch in enumerate(word[1:], 1):
+                if ch in shorts:
+                    if from_disk(shorts[ch], word[k + 1:] or nxt):
+                        return upload
+                    break
+                if ch in valued:
+                    break
+        i += 1
     return []
 
 
@@ -5794,36 +6003,55 @@ def _guard_write(paths: list[str], cwd: Path, repo: Path, local: dict[str, str] 
     root = Path(os.path.realpath(repo))
     for word in paths:
         path = _guard_path(word, cwd, local)
-        if path is None or not path.is_relative_to(root):
+        if path is None or not path.is_relative_to(root) or path == root:
             continue
         rel = path.relative_to(root).as_posix()
-        if any(rel == g.rstrip("/") or rel.startswith(g) for g in GUARD_PATHS):
-            return [("ask", f"`{rel}` is a guard (`d-5ed7e8-c343b6`): a change to it is the owner's to approve")]
+        if any(rel == g.rstrip("/") or rel.startswith(g) or g.startswith(rel + "/") for g in GUARD_PATHS):
+            return [("ask", f"`{rel}` is or holds a guard (`d-5ed7e8-c343b6`): a change to it is the owner's to "
+                            "approve")]
     return []
 
 
 def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
-    """Every finding in a command line: each simple command, each pipeline, each heredoc fed to an interpreter."""
-    text, bodies = _guard_heredocs(_MKTEMP.sub(GUARD_TEMP, text))
+    """Every finding in a command line: each simple command, each pipeline, each substitution, each heredoc fed to
+    an interpreter."""
     found: list[tuple[str, str]] = []
-    local: dict[str, str] = {}
+    if _GIT_ENV_HOOKS.search(text):
+        found.append(("deny", "a `core.hooksPath` override skips the repository's git hooks; the gate always runs"))
+    text, bodies = _guard_heredocs(_MKTEMP.sub(GUARD_TEMP, text))
     for owner, body in bodies:
         if owner in _SHELLS:
             found += guard_findings(body, cwd, repo)
         elif SECRET_TEXT.search(body) and _INTERPRETERS.match(owner):
             found.append(("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner for what it holds"))
+    text, inner = _guard_substitutions(re.sub(r"\\\n", "", text))
+    for body in inner:
+        found += guard_findings(body, cwd, repo)
+    local: dict[str, str] = {}
     tokens = _guard_tokens(text)
     stage: list[str] = []
-    pipeline: list[str] = []
+    pipeline: list[tuple[str, list[str], set[str]]] = []
 
     def end_stage() -> None:
         nonlocal cwd
-        words, i = [], 0
+        words, stdin_file, i = [], False, 0
         while i < len(stage):
             word = stage[i]
+            redirect = i + 1 < len(stage) and re.fullmatch(r"[<>&]+\|?", stage[i + 1])
+            if re.fullmatch(r"\d+", word) and redirect:
+                i += 1  # a file descriptor's number, then its redirection
+                continue
             if re.fullmatch(r"[<>&]+\|?", word) and ">" in word and not word.endswith("&"):
                 if i + 1 < len(stage):
                     found.extend(_guard_write([stage[i + 1]], cwd, repo, local))
+                i += 2
+                continue
+            if word in ("<", "<>") and i + 1 < len(stage):
+                target = stage[i + 1]
+                if SECRET_TEXT.search(target):
+                    found.append(("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner "
+                                          "for what it holds"))
+                stdin_file = stdin_file or target != "/dev/null"
                 i += 2
                 continue
             if re.fullmatch(r"[<>&]+", word):
@@ -5831,26 +6059,35 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
                 continue
             words.append(word)
             i += 1
-        while words and re.match(r"^\w+=", words[0]):
-            name, value = words.pop(0).split("=", 1)
-            expanded = _guard_expand(value, local)
-            if expanded is not None:
-                local[name] = expanded
+        while words and (words[0] in _KEYWORDS or re.match(r"^\w+=", words[0])):
+            head = words.pop(0)
+            if "=" in head:
+                name, value = head.split("=", 1)
+                expanded = _guard_expand(value, local)
+                if expanded is not None:
+                    local[name] = expanded
         if words and words[0] in ("cd", "pushd"):
             target = words[1] if len(words) > 1 else "~"
-            cwd = _guard_path(target, cwd, local) or cwd
+            path = _guard_path(target, cwd, local)
+            if SECRET_TEXT.search(target) or (path is not None and SECRET_TEXT.search(path.as_posix())):
+                found.append(("deny", "a secret's folder is never entered by the agent (`d-5ed7e8-ed03e4`); ask the "
+                                      "owner for what it holds"))
+            cwd = path or cwd
         elif words:
-            found.extend(_guard_simple(words, cwd, repo, text, local))
-            pipeline.append(Path(words[0]).name if words[0] not in ("env", "sudo") else
-                            Path(next((w for w in words[1:] if "=" not in w and not w.startswith("-")), "")).name)
+            found.extend(_guard_simple(words, cwd, repo, text, local, stdin_file))
+            unwrapped, through = _guard_unwrap(words)
+            if unwrapped:
+                pipeline.append((Path(unwrapped[0]).name, unwrapped[1:], through))
         stage.clear()
 
     for token in tokens + [";"]:
         if token in _OPERATORS:
             end_stage()
             if token not in ("|", "|&"):
-                fetch = next((k for k, n in enumerate(pipeline) if n in ("curl", "wget")), None)
-                if fetch is not None and any(n in _SHELLS or _INTERPRETERS.match(n) for n in pipeline[fetch + 1:]):
+                fetch = next((k for k, (n, _, _) in enumerate(pipeline) if n in ("curl", "wget")), None)
+                if fetch is not None and any(
+                        _guard_reads_program(n, a) or ("xargs" in through and (n in _SHELLS or _INTERPRETERS.match(n)))
+                        for n, a, through in pipeline[fetch + 1:]):
                     found.append(("deny", "a download piped into a shell or an interpreter runs code nobody read "
                                           "(`d-5ed7e8-d58e6a`); download it, read it, then run it"))
                 pipeline.clear()
@@ -5865,10 +6102,19 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
 
 BLOCKS_TABLES = ("meta/blocks.md", "docs/blocks.md")
 _PERMISSION_RULE = re.compile(r"^(?:Bash|Read|Edit|Write|WebFetch|Agent)\(.+\)$")
-_BROAD_ALLOW = re.compile(r"^Bash\((curl|wget|ssh|scp|rsync|nc|rm|git|gh|python[\d.]*|node|sh|bash|zsh|sudo|docker)"
-                          r"(?: \*|:\*)\)$")
+_BROAD_ALLOW = re.compile(r"^Bash(?:\((?:\*|(?:curl|wget|ssh|scp|rsync|nc|rm|git|gh|python[\d.]*|node|ruby|perl|php|deno|bun"
+                          r"|npx|sh|bash|zsh|sudo|docker|env|xargs|eval|exec|source|find|cat|awk|gawk|sed|time|nohup"
+                          r"|timeout|nice)(?: \*|:\*))\))?$")
 _EXCLUDED_READERS = {"cat", "head", "tail", "less", "more", "cp", "tar", "zip", "find", "grep", "rg", "curl", "wget",
                      "docker", "podman", "env", "xargs"}
+
+
+def _as_dict(value: object) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: object) -> list:
+    return value if isinstance(value, list) else []
 
 
 def _settings_files(repo: Path) -> list[tuple[str, dict]]:
@@ -5880,8 +6126,36 @@ def _settings_files(repo: Path) -> list[tuple[str, dict]]:
             data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         except (ValueError, OSError):
             data = {}
-        out.append((shown, data if isinstance(data, dict) else {}))
+        out.append((shown, _as_dict(data)))
     return out
+
+
+def _guard_wired(files: list[tuple[str, dict]]) -> bool:
+    """Whether the guard runs before every Bash command: a PreToolUse hook whose matcher takes Bash, in a settings file
+    or the installed and enabled core plugin, with no settings file turning every hook off."""
+    if any(d.get("disableAllHooks") is True for _, d in files):
+        return False
+
+    def takes_bash(matcher: str) -> bool:
+        try:
+            return matcher in ("", "*") or bool(re.fullmatch(matcher, "Bash"))
+        except re.error:
+            return False
+
+    for _, data in files:
+        for entry in _as_list(_as_dict(data.get("hooks")).get("PreToolUse")):
+            entry = _as_dict(entry)
+            if takes_bash(str(entry.get("matcher") or "")) and any(
+                    "hook guard" in str(_as_dict(h).get("command") or "") for h in _as_list(entry.get("hooks"))):
+                return True
+    enabled = [_as_dict(d.get("enabledPlugins")).get(PLUGIN_ID) for _, d in files]
+    if next((e for e in reversed(enabled) if e is not None), True) is False:
+        return False
+    plugin = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    try:
+        return PLUGIN_ID in _as_dict(_as_dict(json.loads(plugin.read_text(encoding="utf-8"))).get("plugins"))
+    except (OSError, ValueError):
+        return False
 
 
 def settings_warnings(repo: Path) -> list[str]:
@@ -5892,15 +6166,10 @@ def settings_warnings(repo: Path) -> list[str]:
     rows = [line for line in table.read_text(encoding="utf-8").splitlines()
             if line.startswith("|") and not re.match(r"^\|[\s|:-]+\|$", line)][1:]
     files = _settings_files(repo)
-    rules = {str(r) for _, d in files for key in ("allow", "deny", "ask")
-             for r in ((d.get("permissions") or {}).get(key) or [])}
-    env = {k for _, d in files for k in (d.get("env") or {})}
-    hooks = json.dumps([d.get("hooks") for _, d in files])
-    plugin = (Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json")
-    try:
-        guarded = "hook guard" in hooks or PLUGIN_ID in json.loads(plugin.read_text(encoding="utf-8")).get("plugins", {})
-    except (OSError, ValueError, AttributeError):
-        guarded = "hook guard" in hooks
+    rules = {key: {str(r) for _, d in files for r in _as_list(_as_dict(d.get("permissions")).get(key))}
+             for key in ("allow", "deny", "ask")}
+    env = {k for _, d in files for k in _as_dict(d.get("env"))}
+    guarded = _guard_wired(files)
     named: set[str] = set()
     out: list[str] = []
     for row in rows:
@@ -5910,9 +6179,15 @@ def settings_warnings(repo: Path) -> list[str]:
         if len(cells) < 3 or not cells[2].lower().startswith("intended"):
             continue
         action = cells[0]
-        for rule in (s for s in spans if _PERMISSION_RULE.match(s) and "..." not in s):
-            if rule not in rules:
-                out.append(f"blocks: '{action}' names `{rule}`, which no settings file holds")
+        for match in re.finditer(r"`([^`]+)`", row):
+            rule = match.group(1)
+            if not _PERMISSION_RULE.match(rule) or "..." in rule:
+                continue
+            said = re.findall(r"\b(deny|ask|allow)", row[:match.start()].lower())
+            wanted = (said[-1],) if said else ("allow", "deny", "ask")
+            if not any(rule in rules[key] for key in wanted):
+                out.append(f"blocks: '{action}' names `{rule}`, which no settings file holds"
+                           + (f" under `{wanted[0]}`" if said else ""))
         for name in sorted(set(re.findall(r"\bCLAUDE_CODE_[A-Z_]+\b", row))):
             if name not in env:
                 out.append(f"blocks: '{action}' names `{name}`, which no settings file's `env` sets")
@@ -5920,19 +6195,19 @@ def settings_warnings(repo: Path) -> list[str]:
             out.append(f"blocks: '{action}' is held by the guard hook, which no settings file nor installed plugin wires "
                        "(`bundle.py hook guard` as a PreToolUse hook on Bash)")
     for shown, data in files:
-        for rule in (data.get("permissions") or {}).get("allow") or []:
+        for rule in _as_list(_as_dict(data.get("permissions")).get("allow")):
             if _BROAD_ALLOW.match(str(rule)) and rule not in named:
                 out.append(f"settings: `{rule}` is allowed in {shown}, any argument with no prompt, and "
                            f"{table.relative_to(repo).as_posix()} has no row for it")
-    if not any((d.get("permissions") or {}).get("disableBypassPermissionsMode") == "disable" for _, d in files):
+    if not any(_as_dict(d.get("permissions")).get("disableBypassPermissionsMode") == "disable" for _, d in files):
         out.append("settings: the bypass mode is reachable (`permissions.disableBypassPermissionsMode` is not "
                    "`\"disable\"`): it skips every prompt, the guards' included")
     sandbox: dict = {}
     for _, data in files:
-        sandbox.update(data.get("sandbox") or {})
+        sandbox.update(_as_dict(data.get("sandbox")))
     if sandbox.get("enabled") is True:
-        for pattern in sandbox.get("excludedCommands") or []:
-            program = Path(str(pattern).split()[0] if str(pattern).split() else "").name
+        for pattern in _as_list(sandbox.get("excludedCommands")):
+            program = Path((re.split(r"[\s:]", str(pattern).strip()) or [""])[0]).name
             if program in _SHELLS or _INTERPRETERS.match(program) or program in _EXCLUDED_READERS:
                 out.append(f"settings: `{pattern}` runs outside the sandbox (`sandbox.excludedCommands`), where its "
                            "reads of secrets are not denied; name a narrower command")
@@ -5954,11 +6229,58 @@ def hook_guard(repo: Path, event: dict) -> str:
     if event.get("tool_name") != "Bash":
         return ""
     command = str((event.get("tool_input") or {}).get("command") or "")
-    decision, reason = guard_verdict(repo, command, Path(event.get("cwd") or repo))
+    try:
+        decision, reason = guard_verdict(repo, command, Path(event.get("cwd") or repo))
+    except Exception as exc:  # noqa: BLE001 - `d-5ed7e8-ca4f26`: a guard that cannot read a command asks about it
+        _guard_failed(repo, str(event.get("session_id") or ""), command, exc)
+        decision, reason = "ask", (f"the guard could not read this command ({type(exc).__name__}: {exc}); the owner "
+                                   "approves or refuses it, and the close lists it (`d-5ed7e8-ca4f26`)")
     if not decision:
         return ""
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                               "permissionDecisionReason": f"guard (`meta/blocks.md`): {reason}"}})
+
+
+def _guard_failures_file(repo: Path) -> Path:
+    git_dir = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-dir").strip())
+    return git_dir / "agent-guides" / "guard-failures.jsonl"
+
+
+def _guard_failed(repo: Path, session: str, command: str, exc: BaseException) -> None:
+    """One line per failure, in the clone's git folder: local, never committed, read by the close."""
+    try:
+        path = _guard_failures_file(repo)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as out:
+            out.write(json.dumps({"session": session, "command": command[:400],
+                                  "error": f"{type(exc).__name__}: {exc}"[:200]}) + "\n")
+    except (subprocess.CalledProcessError, OSError):
+        pass
+
+
+def guard_failures(repo: Path, session: str | None = None) -> list[str]:
+    """The commands the guard could not read, in one session or in every one."""
+    try:
+        lines = _guard_failures_file(repo).read_text(encoding="utf-8").splitlines()
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    out = []
+    for line in lines:
+        try:
+            entry = _as_dict(json.loads(line))
+        except ValueError:
+            continue
+        if session is None or entry.get("session") == session:
+            out.append(str(entry.get("command") or ""))
+    return out
+
+
+def guard_failures_step(repo: Path) -> "CloseStep":
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+    failed = guard_failures(repo, session) if session else []
+    return CloseStep("guard failures", False, tuple(
+        [f"{len(failed)} command(s) the guard could not read, each asked of the owner; each becomes a failing test "
+         "and a fix:"] + [f"  `{c[:160]}`" for c in failed]) if failed else ("none this session",))
 
 
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
@@ -6021,6 +6343,7 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
     steps.append(CloseStep("handed to the owner", False,
                            (handoff_line(handoffs(repo, session=session)) if session else "no session named by the host",)))
+    steps.append(guard_failures_step(repo))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
         red = red_check(repo, rev)
@@ -6727,7 +7050,8 @@ def _encoded(path: Path) -> str:
 def transcript_dirs(repo: Path, home: Path | None = None) -> list[Path]:
     """The transcript folders of a repository: its own, the assistant's worktrees under it, and every git
     worktree of it, those that exist, in that order."""
-    projects = (home or Path.home()) / ".claude/projects"
+    projects = (home / ".claude" if home else Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")) \
+        / "projects"
     own = _encoded(repo)
     found = [projects / own, *sorted(projects.glob(own + "--claude-worktrees-*"))]
     try:
@@ -9190,8 +9514,11 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
         except Exception as exc:  # noqa: BLE001 - a hook that fails informs; it never stops the session
             text = f"bundle.py hook {args.event} failed: {exc}" if args.event not in ("prompt", "guard") else ""
-            if args.event == "guard":  # a guard that cannot read a command lets it through, and says so on stderr
+            if args.event == "guard":  # `d-5ed7e8-ca4f26`: a guard that fails asks, and says so on stderr
                 print(f"bundle.py hook guard failed: {exc}", file=sys.stderr)
+                text = json.dumps({"hookSpecificOutput": {
+                    "hookEventName": "PreToolUse", "permissionDecision": "ask",
+                    "permissionDecisionReason": f"guard: it could not run ({type(exc).__name__}); the owner decides"}})
         out = hook_output(args.event, text)
         if out:
             print(out)

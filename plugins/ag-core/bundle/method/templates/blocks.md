@@ -24,8 +24,10 @@ once that enforcer has been seen to refuse.
 ## Two modes
 
 **(a) The main mode: the sandbox off, the guard hook on.** The guard parses every Bash command and refuses the acts
-above in any spelling it can read; everything else runs. Its limit is that of a parser: a script that builds its own
-command passes it.
+above in any spelling it can read; everything else runs. It reads through shell keywords, line continuations, wrappers
+and their flags, substitutions and redirections; when it cannot read a command it asks rather than lets it through.
+Its limit is that of a parser: a command built while it runs (a value assembled across words, `eval` of a built
+string, `xargs` fed from a file, a script that writes its own command) passes it.
 
 **(b) The sandbox on, the guard still wired.** The operating system confines every Bash command, so a script cannot
 read what `denyRead` names nor reach a domain `allowedDomains` lacks. It costs stops: each command it confines that

@@ -29,3 +29,9 @@ and were replayed over the repository's recorded Bash commands before it was wir
 | Discarding uncommitted work (`reset --hard`, `checkout -- .`, `clean -f`, `restore`) | refused by the guard hook while the tree holds changes **Held** by the guard, wired 2026-12-07; its cases in `meta/tests/test_guard.py`. | intended | uncommitted work is the one loss git cannot undo (`d-5ed7e8-5cedf9`) | — | — |
 | A recursive removal outside the repository, or over the home folder or the root | refused by the guard hook **Held** by the guard, wired 2026-12-07; its cases in `meta/tests/test_guard.py`. | intended | `d-5ed7e8-5cedf9` | — | — |
 | The bypass mode | disabled, `permissions.disableBypassPermissionsMode: "disable"`, the owner's user settings (`d-5ed7e8-6432b7`); `check-local` warns if it returns (`d-5ed7e8-88af7c`) | intended | it skips every prompt, the guards' included | — | owner |
+
+**The guard's declared limit** (`d-5ed7e8-75125a`): a command built while it runs (a value assembled across words,
+`eval` of a built string, `xargs` fed from a file, a script that writes its own command) passes the guard; the
+sandbox mode (b) is the boundary against it. Its case is kept passing in `meta/tests/test_guard.py`, so a change
+that starts refusing it says this paragraph is out of date. A command the guard cannot read is asked of the owner
+(`d-5ed7e8-ca4f26`).
