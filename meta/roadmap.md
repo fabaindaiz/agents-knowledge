@@ -40,7 +40,7 @@ guard hook reads every form.
    copies; the thin layout waits until the plugins are installed on that machine.
 
 **Waiting on the owner:** the agent-decided rows marked `unconfirmed:` in
-`meta/decisions.md` (the close lists them); the move of guard edits to deny (`i-5ed7e8-2991ac`); D3, the scheduled job;
+`meta/decisions.md` (the close lists them); D3, the scheduled job (designed in the 2026-12-07 review, built in 0.0.42, `d-5ed7e8-37cb0c`);
 the cost calibration run, which needs the owner's API key. Deferred until after 0.0.41: the restricted trigger eval
 (`d-5ed7e8-e41a58`, its procedure in `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`).
 
@@ -71,7 +71,7 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
-- **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** Planned, the owner's observation of
+- **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** First item of 0.0.42, walked right after 0.0.41 is cut and carried (`d-5ed7e8-46db3b`). Planned, the owner's observation of
   2026-12-07, paraphrased: move changelogs and general records out of the repositories (a chat channel, for
   example), weighing where each file or record belongs, so that logs stop polluting repositories and causing merge
   conflicts. Measured the same day here: `meta/` is larger than the release, and the roadmap, the decisions log, the
@@ -582,7 +582,7 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Later
 
-- **`i-5ed7e8-2991ac` · Guard edits move from ask to deny with a draft (`d-5ed7e8-c343b6`).** Planned: the owner chose deny, with the agent writing a draft in an ignored folder and the owner applying it in one command, and kept the ask for now. **Reopens when** the owner says so; the guard hook's ask on Bash writes to a guard becomes a refusal in the same change. *Estimate:* 30 min. *Collides with:* the guard hook (`d-5ed7e8-5cedf9`).
+- **`i-5ed7e8-2991ac` · Guard edits move from ask to deny with a draft (`d-5ed7e8-c343b6`).** **Closed 2026-12-07** (`d-5ed7e8-9d47c0`): the owner kept *ask* for good. Before that: the owner chose deny, with the agent writing a draft in an ignored folder and the owner applying it in one command, and kept the ask for now. **Reopens when** the owner says so; the guard hook's ask on Bash writes to a guard becomes a refusal in the same change. *Estimate:* 30 min. *Collides with:* the guard hook (`d-5ed7e8-5cedf9`).
 
 - **`i-5ed7e8-17f776` · Topic-based export, deferred (`d-5ed7e8-66e39b`).** The export stays whole. **Reopens when** the `seen_in`
   field (`d-5ed7e8-ab488f`) shows a topic whose occurrences sit in one domain with two or more independent sources; then a

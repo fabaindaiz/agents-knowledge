@@ -98,7 +98,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 | C1 | Privacy split: the real-leak class blocks; a generic shape takes an agent's allowance with its reason, listed for the cut (`d-5ed7e8-37c343`) | done `be4a377` | M1 | 90 | not timed | 400 | not timed | |
 | C2 | Figures the tools compute are written into `MANIFEST.md` by a command, not checked against hand cells | done `ce4a8b5` | M1 | 45 | not timed | 200 | not timed | |
 | C3 | Permissions: the ten `ask` rules on generated files leave; guards stay; the push rule (owner's settings) | done: repo `fc03e63`; the push rule in the owner's user settings (`d-5ed7e8-7ac86e`) | M1 | 20 | not timed | 80 | not timed | |
-| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | half: boundary written once `06fda3c`; rewrites proposed `ffc0c0b`, the owner picks | M1 | 90 | not timed | 400 | not timed | |
+| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | half: boundary written once `06fda3c`; rewrites proposed `ffc0c0b`; the owner chose all seven, the push one matched (`d-5ed7e8-c98048`), to apply before the cut | M1 | 90 | not timed | 400 | not timed | |
 | C5 | `bundle.py brief` checks a brief for the goal, done, known, hard, boundaries, carried rules and the answer's shape | done `226cde0` | M1 | 45 | not timed | 200 | not timed | |
 
 ## Tasks: the automatic triggers
@@ -126,7 +126,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 | D4 | `release.py prune --list` by the rules of `d-5ed7e8-8b1320`; the first batch | done: `release.py prune` `e4c1980`; batches `5aa2cec`, `c11c3ed` (three *Done* items, five decisions into their successors, three reviews) | M4 | 90 | not timed | 400 | not timed | |
 | D1 | `release.py cycle`: gather, intake, verdicts, build, check; one stop; cut on yes | done `e110630`; tried on this machine: 13 proposals, 17 candidates, gate passes | M4 | 120 | not timed | 600 | not timed | |
 | D2 | The thin splice: `carrier.toml`, records and root lines; a carrier's full `.agents/` copy migrated away | done in the tool: `thin = "yes"` read by splice, verify, check-local and gather `e7bcbb3`; lookup, `new` and the prompt hook read the installed plugin `299516c`; moving the carriers is E3 | M4 | 120 | | 600 | | |
-| D3 | The scheduled job per machine: plugin update and one branch per carrier | waiting | M4 | 60 | | 300 | | |
+| D3 | The scheduled job per machine: plugin update and one branch per carrier | designed 2026-12-07 (`d-5ed7e8-37cb0c`, `d-5ed7e8-b7b946`, `d-5ed7e8-e1791d`): plugins only, on the latest tag; carriers on request; built in 0.0.42 | M4 | 60 | | 300 | | |
 
 ## Tasks: what to block and allow
 
