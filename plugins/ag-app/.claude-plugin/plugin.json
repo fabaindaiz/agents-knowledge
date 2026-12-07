@@ -1,6 +1,6 @@
 {
   "name": "ag-app",
-  "version": "0.0.41",
+  "version": "0.0.42",
   "description": "Work on an app a person uses: observations from use, and flows walked as failing tests.",
   "author": {
     "name": "agent-guides"
