@@ -6,6 +6,14 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Taken out of the queue for the release 0.0.41
+
+| Candidate | Where it went |
+|---|---|
+| `delegates-ceiling-check-has-no-window` | **answered at 0.0.41**: the close counts delegates over the session it closes when the host names the session (0.0.41), so a ceiling adopted today is not failed by history before it |
+| `propose-seals-before-privacy-reads` | **applied at 0.0.41**: prompt-harvest.md step 2: proposals written first into a scratch copy of the bundle and privacy-checked there before sealing |
+| `turns-prints-compaction-summaries-as-human-turns` | **fixed at 0.0.41**: bundle.py turns skips the host's compaction summaries, which it had printed as the human's turns |
+
 ## Refused by carriers' harvests, taken in at 0.0.41
 
 | Candidate | Where it went |

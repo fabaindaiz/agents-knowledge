@@ -6875,7 +6875,7 @@ def read_turns(path: Path, since: str = "", context: bool = False) -> list[tuple
                     last = part["text"].strip()
                 if part.get("type") == "tool_use" and part.get("name") == "Skill":
                     found.append(f"- {stamp} skill: {(part.get('input') or {}).get('skill')}")
-        elif kind == "user" and not record.get("isMeta") and not (
+        elif kind == "user" and not record.get("isMeta") and not _is_summary(record) and not (
                 isinstance(record.get("origin"), dict) and record["origin"].get("kind", "human") != "human"):
             result = record.get("toolUseResult")
             if isinstance(result, dict) and "answers" in result:

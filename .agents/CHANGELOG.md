@@ -9,6 +9,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+## [0.0.41] - 2026-12-07
+
 ### Added
 
 - Plugins: `ag-core` (the tool, the knowledge, the method, the agents and the automatic triggers), `ag-app`, `ag-docs`
@@ -42,10 +44,19 @@ version it holds with `bundle.py changelog --since <its version>`.
 - The roadmap artifact: an entry may leave once its reason lives in a decision, a changelog entry or the history;
   a rule proposes which, and the owner sees the batch.
 - The delegate count at a close is this session's alone when the host names the session.
+- Merging into `main` is the agent's once the gate passes and the review protocol has verified the change; the
+  push of `main` stays the owner's, refused by the guard. Rules name the tool that enforces them instead of an
+  absolute word (`prompt-context.md`, *A rule's strength is in its enforcer*).
+- A harvest writes each proposal first into a scratch copy of the bundle and checks its privacy there, so no
+  warning arrives after the proposal is sealed.
+- **Layout:** `carrier.toml` may hold a `[language]` table (`documentation`), and a carrier may declare
+  `thin = "yes"` to hold only the tool, the version, the checksums and its own files, with the rest from the
+  installed plugins.
 
 ### Fixed
 
 - Skills name bundle files as `.agents/...`; the home refuses a bare `method/...` path in one before a cut.
+- `bundle.py turns` no longer prints the host's compaction summaries as the human's turns.
 
 ## [0.0.40] - 2026-12-01
 

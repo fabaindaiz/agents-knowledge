@@ -816,3 +816,33 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-f9e4c9332e` | 0.0.41 | another occurrence of `parallel-sessions-partition-by-write-surface`, to merge |
 | `p-fa95428226` | 0.0.41 | refused by its harvest; recorded in the history |
 | `p-fbbd2d568e` | 0.0.41 | another occurrence of `repeated-friction-becomes-a-build-check`, to merge |
+| `p-18f90f5c28` | 0.0.41 | queued as `a-text-rule-is-not-a-boundary` |
+| `p-5ba40a72a8` | 0.0.41 | queued as `block-by-what-cannot-be-undone` |
+| `p-030bf8e81e` | 0.0.41 | another occurrence of `same-answer-or-refuse`, to merge |
+| `p-0c09fef50a` | 0.0.41 | queued as `propose-seals-before-privacy-reads` |
+| `p-1f56ec1ff8` | 0.0.41 | another occurrence of `an-answer-to-a-misdescribed-option-is-superseded`, to merge |
+| `p-25c539ebe5` | 0.0.41 | another occurrence of `verification-load-competes-with-the-product`, to merge |
+| `p-2e9c084d80` | 0.0.41 | another occurrence of `a-rename-stops-at-names-owned-elsewhere`, to merge |
+| `p-43559c5527` | 0.0.41 | another occurrence of `a-visible-label-and-its-spoken-name-are-one-fact`, to merge |
+| `p-44fd596548` | 0.0.41 | queued as `join-reviewed-branches-as-one-tree-gated-once` |
+| `p-498c2366d2` | 0.0.41 | another occurrence of `absence-is-a-third-value`, to merge |
+| `p-4e61be2ad0` | 0.0.41 | queued as `red-check-reads-one-language` |
+| `p-5b71a47bb3` | 0.0.41 | run logged against `a-version-bump-spends-the-forward-compatibility-it-was-protecting` |
+| `p-6dab53ebc5` | 0.0.41 | another occurrence of `a-new-dimension-voids-the-writes-that-assumed-it-fixed`, to merge |
+| `p-6f5e75cb36` | 0.0.41 | another occurrence of `derived-over-chosen-identifiers`, to merge |
+| `p-73f12ca39b` | 0.0.41 | another occurrence of `a-remaining-budget-reorders-the-plan-toward-closing`, to merge |
+| `p-7496f3b8ae` | 0.0.41 | another occurrence of `a-plan-carries-a-cost-ledger`, to merge |
+| `p-8593681e5a` | 0.0.41 | another occurrence of `two-contradicting-answers-need-a-third-question`, to merge |
+| `p-8dbc33f9c6` | 0.0.41 | queued as `a-path-limited-commit-refuses-a-new-file-after-the-gate` |
+| `p-94190ee1d4` | 0.0.41 | another occurrence of `order-writes-by-failure-residue`, to merge |
+| `p-971fbc7398` | 0.0.41 | queued as `delegates-ceiling-check-has-no-window` |
+| `p-9bcef596d3` | 0.0.41 | another occurrence of `a-review-fix-is-a-new-change-and-gets-its-own-pass`, to merge |
+| `p-a124437e7f` | 0.0.41 | queued as `identify-a-discovered-device-by-model-before-writing` |
+| `p-a6d8ac4753` | 0.0.41 | queued as `turns-prints-compaction-summaries-as-human-turns` |
+| `p-ad609c4078` | 0.0.41 | another occurrence of `refusal-must-not-read-like-an-answer`, to merge |
+| `p-b088750ee2` | 0.0.41 | another occurrence of `sweep-the-rendered-extremes`, to merge |
+| `p-bfcdde9b1b` | 0.0.41 | another occurrence of `researcher-returns-its-report-in-the-reply`, to merge |
+| `p-d86f76f0e1` | 0.0.41 | another occurrence of `test-double-fidelity`, to merge |
+| `p-e627948117` | 0.0.41 | another occurrence of `a-scripted-edit-is-validated-by-the-set-it-selected`, to merge |
+| `p-f4f10c5a24` | 0.0.41 | another occurrence of `a-worktree-check-needs-its-own-environment`, to merge |
+| `p-fdbfeeac9a` | 0.0.41 | another occurrence of `a-guardrail-states-its-real-status`, to merge |

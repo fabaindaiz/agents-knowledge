@@ -672,6 +672,19 @@ class Turns(Base):
         self.assertLess(everything.index(next(x for x in everything if "the earlier session" in x)),
                         everything.index(next(x for x in everything if "fix the gate" in x)))
 
+    def test_a_compaction_summary_is_not_a_human_turn(self) -> None:
+        """A carrier's proposal (0.0.41): the host writes each compaction summary as a user-role record, and the
+        reader printed it as the human's words, with the machine-local identifiers a summary lists."""
+        folder = self.root / "projects/compacted"
+        _transcript(folder, "dddddddd-4444", [
+            _user("2026-03-04T09:00:00.000Z", "the human's own request"),
+            _user("2026-03-04T09:05:00.000Z", "This session is being continued: the device serial X1 and the summary",
+                  isCompactSummary=True),
+        ])
+        text = "\n".join(B.turns_report([folder]))
+        self.assertIn("the human's own request", text)
+        self.assertNotIn("being continued", text)
+
     def test_the_default_folders_are_the_repository_s_and_its_worktrees(self) -> None:
         repo = init_repo(self.root / "my.repo")
         commit(repo)

@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (300)
+## Candidates in the queue (306)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -317,8 +317,14 @@ None.
 - `red-check-collects-only-class-methods` — M, since 0.0.41 · lacks a second carrier with function-style tests
 - `tool-word-matching-assumes-english` — M, since 0.0.41 · lacks a second carrier writing in another language; the literature
 - `a-write-deny-on-tracked-paths-breaks-tree-changing-git` — M, since 0.0.41 · lacks a carrier under a second owner; the host's sandbox documentation
+- `a-text-rule-is-not-a-boundary` — K, since 0.0.41 · lacks nothing
+- `block-by-what-cannot-be-undone` — K, since 0.0.41 · lacks nothing
+- `join-reviewed-branches-as-one-tree-gated-once` — M, since 0.0.41 · lacks a second carrier; a second measurement
+- `red-check-reads-one-language` — M, since 0.0.41 · lacks a second carrier; the language-neutral form tried
+- `a-path-limited-commit-refuses-a-new-file-after-the-gate` — M, since 0.0.41 · lacks a second carrier
+- `identify-a-discovered-device-by-model-before-writing` — K, since 0.0.41 · lacks a second carrier
 
-## Offered again, to merge (9)
+## Offered again, to merge (29)
 
 - `cite-or-read-before-asserting` — another occurrence to merge
 - `prompt-context/enforcement-ladder` — another occurrence to merge
@@ -329,9 +335,32 @@ None.
 - `ratchet-in-a-pinned-environment` — another occurrence to merge
 - `parallel-sessions-partition-by-write-surface` — another occurrence to merge
 - `repeated-friction-becomes-a-build-check` — another occurrence to merge
+- `same-answer-or-refuse` — another occurrence to merge
+- `an-answer-to-a-misdescribed-option-is-superseded` — another occurrence to merge
+- `verification-load-competes-with-the-product` — another occurrence to merge
+- `a-rename-stops-at-names-owned-elsewhere` — another occurrence to merge
+- `a-visible-label-and-its-spoken-name-are-one-fact` — another occurrence to merge
+- `absence-is-a-third-value` — another occurrence to merge
+- `a-new-dimension-voids-the-writes-that-assumed-it-fixed` — another occurrence to merge
+- `derived-over-chosen-identifiers` — another occurrence to merge
+- `a-remaining-budget-reorders-the-plan-toward-closing` — another occurrence to merge
+- `a-plan-carries-a-cost-ledger` — another occurrence to merge
+- `two-contradicting-answers-need-a-third-question` — another occurrence to merge
+- `order-writes-by-failure-residue` — another occurrence to merge
+- `a-review-fix-is-a-new-change-and-gets-its-own-pass` — another occurrence to merge
+- `refusal-must-not-read-like-an-answer` — another occurrence to merge
+- `sweep-the-rendered-extremes` — another occurrence to merge
+- `researcher-returns-its-report-in-the-reply` — another occurrence to merge
+- `test-double-fidelity` — another occurrence to merge
+- `a-scripted-edit-is-validated-by-the-set-it-selected` — another occurrence to merge
+- `a-worktree-check-needs-its-own-environment` — another occurrence to merge
+- `a-guardrail-states-its-real-status` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (345)
+## Answered: admitted, folded, refused or dropped (348)
 
+- `delegates-ceiling-check-has-no-window` — **answered at 0.0.41**: the close counts delegates over the session it closes when the host names the session (0.0.41), so a ceiling …
+- `propose-seals-before-privacy-reads` — **applied at 0.0.41**: prompt-harvest.md step 2: proposals written first into a scratch copy of the bundle and privacy-checked there before …
+- `turns-prints-compaction-summaries-as-human-turns` — **fixed at 0.0.41**: bundle.py turns skips the host's compaction summaries, which it had printed as the human's turns
 - `translation-adds-what-the-source-lacks` — refused: restates a local decision (d-7985ee-74424b), with one occurrence, and no learning of the period fits it
 - `combinable-options-offered-as-alternatives` — refused: restates the owner's global instruction file (a middle ground between two absolutes), one occurrence, and no other learning of the …
 - `a-board-of-what-is-active-while-agents-run` — **merged at 0.0.38**: merged into a-granted-parallelism-is-kept-filled: the board and the lane schedule are one card, with the carrier's …
