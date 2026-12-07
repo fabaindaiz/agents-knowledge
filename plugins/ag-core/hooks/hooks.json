@@ -29,7 +29,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: it could not run here (an interpreter older than 3.11, or no python3); the owner decides\"}}'"
           }
         ]
       }

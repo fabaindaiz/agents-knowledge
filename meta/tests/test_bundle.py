@@ -5797,6 +5797,8 @@ class AutomaticTriggers(Base):
         self.assertNotIn(".agents/.agents", bare)
 
     def test_an_edit_hears_about_a_leak_and_a_clean_edit_hears_nothing(self) -> None:
+        (self.root / ".agents").mkdir(exist_ok=True)  # the hooks speak only in a carrier
+        (self.root / ".agents/carrier.toml").write_text('carrier = "r-abcdef"\n')
         leaky, clean = self.root / "leaky.md", self.root / "clean.md"
         leaky.write_text("# A note\n\nWrite to " + "jdoe" + "@" + "corp-mail.io" + " for access.\n")
         clean.write_text("# A note\n\nNothing to see.\n")
@@ -5807,6 +5809,8 @@ class AutomaticTriggers(Base):
 
     def test_the_stop_tells_once_and_never_loops(self) -> None:
         repo = init_repo(self.root / "repo")
+        (repo / ".agents").mkdir()  # the hooks speak only in a carrier
+        (repo / ".agents/carrier.toml").write_text('carrier = "r-abcdef"\n')
         failing = lambda: [B.CloseStep("verify", True, ("one problem",)), B.CloseStep("ids", False, ())]
         first = B.hook_stop(repo, {"session_id": "s-1", "stop_hook_active": False}, failing)
         self.assertIn("verify", first)

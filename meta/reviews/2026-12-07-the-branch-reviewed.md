@@ -1,0 +1,33 @@
+# The branch reviewed in a fresh context, after the cut of 0.0.41
+
+**Date:** 2026-12-07. **What:** the owner asked for a fresh-context review of `ideas/talk-context-and-tooling` against
+`main` (the hand-written files of 0.0.41), so the branch could be merged. The reviewer ran each case against a probe
+and a throwaway repository; the guard's and the preferences' tests passed. **Status:** the important findings and the
+cheap minor ones are fixed test-first for 0.0.42 (`i-5ed7e8-7860b6`); 0.0.41's carry was paused until then.
+
+## Important
+
+1. **Git accepts an abbreviated long option, and the guard matched whole words.** `git commit --no-veri` skipped a
+   failing hook and `git reset --har` discarded a change, in a real git, while the guard passed both. Another
+   spelling of the same act, not a command built at run time: not the declared limit.
+2. **The plugin's stop hook acts in every repository it is installed for**, including one with no bundle, where it
+   blocks the stop on "no bundle" and writes its seen-file into that repository's git folder; the after-edit hook's
+   carrier checks the same.
+3. **The guard still fails open** when the interpreter is older than the tool needs (the system's `python3` on some
+   machines) or when the hook's time runs out: the host treats either as a non-blocking error and runs the command,
+   while the blocks table promises an ask.
+4. **The guard does not protect the local and user settings files**, where `disableAllHooks` turns it off.
+5. **`cycle --cut` commits every file `git status` lists**, untracked and unrelated ones included, reads a rename line
+   as a path, reports the gate's refusal as success with exit 0, and fails on a second run over an existing tag.
+6. **A `[hooks]` table in `carrier.toml` is refused by `read_carrier`**, which then breaks every command in that carrier.
+
+## Minor
+
+7. More spellings pass the guard: a `~user` path and brace expansion in `rm -r`; a `cd` inside a subshell moving the
+   guard's directory after it; a `<<` inside quotes swallowing the lines after it; `| bash -o errexit`,
+   `| python3 -E` and `-W ignore`; `curl -H @file`; `git config unset core.hooksPath`; `rm -rf .git`.
+8. Once the plugin is installed here, every hook this repository's settings wire runs twice.
+9. A live-state file stores the pid of the short-lived tool, so a reused pid can make an ended session read as live.
+
+**Nothing found** in the preferences, the brief, the hand-off count after its fixes, the thin carrier's resolution, the
+pruning candidates, the tests (no test that cannot fail), or the documents beyond the over-claim of finding 3.

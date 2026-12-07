@@ -71,6 +71,25 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-7860b6` · 0.0.42: the branch review's fixes, the carriers' findings and what 0.0.41 left.** The owner,
+  2026-12-07, after the fresh review of the branch found important defects inside the tagged 0.0.41: pause the carry,
+  fix, cut 0.0.42 and carry that instead, "and add the pending items for 0.0.42". Its scope, each with its state:
+  - **In, no decision needed** (this session): the branch review's important findings (`meta/reviews/2026-12-07-the-branch-reviewed.md`):
+    git's abbreviated long options passing the guard; the plugin's stop and after-edit hooks acting in a repository
+    with no bundle; the guard failing open under an old interpreter or a timeout; the local and user settings files
+    unprotected; `cycle --cut` committing unrelated files and reporting a refusal as success; the `[hooks]` carrier
+    table refused by `read_carrier`. Its cheap minor ones (`-H @file`, `git config unset`, `~user` paths, Python's
+    `-E`, a quoted `<<`, a subshell's `cd`, `rm -rf .git`). The bundle's `close` and `plan` skills matched to the
+    merge rule (`d-5ed7e8-2bb865`); the conversation preference's precedence over a repository's own rule stated.
+  - **In, from the carriers' review** (2026-12-07, five read-only delegates over ten carriers): their findings are
+    each carrier's own, named in its commit (a push of `main` some carriers' rules ask for and the owner's settings
+    now deny; a roadmap "never delete" against the ledger rule, the repository's own winning; hooks that would run
+    twice once the plugin is installed; a declared documentation language with no `[language]` table, written at the
+    carry where the repository states one).
+  - **Waiting on the owner's word at the cut** (each needs a decision-review first): records out of the repositories
+    (`i-5ed7e8-d3be83`), D3's build (`d-5ed7e8-37cb0c`), the secret used unseen (`i-5ed7e8-c06ecf`), the settings
+    layers' format (`i-5ed7e8-41200f`). Recommendation: 0.0.43, so 0.0.42 stays a fix release carried today.
+  *Estimate:* 2–3 h for the first two groups. *Collides with:* the guard, the hooks, `release.py cycle`.
 - **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** First item of 0.0.42, walked right after 0.0.41 is cut and carried (`d-5ed7e8-46db3b`). Planned, the owner's observation of
   2026-12-07, paraphrased: move changelogs and general records out of the repositories (a chat channel, for
   example), weighing where each file or record belongs, so that logs stop polluting repositories and causing merge

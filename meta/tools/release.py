@@ -1038,7 +1038,8 @@ def _core_hooks() -> dict:
     return {"hooks": {
         "SessionStart": [{"hooks": [run("session-start", 20)]}],
         "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
-        "PreToolUse": [{"matcher": "Bash", "hooks": [run("guard", 10)]}],
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10),
+                                                      "command": run("guard", 10)["command"] + B.GUARD_FALLBACK}]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30,
@@ -1259,11 +1260,27 @@ def cycle_report(root: Path, out: Path, repos: list[Path], gather_fn=None, check
 
 def cycle_cut(version: str, root: Path = ROOT) -> list[str]:
     """After the owner's yes: the release, its commit through the gate, and the tag. Nothing is pushed."""
+    def touched() -> list[str]:
+        listed = str(git("status", "--porcelain", "-z", "--untracked-files=all", repo=root)).split("\0")
+        out, skip = [], False
+        for entry in listed:
+            if skip or not entry:
+                skip = False
+                continue
+            out.append(entry[3:])
+            skip = entry[0] in "RC"  # a rename or copy: the next entry is its old path
+        return out
+
+    if f"v{version}" in str(git("tag", "-l", f"v{version}", repo=root)).split():
+        raise B.RefusedError(f"cut {version}: the tag v{version} exists already; nothing done")
+    before = touched()
+    if before:
+        raise B.RefusedError(f"cut {version}: the tree holds changes the release did not make ({', '.join(before[:5])}); "
+                             "commit or stash them first; nothing done")
     tag_command = release(version, root)
-    changed = [line[3:] for line in str(git("status", "--porcelain", repo=root)).splitlines() if line[3:]]
-    code = commit_files(f"build: release {version}", changed, root)
+    code = commit_files(f"build: release {version}", touched(), root)
     if code != 0:
-        return [f"cut {version}: the gate refused the release commit; nothing tagged"]
+        raise B.RefusedError(f"cut {version}: the gate refused the release commit; nothing tagged")
     git("tag", "-a", f"v{version}", "-m", f"v{version}", repo=root)
     return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); push when the owner says"]
 

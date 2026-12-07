@@ -9,6 +9,28 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Changed
+
+- The `close` and `plan` skills: merging into the main branch is the agent's once the gate passes and the review
+  protocol has read the change, unless the repository's own rule keeps it for the human; the push of the main
+  branch is the human's, handed over as one command where the owner's settings or the guard refuse it.
+- The `prefs` skill says which wins against a repository's instruction file: the person's conversation and
+  questions preferences; the repository's rule for its documentation.
+- `cycle --cut` refuses a tree holding changes the release did not make, and an existing tag, before releasing;
+  it commits only what the release wrote and exits non-zero when the gate refuses.
+
+### Fixed
+
+- The guard reads git's abbreviated long options (`--no-veri`, `--har`, `--forc`) as git does; `~user` paths,
+  brace expansion and the repository's own `.git` in a recursive removal; a subshell's `cd`; a `<<` inside quotes;
+  a shell's or Python's flag value read as a script; `curl -H @file`; `git config unset core.hooksPath`.
+- The guard asks, rather than lets the command run, when it runs out of time or cannot start (an interpreter older
+  than 3.11): the wired command carries a fallback that answers *ask*.
+- The guard asks before a write to the local settings file and the host's user settings, where every hook can be
+  turned off.
+- The plugin's stop and after-edit hooks say nothing in a repository with no bundle, and write nothing there.
+- A `[hooks]` table in `carrier.toml` is read, no longer refused.
+
 ## [0.0.41] - 2026-12-07
 
 ### Added

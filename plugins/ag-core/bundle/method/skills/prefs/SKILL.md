@@ -32,5 +32,8 @@ it says, as it says it.
 - **The session start said none is stored:** ask once, with the next batch of questions, never mid-task: the
   conversation's language, and the documentation's language when this repository has no `[language]` in its carrier file.
 
-A repository's own rule on its documentation's language (its root instruction file) wins over the stored preference;
-say so when they differ, and do not change either.
+Which wins when a repository's root instruction file names a language too: for **documentation**, the
+repository's rule, since the documents are the repository's; for **conversation** and **questions**, the stored
+preference, since they are the person's and the newest word they gave (`d-5ed7e8-98b4ee`). Say so when they
+differ, and change neither. Where the repository states its documentation's language and `carrier.toml` has no
+`[language]`, write it there (`prefs set documentation`) rather than asking.

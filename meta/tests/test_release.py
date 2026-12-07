@@ -2232,6 +2232,7 @@ class PluginsFromTheRelease(Base):
         guard = hooks["PreToolUse"][0]
         self.assertEqual(guard["matcher"], "Bash")
         self.assertIn("hook guard", guard["hooks"][0]["command"])
+        self.assertTrue(guard["hooks"][0]["command"].endswith(B.GUARD_FALLBACK))  # a guard that cannot start asks
 
 
 class PruneCandidates(Base):
@@ -2273,6 +2274,53 @@ class OneCycleOneStop(Base):
     gate passes. The cut waits for the owner's yes; nothing before it asks."""
 
     R = release()
+
+    def cut_repo(self) -> Path:
+        home = init_repo(self.root / "cut")
+        (home / "a.txt").write_text("a\n")
+        commit(home, "chore: a")
+        return home
+
+    def test_the_cut_refuses_a_tree_with_unrelated_changes_before_releasing(self) -> None:
+        home = self.cut_repo()
+        (home / "mine.txt").write_text("not the release's\n")
+        with mock.patch.object(self.R, "release") as cut, self.assertRaises(bundle.RefusedError):
+            self.R.cycle_cut("0.0.9", home)
+        cut.assert_not_called()
+
+    def test_the_cut_commits_only_what_the_release_wrote_and_tags_it(self) -> None:
+        home = self.cut_repo()
+
+        def write(version: str, root: Path) -> str:
+            (root / "a.txt").write_text("released\n")
+            (root / "VERSION").write_text(version)
+            return "git tag"
+
+        committed = []
+
+        def commit_them(message: str, files: list[str], root: Path) -> int:
+            committed.append(sorted(files))
+            git(root, "add", *files)
+            git(root, "commit", "-q", "-m", message)
+            return 0
+
+        with mock.patch.object(self.R, "release", side_effect=write), \
+                mock.patch.object(self.R, "commit_files", side_effect=commit_them):
+            self.R.cycle_cut("0.0.9", home)
+        self.assertEqual(committed, [["VERSION", "a.txt"]])
+        self.assertIn("v0.0.9", git(home, "tag"))
+
+    def test_a_refused_commit_or_an_existing_tag_is_a_refusal_not_a_success(self) -> None:
+        home = self.cut_repo()
+        with mock.patch.object(self.R, "release", side_effect=lambda v, r: (r / "VERSION").write_text(v) or "x"), \
+                mock.patch.object(self.R, "commit_files", return_value=1), self.assertRaises(bundle.RefusedError):
+            self.R.cycle_cut("0.0.9", home)
+        git(home, "checkout", "-q", "--", ".")
+        (home / "VERSION").unlink()
+        git(home, "tag", "v0.0.8")
+        with mock.patch.object(self.R, "release") as cut, self.assertRaises(bundle.RefusedError):
+            self.R.cycle_cut("0.0.8", home)
+        cut.assert_not_called()
 
     def test_the_batch_names_every_part_the_owner_decides_on(self) -> None:
         home = self.root / "h"
