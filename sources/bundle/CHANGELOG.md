@@ -8,6 +8,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+## [0.0.42] - 2026-12-07
+
 ### Changed
 
 - The `close` and `plan` skills: merging into the main branch is the agent's once the gate passes and the review
