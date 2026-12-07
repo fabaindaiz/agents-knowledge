@@ -5342,8 +5342,15 @@ def _guard_fetches(body: str) -> bool:
 
 def _guard_tokens(text: str) -> list[str]:
     """Shell words and operators; an unquoted newline separates commands. A text shlex cannot read is split plainly."""
-    out, quote = [], ""
+    out, quote, comment = [], "", False
     for ch in text:
+        if comment:
+            if ch != "\n":
+                continue
+            comment = False
+        elif not quote and ch == "#" and (not out or out[-1][-1] in " \t\n;&|()"):
+            comment = True
+            continue
         if quote:
             quote = "" if ch == quote else quote
         elif ch in "'\"":
@@ -5356,6 +5363,7 @@ def _guard_tokens(text: str) -> list[str]:
     try:
         lexer = shlex.shlex(flat, posix=True, punctuation_chars=True)
         lexer.whitespace_split = True
+        lexer.commenters = ""
         tokens = [part for token in lexer for part in _guard_split_punctuation(token)]
         return [t if t in _QUOTED_PAREN.values() else t.translate(_UNQUOTE_PAREN) for t in tokens]
     except ValueError:
@@ -5627,6 +5635,33 @@ def _guard_names_secret(name: str, args: list[str]) -> bool:
     return False
 
 
+def _guard_inline_program(name: str, args: list[str]) -> str | None:
+    """The program a shell or an interpreter is given on its command line (`-c`, `-e`, `--eval`), or None. A flag
+    cluster is read letter by letter as the program reads it: a shell's `-co pipefail CMD` and `-eoc pipefail CMD`
+    take `pipefail` as the option's value and CMD as the program (the review of 0.0.42's last fixes)."""
+    if name in _SHELLS:
+        given, skip = False, 0
+        for word in args:
+            if skip:
+                skip -= 1
+                continue
+            if word == "--":
+                continue
+            if re.fullmatch(r"[-+][A-Za-z]+", word):
+                given = given or (word[0] == "-" and "c" in word[1:])
+                skip = sum(ch in "oO" for ch in word[1:])
+                continue
+            if word.startswith("--"):
+                continue
+            return word if given else None
+        return None
+    inline = {"perl": "eE", "node": "ep", "php": "r", "ruby": "e"}.get(name, "c" if _INTERPRETERS.match(name) else "")
+    for i, word in enumerate(args[:-1]):
+        if word in ("--eval", "--print") or (re.fullmatch(r"-[A-Za-z]+", word) and word[-1] in inline):
+            return args[i + 1]
+    return None
+
+
 def _guard_reads_program(name: str, args: list[str]) -> bool:
     """Whether a shell or an interpreter takes its program from standard input, rather than from a script or flag."""
     if not (name in _SHELLS or _INTERPRETERS.match(name)):
@@ -5638,7 +5673,9 @@ def _guard_reads_program(name: str, args: list[str]) -> bool:
         if skip:
             skip = False
             continue
-        if valued and re.fullmatch(r"[-+][A-Za-z]+", word) and word[-1] in valued:
+        if valued and re.fullmatch(r"[-+][A-Za-z]+", word) and any(ch in valued for ch in word[1:]):
+            if any(ch in inline for ch in word[1:]):
+                return False
             skip = True
             continue
         if word == "-":
@@ -5672,8 +5709,7 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
                        "then run it")
     if _guard_names_secret(name, args):
         found.append(secret)
-    inline_at = next((i + 1 for i, w in enumerate(args[:-1]) if w in ("-c", "-e", "--eval")), None)
-    inline = args[inline_at] if inline_at is not None else None
+    inline = _guard_inline_program(name, args)
     if name in ("eval", "source", "."):
         if any(GUARD_FETCH in w for w in args):
             found.append(fetched)
@@ -5722,7 +5758,8 @@ def _guard_rm(args: list[str], cwd: Path, repo: Path, local: dict[str, str] | No
     expanded: list[str] = []
     for target in targets:
         word = _guard_expand(target, local)
-        matches = sorted(glob.glob(str(cwd / word), include_hidden=True)) if word and re.search(r"[*?\[]", word) else []
+        pattern = word if word and Path(word).is_absolute() else str(Path(glob.escape(str(cwd))) / (word or ""))
+        matches = sorted(glob.glob(pattern)) if word and re.search(r"[*?\[]", word) else []
         expanded += matches or [target]
     for target in expanded:
         path = _guard_path(target, cwd, local)

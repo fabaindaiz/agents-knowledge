@@ -673,3 +673,22 @@ class TheFixesReviewed(Guard):
         ask = settings["permissions"]["ask"]
         self.assertIn("Edit(/.claude/settings.local.json)", ask)
         self.assertIn("Edit(~/.claude/settings.json)", ask)
+
+
+class TheLastFixesReviewed(Guard):
+    """The third review, of 0.0.42's last fixes: two spellings the guard read differently from bash since 0.0.41."""
+
+    def test_a_hash_inside_a_word_is_not_a_comment(self) -> None:
+        self.denied("echo a#b ; rm -rf ~", "echo a#b && rm -rf ~", "git log --format=%h#x ; git push origin main")
+        self.passed("echo a # ; rm -rf ~")
+        self.passed("echo a\n# rm -rf ~\necho b", "echo '#' ; ls")
+        self.denied("echo a\n#x\nrm -rf ~")
+
+    def test_an_inline_program_flag_in_a_cluster_with_a_valued_flag_is_read(self) -> None:
+        for spelling in ("-co pipefail", "-ceo pipefail", "-eoc pipefail"):
+            self.denied(f'bash {spelling} "rm -rf ~"')
+
+    def test_a_star_does_not_match_a_hidden_entry(self) -> None:
+        (self.repo / "build").mkdir()
+        self.passed("rm -rf *")
+        self.denied("rm -rf .*")

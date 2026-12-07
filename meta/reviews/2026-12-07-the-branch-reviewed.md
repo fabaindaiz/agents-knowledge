@@ -43,3 +43,12 @@ it matches; the guard's timer restoring an earlier timer and handler; the cut's 
 What held: the fallback fires only when the guard cannot start, never doubling a verdict; the timeout cannot be
 swallowed; the stop and after-edit hooks still run in the home and in a thin carrier; the cut's refusals.
 Each is a case in `meta/tests/test_guard.py` (`TheFixesReviewed`).
+
+## The last fixes reviewed (third round, after the cut of 0.0.42)
+
+A third fresh review, of the second round's commit, found two spellings the guard has read differently from bash
+since 0.0.41: a `#` inside a word (`echo a#b ; rm -rf ...`) hid the rest of the line, since shlex reads any `#` as a
+comment and bash only one that starts a word; and a shell's `-c` in a cluster with a valued flag (`bash -co pipefail
+CMD`) was never read as a program. Two minor: `*` matched hidden entries, which bash's does not, and the working
+folder was read as part of a glob's pattern. All four are fixed test-first for the next release
+(`TheLastFixesReviewed`); 0.0.42 was carried as cut, since no carrier wires the guard yet.
