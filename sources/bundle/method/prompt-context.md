@@ -180,6 +180,13 @@ enforcer was seen to refuse, and block first what cannot be undone — uncommitt
 work, files outside version control — rather than what feels dangerous, such as
 a push, which other copies let you recover.
 
+**A rule's strength is in its enforcer, not its words.** Bold names a rule and
+nothing more; an absolute word (*never*, *always*) is kept for a true invariant;
+and where a tool enforces the rule, the text names the tool, since the tool is
+what holds and the word only repeats it. A file dense with bold and *never* reads
+as uniform alarm, and the one rule that matters is lost among the rest
+(`d-5ed7e8-c98048`).
+
 **A rule acts only in the output the action already reads at the moment it
 applies.** A rule or a readout placed in a step nobody runs before the risky
 action does not act, however loaded it is: a closing step skipped when a push
@@ -630,19 +637,19 @@ An agent that asks nothing guesses wrong on the choices that were not its to
 make. An agent that asks everything has moved the work back to the human and
 charged them for the privilege. The line is not subtle:
 
-- **Theirs** when different answers produce **materially different work** —
+- **Theirs** when different answers produce materially different work —
   where something lives, who owns it, what the product does, what gets
   foreclosed.
 - **Yours** when there is a conventional default, when the repo already answered
   it somewhere, or when the choice is reversible in ten minutes. Pick, say which
-  you picked in one line, and keep going. **Reversibility is not the only test:**
+  you picked in one line, and keep going. Reversibility is not the only test:
   what the user sees, the stack and its languages, and content the owner
   authored stay theirs even when cheap to undo. Every pick you made goes in the
   report under *decided for you*, and a lasting one in the decisions log.
 - **Not a question at all** when reading, or trying something reversible, answers
   it: an emulator, a probe or a spike counts as trying.
 
-**Say which of four modes is running**, because each has its own shape:
+Say which of four modes is running, because each has its own shape:
 
 | Mode | When | Shape |
 |---|---|---|
@@ -651,8 +658,8 @@ charged them for the privilege. The line is not subtle:
 | **Fact interview** | facts only the human holds | your reading stated, for them to confirm or correct; no recommendation, since the fact is theirs; one fact per question, since a two-part question gets an answer that fits either part; a reason they did not give is never recorded |
 | **Parked** | while working alone, or mid-work with no channel opened | decide what is yours; write the rest to the roadmap as questions with a recommendation; raise them all at the next report |
 
-**The three parts do different work, and a procedure that lists them without
-saying so is answered as a formality.** *Together*, because a question arriving
+The three parts do different work; listed without saying so, they are answered
+as a formality. *Together*, because a question arriving
 mid-way costs the human a context switch they had already paid for. *Before the
 writing*, because an answer that arrives after it turns into a rewrite. *Priced*,
 because an option without its cost is not a choice: the human is comparing two

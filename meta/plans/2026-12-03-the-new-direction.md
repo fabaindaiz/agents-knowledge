@@ -98,7 +98,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 | C1 | Privacy split: the real-leak class blocks; a generic shape takes an agent's allowance with its reason, listed for the cut (`d-5ed7e8-37c343`) | done `be4a377` | M1 | 90 | not timed | 400 | not timed | |
 | C2 | Figures the tools compute are written into `MANIFEST.md` by a command, not checked against hand cells | done `ce4a8b5` | M1 | 45 | not timed | 200 | not timed | |
 | C3 | Permissions: the ten `ask` rules on generated files leave; guards stay; the push rule (owner's settings) | done: repo `fc03e63`; the push rule in the owner's user settings (`d-5ed7e8-7ac86e`) | M1 | 20 | not timed | 80 | not timed | |
-| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | half: boundary written once `06fda3c`; rewrites proposed `ffc0c0b`; the owner chose all seven, the push one matched (`d-5ed7e8-c98048`), to apply before the cut | M1 | 90 | not timed | 400 | not timed | |
+| C4 | The authorization boundary written once, in `prompt-context.md` §15 and `AGENTS.md`; strength lowered in `AGENTS.md`; the session's situation stated | done: boundary written once `06fda3c`; the seven rewrites applied, the merge rule widened (`d-5ed7e8-c98048`, `d-5ed7e8-2bb865`); the style rule in the method | M1 | 90 | not timed | 400 | not timed | |
 | C5 | `bundle.py brief` checks a brief for the goal, done, known, hard, boundaries, carried rules and the answer's shape | done `226cde0` | M1 | 45 | not timed | 200 | not timed | |
 
 ## Tasks: the automatic triggers
