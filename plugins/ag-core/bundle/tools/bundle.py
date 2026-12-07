@@ -4682,6 +4682,66 @@ def machine_write(path: Path, waits: str | None, today: str | None = None) -> st
     return row
 
 
+
+HANDOFF_DENIED = re.compile(r"denied by your permission settings|PreToolUse:Bash hook error|has been denied")
+HANDOFF_DECLINED = "The user doesn't want to proceed with this tool use"
+_BASH_INPUT = re.compile(r"<bash-input>(.*?)</bash-input>", re.S)
+
+
+def _entry_texts(content: object) -> list[str]:
+    if isinstance(content, str):
+        return [content]
+    out = []
+    for item in content if isinstance(content, list) else []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("type") == "text":
+            out.append(str(item.get("text") or ""))
+        elif item.get("type") == "tool_result":
+            inner = item.get("content")
+            out += _entry_texts(inner) if not isinstance(inner, str) else [inner]
+    return out
+
+
+def handoffs(repo: Path, home: Path | None = None, session: str | None = None) -> dict[str, int]:
+    """The commands that ended in the owner's hands, by reason, over one session's transcript (every one without)."""
+    counts: collections.Counter = collections.Counter()
+    for folder in transcript_dirs(repo, home):
+        for path in sorted(folder.glob(f"{session or '*'}.jsonl")):
+            said = ""
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                message = entry.get("message") if isinstance(entry, dict) else None
+                if not isinstance(message, dict):
+                    continue
+                texts = _entry_texts(message.get("content"))
+                if message.get("role") == "assistant":
+                    said = "\n".join(texts) or said
+                    continue
+                for text in texts:
+                    ran = _BASH_INPUT.search(text)
+                    if ran:
+                        command = ran.group(1).strip()
+                        counts["handed back" if command and command in said else "run on the owner's own"] += 1
+                    elif HANDOFF_DECLINED in text:
+                        counts["declined by the owner"] += 1
+                    elif HANDOFF_DENIED.search(text):
+                        counts["denied by a rule"] += 1
+    return dict(counts)
+
+
+def handoff_line(counts: dict[str, int]) -> str:
+    total = sum(counts.values())
+    if not total:
+        return "none this session"
+    parts = ", ".join(f"{n} {reason}" for reason, n in sorted(counts.items(), key=lambda p: -p[1]))
+    return (f"{total} handed to the owner: {parts}; a measure, never a target; an accidental block among them becomes "
+            "a row of the blocks table")
+
+
 def delegates_step(repo: Path) -> "CloseStep":
     """What the session delegated, against the ceiling this repository declares.
 
@@ -5137,9 +5197,9 @@ def _guard_path(word: str, cwd: Path, local: dict[str, str] | None = None) -> Pa
 
 def _guard_inside(path: Path, repo: Path) -> bool:
     """Inside the repository, a fresh `mktemp` folder, or the host's scratch folder for this repository's sessions
-    (`/tmp/claude-<uid>/<the repository's path, slashes as dashes>/`): what the agent may remove."""
+    (`/tmp/claude-<uid>/<the repository's path, every other character a dash>/`): what the agent may remove."""
     root = Path(os.path.realpath(repo))
-    scratch = Path(os.path.realpath(f"/tmp/claude-{os.getuid()}")) / str(root).replace("/", "-")
+    scratch = Path(os.path.realpath(f"/tmp/claude-{os.getuid()}")) / _encoded(root)
     return (path != root and path.is_relative_to(root)) or path.is_relative_to(GUARD_TEMP) or (
         path != scratch and path.is_relative_to(scratch))
 
@@ -5567,6 +5627,9 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     steps.append(CloseStep("memory", False, tuple(f"only on this machine: {m.name}" for m in lone) or ("nothing only on this machine",)))
     steps.append(machine_step(repo))
     steps.append(delegates_step(repo))
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+    steps.append(CloseStep("handed to the owner", False,
+                           (handoff_line(handoffs(repo, session=session)) if session else "no session named by the host",)))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
         red = red_check(repo, rev)

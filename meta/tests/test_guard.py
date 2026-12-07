@@ -159,7 +159,7 @@ class WhatTheReplayFound(Guard):
         self.denied(f"S={self.root / 'home'}; rm -rf $S/x")
 
     def test_this_sessions_scratch_folder_is_the_agents_to_remove(self) -> None:
-        scratch = Path(f"/tmp/claude-{os.getuid()}") / str(Path(os.path.realpath(self.repo))).replace("/", "-")
+        scratch = Path(f"/tmp/claude-{os.getuid()}") / B._encoded(Path(os.path.realpath(self.repo)))
         self.passed(f"rm -rf {scratch}/s1/scratchpad/out")
         self.denied(f"rm -rf /tmp/claude-{os.getuid()}/-some-other-project/s1/scratchpad")
 
@@ -320,3 +320,56 @@ class SettingsAgainstTheBlocks(Guard):
     def test_a_repository_with_no_table_is_not_read(self) -> None:
         (self.repo / "meta/blocks.md").unlink()
         self.assertEqual(B.settings_warnings(self.repo), [])
+
+
+class HandedToTheOwner(Base):
+    """`d-5ed7e8-ad9578`: the close counts, from the session's own transcript, the commands that ended in the owner's
+    hands and why; a measure with a reason, never a target, and nothing it read is printed."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = init_repo(self.root / "repo")
+        self.folder = self.root / "home/.claude/projects" / B._encoded(self.repo)
+        self.folder.mkdir(parents=True)
+
+    def transcript(self, session: str, entries: list[dict]) -> None:
+        (self.folder / f"{session}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in entries))
+
+    @staticmethod
+    def said(text: str) -> dict:
+        return {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}
+
+    @staticmethod
+    def owner_ran(command: str) -> dict:
+        return {"type": "user", "message": {"role": "user", "content": f"<bash-input>{command}</bash-input>"}}
+
+    @staticmethod
+    def result(text: str) -> dict:
+        return {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "t", "content": text, "is_error": True}]}}
+
+    def test_each_hand_off_is_counted_with_its_reason(self) -> None:
+        self.transcript("s1", [
+            self.result("Permission to use Bash with command git push origin main has been denied by your permission settings."),
+            self.result("PreToolUse:Bash hook error: guard (`meta/blocks.md`): a push to `main` is the owner's"),
+            self.result("The user doesn't want to proceed with this tool use. The tool use was rejected."),
+            self.said("Run it yourself: `git push origin main`"),
+            self.owner_ran("git push origin main"),
+            self.said("Done."),
+            self.owner_ran("ls ~/Downloads"),
+        ])
+        self.assertEqual(B.handoffs(self.repo, home=self.root / "home", session="s1"),
+                         {"denied by a rule": 2, "declined by the owner": 1, "handed back": 1,
+                          "run on the owner's own": 1})
+
+    def test_only_the_named_session_is_read(self) -> None:
+        self.transcript("s1", [self.owner_ran("ls")])
+        self.transcript("s2", [self.owner_ran("ls"), self.owner_ran("pwd")])
+        self.assertEqual(sum(B.handoffs(self.repo, home=self.root / "home", session="s2").values()), 2)
+
+    def test_the_close_line_gives_counts_and_reasons_and_no_command(self) -> None:
+        line = B.handoff_line({"denied by a rule": 2, "handed back": 1})
+        self.assertIn("3", line)
+        self.assertIn("denied by a rule", line)
+        self.assertIn("never a target", line)
+        self.assertEqual(B.handoff_line({}), "none this session")

@@ -37,7 +37,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
   check after an edit and at the stop · waiting — lane B.
 - **M3** · `claude plugin install` from this repository's marketplace, in an isolated config directory, gives a
   working session · waiting — lane A.
-- **M6** · every intended row of `meta/blocks.md` has an enforcer seen to refuse, and `check-local` says so · waiting — lane F.
+- **M6** · every intended row of `meta/blocks.md` has an enforcer seen to refuse, and `check-local` says so · reached 2026-12-07 but the bypass mode, the owner's setting — lane F.
 - **M4** · one command takes a release from gather to the owner's yes; a carrier updates by plugin and one branch ·
   waiting — lane D.
 - **M5** · 0.0.41 cut, tagged and carried · waiting — lane E, the owner's word.
@@ -141,8 +141,8 @@ is called held only once its enforcer is seen to refuse.
 | F3 | Wire the guard in `.claude/settings.json` and `ag-core`'s hooks; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` from `[delegates] at_once` in the settings' `env`, and the probe of four delegates on the smallest model (`d-5ed7e8-7e7d0b`); a guard edit, the owner approves | done: the guard in `.claude/settings.json` and `ag-core`'s hooks, seen refusing live; the delegate cap in the settings' `env`, the probe's fourth delegate refused by the host | M6 | 30 | not timed | 100 | | |
 | F4 | The sandbox profile offered as mode (b): `sandbox.enabled`, `denyRead` for the secret paths, a short `allowedDomains`, `allowUnsandboxedCommands` off, documented where a carrier finds it (`d-5ed7e8-380772`) | done: `method/templates/blocks.md`, both modes and the profile, its keys from the host's sandboxing page through a summary (marked so) | M6 | 30 | not timed | 100 | | |
 | F5 | `check-local`: the blocks table against the settings and its enforcers; broad allowances; the bypass mode reachable; secrets through `excludedCommands` when the sandbox is on (`d-5ed7e8-88af7c`); a reader of `meta/blocks.md` / `docs/blocks.md` (`d-5ed7e8-d900ae`) | done: `settings_warnings` in `check-local`; on this machine it says only that the bypass mode is reachable | M6 | 120 | not timed | 400 | | |
-| F6 | `close` counts commands handed to the owner, with a reason, from the session's transcript (`d-5ed7e8-ad9578`) | waiting | M6 | 90 | | 300 | | |
-| F7 | The table's rows marked held once seen; the method's text on blocks (the table, the two modes) for carriers; the changelog's Unreleased | half: the method's paragraph (the ladder: a permission rule is rung 2) and the changelog done; the table's rows held as each enforcer is seen | M6 | 45 | | 150 | | |
+| F6 | `close` counts commands handed to the owner, with a reason, from the session's transcript (`d-5ed7e8-ad9578`) | done: `handoffs` and the close's line; this session's own count read two, one of them the guard's live probe | M6 | 90 | not timed | 300 | | |
+| F7 | The table's rows marked held once seen; the method's text on blocks (the table, the two modes) for carriers; the changelog's Unreleased | done: the method's paragraph (the ladder: a permission rule is rung 2), the changelog, and every guard row of `meta/blocks.md` marked held | M6 | 45 | | 150 | | |
 
 ## Tasks: the release
 
