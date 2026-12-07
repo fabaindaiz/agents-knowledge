@@ -1,7 +1,7 @@
 """The owner's language preferences: asked once, stored, shown and changed with one command.
 
 The conversation's and the questions' language describe the person, so they live per machine, outside every
-repository (`d-5ed7e8-3e4701`); the records' language describes a repository, so it lives in its `carrier.toml`. The
+repository (`d-5ed7e8-3e4701`); the documentation's language describes a repository, so it lives in its `carrier.toml`. The
 session-start hook injects them in one line, or says to ask once when the conversation's is missing
 (`d-5ed7e8-cd4bf8`); `bundle.py prefs` shows and sets them, under the `prefs` skill (`d-5ed7e8-ddf99b`).
 """
@@ -28,7 +28,7 @@ class Preferences(Base):
         self.addCleanup(config.stop)
 
     def test_nothing_stored_reads_as_unset(self) -> None:
-        self.assertEqual(B.read_prefs(self.repo), {"conversation": None, "questions": None, "records": None})
+        self.assertEqual(B.read_prefs(self.repo), {"conversation": None, "questions": None, "documentation": None})
 
     def test_a_personal_preference_is_stored_outside_every_repository(self) -> None:
         B.set_pref(self.repo, "conversation", "en")
@@ -38,17 +38,17 @@ class Preferences(Base):
         other = init_repo(self.root / "other")
         self.assertEqual(B.read_prefs(other)["conversation"], "en")
 
-    def test_the_records_language_is_stored_in_the_repository(self) -> None:
-        B.set_pref(self.repo, "records", "en")
+    def test_the_documentation_language_is_stored_in_the_repository(self) -> None:
+        B.set_pref(self.repo, "documentation", "en")
         carrier = tomllib.loads((self.repo / ".agents/carrier.toml").read_text())
-        self.assertEqual(carrier["language"]["records"], "en")
+        self.assertEqual(carrier["language"]["documentation"], "en")
         self.assertEqual(carrier["carrier"], "r-abcdef")
-        B.set_pref(self.repo, "records", "es")
+        B.set_pref(self.repo, "documentation", "es")
         text = (self.repo / ".agents/carrier.toml").read_text()
-        self.assertEqual(tomllib.loads(text)["language"]["records"], "es")
+        self.assertEqual(tomllib.loads(text)["language"]["documentation"], "es")
         self.assertEqual(text.count("[language]"), 1)
-        self.assertEqual(B.read_carrier(self.repo / ".agents")["language"], {"records": "es"})
-        self.assertEqual(B.read_prefs(self.repo)["records"], "es")
+        self.assertEqual(B.read_carrier(self.repo / ".agents")["language"], {"documentation": "es"})
+        self.assertEqual(B.read_prefs(self.repo)["documentation"], "es")
 
     def test_questions_follow_the_conversation_unless_set(self) -> None:
         B.set_pref(self.repo, "conversation", "es")
@@ -80,8 +80,8 @@ class Preferences(Base):
         B.set_pref(self.repo, "conversation", "en")
         self.assertIn("conversation: en", B.hook_session_start(self.repo, {}))
 
-    def test_a_repository_without_a_carrier_file_keeps_its_records_unset(self) -> None:
+    def test_a_repository_without_a_carrier_file_keeps_its_documentation_unset(self) -> None:
         bare = init_repo(self.root / "bare")
-        self.assertIsNone(B.read_prefs(bare)["records"])
+        self.assertIsNone(B.read_prefs(bare)["documentation"])
         with self.assertRaises(B.RefusedError):
-            B.set_pref(bare, "records", "en")
+            B.set_pref(bare, "documentation", "en")

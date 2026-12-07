@@ -98,3 +98,44 @@ The rest is concepts, already in `2026-12-03-ideas-from-a-talk.md`. Two kinds of
     git (`memory-diff` already compares the two).
 - **Not now:** memory services and graphs add a service and a retrieval step for what the decisions log and git
   already give, with provenance.
+
+## 3. Tools: how one is defined, and a secret used without being read
+
+Asked by the owner the same day, on widening the secret deny rules: "I want ways to use them with the agent without
+them being read and passed into the conversation; a proposed mechanism that keeps security and privacy, maybe a
+tool". Read in the host's hooks, sandboxing, plugins, MCP, settings and Agent SDK pages (V); the MCP specification
+itself was not read (R).
+
+**The ways to give the agent a tool:**
+
+| Way | Where it runs | Context per turn | Output reaches the model | Can hold a secret unseen |
+|---|---|---|---|---|
+| MCP server, local or remote (also a plugin's `.mcp.json`) | its own process; whether the sandbox covers it is unverified | tool names and the server's instructions; schemas on demand | yes, capped | yes, when no tool echoes it |
+| A plugin's `bin/` | as a Bash command, inside the sandbox and the rules | nothing until called | as Bash output | only from a file or a keychain it may read |
+| A skill with scripts | as Bash | its description | yes | as `bin/` |
+| A hook | a host subprocess | nothing unless it injects text | PreToolUse `updatedInput` rewrites a command before it runs; PostToolUse `updatedToolOutput` replaces what the model sees (the original stays in telemetry) | yes |
+| A custom tool of the Agent SDK | inside the host application | deferred | yes | yes |
+| `sandbox.credentials` *mask* | sandboxed Bash; a proxy swaps a placeholder for the value on requests to named hosts | nothing | only the placeholder | yes; needs `network.tlsTerminate` (experimental), user-level settings only; on macOS file masks fall back to *deny*; tools that ignore the proxy (ssh, most database drivers) cannot use it |
+
+**A secret used, never read**, four ways compared:
+1. **A server holding the secret and exposing only operations.** It is the strongest: redaction is entirely under
+   its control. It is also the costliest to build.
+2. **A wrapper, `secret run NAME -- CMD`.** It puts the value in the child's environment only. A PreToolUse hook
+   admits only known forms of it, and a PostToolUse hook replaces the value and its encodings in the output. That
+   replacement is best-effort: a transformed value escapes it.
+3. **The host's credential mask.** It is configuration only and the strongest where it applies (HTTP APIs).
+4. **A password manager's CLI.** It works like (2) with the store outside the code, but needs a signed-in session.
+
+**The delegate's recommendation, to decide:**
+- Build (2) as a plugin's `bin/` command, outside `bundle.py`, backed by the keychain or a password manager.
+- Add the two hooks.
+- Add (3) for the HTTP APIs it covers.
+- Move to (1) only when code nobody reviewed runs with the secret.
+
+Residual risks: any command allowed the value can send it to an allowed host or a file; redaction is a pattern;
+telemetry keeps the original output.
+
+**Which of this repository's functions should be tools:** none. Its commands are gates and reports, run rarely and
+printing much; as a CLI each costs nothing until called, which is the rule "the terminal before MCP". The marginal
+candidates (`lookup`, `id`, `privacy --paths`, `prefs`, `brief`) gain too little from typed parameters to pay a tool
+name every session.

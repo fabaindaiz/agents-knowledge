@@ -5041,7 +5041,7 @@ def _hook_cap(text: str) -> str:
 
 
 
-PREF_KEYS = {"conversation": "machine", "questions": "machine", "records": "repository"}
+PREF_KEYS = {"conversation": "machine", "questions": "machine", "documentation": "repository"}
 _LANGUAGE_TAG = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
 _LANGUAGE_NAMES = {"en": ("english", "inglés", "ingles"), "es": ("spanish", "español", "espanol", "castellano"),
                    "pt": ("portuguese", "português", "portugues"), "fr": ("french", "francés", "frances", "français"),
@@ -5070,10 +5070,10 @@ def read_prefs(repo: Path) -> dict[str, str | None]:
         carrier = read_carrier(repo / ".agents") or {}
     except RefusedError:
         carrier = {}
-    records = _as_dict(carrier.get("language")).get("records")
+    documentation = _as_dict(carrier.get("language")).get("documentation")
     return {"conversation": machine.get("conversation") if isinstance(machine.get("conversation"), str) else None,
             "questions": machine.get("questions") if isinstance(machine.get("questions"), str) else None,
-            "records": records if isinstance(records, str) else None}
+            "documentation": documentation if isinstance(documentation, str) else None}
 
 
 def effective_prefs(repo: Path) -> dict[str, str | None]:
@@ -5101,13 +5101,13 @@ def set_pref(repo: Path, key: str, value: str) -> str:
         return tag
     carrier = repo / ".agents/carrier.toml"
     if not carrier.is_file():
-        raise RefusedError("no `.agents/carrier.toml` here: the records' language is a carrier's field")
+        raise RefusedError("no `.agents/carrier.toml` here: the documentation's language is a carrier's field")
     text = carrier.read_text(encoding="utf-8")
-    line = f'records = "{tag}"'
+    line = f'documentation = "{tag}"'
     if re.search(r"(?m)^\[language\]\s*$", text):
         section = re.search(r"(?ms)^\[language\]\s*$(.*?)(?=^\[|\Z)", text)
         body = section.group(1)
-        body = re.sub(r"(?m)^records\s*=.*$", line, body) if re.search(r"(?m)^records\s*=", body) else "\n" + line + body
+        body = re.sub(r"(?m)^documentation\s*=.*$", line, body) if re.search(r"(?m)^documentation\s*=", body) else "\n" + line + body
         text = text[:section.start(1)] + body + text[section.end(1):]
     else:
         text = text.rstrip("\n") + f"\n\n[language]\n{line}\n"
@@ -8365,7 +8365,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--bundle", default=str(OWN_BUNDLE))
     p = sub.add_parser("prefs", help="the owner's language preferences: show them, or set one (d-5ed7e8-3e4701)",
                        description="conversation and questions are stored per machine, outside every repository; "
-                                   "records in this repository's .agents/carrier.toml. A value is a language tag "
+                                   "documentation in this repository's .agents/carrier.toml. A value is a language tag "
                                    "(en, es, pt-BR) or a language's name.")
     p.add_argument("action", choices=["show", "set"])
     p.add_argument("key", nargs="?", choices=sorted(PREF_KEYS))

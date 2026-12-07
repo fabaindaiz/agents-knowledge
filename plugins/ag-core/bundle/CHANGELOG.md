@@ -32,7 +32,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 - `method/templates/blocks.md`: the table of every restriction, intended or accidental, with the enforcer that holds
   it, and the two modes (the guard alone, or the sandbox as well, with a profile to start from).
 - `bundle.py prefs` and the `prefs` skill: the owner's language preferences, the conversation's and the questions' per
-  machine outside every repository, the records' in `carrier.toml`; the session start states them, or says to ask once.
+  machine outside every repository, the documentation's (documents, records, code comments, commits) in
+  `carrier.toml`; the session start states them, or says to ask once.
 - `check-local` reads the host's settings against that table: a named rule, variable or guard the settings lack, a
   program-wide allowance no row names, the bypass mode left reachable, a reader excluded from the sandbox.
 

@@ -44,4 +44,4 @@ tests = ["meta/tests/test_*.py"]
 at_once = "3"
 
 [language]
-records = "en"
+documentation = "en"
