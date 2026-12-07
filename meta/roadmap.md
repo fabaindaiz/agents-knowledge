@@ -90,6 +90,8 @@ never committed; the names of private carriers are in the local private-terms li
   against the phrases a person would say, in the trigger evaluation; principle 7 noting that the host now loads tool
   definitions on demand; D3 reading where an agent wakes; plugins pinned to a release tag rather than auto-updated.
 
+- **`i-5ed7e8-c06ecf` · A secret typed by the owner into a dialog, used by path, never seen by the agent.** The owner's idea of 2026-12-07; researched in `meta/reviews/2026-12-07-secrets-and-agent-software.md` §1 (no host offers it; a design: `bundle.py secret ask NAME` opens a hidden-input dialog, writes outside every repository readable by the owner alone, prints the path; `secret run NAME -- CMD`; the guard refuses reading the folder). **Waits on** the owner's decision-review of the design. *Estimate:* 3 h. *Collides with:* the guard.
+- **`i-5ed7e8-a353f4` · Language preferences asked once, stored, and changed with one command.** The owner's request of 2026-12-07: the conversation's language and the records' language asked at the first session, kept, shown and changed easily. **Waits on** the owner's answers (asked 2026-12-07). *Estimate:* 2 h. *Collides with:* the session-start hook, `usage` preferences.
 - **`i-5ed7e8-4d13bb` · The host refuses an agent's push that the owner asked for, and `AGENTS.md` says never hand the command
   back.** Counted: a fast-forward of `main` refused at an earlier session (`meta/archive/roadmap-states.md`), and two on
   2026-12-01/02 — a template's push and six pushes to other repositories' integration branches, each run by the owner
