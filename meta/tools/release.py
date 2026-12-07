@@ -1038,6 +1038,7 @@ def _core_hooks() -> dict:
     return {"hooks": {
         "SessionStart": [{"hooks": [run("session-start", 20)]}],
         "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
+        "PreToolUse": [{"matcher": "Bash", "hooks": [run("guard", 10)]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30,

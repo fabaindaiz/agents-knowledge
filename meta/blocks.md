@@ -7,11 +7,13 @@ the owner asks for it), the rule it stands for, and the enforcer that would hold
 
 The main mode is the sandbox off and a guard hook on every Bash command; the sandbox on is the offered alternative
 (`d-5ed7e8-380772`). The rows follow the review `meta/reviews/2026-12-04-what-to-block-and-allow.md`; a row whose enforcer is pending
-says so until it is built and seen to hold.
+says so until it is built and seen to hold. The guard hook (`bundle.py hook guard`) is wired in
+`.claude/settings.json` and in the `ag-core` plugin; its other refusals are covered by `meta/tests/test_guard.py`,
+and were replayed over the repository's recorded Bash commands before it was wired (the plan's F1 row).
 
 | Action | Restriction, and where it is set | Kind | Rule it stands for | Enforcer if lifted | Installs it |
 |---|---|---|---|---|---|
-| A push to `main` | deny `Bash(git push * main)` and four forms, the owner's user settings | intended | the owner pushes `main` (`d-5ed7e8-0ccf86`) | the guard hook refuses a push to `main` in any form it parses (`d-5ed7e8-5cedf9`) | owner |
+| A push to `main` | deny `Bash(git push * main)` and four forms, the owner's user settings | intended | the owner pushes `main` (`d-5ed7e8-0ccf86`) | the guard hook refuses a push to `main` in any form it parses (`d-5ed7e8-5cedf9`); **held**, seen 2026-12-07 refusing `git -C . push --dry-run origin HEAD:refs/heads/main`, a form the text deny passes | owner |
 | A forced push | ask on `--force`, `-f`, `--force-with-lease` and `+refspec`, the owner's user settings | intended | history is never rewritten without the owner | the remote's branch protection, where the plan allows it | owner |
 | Any other push | allowed, the owner's user settings | intended | a branch push the owner asked for is the agent's (`d-5ed7e8-7ac86e`) | the pre-push hook (privacy, trailers) | — |
 | A read of an SSH key, a container or cloud credential, a `.env` file | deny `Read(...)`, the owner's user settings | intended | secrets are never read | the guard hook refuses any command naming a secret path; the sandbox profile's `denyRead` (`d-5ed7e8-ed03e4`). Residual: a script that builds the path itself, in the main mode | owner |
@@ -22,7 +24,7 @@ says so until it is built and seen to hold.
 | Any other `curl` | the host's `auto` classifier; the broad allowance removed 2026-12-06 | intended | `d-5ed7e8-d58e6a` | — | — |
 | A commit or push that leaks or credits an assistant | refused, `.claude/hooks/privacy_guard.py` and `.githooks/` | intended | privacy first; the owner is the sole author | CI runs the same check | — |
 | A question without its options shaped | refused, `.claude/hooks/question_guard.py` | intended | principle 15 | — | — |
-| More than three delegates at once | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` in `.claude/settings.json` (pending its probe) | intended | `[delegates] at_once` in `carrier.toml`; cost (`d-5ed7e8-7e7d0b`) | the close's count | owner |
+| More than three delegates at once | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` in `.claude/settings.json`; **held**, seen 2026-12-07: the fourth of four delegates launched together was refused by the host | intended | `[delegates] at_once` in `carrier.toml`; cost (`d-5ed7e8-7e7d0b`) | the close's count | owner |
 | Skipping git hooks (`--no-verify`, a `core.hooksPath` override) | refused by the guard hook | intended | the gate always runs (`d-5ed7e8-5cedf9`) | CI runs the same checks | — |
 | Discarding uncommitted work (`reset --hard`, `checkout -- .`, `clean -f`, `restore`) | refused by the guard hook while the tree holds changes | intended | uncommitted work is the one loss git cannot undo (`d-5ed7e8-5cedf9`) | — | — |
 | A recursive removal outside the repository, or over the home folder or the root | refused by the guard hook | intended | `d-5ed7e8-5cedf9` | — | — |
