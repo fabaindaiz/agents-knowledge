@@ -170,6 +170,16 @@ bypass — a hook it may edit, a flag it may set — is weaker than its rung
 suggests. Reason's first question also stands: ask *why* the rule failed, since
 a mechanism may be treating a symptom.
 
+**A permission rule is rung 2, not rung 3.** It matches the command's text, and
+the host's own documentation says another spelling of the same act passes it. A
+block meant to hold needs an enforcer that reads the act: a hook that parses the
+command (`bundle.py hook guard`), the operating system's sandbox, the remote's
+branch protection. Keep each block as a row of a table that names that enforcer
+beside the rule (`method/templates/blocks.md`), call a row held only once the
+enforcer was seen to refuse, and block first what cannot be undone — uncommitted
+work, files outside version control — rather than what feels dangerous, such as
+a push, which other copies let you recover.
+
 **A rule acts only in the output the action already reads at the moment it
 applies.** A rule or a readout placed in a step nobody runs before the risky
 action does not act, however loaded it is: a closing step skipped when a push

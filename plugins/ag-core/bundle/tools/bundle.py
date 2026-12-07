@@ -5414,6 +5414,83 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     return found
 
 
+
+BLOCKS_TABLES = ("meta/blocks.md", "docs/blocks.md")
+_PERMISSION_RULE = re.compile(r"^(?:Bash|Read|Edit|Write|WebFetch|Agent)\(.+\)$")
+_BROAD_ALLOW = re.compile(r"^Bash\((curl|wget|ssh|scp|rsync|nc|rm|git|gh|python[\d.]*|node|sh|bash|zsh|sudo|docker)"
+                          r"(?: \*|:\*)\)$")
+_EXCLUDED_READERS = {"cat", "head", "tail", "less", "more", "cp", "tar", "zip", "find", "grep", "rg", "curl", "wget",
+                     "docker", "podman", "env", "xargs"}
+
+
+def _settings_files(repo: Path) -> list[tuple[str, dict]]:
+    out = []
+    for shown, path in (("the user settings", user_settings_path()),
+                        (".claude/settings.json", repo / ".claude/settings.json"),
+                        (".claude/settings.local.json", repo / ".claude/settings.local.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (ValueError, OSError):
+            data = {}
+        out.append((shown, data if isinstance(data, dict) else {}))
+    return out
+
+
+def settings_warnings(repo: Path) -> list[str]:
+    """What the blocks table says holds and the host's settings do not, and what the settings open that it does not name."""
+    table = next((repo / t for t in BLOCKS_TABLES if (repo / t).is_file()), None)
+    if table is None:
+        return []
+    rows = [line for line in table.read_text(encoding="utf-8").splitlines()
+            if line.startswith("|") and not re.match(r"^\|[\s|:-]+\|$", line)][1:]
+    files = _settings_files(repo)
+    rules = {str(r) for _, d in files for key in ("allow", "deny", "ask")
+             for r in ((d.get("permissions") or {}).get(key) or [])}
+    env = {k for _, d in files for k in (d.get("env") or {})}
+    hooks = json.dumps([d.get("hooks") for _, d in files])
+    plugin = (Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json")
+    try:
+        guarded = "hook guard" in hooks or PLUGIN_ID in json.loads(plugin.read_text(encoding="utf-8")).get("plugins", {})
+    except (OSError, ValueError, AttributeError):
+        guarded = "hook guard" in hooks
+    named: set[str] = set()
+    out: list[str] = []
+    for row in rows:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        spans = re.findall(r"`([^`]+)`", row)
+        named |= set(spans)
+        if len(cells) < 3 or not cells[2].lower().startswith("intended"):
+            continue
+        action = cells[0]
+        for rule in (s for s in spans if _PERMISSION_RULE.match(s) and "..." not in s):
+            if rule not in rules:
+                out.append(f"blocks: '{action}' names `{rule}`, which no settings file holds")
+        for name in sorted(set(re.findall(r"\bCLAUDE_CODE_[A-Z_]+\b", row))):
+            if name not in env:
+                out.append(f"blocks: '{action}' names `{name}`, which no settings file's `env` sets")
+        if "guard hook" in row and not guarded:
+            out.append(f"blocks: '{action}' is held by the guard hook, which no settings file nor installed plugin wires "
+                       "(`bundle.py hook guard` as a PreToolUse hook on Bash)")
+    for shown, data in files:
+        for rule in (data.get("permissions") or {}).get("allow") or []:
+            if _BROAD_ALLOW.match(str(rule)) and rule not in named:
+                out.append(f"settings: `{rule}` is allowed in {shown}, any argument with no prompt, and "
+                           f"{table.relative_to(repo).as_posix()} has no row for it")
+    if not any((d.get("permissions") or {}).get("disableBypassPermissionsMode") == "disable" for _, d in files):
+        out.append("settings: the bypass mode is reachable (`permissions.disableBypassPermissionsMode` is not "
+                   "`\"disable\"`): it skips every prompt, the guards' included")
+    sandbox: dict = {}
+    for _, data in files:
+        sandbox.update(data.get("sandbox") or {})
+    if sandbox.get("enabled") is True:
+        for pattern in sandbox.get("excludedCommands") or []:
+            program = Path(str(pattern).split()[0] if str(pattern).split() else "").name
+            if program in _SHELLS or _INTERPRETERS.match(program) or program in _EXCLUDED_READERS:
+                out.append(f"settings: `{pattern}` runs outside the sandbox (`sandbox.excludedCommands`), where its "
+                           "reads of secrets are not denied; name a narrower command")
+    return list(dict.fromkeys(out))
+
+
 def guard_verdict(repo: Path, command: str, cwd: Path | None = None) -> tuple[str, str]:
     """`deny`, `ask` or ``, with the reasons: the strictest finding wins, and each reason is said once."""
     found = guard_findings(command or "", Path(cwd or repo), Path(repo))
@@ -8227,7 +8304,7 @@ def _run(args: argparse.Namespace) -> int:
             print(line)
         found = check_local_all(repos)
         for repo in repos:
-            for warning in user_deny_warnings(repo) + attribution_warnings(repo):
+            for warning in user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo):
                 print(f"  ! {repo.name}: {warning}")
         for name, problems in found:
             for problem in problems:

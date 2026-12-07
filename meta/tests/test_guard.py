@@ -240,3 +240,83 @@ class TheHookItself(Guard):
     def test_another_tool_is_not_read(self) -> None:
         out = B.hook_guard(self.repo, {"tool_name": "Read", "tool_input": {"file_path": ".env"}})
         self.assertEqual(out, "")
+
+
+class SettingsAgainstTheBlocks(Guard):
+    """`d-5ed7e8-88af7c`: `check-local` reads the host's settings against the blocks table (`d-5ed7e8-d900ae`) and
+    warns, never fails: a rule or an enforcer the table names and the settings lack, a broad allowance the table
+    does not name, the bypass mode left reachable, and, with the sandbox on, a reader run outside it."""
+
+    TABLE = ("# Blocks\n\n| Action | Restriction, and where it is set | Kind | Rule it stands for | Enforcer if lifted "
+             "| Installs it |\n|---|---|---|---|---|---|\n"
+             "| A push to `main` | deny `Bash(git push * main)`, the user settings | intended | owner | the guard hook | owner |\n"
+             "| Any other push | allowed by `Bash(git push:*)` | intended | x | the pre-push hook | — |\n"
+             "| Delegates | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` in the settings | intended | x | the count | owner |\n"
+             "| Something | `Bash(rm *)` | open | x | x | owner |\n")
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.user = self.root / "user-settings.json"
+        env = mock.patch.dict(os.environ, {B.USER_SETTINGS_ENV: str(self.user)})
+        env.start()
+        self.addCleanup(env.stop)
+        (self.repo / "meta").mkdir()
+        (self.repo / "meta/blocks.md").write_text(self.TABLE)
+        (self.repo / ".claude").mkdir()
+
+    def settings(self, user: dict, project: dict | None = None, local: dict | None = None) -> list[str]:
+        self.user.write_text(json.dumps(user))
+        (self.repo / ".claude/settings.json").write_text(json.dumps(project or {}))
+        if local is not None:
+            (self.repo / ".claude/settings.local.json").write_text(json.dumps(local))
+        return B.settings_warnings(self.repo)
+
+    def held(self) -> tuple[dict, dict]:
+        user = {"permissions": {"deny": ["Bash(git push * main)"], "allow": ["Bash(git push:*)"],
+                                "disableBypassPermissionsMode": "disable"}}
+        project = {"env": {"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3"},
+                   "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
+                       {"type": "command", "command": "python3 .agents/tools/bundle.py hook guard"}]}]}}
+        return user, project
+
+    def test_settings_that_hold_every_intended_row_say_nothing(self) -> None:
+        self.assertEqual(self.settings(*self.held()), [])
+
+    def test_a_rule_a_variable_or_the_guard_the_table_names_and_the_settings_lack_is_said(self) -> None:
+        user, project = self.held()
+        user["permissions"]["deny"] = []
+        del project["env"]
+        project["hooks"] = {}
+        found = "\n".join(self.settings(user, project))
+        self.assertIn("Bash(git push * main)", found)
+        self.assertIn("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", found)
+        self.assertIn("guard", found)
+        self.assertNotIn("Bash(rm *)", found)  # a row still open is not checked
+
+    def test_a_broad_allowance_the_table_does_not_name_is_said(self) -> None:
+        user, project = self.held()
+        found = self.settings(user, project, local={"permissions": {"allow": ["Bash(curl *)", "Bash(npm test)"]}})
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("Bash(curl *)", found[0])
+        self.assertIn("settings.local.json", found[0])
+
+    def test_the_bypass_mode_left_reachable_is_said(self) -> None:
+        user, project = self.held()
+        del user["permissions"]["disableBypassPermissionsMode"]
+        found = self.settings(user, project)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("disableBypassPermissionsMode", found[0])
+
+    def test_with_the_sandbox_on_a_reader_excluded_from_it_is_said(self) -> None:
+        user, project = self.held()
+        user["sandbox"] = {"enabled": True, "excludedCommands": ["git push *", "python3 *", "docker *"]}
+        found = "\n".join(self.settings(user, project))
+        self.assertIn("python3 *", found)
+        self.assertIn("docker *", found)
+        self.assertNotIn("git push *", found)
+        user["sandbox"]["enabled"] = False
+        self.assertEqual(self.settings(user, project), [])
+
+    def test_a_repository_with_no_table_is_not_read(self) -> None:
+        (self.repo / "meta/blocks.md").unlink()
+        self.assertEqual(B.settings_warnings(self.repo), [])
