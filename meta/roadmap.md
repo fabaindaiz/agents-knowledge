@@ -19,36 +19,35 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
-same commit.** Every carrier one machine holds has it merged into its integration branch — ten by an agent, six by the
-owner after review — and `align` reports all sixteen aligned. The
-template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
-(`d-5ed7e8-137781`). The session log entry `s-5ed7e8-882b48` says what went wrong.
+**State on 2026-12-06 (`s-5ed7e8-e32dbc`): 0.0.41 is built on `ideas/talk-context-and-tooling` but not cut; nothing is
+pushed since 0.0.40.** Every lane of `meta/plans/2026-12-03-the-new-direction.md` is done but the owner's parts and
+lane F, the blocks, walked with the owner on 2026-12-06: nine decisions, `meta/reviews/2026-12-04-what-to-block-and-allow.md`,
+the table `meta/blocks.md`. The cut waits on lane F (`d-5ed7e8-d16704`); the owner already said to cut and carry
+full after it (`d-5ed7e8-8e30e8`). The delegate-count failure the last hand-off named is fixed (`fcb7b30`).
 
-**The history was rewritten, so every other clone must reset first:**
-`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the same
-for `main`. Twenty-six commits and the tags v0.0.37 to v0.0.39 had the tests' fixture identity as author; the
-pre-commit hook now refuses that (`release.py author`), though the override's cause is not found (`i-5ed7e8-8aeaa7`).
+**The push of `main` is the owner's** (`d-5ed7e8-0ccf86`): the owner's settings deny it to the agent; hand over
+`git push origin main` after the gate, the trailers and `privacy --commits`. The deny is a text rule until lane F's
+guard hook reads every form.
 
-**The next session, in order:**
+**To continue, on any machine:**
 
-1. **Deferred until after 0.0.41 (`d-5ed7e8-e41a58`); 0.0.41's scope is the twelve decisions of 2026-12-03
-   (`meta/reviews/2026-12-03-ideas-from-a-talk.md`, turn 9).** On the machine that holds the trigger cases (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
-   they never travel): reset the clone as above, read `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`, then
-   run its task 2 with `evals/skills/trigger.py --restricted` — about an hour and fifteen headless sessions; say so
-   before launching. First check, on one session, that the init event's `skills` is a list of names and that its
-   `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
-   the owner's gates on each are decided (`meta/decisions.md`).
-2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds**, the ten personal ones by an
-   agent and the six work ones by the owner by hand, after their review. Nothing waits here.
-3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
-   through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
-   counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
-   The ceiling of three is not to be raised. And whether an agent may push what the owner asks for, which the host keeps refusing
-   (`i-5ed7e8-4d13bb`).
-4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
+1. `git fetch && git switch ideas/talk-context-and-tooling` (the branch is not on the remote yet: on another machine,
+   wait for its push, or ask the owner). Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
+2. **Lane F, test-first**, in the plan's order: F1 the guard hook (`bundle.py hook guard`), F2 its secret and network
+   rules, F3 wiring and the delegate cap's probe (a guard edit: the owner approves), F4 the sandbox profile, F5 the four
+   `check-local` warnings, F6 the close's count of handed-back commands, F7 the table's rows held and the method's text.
+   Each decision id is on its row.
+3. **An isolated review of the branch** before the cut: no code of this release has been reviewed in a fresh context.
+4. **The cut (E2)**, `release.py cycle --cut 0.0.41`, then the carry (E3) to the carriers open on the machine, full
+   copies; the thin layout waits until the plugins are installed on that machine.
 
-**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** whether to push this branch now; the agent-decided rows marked `unconfirmed:` in
+`meta/decisions.md` (the close lists them); the move of guard edits to deny (`i-5ed7e8-2991ac`); D3, the scheduled job;
+the cost calibration run, which needs the owner's API key. Deferred until after 0.0.41: the restricted trigger eval
+(`d-5ed7e8-e41a58`, its procedure in `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`).
+
+**On this machine only:** the backup of the local settings before the `curl` allowance left, in the session scratch
+folder; the owner's user settings backups beside the settings file.
 
 ## Standing rules and facts
 
@@ -136,7 +135,9 @@ never committed; the names of private carriers are in the local private-terms li
   read the whole domain-noun list and took thirty-one ordinary software words out of it (`d-5ed7e8-966ff3`), so
   the `id-beside-domain` rule now fires on far fewer rows. It does not close the item: the same close hit the
   `exact-count` rule twice on its own figures, which is the same shape of surprise from another rule, and the
-  proposed fix — running the rules over a row before it is written — would answer both.
+  proposed fix — running the rules over a row before it is written — would answer both. **2026-12-06, again:** two more
+  incidents in one session, both the agent's own figures (a budget constant in code, then an ordinal count in two
+  decision rows), each found only when the gate refused the commit; the same fix answers them.
 - **`i-5ed7e8-c7e6b2` · A delegated draft of method text broke the rule on the two forms: the second incident.** The rule
   (compression is a build rule on the original; text is never moved out of an original to shrink the release) was
   corrected by the owner on 2026-09-28 and again on 2026-11-26, when a delegated plan of the cut proposed deleting and

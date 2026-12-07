@@ -4,6 +4,41 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-06 (s-5ed7e8-e32dbc)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-02 (`s-5ed7e8-882b48`, `s-5ed7e8-58a8de`): 0.0.40 is cut, tagged and pushed; `main` and `plan/next-phases` are the
+same commit.** Every carrier one machine holds has it merged into its integration branch — ten by an agent, six by the
+owner after review — and `align` reports all sixteen aligned. The
+template is refreshed to 0.0.40 and pushed. The changelog states the trigger eval's failure as measured
+(`d-5ed7e8-137781`). The session log entry `s-5ed7e8-882b48` says what went wrong.
+
+**The history was rewritten, so every other clone must reset first:**
+`git fetch --tags --force && git switch plan/next-phases && git reset --hard origin/plan/next-phases`, and the same
+for `main`. Twenty-six commits and the tags v0.0.37 to v0.0.39 had the tests' fixture identity as author; the
+pre-commit hook now refuses that (`release.py author`), though the override's cause is not found (`i-5ed7e8-8aeaa7`).
+
+**The next session, in order:**
+
+1. **Deferred until after 0.0.41 (`d-5ed7e8-e41a58`); 0.0.41's scope is the twelve decisions of 2026-12-03
+   (`meta/reviews/2026-12-03-ideas-from-a-talk.md`, turn 9).** On the machine that holds the trigger cases (`~/.config/agent-guides/trigger-cases/`, `trigger-fixture/`;
+   they never travel): reset the clone as above, read `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`, then
+   run its task 2 with `evals/skills/trigger.py --restricted` — about an hour and fifteen headless sessions; say so
+   before launching. First check, on one session, that the init event's `skills` is a list of names and that its
+   `tools` match an ordinary run's. Then task 6, the two invalid canaries. The cause it names selects task 3, 4 or 5;
+   the owner's gates on each are decided (`meta/decisions.md`).
+2. **Done on 2026-12-02: 0.0.40 is merged on every carrier one machine holds**, the ten personal ones by an
+   agent and the six work ones by the owner by hand, after their review. Nothing waits here.
+3. **Anywhere:** the three lows the closing review deferred (`i-5ed7e8-443cff`); why the zsh guard let two commands
+   through that it refuses when replayed (`i-5ed7e8-79b1d8`); `bundle.py close` failing on `delegates`, which now
+   counts nine at once and appears to read other sessions' transcripts too — this session ran six, one at a time.
+   The ceiling of three is not to be raised. And whether an agent may push what the owner asks for, which the host keeps refusing
+   (`i-5ed7e8-4d13bb`).
+4. **The next cut:** the export is at 99.9 % of its cap, so anything added needs room made first.
+
+**Waiting on the owner:** the cost calibration run, which needs the owner's API key.
+
 ## Replaced 2026-12-01 (s-5ed7e8-cc7a97)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.

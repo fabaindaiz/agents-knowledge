@@ -9,6 +9,77 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-06 · s-5ed7e8-e32dbc — 0.0.41 built but the cut; the blocks review walked and researched
+
+**What.** The 0.0.41 plan (`meta/plans/2026-12-03-the-new-direction.md`) carried through every lane but the owner's
+parts: `release.py cycle` and its cut; the first pruning (three reviews, five superseded decisions folded into their
+successors); the delegate count scoped to the session; a proposal's quotes read against the release; per-plugin
+every-turn budgets and `claude plugin validate` in `check`; the thin carrier (`thin = "yes"`: splice, verify,
+check-local and gather read it; `lookup`, `new` and the prompt hook find the installed plugin's release); the
+documents made true (E1). One carrier's pack of fourteen proposals taken in: three queued, nine merged into known
+rows or notes, two refused by the carrier's own harvest. The owner then said to cut and carry full, denied the push
+of `main` to the agent, and placed a review of what to block and allow inside the release: walked one decision at a
+time, nine answered (`meta/reviews/2026-12-04-what-to-block-and-allow.md`, `meta/blocks.md`), with three research
+delegates on the real risk of each command, secrets and egress, and the human factors. Lane F of the plan holds the
+building of it; the cut waits on lane F.
+
+**Areas.** `meta/tools/release.py`, `sources/bundle/tools/bundle.py` and the release, `meta/tests/`, `AGENTS.md`,
+`meta/method/prompt-sync.md`, `sources/bundle/{README,CHANGELOG}.md`, `sources/bundle/method/prompt-context.md`,
+`meta/decisions.md`, `meta/blocks.md`, `meta/reviews/`, `meta/plans/`, `meta/roadmap.md`, `meta/tracking/`; outside
+the repository, the owner's user settings (a push allowance with forced pushes asking; a deny on a push to `main`)
+and this clone's ignored local settings (the broad `curl` allowance removed).
+
+**Why.** The owner's "continue" over the plan; "fix this" over the Stop hook's delegate count; a pasted request to
+take in a carrier's pack; the owner's answers to the cut batch, one of them in free text asking to review the blocks
+in detail; "start"; mid-walk, a request to research the real risk of each command and every decision; "save the plan
+and close".
+
+**Architecture.** ✅ Complies: every release change went through `sources/` and `release.py build`; the blocks are
+records in `meta/` until lane F builds their enforcers.
+
+**Cards relied on, and the checks that ran.** The prompt hook's rows were read where they applied (documented
+defaults drift; reproduce the checkout). Ran on every commit: the tests and `release.py check` through
+`release.py commit`, all passing in the end; `bundle.py close --base origin/main` passed; `docs lint` on each
+document touched.
+
+**Review.** None of the code this session; the owner reviewed the decisions one by one. No isolated review ran over
+the branch's code: the cut must not run before one does.
+
+**What went wrong on the way.**
+- The delegate count read every session on the machine and reported a figure several times the cap; fixed by scoping
+  to the session the host names. Before fixing it, the agent claimed the bug was already in the roadmap when it was
+  not, and said so.
+- The disk filled and the gate failed in hundreds of tests at once; the agent's own scratch output was the cause it
+  could remove.
+- The privacy shapes fired twice on the agent's own figures after the commit was tried (roadmap `i-5ed7e8-592937`).
+- **The deny on a push to `main` was written up as "held by the means".** It was a text rule, which the host's own
+  documentation says another form of the same command passes; a delegate's reading of that page caught it the same
+  hour, and the review recorded the correction. A lesson stated before it was checked.
+- The fetch delegate could not read slides that were images; the saved document was read directly.
+
+**What was left undone.** Lane F (the guard hook, its secret and network rules, wiring, the sandbox profile, the
+four `check-local` warnings, the count of handed-back commands, the table's rows held); then the cut (E2) and the
+carry (E3), on the owner's yes already given; D3 (the scheduled job) waits on the owner. An isolated review of the
+branch before the cut. The thin layout reaches no carrier until the plugins are installed on a machine.
+
+**Not verified.** That `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` takes effect from the settings' `env` (lane F's probe).
+Most research claims are marked REPORTED in the review, not read in their primary source.
+
+**Measured.** Delegates: seven launched, at most three at once (`bundle.py close`). The plan: no row carries an
+actual yet, so the plan's estimate against its time stays open; lane F is estimated at about nine hours, six at the
+measured ratio.
+
+**Learned.**
+- General: a permission rule that matches a command's text holds the usual form only; a rule written as a boundary
+  needs an enforcer that reads the act (a hook that parses it, or the operating system), and a blocks table that
+  names that enforcer beside each rule is what makes the gap visible.
+- General: research before a block favours the irreversible by what cannot be undone (uncommitted work, deletion
+  outside version control), not by what feels dangerous (a push, which is recoverable).
+- Local: the blocks table and its decisions are in `meta/blocks.md` and `meta/decisions.md`; the privacy-shape
+  friction's recurrence in the roadmap.
+
+Captured: 3 learnings, 1 friction (the privacy shapes on the agent's own figures, now five incidents over three sessions). Nothing needs you beyond the questions in the hand-off.
+
 ## 2026-12-02 · s-5ed7e8-58a8de — the six work carriers reviewed and merged, and the proposals thought stranded checked
 
 **What.** The tail of `s-5ed7e8-882b48`, after its close. The six work carriers' 0.0.40 branches were reviewed (outside

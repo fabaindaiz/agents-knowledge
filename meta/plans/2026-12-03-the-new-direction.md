@@ -1,7 +1,7 @@
 # Plan: 0.0.41, the new direction all at once
 
 State on 2026-12-03, later: lanes C and B done but for the owner's parts, lane A done but for the per-plugin budget
-and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; Lanes A, B and C done; D1, D2 (tool side), D4 and E1 done; D3, E2 and E3 wait on the owner's word. Branch
+and `validate` inside `check`; M1, M2 (in this repository) and M3 reached; Lanes A, B and C done; D1, D2 (tool side), D4 and E1 done; lane F (blocks, walked 2026-12-06) next, about nine hours estimated, six at the ratio; then E2 and E3 on the owner's yes (given 2026-12-04, `d-5ed7e8-8e30e8`); D3 waits on the owner. Branch
 `ideas/talk-context-and-tooling`.
 
 ## The question now
@@ -37,6 +37,7 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
   check after an edit and at the stop · waiting — lane B.
 - **M3** · `claude plugin install` from this repository's marketplace, in an isolated config directory, gives a
   working session · waiting — lane A.
+- **M6** · every intended row of `meta/blocks.md` has an enforcer seen to refuse, and `check-local` says so · waiting — lane F.
 - **M4** · one command takes a release from gather to the owner's yes; a carrier updates by plugin and one branch ·
   waiting — lane D.
 - **M5** · 0.0.41 cut, tagged and carried · waiting — lane E, the owner's word.
@@ -126,6 +127,22 @@ none: nothing here runs on a device; the checks are the gate and an isolated plu
 | D1 | `release.py cycle`: gather, intake, verdicts, build, check; one stop; cut on yes | done `e110630`; tried on this machine: 13 proposals, 17 candidates, gate passes | M4 | 120 | not timed | 600 | not timed | |
 | D2 | The thin splice: `carrier.toml`, records and root lines; a carrier's full `.agents/` copy migrated away | done in the tool: `thin = "yes"` read by splice, verify, check-local and gather `e7bcbb3`; lookup, `new` and the prompt hook read the installed plugin `299516c`; moving the carriers is E3 | M4 | 120 | | 600 | | |
 | D3 | The scheduled job per machine: plugin update and one branch per carrier | waiting | M4 | 60 | | 300 | | |
+
+## Tasks: what to block and allow
+
+Walked 2026-12-06 (`meta/reviews/2026-12-04-what-to-block-and-allow.md`, every answer in `meta/decisions.md`); the
+table is `meta/blocks.md`. The cut waits on this lane (`d-5ed7e8-d16704`). Each task test-first; a row of the table
+is called held only once its enforcer is seen to refuse.
+
+| # | Task | State | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
+|---|---|---|---|---|---|---|---|---|
+| F1 | `bundle.py hook guard`, a PreToolUse hook on Bash that parses every form it can: a push to `main`; `--no-verify` and a `core.hooksPath` override; `reset --hard`, `checkout -- .`, `clean -f`, `restore` with a dirty tree; a recursive removal outside the repository or over home or root (`d-5ed7e8-5cedf9`); each refusal says why and what instead | waiting | M6 | 150 | | 500 | | |
+| F2 | The guard on secrets: any command naming a secret path, in an interpreter's inline code, `sh -c` or a recursive search over home (`d-5ed7e8-ed03e4`); on network: an upload from the disk and a download piped to a shell (`d-5ed7e8-d58e6a`); an ask, not a refusal, on a Bash write to a guard path (`d-5ed7e8-c343b6`) | waiting | M6 | 90 | | 300 | | |
+| F3 | Wire the guard in `.claude/settings.json` and `ag-core`'s hooks; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` from `[delegates] at_once` in the settings' `env`, and the probe of four delegates on the smallest model (`d-5ed7e8-7e7d0b`); a guard edit, the owner approves | waiting | M6 | 30 | | 100 | | |
+| F4 | The sandbox profile offered as mode (b): `sandbox.enabled`, `denyRead` for the secret paths, a short `allowedDomains`, `allowUnsandboxedCommands` off, documented where a carrier finds it (`d-5ed7e8-380772`) | waiting | M6 | 30 | | 100 | | |
+| F5 | `check-local`: the blocks table against the settings and its enforcers; broad allowances; the bypass mode reachable; secrets through `excludedCommands` when the sandbox is on (`d-5ed7e8-88af7c`); a reader of `meta/blocks.md` / `docs/blocks.md` (`d-5ed7e8-d900ae`) | waiting | M6 | 120 | | 400 | | |
+| F6 | `close` counts commands handed to the owner, with a reason, from the session's transcript (`d-5ed7e8-ad9578`) | waiting | M6 | 90 | | 300 | | |
+| F7 | The table's rows marked held once seen; the method's text on blocks (the table, the two modes) for carriers; the changelog's Unreleased | waiting | M6 | 45 | | 150 | | |
 
 ## Tasks: the release
 
