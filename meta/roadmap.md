@@ -71,6 +71,16 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** Planned, the owner's observation of
+  2026-12-07, paraphrased: move changelogs and general records out of the repositories (a chat channel, for
+  example), weighing where each file or record belongs, so that logs stop polluting repositories and causing merge
+  conflicts. Measured the same day here: `meta/` is larger than the release, and the roadmap, the decisions log, the
+  reviews and the changelog are each touched by a sixth to a third of all commits. A research delegate weighs, per
+  kind of record, fragments in the repository, a union merge driver, a records branch or repository, the forge, a
+  chat channel and a per-machine store. **First:** the research, then a `decision-review` with the owner, kind by
+  kind; nothing moves before. *Estimate:* research under an hour; the move, a release of its own. *Collides with:*
+  the session log, the decisions log, the roadmap and every carrier's own records.
+
 - **0.0.41 · The new direction, all at once** (`d-5ed7e8-c20d99`). The talk's summary and the twelve decisions are in
   `meta/reviews/2026-12-03-ideas-from-a-talk.md`; `MANIFEST.md` carries the direction. Next: the plan, priced, with
   the owner's gates; two figures to confirm in it (the new export cap, the model judge's bounds).
