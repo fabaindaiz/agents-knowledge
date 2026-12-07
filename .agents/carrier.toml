@@ -42,3 +42,6 @@ tests = ["meta/tests/test_*.py"]
 
 [delegates]
 at_once = "3"
+
+[language]
+records = "en"

@@ -2064,9 +2064,9 @@ def dump_frontmatter(data: dict, comment: str | None = None, plain: bool = False
 
 
 CARRIER_FILE = "carrier.toml"
-CARRIER_TABLES = ("skills", "red_check", "delegates")
+CARRIER_TABLES = ("skills", "red_check", "delegates", "language")
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
-               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates", "thin")
+               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates", "thin", "language")
 VISIBILITIES = ("public", "private")
 THIN_FILES = ("README.md", "SHA256SUMS", "tools/bundle.py", "proposals/README.md", "proposals/RECEIVED.md",
               "incoming/README.md")
@@ -5040,9 +5040,96 @@ def _hook_cap(text: str) -> str:
     return text if len(text) <= HOOK_BUDGET else text[:HOOK_BUDGET - 40].rstrip() + "\n... (cut at the hook's budget)"
 
 
+
+PREF_KEYS = {"conversation": "machine", "questions": "machine", "records": "repository"}
+_LANGUAGE_TAG = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+_LANGUAGE_NAMES = {"en": ("english", "inglés", "ingles"), "es": ("spanish", "español", "espanol", "castellano"),
+                   "pt": ("portuguese", "português", "portugues"), "fr": ("french", "francés", "frances", "français"),
+                   "de": ("german", "alemán", "aleman", "deutsch"), "it": ("italian", "italiano")}
+
+
+def _prefs_file() -> Path:
+    return _config_dir() / "preferences.toml"
+
+
+def _language_tag(value: str) -> str:
+    word = value.strip().lower()
+    tag = next((t for t, names in _LANGUAGE_NAMES.items() if word in names), word)
+    if not _LANGUAGE_TAG.match(tag):
+        raise RefusedError(f"`{value}` is not a language tag (`en`, `es`, `pt-BR`) nor a language's name")
+    return tag
+
+
+def read_prefs(repo: Path) -> dict[str, str | None]:
+    """The stored preferences, None where nothing is stored."""
+    try:
+        machine = tomllib.loads(_prefs_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        machine = {}
+    try:
+        carrier = read_carrier(repo / ".agents") or {}
+    except RefusedError:
+        carrier = {}
+    records = _as_dict(carrier.get("language")).get("records")
+    return {"conversation": machine.get("conversation") if isinstance(machine.get("conversation"), str) else None,
+            "questions": machine.get("questions") if isinstance(machine.get("questions"), str) else None,
+            "records": records if isinstance(records, str) else None}
+
+
+def effective_prefs(repo: Path) -> dict[str, str | None]:
+    """The preferences as used: the questions follow the conversation unless set apart."""
+    stored = read_prefs(repo)
+    return {**stored, "questions": stored["questions"] or stored["conversation"]}
+
+
+def set_pref(repo: Path, key: str, value: str) -> str:
+    """Store one preference where it belongs; return the tag stored."""
+    if key not in PREF_KEYS:
+        raise RefusedError(f"`{key}` is not a preference; one of {', '.join(PREF_KEYS)}")
+    tag = _language_tag(value)
+    if PREF_KEYS[key] == "machine":
+        path = _prefs_file()
+        try:
+            current = tomllib.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            current = {}
+        current[key] = tag
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# The owner's preferences on this machine, written by `bundle.py prefs set`.\n"
+                        + "".join(f'{k} = "{v}"\n' for k, v in sorted(current.items()) if isinstance(v, str)),
+                        encoding="utf-8")
+        return tag
+    carrier = repo / ".agents/carrier.toml"
+    if not carrier.is_file():
+        raise RefusedError("no `.agents/carrier.toml` here: the records' language is a carrier's field")
+    text = carrier.read_text(encoding="utf-8")
+    line = f'records = "{tag}"'
+    if re.search(r"(?m)^\[language\]\s*$", text):
+        section = re.search(r"(?ms)^\[language\]\s*$(.*?)(?=^\[|\Z)", text)
+        body = section.group(1)
+        body = re.sub(r"(?m)^records\s*=.*$", line, body) if re.search(r"(?m)^records\s*=", body) else "\n" + line + body
+        text = text[:section.start(1)] + body + text[section.end(1):]
+    else:
+        text = text.rstrip("\n") + f"\n\n[language]\n{line}\n"
+    tomllib.loads(text)
+    carrier.write_text(text, encoding="utf-8")
+    return tag
+
+
+def prefs_line(repo: Path) -> str:
+    """One line for the start of a session: the preferences, or the instruction to ask once."""
+    used = effective_prefs(repo)
+    if not used["conversation"]:
+        return ("Preferences: no conversation language is stored on this machine; ask the owner once, with the next "
+                "batch of questions (never mid-task), then store it with `bundle.py prefs set conversation <tag>`.")
+    shown = ", ".join(f"{k}: {v}" for k, v in used.items() if v)
+    return (f"Preferences (the owner's, stored): {shown}. Speak and ask in these; `bundle.py prefs` shows them and "
+            "`prefs set KEY VALUE` changes one when the owner states a change.")
+
+
 def hook_session_start(repo: Path, event: dict) -> str:
-    """The session's situation, stated once at its start and again after a compaction."""
-    return _hook_cap(HOOK_SITUATION)
+    """The session's situation and the owner's preferences, stated once at its start and again after a compaction."""
+    return _hook_cap(HOOK_SITUATION + "\n" + prefs_line(repo))
 
 
 def hook_prompt(repo: Path, event: dict) -> str:
@@ -8276,6 +8363,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--top", type=int, default=3)
     p.add_argument("--cards", action="store_true", help="also print each card's Not when and Check")
     p.add_argument("--bundle", default=str(OWN_BUNDLE))
+    p = sub.add_parser("prefs", help="the owner's language preferences: show them, or set one (d-5ed7e8-3e4701)",
+                       description="conversation and questions are stored per machine, outside every repository; "
+                                   "records in this repository's .agents/carrier.toml. A value is a language tag "
+                                   "(en, es, pt-BR) or a language's name.")
+    p.add_argument("action", choices=["show", "set"])
+    p.add_argument("key", nargs="?", choices=sorted(PREF_KEYS))
+    p.add_argument("value", nargs="?")
+    p.add_argument("--repo", default=".")
     p = sub.add_parser("hook", help="an automatic trigger: reads the host's event as JSON on stdin, prints what the session should hear",
                        description="The processes that run themselves (d-5ed7e8-4cec8e): session-start states the "
                                    "situation, prompt offers the bundle's rows for the request, after-edit runs the "
@@ -8973,6 +9068,24 @@ def _run(args: argparse.Namespace) -> int:
                     if m := re.search(rf"\*\*{key}\.\*\* (.+)", card):
                         print(f"  {key.lower()}: {m.group(1)}")
         print("Not matched, or not sure? Read .agents/knowledge/INDEX.md, *By what you are about to do*.")
+        return 0
+    if args.command == "prefs":
+        repo = Path(args.repo)
+        if args.action == "set":
+            if not args.key or not args.value:
+                print("prefs set: name a key and a value, as `prefs set conversation en`", file=sys.stderr)
+                return 2
+            try:
+                tag = set_pref(repo, args.key, args.value)
+            except RefusedError as exc:
+                print(f"prefs: {exc}", file=sys.stderr)
+                return 1
+            print(f"saved: {args.key} = {tag} ({'this machine' if PREF_KEYS[args.key] == 'machine' else 'this repository'})")
+            return 0
+        stored, used = read_prefs(repo), effective_prefs(repo)
+        for key, where in PREF_KEYS.items():
+            note = "" if stored[key] else (" (follows conversation)" if used[key] else " (not set)")
+            print(f"{key}: {used[key] or '-'}{note}   [{'this machine' if where == 'machine' else 'this repository'}]")
         return 0
     if args.command == "hook":
         try:
