@@ -31,8 +31,7 @@ guard hook reads every form.
 
 **To continue, on any machine:**
 
-1. `git fetch && git switch ideas/talk-context-and-tooling` (the branch is not on the remote yet: on another machine,
-   wait for its push, or ask the owner). Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
+1. `git fetch && git switch ideas/talk-context-and-tooling` (pushed 2026-12-07). Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
 2. **Lane F, test-first**, in the plan's order: F1 the guard hook (`bundle.py hook guard`), F2 its secret and network
    rules, F3 wiring and the delegate cap's probe (a guard edit: the owner approves), F4 the sandbox profile, F5 the four
    `check-local` warnings, F6 the close's count of handed-back commands, F7 the table's rows held and the method's text.
@@ -41,7 +40,7 @@ guard hook reads every form.
 4. **The cut (E2)**, `release.py cycle --cut 0.0.41`, then the carry (E3) to the carriers open on the machine, full
    copies; the thin layout waits until the plugins are installed on that machine.
 
-**Waiting on the owner:** whether to push this branch now; the agent-decided rows marked `unconfirmed:` in
+**Waiting on the owner:** the agent-decided rows marked `unconfirmed:` in
 `meta/decisions.md` (the close lists them); the move of guard edits to deny (`i-5ed7e8-2991ac`); D3, the scheduled job;
 the cost calibration run, which needs the owner's API key. Deferred until after 0.0.41: the restricted trigger eval
 (`d-5ed7e8-e41a58`, its procedure in `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`).
