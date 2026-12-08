@@ -125,7 +125,7 @@ knows which note contradicts something it settled on purpose.
 work). A machine installs them once, pinned to a release tag; a repository then declares `thin = "yes"` (below) and
 keeps only what its own gate needs.
 
-**A release received is activated on offer.** Whichever way it arrived, the next session here says the version held is not yet activated and offers to do it: `bundle.py activate` installs the skills and subagents, prunes the received proposals and verifies, and the `activate` skill triages each change against this repository, asking the owner only what is theirs; `activate --done` records it in `activated`. The offer needs the session start's hook: wired in `.claude/settings.json`, or the `ag-core` plugin installed on the machine (whose hooks stay silent in a repository that wires its own).
+**A release received is activated on offer.** Whichever way it arrived, the next session here says the version held is not yet activated and offers to do it: `bundle.py activate` installs the skills and subagents, prunes the received proposals and verifies, and the `activate` skill triages each change against this repository, asking the owner only what is theirs; `activate --done` records it in `activated`. The offer needs the session start's hook: `activate` writes the bundle's hooks into `.claude/settings.json`, beside the repository's own (an entry `hooks` in `declined` refuses them), and the `ag-core` plugin installed on the machine runs them where a repository has not yet (its hooks stay silent in a repository that wires its own).
 
 What this repository learned travels the other way, as proposals: `method/prompt-harvest.md` writes
 them in `proposals/`, the home gathers them at its next release (from this repository, or from one file

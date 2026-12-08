@@ -5271,6 +5271,7 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
         if not hooks_path:
             git(repo, "config", "core.hooksPath", ".githooks")
             out.append("  + git config core.hooksPath .githooks")
+    out += [f"  + .claude/settings.json: {event}" for event in wire_hooks(repo)]
     plugin = _plugin_version()
     if thin and plugin is not None and plugin and semver_key(plugin) < semver_key(held):
         out.append(f"  ! the core plugin is at {plugin}, this repository at {held}: the owner runs "
@@ -5309,13 +5310,109 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
     return out + left + ([f"  . verify fails ({len(problems)}): fix it before `--done`"] if problems else []), 0
 
 
+JUDGE_PROMPT = ("You review one edit an agent just made. The hook input is: $ARGUMENTS. If the edited file is not "
+                "source code (Markdown, JSON, TOML, YAML, plain text, a lock file), return {\"ok\": true}. Otherwise "
+                "judge only the changed lines against these principles, which no linter covers: one decision kept in "
+                "one place; no wrapper, adapter or option that serves a single caller; a state that should never exist "
+                "is fixed at its cause, not hidden by a guard, retry or default; a state change is safe to run twice; "
+                "names say what a thing is. Return {\"ok\": true} unless a principle is clearly broken. When one is, "
+                "return {\"ok\": false, \"reason\": \"<the principle>, <file>:<line>: <one sentence on the fix>\"}. "
+                "Never report style, taste or anything a test or linter would catch.")
+WIRED_TOOL = '"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py"'
+
+
+def bundle_hooks(tool: str) -> dict:
+    """The bundle's hooks as the host's settings hold them, run by `tool`: the core plugin's copy and the one the
+    activation writes into a carrier's settings come from this one table, so the two never drift."""
+    def run(event: str, timeout: int) -> dict:
+        return {"type": "command", "timeout": timeout, "command": f'python3 {tool} hook {event} --repo "$CLAUDE_PROJECT_DIR"'}
+
+    return {
+        "SessionStart": [{"hooks": [run("session-start", 20)]}],
+        "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_FALLBACK}]}],
+        "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
+                         "hooks": [run("after-edit", 120),
+                                   {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
+                                    "prompt": JUDGE_PROMPT}]}],
+        "Stop": [{"hooks": [run("stop", 60)]}],
+    }
+
+
+def hooks_declined(tree: Path) -> bool:
+    """Whether the carrier file's `declined` refuses the bundle's hooks: an entry beginning `hooks`."""
+    return any(isinstance(e, str) and re.match(r"hooks(?:[\s:]|$)", e.strip().casefold())
+               for e in _as_list((read_carrier(tree) or {}).get("declined")))
+
+
+def wire_hooks(repo: Path) -> list[str]:
+    """Writes into `.claude/settings.json` each of the bundle's hooks the repository's settings do not already run,
+    beside its own hooks and never over them; returns what it added (`d-5ed7e8-232dd8`). A judge prompt is added only
+    where the repository runs none of its own; a carrier that declines `hooks` is left alone."""
+    if hooks_declined(repo / ".agents"):
+        return []
+    present = [d for shown, d in _settings_files(repo) if shown != "the user settings"]
+    path = repo / ".claude/settings.json"
+    try:
+        data = _as_dict(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else {}
+    except ValueError:
+        return []
+    hooks = data.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        return []
+
+    def runs(event: str, test) -> bool:
+        return any(test(_as_dict(h)) for d in present for e in _as_list(_as_dict(d.get("hooks")).get(event))
+                   for h in _as_list(_as_dict(e).get("hooks")))
+
+    added = []
+    for event, entries in bundle_hooks(WIRED_TOOL).items():
+        for entry in entries:
+            name = next(re.search(r" hook ([a-z-]+) ", h["command"]).group(1) for h in entry["hooks"] if "command" in h)
+            if runs(event, lambda h, n=name: f"hook {n} " in str(h.get("command") or "")):
+                continue
+            keep = [h for h in entry["hooks"] if h.get("type") != "prompt" or not runs(event, lambda x: x.get("type") == "prompt")]
+            hooks.setdefault(event, []).append({**entry, "hooks": keep})
+            added.append(event)
+    if added:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return added
+
+
+def _tool_version() -> str | None:
+    """The release this running tool belongs to: the repository's own, or the machine's plugin."""
+    return bundle_version(OWN_BUNDLE)
+
+
+def _carry_branches(repo: Path) -> list[str]:
+    """Local branches named for a carried release, newest version first."""
+    try:
+        names = str(git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/chore/")).split()
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    found = [(m.group(1), n) for n in names if (m := re.fullmatch(r"chore/agent-guides-(\d+\.\d+\.\d+)", n))]
+    return [n for _, n in sorted(found, key=lambda p: semver_key(p[0]), reverse=True)]
+
+
 def activation_line(repo: Path) -> str:
-    """What the session start says about the release here: an activation to offer, a bootstrap to offer, or nothing."""
+    """What the session start says about the release here: an activation to offer, a bootstrap to offer, a carry
+    waiting on a branch, or nothing."""
     tree = repo / ".agents"
     if (tree / "README.md").is_file() and not (tree / CARRIER_FILE).is_file() and bundle_version(tree):
         return (f"Release: this repository holds agent-guides {bundle_version(tree)} without having adopted it. At the "
                 "owner's first message, offer in one question to adopt it (`.agents/method/prompt-bootstrap.md`).")
     gap = activation_gap(repo)
+    tool = _tool_version()
+    if gap is not None and tool and SEMVER.match(tool) and semver_key(gap[0]) < semver_key(tool):
+        branches = _carry_branches(repo)
+        if branches:
+            return (f"Release: this repository's checkout holds agent-guides {gap[0]}, and `{branches[0]}` carries a "
+                    "newer one, not merged. At the owner's first message, offer in one question to review that branch "
+                    "and merge it by the repository's own rules, then activate it; then answer their message.")
+        return (f"Release: this repository holds agent-guides {gap[0]}, older than the {tool} this machine runs; it "
+                "gets the newer release from the home's next carry, or through `.agents/incoming/` "
+                "(`incoming/README.md`). Say so once if the owner asks about the bundle.")
     if gap is None:
         return ""
     return (f"Release: this repository holds agent-guides {gap[0]}, activated " + (f"at {gap[1]}" if gap[1] else "never")

@@ -27,6 +27,10 @@ class Activation(Base):
         self.agents = make_bundle(self.repo, "0.0.1")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-qm", "the bundle at 0.0.1")
+        # the tests run the home's tool against a small carrier; here it stands for the carrier's own tool
+        own = mock.patch.object(B, "_tool_version", return_value=None)
+        own.start()
+        self.addCleanup(own.stop)
 
     def set_version(self, version: str) -> None:
         readme = self.agents / "README.md"
@@ -101,6 +105,7 @@ class Activation(Base):
         self.assertEqual((self.repo / ".claude/agents/knowledge-reviewer.md").read_text(), "mine\n")
 
     def test_activation_says_when_no_session_start_hook_would_offer_the_next_release(self) -> None:
+        B.write_carrier(self.agents, {**B.read_carrier(self.agents), "declined": ["hooks: wired by hand here"]})
         with mock.patch.object(B, "verify_problems", return_value=[]):
             lines, _ = B.activate(self.repo)
         self.assertTrue(any("next release will not be offered" in line for line in lines))
@@ -135,3 +140,106 @@ class Lineage(Base):
         text = (agents / "carrier.toml").read_text()
         self.assertNotIn("\n\n]", text)
         self.assertEqual(len(B.read_carrier(agents)["lineage"]), 3)
+
+
+class WiringTheHooks(Base):
+    """The activation writes the bundle's hooks into the carrier's own settings (`d-5ed7e8-232dd8`): beside its own
+    hooks, never over them, once."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        config = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.root / "claude")})
+        config.start()
+        self.addCleanup(config.stop)
+        self.repo = init_repo(self.root / "carrier")
+        self.agents = make_bundle(self.repo, "0.0.1")
+        self.settings = self.repo / ".claude/settings.json"
+
+    def wired(self) -> dict:
+        return json.loads(self.settings.read_text())["hooks"]
+
+    def test_a_carrier_with_no_settings_gets_every_hook(self) -> None:
+        added = B.wire_hooks(self.repo)
+        hooks = self.wired()
+        for event, name in (("SessionStart", "session-start"), ("UserPromptSubmit", "prompt"),
+                            ("PreToolUse", "guard"), ("PostToolUse", "after-edit"), ("Stop", "stop")):
+            commands = [h.get("command", "") for e in hooks[event] for h in e["hooks"]]
+            self.assertTrue(any(f"hook {name} " in c and ".agents/tools/bundle.py" in c for c in commands), event)
+        self.assertEqual(len(added), 5)
+        self.assertTrue(any(h.get("type") == "prompt" for e in hooks["PostToolUse"] for h in e["hooks"]))
+
+    def test_the_carriers_own_hooks_and_keys_stay(self) -> None:
+        self.settings.parent.mkdir(parents=True)
+        own = {"model": "x", "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "mine.sh"}]}],
+                                       "PostToolUse": [{"matcher": "Edit", "hooks": [
+                                           {"type": "prompt", "prompt": "my own judge"}]}]}}
+        self.settings.write_text(json.dumps(own))
+        B.wire_hooks(self.repo)
+        data = json.loads(self.settings.read_text())
+        self.assertEqual(data["model"], "x")
+        starts = [h.get("command", "") for e in data["hooks"]["SessionStart"] for h in e["hooks"]]
+        self.assertIn("mine.sh", starts)
+        self.assertTrue(any("hook session-start" in c for c in starts))
+        judges = [h for e in data["hooks"]["PostToolUse"] for h in e["hooks"] if h.get("type") == "prompt"]
+        self.assertEqual(len(judges), 1, "a carrier with its own judge does not get a second one")
+
+    def test_wiring_twice_adds_nothing(self) -> None:
+        B.wire_hooks(self.repo)
+        first = self.settings.read_text()
+        self.assertEqual(B.wire_hooks(self.repo), [])
+        self.assertEqual(self.settings.read_text(), first)
+
+    def test_a_hook_the_carrier_already_wires_in_its_local_settings_is_not_added(self) -> None:
+        local = self.repo / ".claude/settings.local.json"
+        local.parent.mkdir(parents=True)
+        local.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
+            {"type": "command", "command": "python3 x/bundle.py hook stop --repo ."}]}]}}))
+        added = B.wire_hooks(self.repo)
+        self.assertNotIn("Stop", self.wired())
+        self.assertEqual(len(added), 4)
+
+    def test_a_carrier_that_declines_the_hooks_is_left_alone(self) -> None:
+        carrier = B.read_carrier(self.agents)
+        B.write_carrier(self.agents, {**carrier, "declined": ["hooks: this repository runs its own"]})
+        self.assertEqual(B.wire_hooks(self.repo), [])
+        self.assertFalse(self.settings.exists())
+
+    def test_the_activation_wires_them_and_says_so(self) -> None:
+        with mock.patch.object(B, "verify_problems", return_value=[]):
+            lines, _ = B.activate(self.repo)
+        text = "\n".join(lines)
+        self.assertIn("+ .claude/settings.json: SessionStart", text)
+        self.assertNotIn("no session here starts with the bundle's hook", text)
+
+    def test_the_plugin_and_the_wiring_run_the_same_hooks(self) -> None:
+        plugin = B.bundle_hooks('"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py"')
+        wired = B.bundle_hooks('"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py"')
+        self.assertEqual(sorted(plugin), sorted(wired))
+
+
+class AnOlderReleaseWaitingOnABranch(Base):
+    """A carrier whose checkout holds a release older than the tool running the hook (the machine's plugin) is not
+    offered to activate that old release, which has no `activate`: it is told of the carry waiting on a branch."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        config = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.root / "claude")})
+        config.start()
+        self.addCleanup(config.stop)
+        self.repo = init_repo(self.root / "carrier")
+        self.agents = make_bundle(self.repo, "0.0.1")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "the bundle at 0.0.1")
+
+    def test_the_waiting_carry_branch_is_named(self) -> None:
+        git(self.repo, "branch", "chore/agent-guides-0.0.9")
+        with mock.patch.object(B, "_tool_version", return_value="0.0.9"):
+            said = B.activation_line(self.repo)
+        self.assertIn("chore/agent-guides-0.0.9", said)
+        self.assertNotIn("activate it now", said)
+
+    def test_with_no_branch_it_says_the_release_is_older_than_the_tool(self) -> None:
+        with mock.patch.object(B, "_tool_version", return_value="0.0.9"):
+            said = B.activation_line(self.repo)
+        self.assertIn("older than", said)
+        self.assertNotIn("activate it now", said)

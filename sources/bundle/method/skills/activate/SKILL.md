@@ -18,8 +18,10 @@ python3 .agents/tools/bundle.py activate
 ```
 
 It installs the skills and the subagents the release ships, prunes the received proposals, writes the surfaces the
-carrier lists, sets `core.hooksPath` where `.githooks/` exists, verifies, and prints what is left. A line marked
-`!` is a step for the owner (a plugin to update, a hook to wire); say it in the report, do not stop on it.
+carrier lists, sets `core.hooksPath` where `.githooks/` exists, writes the bundle's hooks into `.claude/settings.json`
+beside the repository's own (the owner decided this for every carrier: `d-5ed7e8-232dd8`), verifies, and prints what is
+left. A line marked
+`!` is a step for the owner (a plugin to update); say it in the report, do not stop on it.
 
 ## 2. The triage
 
