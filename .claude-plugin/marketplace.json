@@ -13,7 +13,7 @@
     {
       "name": "ag-app",
       "source": "./plugins/ag-app",
-      "description": "Work on an app a person uses: observations from use, and flows walked as failing tests."
+      "description": "Work on what a person uses: observations from use, flows walked as failing tests, and its text, visual design, accessibility and slides."
     },
     {
       "name": "ag-docs",

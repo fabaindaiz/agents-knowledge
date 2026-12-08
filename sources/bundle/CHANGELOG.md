@@ -11,6 +11,12 @@ version it holds with `bundle.py changelog --since <its version>`.
 ### Added
 
 - A release received is activated on offer, not by hand (`d-5ed7e8-254d5b`): the carrier file's `activated` names the last version whose activation finished, and while it is behind the version held the session start offers it. `bundle.py activate` installs the skills and the subagents, prunes the received proposals, writes the listed surfaces, sets `core.hooksPath`, verifies, and prints the triage left; the new `activate` skill triages each change and asks the owner only what is theirs, in one message; `activate --done` records it. A repository holding the bundle without a carrier file is offered the bootstrap.
+- The guides carriers wrote for themselves come home as topic documents, each loaded by the skill that does its task, at the moment of use (`d-5ed7e8-427559`): `ui-copy`, `visual-design`, `accessibility` and `talk-slides`, loaded by a new `design` skill (in the `ag-app` plugin) only for the parts a task touches; `delegated-implementers`, named by `brief`, `plan` and `lanes`; `debug-instrumentation`, named by `user-walk` and the session loop; `user-walk` also names `accessibility`; and a section on a manual whose examples are checked, in `documentation`.
+- The harvest reads a carrier's default branch, not only its checkout, and lists its guide-like documents; `proposals/README.md` says how a whole guide is proposed (`kind: method` with a topic slug, about a dozen rules, third-party ideas marked and never their wording).
+
+### Changed
+
+- The release descriptions of `close`, `decision-review` and `user-walk` are a few words shorter, to keep the descriptions every turn loads under their cap with the new skill; the `ag-app` plugin's every-turn budget is re-set for it.
 
 ### Fixed
 

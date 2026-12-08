@@ -3,6 +3,7 @@ name: plan
 description: "Use when the user asks for a plan for work that will take more than one sitting, asks what a piece of work would cost, or asks to run a plan unattended. It prices each task, measures the plan against what earlier plans actually took, declares the gates that stop an unattended run, and proposes the split. Not for a task that fits in one answer, and not for reviewing decisions already written, which is decision-review."
 release_description: "Use when the user asks for a plan for work beyond one sitting, asks what it would cost, or asks to run a plan unattended: prices each task, measures it against earlier plans, declares the gates, proposes the split. Not for one-answer work."
 allowed-tools: Bash, Read, Grep, Glob
+topics: [delegated-implementers]
 ---
 
 # Plan
@@ -42,7 +43,9 @@ tasks that wait on it.
 ## 4. Propose the split
 
 By disjoint file sets, one branch per lane, each priced with its model. The `lanes` skill does this and
-writes the declaration the close checks.
+writes the declaration the close checks. A plan whose tasks go to delegated implementers loads
+`.agents/method/topics/delegated-implementers.md` and points each brief at the repository's standing
+implementer rules.
 
 ## 5. Running unattended
 

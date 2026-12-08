@@ -1004,8 +1004,9 @@ PLUGINS = {
     "ag-core": {"description": "The method's core: orientation, briefs, plans, decisions, the close, the "
                                "knowledge router, the reviewer and researcher agents, and the automatic triggers.",
                 "skills": ["next", "prefs", "activate", "brief", "plan", "decision-review", "lanes", "close"], "core": True},
-    "ag-app": {"description": "Work on an app a person uses: observations from use, and flows walked as failing tests.",
-               "skills": ["user-walk"]},
+    "ag-app": {"description": "Work on what a person uses: observations from use, flows walked as failing tests, and its "
+                              "text, visual design, accessibility and slides.",
+               "skills": ["user-walk", "design"]},
     "ag-docs": {"description": "Documentation in any direction, with its meaning kept checked.",
                 "skills": ["edit-docs"]},
     "ag-home": {"description": "Only for the home repository: cutting and carrying a release.",
@@ -1086,8 +1087,9 @@ def plugin_outputs(root: Path = ROOT) -> dict[str, bytes]:
 
 # What a plugin costs in every turn: the name and description of each skill and agent it carries, which the host
 # lists to the model at every step (A3 of the 0.0.41 plan). Measured 2026-12-04 and set about a fifth above it,
-# per plugin, so a plugin that grows is seen on its own and not averaged away in the total.
-PLUGIN_EVERY_TURN_BYTES = {"ag-core": 27 * 100, "ag-app": 460, "ag-docs": 310, "ag-home": 430}
+# per plugin, so a plugin that grows is seen on its own and not averaged away in the total. `ag-app` re-set on
+# 2026-12-08 when it took the `design` skill (0.0.44, `d-5ed7e8-427559`): about 480 measured, a fifth above it.
+PLUGIN_EVERY_TURN_BYTES = {"ag-core": 27 * 100, "ag-app": 580, "ag-docs": 310, "ag-home": 430}
 
 
 def plugin_every_turn(out: dict[str, bytes]) -> dict[str, int]:
@@ -1697,7 +1699,7 @@ DESCRIPTIONS_CAP = 3_200
 DESCRIPTION_KIND_CAPS = {"long process": 750, "light skill": 250, "agent on request": 250, "delegated agent": 200}
 DESCRIPTION_KINDS = {"close": "long process", "decision-review": "long process", "user-walk": "long process",
                      "edit-docs": "long process",
-                     "next": "light skill", "prefs": "light skill", "activate": "light skill", "brief": "light skill", "lanes": "light skill", "ship": "light skill",
+                     "next": "light skill", "prefs": "light skill", "activate": "light skill", "design": "light skill", "brief": "light skill", "lanes": "light skill", "ship": "light skill",
                      "plan": "long process",
                      "knowledge-reviewer": "agent on request", "researcher": "delegated agent"}
 HANDOFF_CAP = 500  # words in the roadmap's *Where we are*

@@ -1,8 +1,9 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 abace1367a7a2b26
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 57be7c1a97cfd14a
 name: brief
 description: "Use when work is to leave this session, in any direction: a prompt or context for another agent, another machine or another repository to continue it; a hand-off of work that is not finished; or shipping, deploying, releasing or packaging work that is. One question first - is it finished, and what proves it - then the exit the answer names. Not for ending a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
+topics: ["delegated-implementers"]
 ---
 
 # Brief
@@ -60,7 +61,10 @@ empty:
 
 **Nothing here is checked** (`d-5ed7e8-7e3451`). The command never refuses an incomplete brief, so
 the printed gap is the whole guard — and a gap has been filled and disregarded by a delegate at
-least once. The cheapest model the task allows; a read-only receiver needs no branch.
+least once. The cheapest model the task allows; a read-only receiver needs no branch. **A delegate that
+will write code** also gets the repository's standing implementer rules; load
+`.agents/method/topics/delegated-implementers.md` before the first such brief, and write those rules down
+where the repository has none.
 
 While it runs, this session carries its row — task, model, start, expected duration, what waits on
 it — and `bundle.py now --write --delegates` keeps that row where a compaction cannot lose it.

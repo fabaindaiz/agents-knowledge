@@ -30,6 +30,17 @@ an experiment, `## Result`): the occurrence, generalised under principle 20
 (`../method/prompt-context.md`), and the literature consulted. What each field must carry to be
 admitted is `../knowledge/README.md`, *What a candidate carries*.
 
+## A whole guide
+
+A guide this repository wrote for a task many repositories share (interface text, visual design, a
+manual, delegated implementers) travels as one proposal, never as the file: `--kind method --target <slug>
+--topic <slug>`, the slug naming the topic document it would become or extend (`method/topics/`), with
+`action` `new` or `extends`. The claim names the task and why an agent does it badly alone; the evidence
+holds the general rules, about a dozen at most, each one sentence and its reason, paraphrased with no
+project noun, and the guide's path in this repository. What the guide took from a third-party page is
+marked `ideas only: <the source>` and carries the idea, never its wording. A guide copied from another of
+the same owner's repositories is the same occurrence, so `lacks` says `a second occurrence`.
+
 ## How it travels, and how it leaves
 
 1. **The harvest writes it** (`../method/prompt-harvest.md`) and this repository commits it, in its

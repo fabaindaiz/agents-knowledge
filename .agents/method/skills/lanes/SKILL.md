@@ -3,6 +3,7 @@
 name: lanes
 description: "Use when the user asks to split work between parallel agents or wants a plan that runs in lanes: proposes the split by disjoint file sets, prices each, writes the declaration. Not for running the check, which the close runs."
 allowed-tools: Bash, Read, Grep, Glob
+topics: [delegated-implementers]
 ---
 
 # Lanes
@@ -51,5 +52,6 @@ A lane leaves the block when it lands, so the check has nothing to say about a b
 ## 5. Hand each lane its brief, then stop
 
 Each delegated lane gets the goal, what is already ruled out, the files to read, its scratch directory
-outside the repository, and the gates it must not cross. Then the skill is done: `bundle.py close` runs
+outside the repository, and the gates it must not cross, with the standing rules every implementer
+shares (`.agents/method/topics/delegated-implementers.md`, read before the first brief). Then the skill is done: `bundle.py close` runs
 `lanes check` against this declaration, and reports a file outside a lane's globs or one two lanes wrote.

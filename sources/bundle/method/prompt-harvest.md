@@ -201,7 +201,12 @@ session without being told: the uncommitted diff is their work.
    entry and its commits) is nothing to harvest: say so, move the frontier, and write no proposal. Not what the records summarise, but them: the root
    instruction file, the area rules, the decisions log and its evidence (never the private folder), the changelog in full (it
    holds the discarded alternatives and the numbers), the roadmap, the audit script's comments, and
-   the commit messages of the period. With several repositories open, one read-only agent per
+   the commit messages of the period. **Read the default branch, not only the checkout**: where the
+   checkout is another branch, read the default branch's files with `git show <branch>:<path>`. **List the
+   repository's guide-like documents** — a guide under `docs/`, a design system or tokens file, a copy or
+   style guide, a slide or manual convention, the skills and rules the repository wrote itself — and
+   propose the general part of each that changed in the period, or that no harvest has read, as a whole
+   guide (`proposals/README.md`, *A whole guide*). With several repositories open, one read-only agent per
    repository is cheap and keeps the reading from crowding out the judgement. What
    `bundle.py proposals` already lists is not proposed again; the tool refuses the same learning twice.
    **Then read what was said and never recorded**, privacy-filtered as it is read: the human's

@@ -1,8 +1,9 @@
 ---
 name: user-walk
 description: "Two jobs on how people use an app: answers the human's observations from using it (something not working, jumping, hidden or slow), each reproduced and fixed test-first; and walks a flow, the ideal path then every delay, interruption, failure and misuse, the kept ones as failing tests. Use it whenever a request is about what a person does or meets in the app: something seen while using it, a usability or interaction change (controls, keys, menus, animations), a flow to design around the user, or what someone meets when a step is slow or cut off. Not for an error message or trace alone (debug it), testing with real people, or reviewing decisions."
-release_description: "Two jobs on how people use an app: answers the human's observations from using it, each reproduced and fixed test-first; and walks a flow, the ideal path then every delay, interruption, failure and misuse. Use it when a request is about what a person does or meets in the app. Not for an error message or trace alone, testing with real people, or reviewing decisions."
+release_description: "Two jobs on how people use an app: answers the human's observations from using it, each reproduced and fixed test-first; and walks a flow, the ideal path then every delay, failure and misuse. Use it when a request is about what a person does or meets in the app. Not for an error message or trace alone, testing with real people, or reviewing decisions."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
+topics: [accessibility, debug-instrumentation]
 ---
 
 # User walk
@@ -72,7 +73,10 @@ check when the stakes call for one: the human using the build, a few users think
 
 ## When the human reports from real use
 
-Each observation in the batch is answered by name in the report, none skipped:
+Each observation in the batch is answered by name in the report, none skipped. Load
+`.agents/method/topics/accessibility.md` when one concerns reading, reaching or hearing the interface, and
+`.agents/method/topics/debug-instrumentation.md` when the device cannot be watched and the symptom has no
+readout; a text or visual observation goes through the `design` skill's guides.
 
 1. reproduce it on the closest stand-in for the human's device (the same screen geometry, the same
    build), with a capture; tests on the human's real device read data only and change nothing;

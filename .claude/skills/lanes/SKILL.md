@@ -1,8 +1,9 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 a59f04de531025e7
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 3444a1943a6d1925
 name: lanes
 description: "Use when the user asks to split work between parallel agents, or asks for a plan that runs in several lanes, and only when they ask: it proposes the split by disjoint file sets, prices each lane, and writes the declaration the check reads. Not for running the check, which the close runs on its own, and not for a single-threaded plan."
 allowed-tools: Bash, Read, Grep, Glob
+topics: ["delegated-implementers"]
 ---
 
 # Lanes
@@ -51,5 +52,6 @@ A lane leaves the block when it lands, so the check has nothing to say about a b
 ## 5. Hand each lane its brief, then stop
 
 Each delegated lane gets the goal, what is already ruled out, the files to read, its scratch directory
-outside the repository, and the gates it must not cross. Then the skill is done: `bundle.py close` runs
+outside the repository, and the gates it must not cross, with the standing rules every implementer
+shares (`.agents/method/topics/delegated-implementers.md`, read before the first brief). Then the skill is done: `bundle.py close` runs
 `lanes check` against this declaration, and reports a file outside a lane's globs or one two lanes wrote.
