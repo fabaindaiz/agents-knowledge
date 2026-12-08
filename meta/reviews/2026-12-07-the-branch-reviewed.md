@@ -59,3 +59,11 @@ read as the program, hiding the `-c` after it. Both are fixed with the escaped s
 cause. Left as a declared limit: a heredoc marker holding a `#` (`<<EOF#`).
 A fifth review found the new `$'...'` reading opened on `$$'` and `\$'`, which bash reads as a plain single quote,
 so a next line passed unread; the quote is now decided while scanning, from an unescaped, unquoted, odd run of `$`.
+A sixth review found two older holes: an escaped quote inside `$'...'` (shlex, which does not know that quote, ends it
+where bash does not, in the tokens, the substitutions and the heredoc reader alike), now asked of the owner whenever
+it appears rather than parsed three times; and an escaped backslash before a newline read as a line continuation,
+now joined only after an odd run of backslashes.
+A seventh review found the join of continued lines still disagreeing with bash: a backslash-newline inside `$'...'`
+rebuilt the asked quote, and a trailing backslash inside a comment hid the next line. Rather than teach the join every
+place bash does not join, the guard now reads a text with a continuation both joined and line by line, and keeps
+the stricter verdict. Left: an `'\''` idiom or a `$'` inside double quotes is asked where bash would not need it.

@@ -703,3 +703,19 @@ class TheLastFixesReviewed(Guard):
     def test_only_an_unescaped_lone_dollar_opens_an_ansi_quote(self) -> None:
         self.denied("echo $$'a\\'\nrm -rf ~", "echo \\$'a\\'\nrm -rf ~", "echo \\$'a\\'\ngit push origin main",
                     "echo $$$'a\\' #' ; rm -rf ~")
+
+    def test_an_escaped_backslash_before_a_newline_does_not_join_the_lines(self) -> None:
+        self.denied("echo a\\\\\nrm -rf ~", "echo a\\\\\ngit push origin main")
+        self.denied("rm -rf \\\n~")  # a single backslash still joins them
+
+    def test_an_ansi_quote_holding_an_escaped_quote_is_asked(self) -> None:
+        for command in ("echo $'\\'' ; rm -rf ~ ; echo \\'", "x=$'\\''\ngit push origin main\necho \\'",
+                        "echo $'\\'' $(rm -rf ~) \\'"):
+            with self.subTest(command=command):
+                self.assertIn(self.verdict(command), ("ask", "deny"))
+        self.passed("echo $'a\\tb'")
+
+    def test_a_continuation_bash_may_not_join_hides_no_line(self) -> None:
+        self.denied("echo a # x\\\nrm -rf ~", "true # x\\\ngit push origin main")
+        self.assertIn(self.verdict("echo $'\\\n\\'' ; rm -rf ~ ; echo \\'"), ("ask", "deny"))
+        self.passed("ls \\\n  -la", "git log \\\n  --oneline")

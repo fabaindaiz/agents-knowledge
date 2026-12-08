@@ -6245,6 +6245,10 @@ def _guard_write(paths: list[str], cwd: Path, repo: Path, local: dict[str, str] 
     return []
 
 
+_CONTINUATION = re.compile(r"(?<!\\)((?:\\\\)*)\\\n")  # an odd run of backslashes before a newline joins the lines
+_ANSI_ESCAPED_QUOTE = re.compile(r"\$'(?:[^'\\]|\\.)*\\'", re.S)  # `$'...\'...`: shlex ends the quote where bash does not
+
+
 def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     """Every finding in a command line: each simple command, each pipeline, each substitution, each heredoc fed to
     an interpreter."""
@@ -6257,7 +6261,12 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
             found += guard_findings(body, cwd, repo)
         elif SECRET_TEXT.search(body) and _INTERPRETERS.match(owner):
             found.append(("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner for what it holds"))
-    text, inner = _guard_substitutions(re.sub(r"\\\n", "", text))
+    if _ANSI_ESCAPED_QUOTE.search(text):
+        found.append(("ask", "an ANSI-C quote (`$'...'`) holding an escaped quote: the guard cannot tell where bash ends "
+                             "it, so the owner decides"))
+    if _CONTINUATION.search(text):  # where bash may not join (in a comment, in a quote), each line is read on its own too
+        found += guard_findings(_CONTINUATION.sub(lambda m: m.group(1) + "\n", text), cwd, repo)
+    text, inner = _guard_substitutions(_CONTINUATION.sub(r"\1", text))
     for body in inner:
         found += guard_findings(body, cwd, repo)
     local: dict[str, str] = {}
