@@ -19,33 +19,33 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-06 (`s-5ed7e8-e32dbc`): 0.0.41 is built on `ideas/talk-context-and-tooling` but not cut; nothing is
-pushed since 0.0.40.** Every lane of `meta/plans/2026-12-03-the-new-direction.md` is done but the owner's parts and
-lane F, the blocks, walked with the owner on 2026-12-06: nine decisions, `meta/reviews/2026-12-04-what-to-block-and-allow.md`,
-the table `meta/blocks.md`. The cut waits on lane F (`d-5ed7e8-d16704`); the owner already said to cut and carry
-full after it (`d-5ed7e8-8e30e8`). The delegate-count failure the last hand-off named is fixed (`fcb7b30`).
+**State on 2026-12-07 (`s-5ed7e8-e32dbc`): 0.0.42 is cut, tagged, pushed and carried to the ten carriers open on
+this machine, each on a pushed `chore/agent-guides-0.0.42` branch, not merged; `align` reports them aligned.**
+0.0.41 was cut the same day, then a fresh review found important defects inside it; at the owner's word its carry
+was paused, the defects fixed test-first over three review rounds (`meta/reviews/2026-12-07-the-branch-reviewed.md`),
+and 0.0.42 cut and carried instead. No carrier wires the guard yet: it turns on where the `ag-core` plugin is
+installed, the owner's choice per machine.
 
-**The push of `main` is the owner's** (`d-5ed7e8-0ccf86`): the owner's settings deny it to the agent; hand over
-`git push origin main` after the gate, the trailers and `privacy --commits`. The deny is a text rule until lane F's
-guard hook reads every form.
+**The push of `main` is the owner's** (`d-5ed7e8-0ccf86`): the guard and the owner's settings refuse it to the agent;
+hand over `git push origin main` after the gate, the trailers and `privacy --commits`. Merging into `main` is the
+agent's once the gate passes and a review has read the change (`d-5ed7e8-2bb865`).
 
 **To continue, on any machine:**
 
-1. `git fetch && git switch ideas/talk-context-and-tooling` (pushed 2026-12-07). Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
-2. **Lane F is done (2026-12-07)**: the guard (`bundle.py hook guard`) wired here and in `ag-core`, seen refusing
-   live; the delegate cap held by the host; the blocks template and its two modes; `check-local` reading the
-   settings against `meta/blocks.md`; the close's count of hand-offs. M6 is reached; the owner disabled the bypass mode.
-3. **An isolated review of the branch** before the cut: no code of this release has been reviewed in a fresh context.
-4. **The cut (E2)**, `release.py cycle --cut 0.0.41`, then the carry (E3) to the carriers open on the machine, full
-   copies; the thin layout waits until the plugins are installed on that machine.
+1. `git fetch --tags && git switch main` once the owner has pushed it (else `ideas/talk-context-and-tooling`).
+   Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
+2. **The next release (`i-5ed7e8-3c9f71`)** holds the third review round's guard fixes, already on the branch
+   (a `#` inside a word, a clustered `-c`, a glob's hidden entries); a fix release, cut at the owner's word.
+3. **Each carrier's `chore/agent-guides-0.0.42` branch** waits for its own merge: the owner's word, or the carrier's
+   own review route where its rules keep merging for a person.
 
-**Waiting on the owner:** the agent-decided rows marked `unconfirmed:` in
-`meta/decisions.md` (the close lists them); D3, the scheduled job (designed in the 2026-12-07 review, built in 0.0.42, `d-5ed7e8-37cb0c`);
-the cost calibration run, which needs the owner's API key. Deferred until after 0.0.41: the restricted trigger eval
-(`d-5ed7e8-e41a58`, its procedure in `meta/plans/2026-12-01-the-skills-that-do-not-fire.md`).
+**Waiting on the owner:** the cut of the next release; the four items needing a decision-review first (records out
+of the repositories `i-5ed7e8-d3be83`, D3's build `d-5ed7e8-37cb0c`, the secret used unseen `i-5ed7e8-c06ecf`, the
+settings layers' format `i-5ed7e8-41200f`); the agent-decided rows marked `unconfirmed:` in `meta/decisions.md`
+(the close lists them); the cost calibration run, which needs the owner's API key.
 
-**On this machine only:** the backup of the local settings before the `curl` allowance left, in the session scratch
-folder; the owner's user settings backups beside the settings file.
+**On this machine only:** the carry's worktrees and backups in the session scratch folder (removable once the
+carriers merge); the owner's settings backups beside the settings files.
 
 ## Standing rules and facts
 
@@ -71,25 +71,12 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
-- **`i-5ed7e8-7860b6` · 0.0.42: the branch review's fixes, the carriers' findings and what 0.0.41 left.** The owner,
-  2026-12-07, after the fresh review of the branch found important defects inside the tagged 0.0.41: pause the carry,
-  fix, cut 0.0.42 and carry that instead, "and add the pending items for 0.0.42". Its scope, each with its state:
-  - **In, no decision needed** (this session): the branch review's important findings (`meta/reviews/2026-12-07-the-branch-reviewed.md`):
-    git's abbreviated long options passing the guard; the plugin's stop and after-edit hooks acting in a repository
-    with no bundle; the guard failing open under an old interpreter or a timeout; the local and user settings files
-    unprotected; `cycle --cut` committing unrelated files and reporting a refusal as success; the `[hooks]` carrier
-    table refused by `read_carrier`. Its cheap minor ones (`-H @file`, `git config unset`, `~user` paths, Python's
-    `-E`, a quoted `<<`, a subshell's `cd`, `rm -rf .git`). The bundle's `close` and `plan` skills matched to the
-    merge rule (`d-5ed7e8-2bb865`); the conversation preference's precedence over a repository's own rule stated.
-  - **In, from the carriers' review** (2026-12-07, five read-only delegates over ten carriers): their findings are
-    each carrier's own, named in its commit (a push of `main` some carriers' rules ask for and the owner's settings
-    now deny; a roadmap "never delete" against the ledger rule, the repository's own winning; hooks that would run
-    twice once the plugin is installed; a declared documentation language with no `[language]` table, written at the
-    carry where the repository states one).
-  - **Waiting on the owner's word at the cut** (each needs a decision-review first): records out of the repositories
-    (`i-5ed7e8-d3be83`), D3's build (`d-5ed7e8-37cb0c`), the secret used unseen (`i-5ed7e8-c06ecf`), the settings
-    layers' format (`i-5ed7e8-41200f`). Recommendation: 0.0.43, so 0.0.42 stays a fix release carried today.
-  *Estimate:* 2–3 h for the first two groups. *Collides with:* the guard, the hooks, `release.py cycle`.
+- **`i-5ed7e8-3c9f71` · The next release: the third review round's guard fixes.** A fresh review of 0.0.42's last
+  fixes found two spellings the guard has read differently from bash since 0.0.41 (a `#` inside a word hiding the
+  rest of the line; a shell's `-c` in a cluster with a valued flag) and two minor glob readings; fixed test-first on
+  the branch after the cut (`75a7e91`). No carrier wires the guard yet, so nothing is exposed meanwhile. **Next:**
+  the owner's word to cut it as a fix release, or to fold it into the release that takes the four decision items.
+  *Estimate:* the cut and carry, about two hours, most of it the carriers' gates.
 - **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** First item of 0.0.42, walked right after 0.0.41 is cut and carried (`d-5ed7e8-46db3b`). Planned, the owner's observation of
   2026-12-07, paraphrased: move changelogs and general records out of the repositories (a chat channel, for
   example), weighing where each file or record belongs, so that logs stop polluting repositories and causing merge
@@ -687,6 +674,10 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Blocked outside
 
+- **`i-5ed7e8-cc4f16` · Six carriers on this machine, outside the folder this carry reached, are still at 0.0.40.**
+  The owner chose the ten of one folder for 0.0.41's carry; the others follow their own review routes. What unblocks
+  it: the owner's word to carry them, from a meta-session where they are open.
+
 - **`i-5ed7e8-88cd88` · One carrier's 0.0.34 update is spliced and verified but not committed.** Its gate is red
   on a concurrency test that fails about three runs in four on its own last commit, in a clean export with no
   splice, so the update did not cause it; the commit rule forbids committing on red. The splice, the prune, the
@@ -747,6 +738,15 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-07: 0.0.41 and 0.0.42 cut; 0.0.42 on the ten carriers open on this machine (`i-5ed7e8-7860b6`).** 0.0.41
+  was cut after the 28 unreceived proposals of one carrier were received; a fresh review then found six important
+  defects in it, so its carry was paused and 0.0.42 fixed them, the cheap minor ones and the merge rule in the
+  skills, over three review rounds. Each carrier got the splice, the skills, the prune, `[language]` where its rules
+  state one, its own gate (two red on causes outside the carry, both rerun green: a toolchain the worktree lacked and
+  a known load-dependent timeout), an entry in its own log and language, and a pushed branch; one carrier's audit
+  required naming the new skill in its root file. Six carriers on this machine outside the reached folder were not
+  carried (*Blocked outside*).
 
 - **2026-12-01: 0.0.40 on every carrier open on one machine.** At the owner's word the ten branches of the first
   carry were fast-forwarded into their default branches and pushed, and the home's `main` advanced. The six carriers
