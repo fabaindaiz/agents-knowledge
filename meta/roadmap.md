@@ -76,6 +76,7 @@ never committed; the names of private carriers are in the local private-terms li
   `--prune` with globs); the remote's own branch protection, refusing a forced push and a deletion of `main`, holds
   whatever the spelling, now that the agent pushes `main` (`d-5ed7e8-2a5a73`). Setting it is the owner's, on the
   forge, per repository. *Estimate:* minutes per repository.
+- **`i-5ed7e8-51f863` · The activation on arrival waits on its branch, and on a session-start hook somewhere.** `feat/activate-on-arrival` (pushed, gate green, not reviewed) adds `activated`, the session start's offer, `bundle.py activate` and the `activate` skill (`d-5ed7e8-254d5b`). Trying it on copies of two carriers showed that no carrier wires the session-start hook and the `ag-core` plugin is installed on no machine, so the offer reaches nobody yet. The owner, 2026-12-08, asked how to wire it: "por ahora nada" (not the user-level plugin, not each carrier's settings); asked what to do with the branch: "dejarla en la rama". Reopens when the owner looks at the branch. *Estimate:* an isolated review, then the cut and carry, about an hour.
 - **`i-5ed7e8-b4d81b` · `cycle --cut` still ends with "push when the owner says".** Since `d-5ed7e8-2a5a73` the agent
   pushes; the line should name the push as the next step. *Estimate:* minutes, with its test.
 - **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** First item of 0.0.42, walked right after 0.0.41 is cut and carried (`d-5ed7e8-46db3b`). Planned, the owner's observation of
