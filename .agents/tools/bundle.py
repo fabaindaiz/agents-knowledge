@@ -5396,7 +5396,8 @@ def bundle_hooks(tool: str) -> dict:
     return {
         "SessionStart": [{"hooks": [run("session-start", 20)]}],
         "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
-        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_FALLBACK}]}],
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_FALLBACK}]},
+                       {"matcher": QUESTION_TOOL, "hooks": [run("question", 10)]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
@@ -6625,8 +6626,67 @@ def repo_wires_hook(repo: Path, event: str) -> bool:
     return False
 
 
+
+QUESTION_TOOL = "AskUserQuestion"
+QUESTIONS_AT_ONCE = 4
+REVIEW_MORE = re.compile(r"\b(review|revisar|ver)\s+m[aá]s\b|\breview more\b", re.I)
+QUESTION_EXEMPT = re.compile(r"\b(pre-?flight|pre-?vuelo|fact|hecho|confirm(a|e)?r?\b)", re.I)
+
+
+def question_refusals(questions: list) -> list[str]:
+    """What principle 15 forbids in one message of questions: too many, or a decision question with no way to
+    ask for more review. The header alone says a question is a fact or a run's opening one."""
+    questions = [q for q in questions if isinstance(q, dict)]
+    out = []
+    if len(questions) > QUESTIONS_AT_ONCE:
+        out.append(f"{len(questions)} questions in one message; the cap is {QUESTIONS_AT_ONCE}: split the batch, never squeeze it")
+    for index, question in enumerate(questions, 1):
+        header = str(question.get("header") or "")
+        labels = " | ".join(str(_as_dict(o).get("label") or "") for o in _as_list(question.get("options")))
+        if not QUESTION_EXEMPT.search(header) and not REVIEW_MORE.search(labels):
+            out.append(f"question {index} ({header or str(question.get('question') or '')[:40]!r}): no *review more* "
+                       "answer among its options; every decision question carries it (a fact question says so in its "
+                       "header) (`d-5ed7e8-0fec6e`)")
+    return out
+
+
+def hook_question(repo: Path, event: dict) -> str:
+    """The host's PreToolUse answer for the question tool: a refusal with its reasons, or nothing."""
+    if event.get("tool_name") != QUESTION_TOOL:
+        return ""
+    refusals = question_refusals(_as_list(_as_dict(event.get("tool_input")).get("questions")))
+    if not refusals:
+        return ""
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                              "permissionDecisionReason": "; ".join(refusals) + ". Fix the question and "
+                                              "ask again; nothing was shown to the owner."}})
+
+
+def questions_asked(folders: list[Path], session: str) -> dict[str, int]:
+    """One session's questions to the owner, from its transcript: the calls, the questions in them, and how many
+    calls a hook refused or the owner answered. A measure the close reports, never a target."""
+    counts = {"calls": 0, "questions": 0, "refused": 0, "answered": 0}
+    calls: set[str] = set()
+    for folder in folders:
+        for path in sorted(folder.glob(f"{session}.jsonl")):
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    message = _as_dict(_as_dict(json.loads(line)).get("message"))
+                except ValueError:
+                    continue
+                for item in _as_list(message.get("content")):
+                    item = _as_dict(item)
+                    if item.get("type") == "tool_use" and item.get("name") == QUESTION_TOOL:
+                        calls.add(str(item.get("id")))
+                        counts["calls"] += 1
+                        counts["questions"] += len(_as_list(_as_dict(item.get("input")).get("questions")))
+                    elif item.get("type") == "tool_result" and str(item.get("tool_use_id")) in calls:
+                        counts["refused" if item.get("is_error") else "answered"] += 1
+    return counts
+
+
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
-         "guard": hook_guard}
+         "guard": hook_guard, "question": hook_question}
 
 
 def hook_output(name: str, text: str) -> str:
@@ -6682,6 +6742,12 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
     steps.append(CloseStep("handed to the owner", False,
                            (handoff_line(handoffs(repo, session=session)) if session else "no session named by the host",)))
+    if session:
+        asked = questions_asked(transcript_dirs(repo), session)
+        steps.append(CloseStep("questions", False, (
+            f"{asked['questions']} questions in {asked['calls']} messages to the owner, {asked['refused']} refused by the "
+            "question rules; a measure, never a target: each one a reversible decision could have spared goes in the "
+            "entry's *What went wrong*" if asked["calls"] else "none asked",)))
     steps.append(guard_failures_step(repo))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
