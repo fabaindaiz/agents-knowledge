@@ -37,6 +37,7 @@ named), then install with `--force`.
 
 | Skill | When |
 |---|---|
+| `activate` | a release arrived in `.agents/` and is not yet in use, offered by the session start while `activated` is behind: `bundle.py activate` runs what needs no judgement, then each change is triaged and only the owner's questions asked, in one message |
 | `close` | closing a session, a phase, or a hand-off to another machine; offered in one question before a push or deploy that ends a plan |
 | `next` | the user asks what to do now or next, or which process fits: what was read, three actions with cost and why now, one question; the processes and how to start each are in `../guide.md` |
 | `prefs` | the owner's language preferences shown or changed: the conversation's and the questions' per machine, the documentation's per repository (`bundle.py prefs`); asked once when none is stored |

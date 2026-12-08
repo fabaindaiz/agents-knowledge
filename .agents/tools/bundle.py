@@ -61,6 +61,9 @@ own tool, never by this one.
     python3 .agents/tools/bundle.py proposals [--prune | --pack FILE | --from-outbox]
                                                                 list them and what the home received; remove
                                                                 the received; pack them; convert the old outbox
+    python3 .agents/tools/bundle.py activate [--done]           a release received, brought into use: skills, agents,
+                                                                proposals pruned, hooks; prints the triage left; the
+                                                                session start offers it while `activated` is behind
     python3 .agents/tools/bundle.py install-skills [NAME...] [--check] [--force]
                                                                 the bundle's skills, each merged with the
                                                                 carrier's LOCAL.md, into .claude/skills/
@@ -2068,7 +2071,8 @@ def dump_frontmatter(data: dict, comment: str | None = None, plain: bool = False
 CARRIER_FILE = "carrier.toml"
 CARRIER_TABLES = ("skills", "red_check", "delegates", "language", "hooks")
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
-               "adapted", "declined", "visibility", "private_folder", "lineage", "red_check", "delegates", "thin", "language", "hooks")
+               "adapted", "declined", "visibility", "private_folder", "lineage", "activated", "red_check", "delegates", "thin",
+               "language", "hooks")
 VISIBILITIES = ("public", "private")
 THIN_FILES = ("README.md", "SHA256SUMS", "tools/bundle.py", "proposals/README.md", "proposals/RECEIVED.md",
               "incoming/README.md")
@@ -2791,7 +2795,7 @@ def record_lineage(tree: Path, today: str | None = None) -> bool:
             print(f"  ! {path}: the lineage array does not close; lineage not recorded", file=sys.stderr)
             return False
         comma = "" if text[last] in ",[" else ","
-        updated = text[: last + 1] + comma + "\n" + entry + text[last + 1 :]
+        updated = text[: last + 1] + comma + "\n" + entry.rstrip("\n") + text[last + 1 :]
     else:
         table = re.search(r"^\[", text, re.MULTILINE)
         cut = table.start() if table else len(text)
@@ -5144,9 +5148,185 @@ def prefs_line(repo: Path) -> str:
             "`prefs set KEY VALUE` changes one when the owner states a change.")
 
 
+
+def _is_home(tree: Path, carrier: dict) -> bool:
+    """The home writes releases from its sources and activates each one as it builds it."""
+    return not str(carrier.get("upstream") or "").strip() and (tree.parent / "sources/bundle").is_dir()
+
+
+def activation_gap(repo: Path) -> tuple[str, str | None] | None:
+    """(the version held, the version last activated or None) while the first is newer; None when there is nothing
+    to activate: no carrier file, no readable version, the home, or an activation already finished."""
+    tree = repo / ".agents"
+    try:
+        carrier = read_carrier(tree)
+    except RefusedError:
+        return None
+    held = bundle_version(tree)
+    if carrier is None or held is None or _is_home(tree, carrier):
+        return None
+    done = str(carrier.get("activated") or "").strip()
+    done = done if SEMVER.match(done) else ""
+    if done and semver_key(done) >= semver_key(held):
+        return None
+    return held, done or None
+
+
+def previous_version(repo: Path, held: str) -> str | None:
+    """The version `.agents/README.md` declared before `held`, from git: where a carrier that never recorded an
+    activation starts its triage."""
+    try:
+        shas = str(git(repo, "log", "--format=%H", "-n", "40", "--", ".agents/README.md")).split()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    for sha in shas:
+        try:
+            data, _ = read_frontmatter(str(git(repo, "show", f"{sha}:.agents/README.md")), "README.md")
+        except (subprocess.CalledProcessError, OSError, FrontmatterError):
+            continue
+        version = data.get("version")
+        if isinstance(version, str) and SEMVER.match(version) and semver_key(version) < semver_key(held):
+            return version
+    return None
+
+
+def write_activated(tree: Path, version: str) -> None:
+    """Sets `activated` in the carrier file, editing that one line so the file's comments and layout stay."""
+    path = tree / CARRIER_FILE
+    text = path.read_text(encoding="utf-8")
+    line = f"activated = {_toml_str(version)}"
+    found = re.search(r"^activated[ \t]*=.*$", text, re.MULTILINE)
+    if found:
+        text = text[: found.start()] + line + text[found.end():]
+    else:
+        table = re.search(r"^\[", text, re.MULTILINE)
+        cut = table.start() if table else len(text)
+        head = text[:cut].rstrip("\n")
+        text = head + "\n" + line + "\n" + ("\n" + text[cut:] if table else "")
+    tomllib.loads(text)
+    path.write_text(text, encoding="utf-8")
+
+
+def _session_start_wired(repo: Path) -> bool:
+    """Whether a session here starts with the bundle's hook: wired in a settings file, or the core plugin installed."""
+    files = _settings_files(repo)
+    for _, data in files:
+        for entry in _as_list(_as_dict(data.get("hooks")).get("SessionStart")):
+            if any("hook session-start" in str(_as_dict(h).get("command") or "") for h in _as_list(_as_dict(entry).get("hooks"))):
+                return True
+    return _plugin_version() is not None
+
+
+def _plugin_version() -> str | None:
+    """The version of the installed core plugin, the newest when several are, or None."""
+    registry = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    try:
+        entries = _as_list(_as_dict(_as_dict(json.loads(registry.read_text(encoding="utf-8"))).get("plugins")).get(PLUGIN_ID))
+    except (OSError, ValueError):
+        return None
+    versions = [str(_as_dict(e).get("version") or "") for e in entries]
+    versions = [v for v in versions if SEMVER.match(v)]
+    return max(versions, key=semver_key) if versions else ("" if entries else None)
+
+
+def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
+    """Brings a release the repository received into use: the steps that need no judgement, run, and what is left
+    for the agent and the owner, printed. With `done`, records the activation once the bundle verifies."""
+    tree = repo / ".agents"
+    carrier = read_carrier(tree)
+    held = bundle_version(tree)
+    if carrier is None or held is None:
+        return [f"activate: {tree} holds no adopted bundle ({'no ' + CARRIER_FILE if carrier is None else 'no version'}); "
+                "adopting one is the bootstrap, `.agents/method/prompt-bootstrap.md`"], 1
+    if _is_home(tree, carrier):
+        return ["activate: this is the home, which activates each release as it builds it; nothing to do"], 0
+    gap = activation_gap(repo)
+    since = (gap[1] or previous_version(repo, held)) if gap else held
+    out: list[str] = []
+    thin = is_thin(tree)
+    if not thin:
+        before = {f: f.read_bytes() for f in (repo / SKILLS_INTO).glob("*/SKILL.md")}
+        out += [f"  + {rel}" for rel in install_skills(repo, tree)
+                if before.get(repo / rel) != (repo / rel).read_bytes()]
+        for source in sorted((tree / "agents").glob("*.md")):
+            target = repo / AGENTS_FROM / source.name
+            if not target.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+                out.append(f"  + {target.relative_to(repo).as_posix()}")
+            elif target.read_text(encoding="utf-8") != source.read_text(encoding="utf-8"):
+                out.append(f"  ! {target.relative_to(repo).as_posix()} differs from the release's {source.relative_to(repo).as_posix()}: "
+                           "copy it over unless the difference is this repository's own")
+    out += [f"  - proposal {pid}: received, {verdict}" for pid, verdict in prune_proposals(tree)]
+    record_lineage(tree)
+    kinds = [k for k in _as_list(carrier.get("surfaces")) if k in SURFACE_KINDS]
+    if kinds:
+        written, removed = write_surfaces(repo, kinds)
+        out += [f"  + {rel}" for rel in written] + [f"  - {rel}" for rel in removed]
+    if (repo / ".githooks").is_dir():
+        try:
+            hooks_path = str(git(repo, "config", "--get", "core.hooksPath")).strip()
+        except subprocess.CalledProcessError:
+            hooks_path = ""
+        if not hooks_path:
+            git(repo, "config", "core.hooksPath", ".githooks")
+            out.append("  + git config core.hooksPath .githooks")
+    plugin = _plugin_version()
+    if thin and plugin is not None and plugin and semver_key(plugin) < semver_key(held):
+        out.append(f"  ! the core plugin is at {plugin}, this repository at {held}: the owner runs "
+                   "`claude plugin marketplace update agent-guides` and `claude plugin update ag-core@agent-guides`")
+    if not _session_start_wired(repo):
+        out.append("  ! no session here starts with the bundle's hook, so the next release will not be offered: wire "
+                   "`bundle.py hook session-start` (README.md) or install the core plugin")
+    problems = verify_problems(tree, privacy_check(tree))
+    out += [f"  x {problem}" for problem in problems]
+    if done:
+        if problems:
+            return out + [f"activate: {held} not recorded as activated while the bundle fails to verify"], 1
+        write_activated(tree, held)
+        return out + [f"activate: {held} recorded as activated in .agents/{CARRIER_FILE}; commit it through the gate"], 0
+    if gap is None:
+        return out + [f"activate: {held} is already activated here" + ("; fix what verify found" if problems else "")], \
+            1 if problems else 0
+    changes = changelog_since(tree, since) if since else ""
+    count = len(re.findall(r"^- ", changes, re.MULTILINE))
+    head = f"activate: {held}, activated " + (f"at {gap[1]}" if gap[1] else "never") + (f"; the changes since {since}" if since else "")
+    left = [
+        head + (f": {count} entries" if since else "") + ". What is left, in this order:",
+        f"  1. read them: `bundle.py changelog --since {since}`" if since else
+        "  1. no earlier version found: read the release's CHANGELOG.md sections this repository has not seen",
+        "  2. give each a verdict against this repository (`.agents/method/prompt-update.md`, *The triage*), reading "
+        "`adapted` and `declined` first: a refusal stays refused unless the release changed its reason",
+        "  3. apply what is yours to decide; ask the owner, in one message, only what changes what a person sees, the "
+        "stack, content the owner wrote, or an `adapted` or `declined` entry",
+        "  4. a log entry (`bundle.py new entry`) with every verdict; then `bundle.py activate --done` and commit through "
+        "this repository's gate",
+    ]
+    through = str(carrier.get("harvested_through") or "")
+    if through:
+        left.append(f"  . last harvest through {through}: if this repository's own records changed since, offer the "
+                    "harvest (`prompt-harvest.md`) as a session of its own, after this one")
+    return out + left + ([f"  . verify fails ({len(problems)}): fix it before `--done`"] if problems else []), 0
+
+
+def activation_line(repo: Path) -> str:
+    """What the session start says about the release here: an activation to offer, a bootstrap to offer, or nothing."""
+    tree = repo / ".agents"
+    if (tree / "README.md").is_file() and not (tree / CARRIER_FILE).is_file() and bundle_version(tree):
+        return (f"Release: this repository holds agent-guides {bundle_version(tree)} without having adopted it. At the "
+                "owner's first message, offer in one question to adopt it (`.agents/method/prompt-bootstrap.md`).")
+    gap = activation_gap(repo)
+    if gap is None:
+        return ""
+    return (f"Release: this repository holds agent-guides {gap[0]}, activated " + (f"at {gap[1]}" if gap[1] else "never")
+            + ". At the owner's first message, offer in one question to activate it now (the `activate` skill: "
+            "`bundle.py activate` runs what needs no judgement and prints what is left), then answer their message.")
+
+
 def hook_session_start(repo: Path, event: dict) -> str:
-    """The session's situation and the owner's preferences, stated once at its start and again after a compaction."""
-    return _hook_cap(HOOK_SITUATION + "\n" + prefs_line(repo))
+    """The session's situation, the owner's preferences and a release waiting to be activated, stated once at its
+    start and again after a compaction."""
+    return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo)) if line))
 
 
 def hook_prompt(repo: Path, event: dict) -> str:
@@ -6230,6 +6410,27 @@ def guard_failures_step(repo: Path) -> "CloseStep":
     return CloseStep("guard failures", False, tuple(
         [f"{len(failed)} command(s) the guard could not read, each asked of the owner; each becomes a failing test "
          "and a fix:"] + [f"  `{c[:160]}`" for c in failed]) if failed else ("none this session",))
+
+
+def repo_wires_hook(repo: Path, event: str) -> bool:
+    """Whether a tool other than the repository's own is running a hook its project settings already wire: the core
+    plugin, installed for the whole machine, in a repository that wires the bundle's hooks itself. One runs, not two."""
+    try:
+        if OWN_REPO.resolve() == repo.resolve():
+            return False
+    except OSError:
+        return False
+    for name in (".claude/settings.json", ".claude/settings.local.json"):
+        try:
+            data = json.loads((repo / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for entries in _as_dict(_as_dict(data).get("hooks")).values():
+            for entry in _as_list(entries):
+                if any(f"hook {event} " in str(_as_dict(h).get("command") or "") + " "
+                       for h in _as_list(_as_dict(entry).get("hooks"))):
+                    return True
+    return False
 
 
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
@@ -8573,6 +8774,10 @@ def _parser() -> argparse.ArgumentParser:
     action.add_argument("--prune", action="store_true", help="remove the proposals the release lists as received")
     action.add_argument("--pack", metavar="FILE", help="write them into one tar file, for a home that cannot open this repository")
     action.add_argument("--from-outbox", action="store_true", help="convert the outbox of 0.0.22 and 0.0.23 into proposals, then remove it")
+    p = sub.add_parser("activate", help="bring the release this repository received into use: what needs no judgement, "
+                                        "run; what is left, printed; --done records it")
+    p.add_argument("--repo", default=str(OWN_REPO))
+    p.add_argument("--done", action="store_true", help="record `activated` in the carrier file, once the bundle verifies")
     p = sub.add_parser("install-skills", help="the bundle's skills merged with each LOCAL.md into the assistant's skill folder; --check")
     p.add_argument("names", nargs="*", metavar="NAME", help="the skills to install (default: every one the bundle ships)")
     p.add_argument("--repo", default=str(OWN_REPO))
@@ -9260,6 +9465,11 @@ def _run(args: argparse.Namespace) -> int:
             print(f"  . written by hand, left alone: {rel}")
         print(f"surfaces ({', '.join(kinds)}): " + (f"{len(problems)} problems" if problems else "current"))
         return 1 if problems else 0
+    if args.command == "activate":
+        lines, code = activate(Path(args.repo), done=args.done)
+        for line in lines:
+            print(line)
+        return code
     if args.command == "install-skills":
         repo, tree = Path(args.repo), Path(args.bundle)
         if args.check:
@@ -9344,6 +9554,8 @@ def _run(args: argparse.Namespace) -> int:
             event = json.loads(sys.stdin.read() or "{}")
         except ValueError:
             event = {}
+        if repo_wires_hook(Path(args.repo), args.event):
+            return 0
         try:
             text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
         except Exception as exc:

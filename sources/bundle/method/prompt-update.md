@@ -1,5 +1,7 @@
 # Update a repository to a newer release of the bundle
 
+**A release the home carried, or one already in `.agents/`, needs no paste:** the session start offers its activation, and the `activate` skill runs it (`bundle.py activate`). This document is the full procedure for a release that arrives in `.agents/incoming/release/` instead, and the triage both use.
+
 ## ▶ Paste this to start
 
 **Put the newer release in `.agents/incoming/release/` first** — run the tool of the

@@ -124,6 +124,8 @@ knows which note contradicts something it settled on purpose.
 work). A machine installs them once, pinned to a release tag; a repository then declares `thin = "yes"` (below) and
 keeps only what its own gate needs.
 
+**A release received is activated on offer.** Whichever way it arrived, the next session here says the version held is not yet activated and offers to do it: `bundle.py activate` installs the skills and subagents, prunes the received proposals and verifies, and the `activate` skill triages each change against this repository, asking the owner only what is theirs; `activate --done` records it in `activated`. The offer needs the session start's hook: wired in `.claude/settings.json`, or the `ag-core` plugin installed on the machine (whose hooks stay silent in a repository that wires its own).
+
 What this repository learned travels the other way, as proposals: `method/prompt-harvest.md` writes
 them in `proposals/`, the home gathers them at its next release (from this repository, or from one file
 `bundle.py proposals --pack` writes), and the release after lists what it received in
@@ -150,6 +152,7 @@ which no release writes and `SHA256SUMS` does not list:
 | `declined` | what it refused, each with a reason written for a stranger; an entry beginning `skill <name>` or `skill:<name>` makes `install-skills` skip that skill, and `skills` alone all of them (an installed copy is kept and `--check` warns) |
 | `visibility` | `public` or `private`; when `public`, `verify` fails if git tracks the private folder |
 | `private_folder` | where its confidential records live, when not `.private` at the root (principle 20) |
+| `activated` | the last version whose activation finished, written by `bundle.py activate --done` once the bundle verifies; while it is behind the version this README declares, the session start offers the activation (the `activate` skill), and `bundle.py activate` installs, prunes, verifies and prints the triage left (`d-5ed7e8-254d5b`) |
 | `thin` | optional: `"yes"` when the installed `ag-core` plugin carries the knowledge, the method and the skills; this copy then holds only `README.md`, `SHA256SUMS`, `tools/bundle.py`, `proposals/README.md`, `proposals/RECEIVED.md` and `incoming/README.md`, and `verify` checks those; `lookup` reads the plugin's copy |
 
 **They are never taken from another copy.** A bundle that arrives with a `carrier.toml` carries the

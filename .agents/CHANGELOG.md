@@ -9,6 +9,14 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Added
+
+- A release received is activated on offer, not by hand (`d-5ed7e8-254d5b`): the carrier file's `activated` names the last version whose activation finished, and while it is behind the version held the session start offers it. `bundle.py activate` installs the skills and the subagents, prunes the received proposals, writes the listed surfaces, sets `core.hooksPath`, verifies, and prints the triage left; the new `activate` skill triages each change and asks the owner only what is theirs, in one message; `activate --done` records it. A repository holding the bundle without a carrier file is offered the bootstrap.
+
+### Fixed
+
+- The core plugin's hooks stay silent in a repository whose own settings wire the same hook, so a machine with the plugin installed runs each hook once. `lineage` no longer gains a blank line with each version it records.
+
 ## [0.0.43] - 2026-12-07
 
 ### Changed

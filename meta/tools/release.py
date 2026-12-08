@@ -1003,7 +1003,7 @@ def build(root: Path = ROOT, check: bool = False) -> list[str]:
 PLUGINS = {
     "ag-core": {"description": "The method's core: orientation, briefs, plans, decisions, the close, the "
                                "knowledge router, the reviewer and researcher agents, and the automatic triggers.",
-                "skills": ["next", "prefs", "brief", "plan", "decision-review", "lanes", "close"], "core": True},
+                "skills": ["next", "prefs", "activate", "brief", "plan", "decision-review", "lanes", "close"], "core": True},
     "ag-app": {"description": "Work on an app a person uses: observations from use, and flows walked as failing tests.",
                "skills": ["user-walk"]},
     "ag-docs": {"description": "Documentation in any direction, with its meaning kept checked.",
@@ -1697,7 +1697,7 @@ DESCRIPTIONS_CAP = 3_200
 DESCRIPTION_KIND_CAPS = {"long process": 750, "light skill": 250, "agent on request": 250, "delegated agent": 200}
 DESCRIPTION_KINDS = {"close": "long process", "decision-review": "long process", "user-walk": "long process",
                      "edit-docs": "long process",
-                     "next": "light skill", "prefs": "light skill", "brief": "light skill", "lanes": "light skill", "ship": "light skill",
+                     "next": "light skill", "prefs": "light skill", "activate": "light skill", "brief": "light skill", "lanes": "light skill", "ship": "light skill",
                      "plan": "long process",
                      "knowledge-reviewer": "agent on request", "researcher": "delegated agent"}
 HANDOFF_CAP = 500  # words in the roadmap's *Where we are*
