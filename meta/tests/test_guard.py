@@ -803,3 +803,11 @@ class TheAgentPushesMain(Guard):
         self.prefs.write_text('push_main = "owner"\n')
         self.denied("git push origin @", "git push origin HEAD:heads/main")
         self.passed("git push --tags")
+
+    def test_a_matching_push_and_a_prune_are_read(self) -> None:
+        for command in ("git push origin +:", "git push --prune origin 'refs/heads/feature*:refs/heads/*'"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+        self.passed("git push origin :")
+        self.prefs.write_text('push_main = "owner"\n')
+        self.denied("git push origin :")

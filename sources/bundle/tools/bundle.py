@@ -5974,7 +5974,7 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     positional = [w for w in words if not w.startswith("-")]
     shorts = "".join(f[1:] for f in flags if not f.startswith("--"))
     forced = "f" in shorts or any(_guard_opt([f], o) for f in flags for o in ("--force", "--force-with-lease"))
-    forced = forced or "d" in shorts or any(_guard_opt([f], "--delete") for f in flags)  # deleting the remote branch
+    forced = forced or "d" in shorts or any(_guard_opt([f], o) for f in flags for o in ("--delete", "--prune"))  # deletes
     mirror = any(_guard_opt([f], "--mirror") for f in flags)  # makes the remote match this clone, deleting what it lacks
     forced = forced or mirror
     named_remote = _guard_opt(rest, "--repo")
@@ -5982,6 +5982,9 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     main = mirror or any(_guard_opt([f], o) for f in flags for o in ("--all", "--branches"))
     main = main or (not specs and "--tags" not in flags and _guard_branch(cwd) in GUARD_PROTECTED)
     for spec in specs:
+        if spec.lstrip("+") == ":":  # a matching push: every branch both sides have, `main` among them
+            forced, main = forced or spec.startswith("+"), True
+            continue
         forced = forced or spec.startswith(("+", ":"))  # `+` forces it, `:dst` deletes dst
         spec = spec.lstrip("+")
         dst = spec.split(":", 1)[1] if ":" in spec else spec
