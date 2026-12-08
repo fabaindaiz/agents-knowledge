@@ -2205,6 +2205,16 @@ def _strings(value: object) -> bool:
     return isinstance(value, str) or (isinstance(value, list) and all(isinstance(i, str) for i in value))
 
 
+CARRIER_COUNTS = {("delegates", "at_once")}
+
+
+def _table_value(table: str, key: str, value: object) -> bool:
+    """What a carrier file's table may hold under `key`: strings, lists of strings, or a count where one is declared."""
+    if (table, key) in CARRIER_COUNTS and isinstance(value, int) and not isinstance(value, bool):
+        return value >= 0
+    return _strings(value)
+
+
 def dump_carrier(data: dict) -> str:
     """The carrier file's TOML: known keys first in their order, strings and arrays of strings only."""
     lines = ["# This repository's own fields. Carrier-owned: never listed in SHA256SUMS, never written by a release."]
@@ -2220,9 +2230,9 @@ def dump_carrier(data: dict) -> str:
         else:
             raise RefusedError(f"{CARRIER_FILE}: `{key}` must be a string or a list of strings")
     for key, table in tables.items():
-        if not all(isinstance(k, str) and _strings(v) for k, v in table.items()):
+        if not all(isinstance(k, str) and _table_value(key, k, v) for k, v in table.items()):
             raise RefusedError(f"{CARRIER_FILE}: `[{key}]` maps names to strings or lists of strings")
-        lines += ["", f"[{key}]", *[f"{k} = {_toml_str(v)}" if isinstance(v, str)
+        lines += ["", f"[{key}]", *[f"{k} = {_toml_str(v)}" if isinstance(v, str) else f"{k} = {v}" if isinstance(v, int)
                                     else f"{k} = [" + ", ".join(_toml_str(i) for i in v) + "]" for k, v in table.items()]]
     return "\n".join(lines) + "\n"
 
@@ -2237,9 +2247,12 @@ def read_carrier(tree: Path) -> dict | None:
     except tomllib.TOMLDecodeError as error:
         raise RefusedError(f"{path}: not valid TOML ({error})") from error
     bad = [k for k, v in data.items() if not (isinstance(v, str) or (isinstance(v, list) and all(isinstance(i, str) for i in v))
-                                              or (k in CARRIER_TABLES and isinstance(v, dict) and all(_strings(i) for i in v.values())))]
+                                              or (k in CARRIER_TABLES and isinstance(v, dict)
+                                                  and all(_table_value(k, n, i) for n, i in v.items())))]
     if bad:
-        raise RefusedError(f"{path}: {', '.join(bad)} must be strings or lists of strings")
+        counts = ", ".join(f"[{t}] {n}" for t, n in sorted(CARRIER_COUNTS))
+        raise RefusedError(f"{path}: {', '.join(bad)} must be strings or lists of strings (a count, {counts}, may be "
+                           "a whole number: `at_once = 3`)")
     return data
 
 
@@ -3204,6 +3217,41 @@ def installed_catalogue_problems(repo: Path, skills: object) -> list[str]:
     return [f"{CARRIER_FILE}: `skills.{role}` names `{name}`, which is not installed in .claude/skills/"
             for role, name in skills.items()
             if ":" not in name and not (repo / ".claude/skills" / name / "SKILL.md").is_file()]
+
+
+def plugin_ref_warnings(repo: Path) -> list[str]:
+    """`p-cece228498`: the release a marketplace ref pins the bundle's plugins to, where it is not the one this carrier
+    holds. A ref is read from this machine's marketplace list (`plugins/known_marketplaces.json` under the host's
+    configuration folder) and from each settings layer's `extraKnownMarketplaces`; one that names no release (a
+    branch, or none) follows the latest tag and is not compared. Nothing is said when no plugin of the bundle is
+    installed, in the home, or when a file does not read."""
+    if _plugin_version() is None:
+        return []
+    tree = repo / ".agents"
+    held = bundle_version(tree) if (tree / "README.md").is_file() else None
+    try:
+        carrier = read_carrier(tree)
+    except RefusedError:
+        carrier = None
+    if not held or (carrier is not None and _is_home(tree, carrier)):
+        return []
+    known = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/known_marketplaces.json"
+    try:
+        machine = _as_dict(json.loads(known.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        machine = {}
+    pins = [("this machine's marketplace list", machine.get(SCHEDULE_MARKETPLACE))]
+    pins += [(shown, _as_dict(data.get("extraKnownMarketplaces")).get(SCHEDULE_MARKETPLACE))
+             for shown, data in _settings_files(repo)]
+    out = []
+    for shown, entry in pins:
+        ref = str(_as_dict(_as_dict(entry).get("source")).get("ref") or "")
+        version = ref[1:] if ref.startswith("v") else ref
+        if SEMVER.match(version) and version != held:
+            out.append(f"the {SCHEDULE_MARKETPLACE} marketplace is pinned to `{ref}` in {shown}, and this repository "
+                       f"holds {held}: the plugins run another release than the carrier's; move the ref with the "
+                       f"update, then `claude plugin marketplace update {SCHEDULE_MARKETPLACE}`")
+    return out
 
 
 def check_local(repo: Path) -> list[str]:
@@ -5706,13 +5754,18 @@ def _tool_version() -> str | None:
 
 
 def _carry_branches(repo: Path) -> list[str]:
-    """Local branches named for a carried release, newest version first."""
+    """Branches named for a carried release, newest version first: local ones, and those on a remote the home may
+    have pushed and nobody checked out here (`p-664cad3633`), one per version, by its local name when both exist."""
     try:
-        names = str(git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/chore/")).split()
+        refs = str(git(repo, "for-each-ref", "--format=%(refname)", "refs/heads/chore/", "refs/remotes/")).split()
     except (subprocess.CalledProcessError, OSError):
         return []
-    found = [(m.group(1), n) for n in names if (m := re.fullmatch(r"chore/agent-guides-(\d+\.\d+\.\d+)", n))]
-    return [n for _, n in sorted(found, key=lambda p: semver_key(p[0]), reverse=True)]
+    found: dict[str, str] = {}
+    for ref in refs:
+        m = re.fullmatch(r"refs/(?:heads/|remotes/(?P<remote>[^/]+)/)chore/agent-guides-(?P<v>\d+\.\d+\.\d+)", ref)
+        if m and m.group("v") not in found:
+            found[m.group("v")] = (f"{m.group('remote')}/" if m.group("remote") else "") + f"chore/agent-guides-{m.group('v')}"
+    return [found[v] for v in sorted(found, key=semver_key, reverse=True)]
 
 
 def activation_line(repo: Path) -> str:
@@ -5728,7 +5781,7 @@ def activation_line(repo: Path) -> str:
     carrier = read_carrier(tree) if (tree / CARRIER_FILE).is_file() else None
     if (carrier is not None and held and tool and SEMVER.match(tool) and semver_key(held) < semver_key(tool)
             and not _is_home(tree, carrier)):
-        branches = _carry_branches(repo)
+        branches = [b for b in _carry_branches(repo) if semver_key(b.rsplit("-", 1)[1]) > semver_key(held)]
         if branches:
             return (f"Release: this repository's checkout holds agent-guides {held}, and `{branches[0]}` carries a "
                     "newer one, not merged. At the owner's first message, offer in one question to review that branch "
@@ -8769,6 +8822,8 @@ def delegate_ceiling(repo: Path) -> int:
     except RefusedError:
         return 0
     raw = _as_dict(carrier.get("delegates")).get("at_once")
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        return raw
     return int(raw) if isinstance(raw, str) and raw.strip().isdigit() else 0
 
 
@@ -11111,7 +11166,8 @@ def _run(args: argparse.Namespace) -> int:
         found = check_local_all(repos)
         for repo in repos:
             for warning in (user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo)
-                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo) + red_check_warnings(repo)):
+                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo) + red_check_warnings(repo)
+                            + plugin_ref_warnings(repo)):
                 print(f"  ! {repo.name}: {warning}")
         for name, problems in found:
             for problem in problems:

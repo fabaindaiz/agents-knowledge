@@ -1814,9 +1814,9 @@ class UnattendedRule(Base):
 
     ROOT = Path(__file__).resolve().parents[2]
     NEVER = {"prompt-harvest.md": ("a privacy warning or allowance", "step 3's candidate list",
-                                   "a delete outside an approved table", "a merge or push"),
+                                   "a delete outside an approved table"),
              "prompt-update.md": ("a privacy warning or allowance", "step 5's approval",
-                                  "a delete outside an approved table", "a merge or push")}
+                                  "a delete outside an approved table")}
 
     def test_the_harvest_and_the_update_state_the_unattended_rule_before_they_start(self) -> None:
         for name in ("prompt-harvest.md", "prompt-update.md"):
@@ -1831,6 +1831,11 @@ class UnattendedRule(Base):
                 for choice in self.NEVER[name]:
                     self.assertIn(choice, preflight)
                 self.assertIn("Record it as pending and leave it unwritten. Stop rules still stop.", preflight)
+                # `p-68a70c4f52`: a merge and a push wait for a review, not a person, with step 9's exceptions kept.
+                self.assertIn("A merge and a push wait for a review, not for a person", preflight)
+                self.assertNotIn("a merge or push", preflight)
+                for kept in ("a forced push", '`push_main = "owner"`'):
+                    self.assertIn(kept, preflight)
                 if name == "prompt-harvest.md":
                     self.assertIn("unless the run is unattended", preflight)
 
