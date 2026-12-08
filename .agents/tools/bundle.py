@@ -5954,8 +5954,8 @@ GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName
 GUARD_BUDGET = 8.0
 SECRET_TEXT = re.compile(
     r"(?<![\w\\])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
-    r"|\.docker/config\.json|\.config/containers/auth\.json"
-    r"|\.env(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))")
+    r"|\.docker/config\.json|\.config/containers/auth\.json|\.config/agent-guides/secrets(?![\w.-])"
+    r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))")
 SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
@@ -5979,6 +5979,10 @@ GUARD_SUBST = "${__guard_subst__}"
 GUARD_FETCH = "${__guard_fetch__}"
 _GIT_ENV_HOOKS = re.compile(r"(?i)\bGIT_CONFIG_(?:KEY_\d+|PARAMETERS)=\S*core\.hookspath")
 _GREPS = {"grep", "egrep", "fgrep", "rg", "ag", "ack"}
+_ENV_PRINTERS = {"env", "printenv", "set", "export", "declare", "typeset", "eval", "source", ".", "compgen", "exec"}
+_ENV_READERS = {"awk": "`ENVIRON`", "gawk": "`ENVIRON`", "mawk": "`ENVIRON`", "nawk": "`ENVIRON`",
+                "jq": "`env` and `$ENV`", "gojq": "`env` and `$ENV`", "yq": "`env` and `$ENV`",
+                "ps": "a process's environment (`ps e`)"}
 
 
 def _guard_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
@@ -6457,6 +6461,88 @@ def _guard_reads_program(name: str, args: list[str]) -> bool:
     return True
 
 
+def _guard_keychain_dump(name: str, args: list[str]) -> bool:
+    """Whether a command prints a keychain's values: `security find-*-password -w` or `-g`, `dump-keychain`, `export`,
+    its interactive mode (commands read from standard input); `secret-tool lookup` or `search`."""
+    if name == "secret-tool":
+        return bool(args) and args[0] in ("lookup", "search")
+    if name != "security":
+        return False
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if "i" in args[i][1:] and not args[i].startswith("--"):
+            return True
+        i += 2 if args[i] == "-p" else 1
+    if i >= len(args):
+        return False
+    sub, rest = args[i], args[i + 1:]
+    if sub in ("dump-keychain", "export", "interactive"):
+        return True
+    return sub.startswith("find-") and sub.endswith("-password") and any(
+        w.startswith("-") and not w.startswith("--") and set(w[1:]) & {"w", "g"} for w in rest)
+
+
+def _guard_secret_call(name: str, args: list[str]) -> list[str] | None:
+    """The words after `bundle.py secret` when a command runs the bundle's tool (directly or through `python`), or
+    None."""
+    if name == "bundle.py":
+        rest = args
+    elif re.fullmatch(r"python[\d.]*", name):
+        i = 0
+        while i < len(args) and args[i].startswith("-"):
+            if args[i] == "-" or (not args[i].startswith("--") and set(args[i][1:]) & {"c", "m"}):
+                return None
+            i += 2 if args[i] in ("-W", "-X") else 1
+        if i >= len(args) or Path(args[i]).name != "bundle.py":
+            return None
+        rest = args[i + 1:]
+    else:
+        return None
+    return rest[1:] if rest[:1] == ["secret"] else None
+
+
+def _guard_secret_command(cmd: list[str]) -> str | None:
+    """Why `secret run`'s command would print the values it is handed, or None: a shell, an environment printer, an
+    interpreter given its program inline or on standard input, a program whose own language reads the
+    environment. A script file it runs is not read here; the redaction hook is the net behind it."""
+    words, through = _guard_unwrap(list(cmd))
+    if not words:
+        return "`env` with no command, which prints the environment" if "env" in through else "no command"
+    name, args = Path(words[0]).name, words[1:]
+    if name in _SHELLS:
+        return f"a shell (`{name}`), which expands them into what it prints"
+    if name in _ENV_PRINTERS:
+        return f"`{name}`, which prints the environment"
+    if _INTERPRETERS.match(name) and (_guard_inline_program(name, args) is not None
+                                      or _guard_reads_program(name, args)):
+        return f"`{name}` with its program inline or on standard input, which can print them"
+    if name in _ENV_READERS:
+        return f"`{name}`, whose program reads {_ENV_READERS[name]}"
+    if any("/proc/" in w and "environ" in w for w in words):
+        return "a read of a process's `environ`"
+    return None
+
+
+def _guard_secret(rest: list[str], cwd: Path, repo: Path, raw: str, local: dict[str, str] | None,
+                  stdin_file: bool) -> list[tuple[str, str]]:
+    """`bundle.py secret`: its sources are read by the tool, which prints no value, so naming a dotenv file passes;
+    `run`'s command after `--` is checked as any command is, and refused when it would print the environment."""
+    if rest[:1] != ["run"]:
+        return []
+    if "--" not in rest:
+        return [("deny", "`secret run` names its command after `--` (`secret run SOURCE... -- CMD...`), so the "
+                         "guard can read it")]
+    at = rest.index("--")
+    cmd = rest[at + 1:]
+    if not cmd or at < 2:
+        return [("deny", "`secret run` takes a source before `--` and a command after it")]
+    why = _guard_secret_command(cmd)
+    if why:
+        return [("deny", f"`secret run` would hand the values to {why}, and they would reach the output "
+                         "(`d-5ed7e8-737376`); run the program or a script file that uses them")]
+    return _guard_simple(cmd, cwd, repo, raw, local, stdin_file)
+
+
 def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
                   local: dict[str, str] | None = None, stdin_file: bool = False) -> list[tuple[str, str]]:
     """The findings for one simple command, already split from its operators and redirections."""
@@ -6468,7 +6554,10 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
     secret = ("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner for what it holds")
     fetched = ("deny", "a download run as a program runs code nobody read (`d-5ed7e8-d58e6a`); download it, read it, "
                        "then run it")
-    if _guard_names_secret(name, args):
+    call = _guard_secret_call(name, args)
+    if call is not None:
+        return _guard_secret(call, cwd, repo, raw, local, stdin_file)
+    if _guard_names_secret(name, args) or _guard_keychain_dump(name, args):
         found.append(secret)
     if "prefs" in args and "push_main" in args[args.index("prefs"):]:
         found.append(("ask", "who pushes `main` on this machine is the owner's to set (`d-5ed7e8-2a5a73`)"))

@@ -310,3 +310,63 @@ class Redaction(Secret):
 
     def test_the_cli_wires_the_hook(self) -> None:
         self.assertIn("redact", B.HOOKS)
+
+
+class Admission(Base):
+    """B2 and B3: the guard refuses a direct read of a dotenv file or a keychain's dump, admits `bundle.py secret`,
+    and admits `secret run` only with a command that cannot print the environment."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = init_repo(self.root / "repo")
+        home = mock.patch.dict(os.environ, {"HOME": str(self.root / "home")})
+        home.start()
+        self.addCleanup(home.stop)
+
+    def verdict(self, command: str) -> tuple[str, str]:
+        return B.guard_verdict(self.repo, command, cwd=self.repo)
+
+    def test_the_secret_command_itself_passes(self) -> None:
+        for command in ("python3 .agents/tools/bundle.py secret keys .env",
+                        "python3 .agents/tools/bundle.py secret ask .env.local API_KEY",
+                        "python3 -I .agents/tools/bundle.py secret rm .env K",
+                        "bundle.py secret mv .env OLD NEW",
+                        "python3 .agents/tools/bundle.py secret run .env keychain:svc -- npm test",
+                        "python3 .agents/tools/bundle.py secret run .env -- python3 scripts/deploy.py --dry-run",
+                        "python3 .agents/tools/bundle.py secret run .env -- curl -sS https://example.org | head"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "")
+
+    def test_a_direct_read_of_a_dotenv_file_or_the_keychain_is_refused(self) -> None:
+        for command in ("cat .env", "cat .envrc", "head .env.production", "cat ~/.config/agent-guides/secrets/svc.env",
+                        "security find-generic-password -s svc -a K -w", "security find-generic-password -gs svc",
+                        "security find-internet-password -s host -w", "security dump-keychain -d",
+                        "security -i", "/usr/bin/security export -k login.keychain",
+                        "secret-tool lookup service svc", "secret-tool search --all service svc",
+                        "sh -c 'security find-generic-password -s svc -w'"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+
+    def test_reading_a_keychain_items_attributes_passes(self) -> None:
+        self.assertEqual(self.verdict("security find-generic-password -s svc -a K")[0], "")
+
+    def test_secret_run_refuses_a_command_that_prints_the_environment_and_says_why(self) -> None:
+        tool = "python3 .agents/tools/bundle.py secret run .env --"
+        for cmd, why in (("sh -c 'echo $KEY'", "shell"), ("bash", "shell"), ("env", "environment"),
+                         ("printenv KEY", "environment"), ("env bash -c x", "shell"),
+                         ("python3 -c 'import os; print(os.environ)'", "inline"), ("node -e 'x'", "inline"),
+                         ("python3", "inline"), ("awk 'BEGIN{print ENVIRON[\"K\"]}'", "ENVIRON"),
+                         ("jq -n env", "env"), ("cat /proc/self/environ", "environ"),
+                         ("xargs sh", "shell"), ("cat .env", "secret")):
+            with self.subTest(cmd=cmd):
+                decision, reason = self.verdict(f"{tool} {cmd}")
+                self.assertEqual(decision, "deny")
+                self.assertIn(why, reason)
+
+    def test_secret_run_without_its_double_dash_is_refused(self) -> None:
+        decision, reason = self.verdict("python3 .agents/tools/bundle.py secret run .env npm test")
+        self.assertEqual(decision, "deny")
+        self.assertIn("--", reason)
+
+    def test_another_script_named_after_the_tool_is_not_the_tool_run_through_python(self) -> None:
+        self.assertEqual(self.verdict("python3 -c 'x' bundle.py secret keys .env")[0], "deny")
