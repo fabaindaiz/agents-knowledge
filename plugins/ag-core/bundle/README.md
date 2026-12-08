@@ -88,6 +88,19 @@ best row shares too few of the request's own words, it prints nothing but the wa
 rather than answering with a card that does not apply. The reviewer subagent reaches its cards this
 way and no longer loads the index at all; a session that prefers the whole index may still read it.
 
+## A secret used, never seen
+
+`bundle.py secret` works over any secret source: `keychain:SERVICE` (macOS `security`, Linux `secret-tool`, else a
+file readable by the owner alone under `~/.config/agent-guides/secrets/`) or a dotenv file's path. `keys SOURCE`
+names each key and whether it is set; `ask SOURCE KEY` opens a hidden-input dialog the owner types into and prints
+only `KEY stored`; `rm` and `mv` remove and rename a key; `run SOURCE... -- CMD...` runs CMD with the values in its
+environment alone, never in argv, and passes its exit status on. Nothing prints a value or its length. The guard
+keeps refusing a direct read of a dotenv file or a keychain's dump, and refuses a `secret run` whose command is a
+shell, an environment printer or an interpreter given inline code. The `redact` hook (PostToolUse on Bash) replaces
+each value of the sources the session used, and its base64, URL and hex forms, by `[secret:NAME]` in what the model
+sees. It is best effort: a value transformed otherwise passes, a script the command runs may still print its
+environment, and the host's own logs keep the original output.
+
 ## Verifying a copy
 
 `python3 .agents/tools/bundle.py verify` is the carrier's gate. It fails on a file that differs from

@@ -66,6 +66,12 @@ own tool, never by this one.
     python3 .agents/tools/bundle.py install-skills [NAME...] [--check] [--force]
                                                                 the bundle's skills, each merged with the
                                                                 carrier's LOCAL.md, into .claude/skills/
+    python3 .agents/tools/bundle.py secret keys|ask|rm|mv SOURCE [KEY [NEW]]
+    python3 .agents/tools/bundle.py secret run SOURCE... -- CMD...
+                                                                a secret used, never seen: SOURCE is
+                                                                keychain:SERVICE or a dotenv file; keys and whether
+                                                                set, a hidden dialog for a value, CMD run with the
+                                                                values in its environment alone; never a value
     python3 .agents/tools/bundle.py new entry TITLE... [--write] a changelog entry skeleton with its minted id
     python3 .agents/tools/bundle.py docs-drift --range BASE..HEAD   documents a change left stale (also --staged,
                                                                 --map, --refs, --report --since 7d); docs-map.toml

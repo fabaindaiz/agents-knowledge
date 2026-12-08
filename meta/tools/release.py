@@ -1043,7 +1043,9 @@ def _core_hooks() -> dict:
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30,
-                                    "continueOnBlock": True, "prompt": JUDGE_PROMPT}]}],
+                                    "continueOnBlock": True, "prompt": JUDGE_PROMPT}]},
+                        # `d-5ed7e8-737376`: a secret's value and its encodings replaced in what a command printed
+                        {"matcher": "Bash", "hooks": [run("redact", 20)]}],
         "Stop": [{"hooks": [run("stop", 60)]}],
     }}
 

@@ -370,3 +370,12 @@ class Admission(Base):
 
     def test_another_script_named_after_the_tool_is_not_the_tool_run_through_python(self) -> None:
         self.assertEqual(self.verdict("python3 -c 'x' bundle.py secret keys .env")[0], "deny")
+
+
+class Wiring(Base):
+    def test_the_core_plugin_redacts_after_every_bash_command(self) -> None:
+        from meta.tests.support import release
+        hooks = json.loads(release().plugin_outputs()["plugins/ag-core/hooks/hooks.json"])["hooks"]
+        bash = [e for e in hooks["PostToolUse"] if e.get("matcher") == "Bash"]
+        self.assertEqual(len(bash), 1)
+        self.assertIn("hook redact", bash[0]["hooks"][0]["command"])

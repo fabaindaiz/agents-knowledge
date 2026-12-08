@@ -12,6 +12,15 @@ version it holds with `bundle.py changelog --since <its version>`.
 ### Added
 
 - A release received is activated on offer, not by hand (`d-5ed7e8-254d5b`): the carrier file's `activated` names the last version whose activation finished, and while it is behind the version held the session start offers it. `bundle.py activate` installs the skills and the subagents, prunes the received proposals, writes the listed surfaces, sets `core.hooksPath`, verifies, and prints the triage left; the new `activate` skill triages each change and asks the owner only what is theirs, in one message; `activate --done` records it. A repository holding the bundle without a carrier file is offered the bootstrap.
+- `bundle.py secret` (`d-5ed7e8-e377bc`, `d-5ed7e8-89b299`): one command over any secret source, a keychain service
+  (`keychain:SERVICE`) or a dotenv file. `keys` names each key and whether it is set, `ask` stores what the owner
+  types into a hidden-input dialog, `rm` and `mv` remove and rename a key, and `run SOURCE... -- CMD` hands the
+  values to that command's environment alone; nothing prints a value or its length. A keychain service keeps an
+  index of its key names, never a value. The guard admits `secret`'s forms, refuses a `secret run` command that
+  would print the environment (a shell, `env`, an interpreter's inline code), and refuses the keychains' dump forms
+  and `.envrc` like any dotenv file. The core plugin's new `redact` hook (PostToolUse on Bash, `d-5ed7e8-737376`)
+  replaces each value the session's sources hold, and its base64, URL and hex forms, by `[secret:NAME]` in what the
+  model sees; best effort, said so.
 
 ### Fixed
 
