@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 abace1367a7a2b26
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 1fa6cc4e85760826
 name: brief
 description: "Use when work is to leave this session, in any direction: a prompt or context for another agent, another machine or another repository to continue it; a hand-off of work that is not finished; or shipping, deploying, releasing or packaging work that is. One question first - is it finished, and what proves it - then the exit the answer names. Not for ending a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
@@ -58,7 +58,7 @@ empty:
 | the price | Model, tokens and wall time, stated before launching, compared when it returns |
 | what comes back | A report, a branch, a file. Unsaid, it comes back as prose that has to be re-read |
 
-**Nothing here is checked** (`d-5ed7e8-7e3451`). The command never refuses an incomplete brief, so
+**Nothing here is checked** (`d-5ed7e8-c9ebd5`). The command never refuses an incomplete brief, so
 the printed gap is the whole guard — and a gap has been filled and disregarded by a delegate at
 least once. The cheapest model the task allows; a read-only receiver needs no branch.
 

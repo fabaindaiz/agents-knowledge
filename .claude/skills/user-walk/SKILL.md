@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 f20e022c326db28b
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 f13cc5b2ebe9b3cc
 name: user-walk
 description: "Two jobs on how people use an app: answers the human's observations from using it (something not working, jumping, hidden or slow), each reproduced and fixed test-first; and walks a flow, the ideal path then every delay, interruption, failure and misuse, the kept ones as failing tests. Use it whenever a request is about what a person does or meets in the app: something seen while using it, a usability or interaction change (controls, keys, menus, animations), a flow to design around the user, or what someone meets when a step is slow or cut off. Not for an error message or trace alone (debug it), testing with real people, or reviewing decisions."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
@@ -20,7 +20,7 @@ decision rows), such as which of its two jobs (the human's observations, or a wa
 a fix may ship before the walk ends; and, unless the human asked for this process by name or command, whether to run
 it in full. Asked for by name and nothing open: start. Each answer is written where it belongs (a decision row, the
 roadmap, the plan) even when the human declines the process, and goes in with the session's next commit
-(`d-5ed7e8-d7c0b7`).
+(`d-5ed7e8-c1cf80`).
 
 ## 1. Actors and goals
 

@@ -17,7 +17,7 @@ each with a recommendation, found by cheap reads only (`git status`, the hand-of
 decision rows), such as a review still pending, whether to push at the end, uncommitted work that is not the
 session's; and, unless the human asked for this process by name or command, whether to run it in full. Asked for by
 name and nothing open: start. Each answer is written where it belongs (a decision row, the roadmap, the plan) even
-when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-d7c0b7`).
+when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-c1cf80`).
 
 ## 0. Pause is not close
 

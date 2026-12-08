@@ -68,10 +68,10 @@ must re-measure.
 
 | Limit | Today | Cap | How |
 |---|---:|---:|---|
-| Export, shipped bytes | 1,360,474 bytes, measured 2026-12-08 on the 0.0.41 branch: about half the cap | 2,500,000 bytes (`d-5ed7e8-ff1637`, the agent's proposed figure, superseding `d-5ed7e8-929f2a`'s 1,250,000; the local caps below hold): the footprint is not what a session pays for — the context limits below are, and they bind. The room is not a budget: each growth is justified on its own, and what a session reads is still shrunk before anything is added. May grow between releases and is brought back under the cap before the cut | warned by `check`, refused by `release` |
+| Export, shipped bytes | 1,360,455 bytes, measured 2026-12-08 on the 0.0.41 branch: about half the cap | 2,500,000 bytes (`d-5ed7e8-ff1637`, the agent's proposed figure, superseding `d-5ed7e8-929f2a`'s 1,250,000; the local caps below hold): the footprint is not what a session pays for — the context limits below are, and they bind. The room is not a budget: each growth is justified on its own, and what a session reads is still shrunk before anything is added. May grow between releases and is brought back under the cap before the cut | warned by `check`, refused by `release` |
 | Skill and agent descriptions, loaded on every turn in a carrier (its wiring adds about 490 tokens), measured over the release: a skill's original keeps the full description it is worked on and the home installs from, and ships the short `release_description` beside it (`d-5ed7e8-7a4324`) | 3,147 chars, measured 2026-12-08 after t16 | 3,200 in total (`d-5ed7e8-7a4324`, raising it for the phase's new skills); each by its kind: a long process 750, a light skill 250, an agent run on request 250, a delegated agent 200 (`d-5ed7e8-cf8021`) | checked |
 | A coding session's reads | about 7.0k tokens, measured 2026-12-08 after the cut | 7,640 (`d-5ed7e8-c4c830`, P7: the measured read plus a tenth) | checked (existing) |
-| The reviewer before its first card | 843, measured 2026-12-08 after the review of the router added two steps to it: **a tenth of a percent of its budget**, where it was at the budget's edge the same day. The index left its `Reads:` list at `d-5ed7e8-3f3016`; it loads its own definition and nothing else, and reaches a card through `bundle.py lookup` | 6,900 | checked (existing), and the index's absence from that list by `router_problems` |
+| The reviewer before its first card | 843, measured 2026-12-08 after the review of the router added two steps to it: **a tenth of a percent of its budget**, where it was at the budget's edge the same day. The index left its `Reads:` list at `d-5ed7e8-bb7148`; it loads its own definition and nothing else, and reaches a card through `bundle.py lookup` | 6,900 | checked (existing), and the index's absence from that list by `router_problems` |
 | One card | 345, measured 2026-12-08 | 360 | checked (existing) |
 | The roadmap's hand-off, *Where we are* | 333 words, measured 2026-12-08 | 500 words | checked |
 | Cost against `minimal`, non-trivial tasks | ×2.74 [2.14, 3.57], measured on 0.0.30; **eight releases have shipped unmeasured since** (`d-5ed7e8-6a5524`) | no release costs more than ×1.10 of the previous, in the same run; aim ×1.5 | measured, every release |
@@ -97,7 +97,7 @@ summary first), each line decided by the owner:
 - **The terminal before MCP**: tools cost no context until they are called.
 - **Try more, measure less** (`d-5ed7e8-5aa03e`), and bet on the host improving: each workaround names the gap it
   covers and leaves when the host closes it.
-- **Records are pruned** (`d-5ed7e8-9b6493`, `d-5ed7e8-8b1320`): rules list what nothing reads, the agent judges each
+- **Records are pruned** (`d-5ed7e8-8b1320`, `d-5ed7e8-cc81a0`): rules list what nothing reads, the agent judges each
   case, the owner sees the batch; git keeps what leaves.
 - **The export's cap is raised; the local caps hold** (`d-5ed7e8-ff1637`).
 
@@ -110,8 +110,8 @@ The lines below predate it and stand where it does not change them.
   from its own `incoming/` without one, so the changelog it reads to do that travels, while the release machinery,
   the candidate queue, the history and the tracking records do not and never have. Where the export needs to
   shrink, that is the line to look along — not the newest content.
-- **Superseded from 0.0.41 by two layers, the gate and real use** (`d-5ed7e8-346102`); kept as written until that
-  release. **Every release is tested, in three layers, and the first layer now says what is done** (`d-5ed7e8-3c9cfe`,
+- **Superseded from 0.0.41 by two layers, the gate and real use** (`d-5ed7e8-346102`); what follows is how a release
+  was tested before it, its decisions retired (`meta/archive/decisions-retired.md`). **Every release is tested, in three layers, and the first layer now says what is done** (`d-5ed7e8-3c9cfe`,
   after it said *always* and was skipped at two releases running). Always: the gate. **When the release can raise
   what a session pays:** an internal cost pilot against `minimal`, registered before its trials, its discriminating
   tasks still passing (`d-5ed7e8-7cac23`); a release whose cost rises does not ship. A release that skips the pilot

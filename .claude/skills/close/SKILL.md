@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 f6f16eb3c5797800
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 d1344894f1bad682
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -17,7 +17,7 @@ each with a recommendation, found by cheap reads only (`git status`, the hand-of
 decision rows), such as a review still pending, whether to push at the end, uncommitted work that is not the
 session's; and, unless the human asked for this process by name or command, whether to run it in full. Asked for by
 name and nothing open: start. Each answer is written where it belongs (a decision row, the roadmap, the plan) even
-when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-d7c0b7`).
+when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-c1cf80`).
 
 ## 0. Pause is not close
 
