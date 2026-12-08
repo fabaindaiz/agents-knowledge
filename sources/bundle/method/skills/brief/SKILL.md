@@ -59,7 +59,7 @@ empty:
 | the price | Model, tokens and wall time, stated before launching, compared when it returns |
 | what comes back | A report, a branch, a file. Unsaid, it comes back as prose that has to be re-read |
 
-**Nothing here is checked** (`d-5ed7e8-7e3451`). The command never refuses an incomplete brief, so
+**Nothing here is checked** (`d-5ed7e8-c9ebd5`). The command never refuses an incomplete brief, so
 the printed gap is the whole guard — and a gap has been filled and disregarded by a delegate at
 least once. The cheapest model the task allows; a read-only receiver needs no branch. **A delegate that
 will write code** also gets the repository's standing implementer rules; load

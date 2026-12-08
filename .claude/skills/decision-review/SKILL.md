@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 98c6193769986026
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 96cb471368fbcfdb
 name: decision-review
 description: "Walks the human through the decisions of an existing spec, design or plan before anything is built: lists every decision, decides the minor ones, asks the human's one per turn with a recommendation, examples and prices, and records the answers. Use it first, before reading the material, when asked to review a spec or design, go through its decisions, proposals or open questions again, reconsider one and its implications, say what is left to decide, or decide before planning. **Where the turn asks for a plan outright, `plan` takes it and calls this round from inside**; this fires on its own when the review is what is being asked for. Not for a new idea with nothing written (brainstorm first), executing a plan, or a run's opening questions (the pre-flight)."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
@@ -23,7 +23,7 @@ each with a recommendation, found by cheap reads only (`git status`, the hand-of
 decision rows), such as which material is reviewed, which decisions are minor enough to decide alone, whether to
 stop early; and, unless the human asked for this process by name or command, whether to run it in full. Asked for by
 name and nothing open: start. Each answer is written where it belongs (a decision row, the roadmap, the plan) even
-when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-d7c0b7`).
+when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-c1cf80`).
 
 ## 1. Read first
 

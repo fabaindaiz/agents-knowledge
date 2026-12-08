@@ -21,7 +21,7 @@ decision rows), such as which of its two jobs (the human's observations, or a wa
 a fix may ship before the walk ends; and, unless the human asked for this process by name or command, whether to run
 it in full. Asked for by name and nothing open: start. Each answer is written where it belongs (a decision row, the
 roadmap, the plan) even when the human declines the process, and goes in with the session's next commit
-(`d-5ed7e8-d7c0b7`).
+(`d-5ed7e8-c1cf80`).
 
 ## 1. Actors and goals
 

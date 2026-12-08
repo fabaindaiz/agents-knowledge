@@ -1426,6 +1426,31 @@ RECORD_DEFINITION = re.compile(r"^\s*\|\s*([dis]-[0-9a-f]{6}-[0-9a-f]{3,6})\s*\|
                               r"|^\s*[-*]\s+\**`([dis]-[0-9a-f]{6}-[0-9a-f]{3,6})`\**\s*·")
 
 
+RETIRED_DECISIONS = "archive/decisions-retired.md"
+
+
+def retired_decisions(log: Path) -> Path | None:
+    """The archive of decisions retired from `log` (`archive/decisions-retired.md` beside it), if it exists.
+
+    `d-5ed7e8-cc81a0`: a row that leaves a decisions log keeps one line there, so every citation of it still
+    resolves; the archive is read whenever its log is, by `ids`, `decisions` and `close`."""
+    path = log.parent / RETIRED_DECISIONS
+    return path if log.name == "decisions.md" and path.is_file() else None
+
+
+def retired_decision_ids(log: Path) -> dict[str, str]:
+    """{id: where} for every row of `log`'s retired archive, or {} when it keeps none."""
+    archive = retired_decisions(log)
+    if archive is None:
+        return {}
+    found = {}
+    for number, line in enumerate(archive.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+        definition = RECORD_DEFINITION.match(line)
+        if definition and definition.group(1) and definition.group(1).startswith("d-"):
+            found.setdefault(definition.group(1), f"{archive}:{number}")
+    return found
+
+
 def record_id_check(files: list[Path], carrier: str | None) -> tuple[list[str], list[str], dict[str, int]]:
     """The record ids of some files: what is wrong with them, what is suspect, and how many there are.
 
@@ -1451,7 +1476,9 @@ def record_id_check(files: list[Path], carrier: str | None) -> tuple[list[str], 
     before it was narrowed: over the records, 23 roadmap items and 2 session entries were cited and not
     defined — the items because the method removes a *Done* item one release after it ships, the entries
     because they are defined in the log; neither is a defect, and reporting them would have added 25 lines
-    to every close. A dangling citation of a removed item is a separate question, not this one.
+    to every close. A dangling citation of a removed item is a separate question, not this one. A decisions log
+    among the files brings its retired archive (`retired_decisions`), so a decision that left the log still
+    resolves, and a live row reusing a retired id is a definition written twice.
 
     Returns:
         (errors: duplicates and malformed ids, warnings: another carrier's prefix, an undefined citation of
@@ -1463,7 +1490,9 @@ def record_id_check(files: list[Path], carrier: str | None) -> tuple[list[str], 
     defined: dict[str, str] = {}
     cited: dict[str, str] = {}
     own = carrier.removeprefix("r-") if carrier else None
-    for path in files:
+    given = {p.resolve() for p in files}
+    archives = [a for a in dict.fromkeys(retired_decisions(p) for p in files) if a and a.resolve() not in given]
+    for path in [*files, *archives]:
         lines = path.read_text(encoding="utf-8", errors="replace").split("\n")
         for number, (line, prose) in enumerate(zip(lines, _prose(lines)), 1):
             if not prose:
@@ -1641,6 +1670,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
         if not path.is_file():
             raise RefusedError(f"{path}: no such file; give the decisions log this repository keeps (its root file's map names it)")
         rows: dict[str, DecisionRow] = {}
+        retired = retired_decision_ids(path)
         root = _repo_root(path)
         known = None
         for debt, table in _decision_tables(path):
@@ -1659,6 +1689,9 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 if cells[0] in rows:
                     errors.append(f"{where}: {cells[0]} written twice (first at {rows[cells[0]].where})")
                     continue
+                if cells[0] in retired:
+                    errors.append(f"{where}: {cells[0]} is retired ({retired[cells[0]]}); an id is frozen and never "
+                                  "reused: mint a new one (`bundle.py id d`)")
                 status = DECISION_STATUS.match(re.sub(r"[`*]", "", cells[1]).strip())
                 row = DecisionRow(cells[0], where, status, cells[3], cells[4])
                 rows[row.id] = row
@@ -1703,14 +1736,16 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 continue
             by = row.status.group("by")
             if by:
-                if by not in rows:
+                if by in retired and by not in rows:
+                    pass
+                elif by not in rows:
                     errors.append(f"{row.where}: {row.id}: superseded by {by}, which this log does not hold")
                 elif f"supersedes {row.id}" not in rows[by].why:
                     errors.append(f"{rows[by].where}: {by}: {row.id} says it is superseded by {by}, "
                                   f"but {by}'s Why does not say `supersedes {row.id}`")
             for old_id in SUPERSEDES.findall(row.why):
                 old = rows.get(old_id)
-                if old is None and f"supersedes {old_id} (removed:" in row.why:
+                if old is None and (f"supersedes {old_id} (removed:" in row.why or old_id in retired):
                     continue
                 if old is None:
                     errors.append(f"{row.where}: {row.id}: supersedes {old_id}, which this log does not hold")

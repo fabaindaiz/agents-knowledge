@@ -2055,6 +2055,42 @@ class Decisions(Base):
         self.assertFalse(any("d-abcdef-111111" in e for e in errors), errors)
         self.assertTrue(any("d-abcdef-444444" in e for e in errors), errors)
 
+    RETIRED = ("# Retired decisions\n\n| Id | Decided | What it said | Why it left |\n|---|---|---|---|\n"
+               "| d-abcdef-111111 | 2026-09-01 · h1 | The build checks the cues against a list | superseded by d-abcdef-222222 |\n"
+               "| d-abcdef-777777 | 2026-09-02 · h1 | A one-off ruling | done in release 0.0.1 |\n")
+
+    def test_a_decision_retired_to_the_archive_beside_the_log_still_resolves(self) -> None:
+        """`d-5ed7e8-cc81a0`: a row that leaves the log keeps one line in `archive/decisions-retired.md` beside it,
+        so a `supersedes` naming it, and a live row superseded by a retired one, still resolve; a live row
+        reusing a retired id is an error, since ids are frozen."""
+        path = self.log(
+            "| d-abcdef-222222 | accepted 2026-10-02 · h1 | The check is removed | supersedes d-abcdef-111111; "
+            "it cost more than it caught | `tools/audit.py` |\n"
+            "| d-abcdef-333333 | superseded by d-abcdef-111111 2026-10-03 · h1 | An old rule | because | — |\n"
+            "| d-abcdef-777777 | accepted 2026-10-04 · h1 | A row reusing a retired id | because | — |\n")
+        (path.parent / "archive").mkdir()
+        (path.parent / "archive/decisions-retired.md").write_text(self.RETIRED)
+
+        errors, _, _ = self.check(path)
+
+        self.assertFalse(any("d-abcdef-111111" in e for e in errors), errors)
+        self.assertEqual(len([e for e in errors if "d-abcdef-777777" in e]), 1, errors)
+        self.assertIn("retired", next(e for e in errors if "d-abcdef-777777" in e))
+
+    def test_the_ids_check_reads_the_retired_archive_beside_a_decisions_log(self) -> None:
+        """A citation of a retired decision resolves through the archive, read whenever its log is."""
+        path = self.log("| d-abcdef-222222 | accepted 2026-10-02 · h1 | The check is removed | because | — |\n")
+        (path.parent / "archive").mkdir()
+        (path.parent / "archive/decisions-retired.md").write_text(self.RETIRED)
+        note = path.parent / "note.md"
+        note.write_text("As d-abcdef-777777 and d-abcdef-222222 said, and d-abcdef-999999 did not.\n")
+
+        errors, warnings, _ = B.record_id_check([path, note], "r-abcdef")
+
+        self.assertEqual(errors, [])
+        self.assertFalse(any("d-abcdef-777777" in w for w in warnings), warnings)
+        self.assertTrue(any("d-abcdef-999999" in w for w in warnings), warnings)
+
     def test_a_well_formed_log_passes_and_its_rows_are_counted(self) -> None:
         path = self.log(
             "| d-abcdef-111111 | accepted 2026-09-01 · h1 | Writes go through one store | a second path drifted twice; accepting: one extra hop | `tools/audit.py` |\n"
