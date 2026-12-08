@@ -5342,19 +5342,29 @@ def _guard_fetches(body: str) -> bool:
 
 def _guard_tokens(text: str) -> list[str]:
     """Shell words and operators; an unquoted newline separates commands. A text shlex cannot read is split plainly."""
-    out, quote, comment = [], "", False
-    for ch in text:
+    out, quote, comment, escaped, starts, dollars = [], "", False, False, True, 0
+    for i, ch in enumerate(text):
         if comment:
             if ch != "\n":
                 continue
             comment = False
-        elif not quote and ch == "#" and (not out or out[-1][-1] in " \t\n;&|()"):
+        elif escaped:
+            escaped, starts, dollars = False, False, 0
+            out.append(ch)
+            continue
+        elif ch == "\\" and quote != "'":
+            escaped, dollars = True, 0
+            out.append(ch)
+            continue
+        elif not quote and ch == "#" and starts:
             comment = True
             continue
+        starts = not quote and ch in " \t\n;&|()"
         if quote:
-            quote = "" if ch == quote else quote
+            quote = "" if ch == quote[-1] else quote
         elif ch in "'\"":
-            quote = ch
+            quote = "$'" if ch == "'" and dollars % 2 else ch
+        dollars = dollars + 1 if ch == "$" and not quote else 0
         if quote and ch in "()":
             out.append(_QUOTED_PAREN[ch])
             continue
@@ -5646,6 +5656,9 @@ def _guard_inline_program(name: str, args: list[str]) -> str | None:
                 skip -= 1
                 continue
             if word == "--":
+                continue
+            if word in ("--rcfile", "--init-file"):
+                skip = 1
                 continue
             if re.fullmatch(r"[-+][A-Za-z]+", word):
                 given = given or (word[0] == "-" and "c" in word[1:])

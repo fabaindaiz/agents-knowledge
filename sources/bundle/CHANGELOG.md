@@ -12,7 +12,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 - The guard reads a `#` as a comment only where it starts a word, as bash does (`echo a#b ; ...` hid the rest), a
   shell's `-c` inside a flag cluster with a valued flag (`bash -co pipefail CMD`) as the program, and a glob's `*` as
-  skipping hidden entries.
+  skipping hidden entries; a backslash-escaped quote or space as text, and a shell's `--rcfile` and `--init-file`
+  values as values.
 
 ## [0.0.42] - 2026-12-07
 

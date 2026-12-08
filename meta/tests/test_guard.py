@@ -692,3 +692,14 @@ class TheLastFixesReviewed(Guard):
         (self.repo / "build").mkdir()
         self.passed("rm -rf *")
         self.denied("rm -rf .*")
+
+    def test_an_escaped_quote_or_space_does_not_open_a_comment(self) -> None:
+        self.denied('echo "a\\" #" ; rm -rf ~', "echo $'a\\' #' ; rm -rf ~", "echo a\\ #b ; rm -rf ~")
+        self.passed('echo "a\\" b" # rm -rf ~')
+
+    def test_a_shell_option_value_is_not_the_program(self) -> None:
+        self.denied('bash --rcfile /dev/null -c "rm -rf ~"', 'bash --init-file x -c "git push origin main"')
+
+    def test_only_an_unescaped_lone_dollar_opens_an_ansi_quote(self) -> None:
+        self.denied("echo $$'a\\'\nrm -rf ~", "echo \\$'a\\'\nrm -rf ~", "echo \\$'a\\'\ngit push origin main",
+                    "echo $$$'a\\' #' ; rm -rf ~")

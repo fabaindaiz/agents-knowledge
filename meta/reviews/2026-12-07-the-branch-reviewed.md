@@ -52,3 +52,10 @@ comment and bash only one that starts a word; and a shell's `-c` in a cluster wi
 CMD`) was never read as a program. Two minor: `*` matched hidden entries, which bash's does not, and the working
 folder was read as part of a glob's pattern. All four are fixed test-first for the next release
 (`TheLastFixesReviewed`); 0.0.42 was carried as cut, since no carrier wires the guard yet.
+
+A fourth review, of that commit, found two regressions it made: the comment pre-pass ignored a backslash, so an
+escaped quote opened a false comment (`echo "a\" #" ; rm ...`), and a shell's `--rcfile` or `--init-file` value was
+read as the program, hiding the `-c` after it. Both are fixed with the escaped space and `$'...'` cases of the same
+cause. Left as a declared limit: a heredoc marker holding a `#` (`<<EOF#`).
+A fifth review found the new `$'...'` reading opened on `$$'` and `\$'`, which bash reads as a plain single quote,
+so a next line passed unread; the quote is now decided while scanning, from an unescaped, unquoted, odd run of `$`.
