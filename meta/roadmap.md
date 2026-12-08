@@ -35,7 +35,9 @@ agent's once the gate passes and a review has read the change (`d-5ed7e8-2bb865`
 1. `git fetch --tags && git switch main` once the owner has pushed it (else `ideas/talk-context-and-tooling`).
    Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
 2. **The next release (`i-5ed7e8-3c9f71`)** holds the third review round's guard fixes, already on the branch
-   (a `#` inside a word, a clustered `-c`, a glob's hidden entries); a fix release, cut at the owner's word.
+   and the six rounds after it (escapes, ANSI-C quotes, line continuations joined as bash joins them), the last
+   review clean; heredoc evasions recorded as the declared limit (`d-5ed7e8-062113`, unconfirmed). A fix release,
+   cut at the owner's word.
 3. **Each carrier's `chore/agent-guides-0.0.42` branch** waits for its own merge: the owner's word, or the carrier's
    own review route where its rules keep merging for a person.
 
@@ -74,7 +76,9 @@ never committed; the names of private carriers are in the local private-terms li
 - **`i-5ed7e8-3c9f71` · The next release: the third review round's guard fixes.** A fresh review of 0.0.42's last
   fixes found two spellings the guard has read differently from bash since 0.0.41 (a `#` inside a word hiding the
   rest of the line; a shell's `-c` in a cluster with a valued flag) and two minor glob readings; fixed test-first on
-  the branch after the cut (`75a7e91`). No carrier wires the guard yet, so nothing is exposed meanwhile. **Next:**
+  the branch after the cut (`75a7e91`); six more fresh review rounds followed, each fixing what the last found
+  (`9971c59`, `0c4d496`, `09e8a11`, `a230b3c`), until one came back clean; what only an evasion writes is the
+  declared limit (`d-5ed7e8-062113`). No carrier wires the guard yet, so nothing is exposed meanwhile. **Next:**
   the owner's word to cut it as a fix release, or to fold it into the release that takes the four decision items.
   *Estimate:* the cut and carry, about two hours, most of it the carriers' gates.
 - **`i-5ed7e8-d3be83` · Records out of the repositories: where each kind lives.** First item of 0.0.42, walked right after 0.0.41 is cut and carried (`d-5ed7e8-46db3b`). Planned, the owner's observation of
