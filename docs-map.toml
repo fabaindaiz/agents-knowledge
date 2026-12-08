@@ -26,3 +26,10 @@ path = "MANIFEST.md"
 watches = ["meta/tools/release.py"]
 reason = "its limits table states the caps release.py check enforces"
 blocks = false
+
+[[doc]]
+path = "docs/introduccion.html"
+watches = ["sources/bundle/tools/bundle.py", "sources/bundle/method/skills/*", "sources/bundle/method/topics/*", "MANIFEST.md"]
+reason = "it explains each piece (notes, topics, skills, hooks, the guard, the gate, proposals) and quotes the figures MANIFEST.md and the evals measured"
+blocks = false
+refs = false  # an HTML page, read by people; its paths are examples, not links the checker follows
