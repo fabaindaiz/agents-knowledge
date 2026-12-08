@@ -28,7 +28,10 @@ header that marks it as a proposal and says where it comes from, as a patch name
 
 The body is the claim in one paragraph, **without a single project noun**, then `## Evidence` (for
 an experiment, `## Result`): the occurrence, generalised under principle 20
-(`../method/prompt-context.md`), and the literature consulted. What each field must carry to be
+(`../method/prompt-context.md`), and the literature consulted. A harvest's proposal ends its evidence with
+three paragraphs: **Why it was not applied** where it was learned, **Older rules that contradicted it** (the
+carrier's or the method's, or none), and **What the method could do** so carriers adopt it (`d-5ed7e8-066a00`,
+`../method/prompt-harvest.md` step 2). What each field must carry to be
 admitted is `../knowledge/README.md`, *What a candidate carries*.
 
 ## A whole guide

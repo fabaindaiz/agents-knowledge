@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 24a8db3a6f713dd3
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 a33261119518e4fa
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -14,8 +14,8 @@ this one**. Run every step; say which ones found nothing.
 
 This process is long. Before its first step, one message: the important questions still open for it, at most four,
 each with a recommendation, found by cheap reads only (`git status`, the hand-off, a review pending, `proposed`
-decision rows), such as a review still pending, whether to push at the end, uncommitted work that is not the
-session's; and, unless the human asked for this process by name or command, whether to run it in full. Asked for by
+decision rows), such as a review still pending or uncommitted work that is not the session's; never whether to
+merge or push, which step 9 settles (`d-5ed7e8-066a00`); and, unless the human asked for this process by name or command, whether to run it in full. Asked for by
 name and nothing open: start. Each answer is written where it belongs (a decision row, the roadmap, the plan) even
 when the human declines the process, and goes in with the session's next commit (`d-5ed7e8-c1cf80`).
 
@@ -36,7 +36,8 @@ and stop there.
 
 **A push or a deploy is not a close either.** When one is about to end a plan and no close has run in
 this session, offer the close in one question first: the counts, the deferred findings, the device
-questions and the hand-off happen nowhere else. Push after the answer, whatever it is. (A rule acts
+questions and the hand-off happen nowhere else. That is the only question: the push follows the answer, whatever
+it is, by step 9's rule and with no second question about it. (A rule acts
 only where the action reads it: `.agents/method/prompt-context.md` §*The enforcement ladder*.)
 
 ## 1. Every part of what was asked
@@ -209,7 +210,11 @@ The rulings are read from wherever the plan kept them; never assume the plan per
 
 **Worktrees and workspaces the plan made**, once their ledgers have moved as above: list those whose branch is
 merged, and each plan workspace that is done; offer to remove each, in one question, and remove only what the human
-says, the worktree before its branch.
+says, the worktree before its branch. **When the host refuses a removal the human approved**, do not try another
+command for the same effect: write the removals into one script, read it whole, guard each step (the tree is clean
+before it goes, the branch is merged or its tag exists before it is deleted) and end it by listing what remains; hand
+the human the one line that runs it and read the output they paste back (the `plan` skill's §5, *A block the host imposes
+is a gate the owner holds*; `d-5ed7e8-066a00`).
 
 ## 9. Gate, commits, and only then the remote
 

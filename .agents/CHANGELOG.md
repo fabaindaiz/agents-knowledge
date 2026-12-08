@@ -43,16 +43,24 @@ version it holds with `bundle.py changelog --since <its version>`.
 - An unattended plan run writes an actual it may not record yet as `pending` with what will measure it, and asks every consent in its final message (`plan` skill, plan template).
 - `a-check-must-be-seen-to-fail`: a red, or a pass, that belongs to the command-line framework's own usage error is not the check's; the test asserts the command's own message.
 
+- `check-local` warns when the marketplace ref this machine or a settings layer pinned for the bundle's plugins names another release than the one the carrier holds, so the plugins run the carrier's release; it says nothing where no plugin of the bundle is installed or the ref follows the latest tag (`p-cece228498`, `d-5ed7e8-066a00`).
+- The session start sees a carry branch the home pushed to the carrier's remote (`refs/remotes/*/chore/agent-guides-*`) as well as a local one, listed once by its local name when both exist, and no longer offers one that carries a release the checkout already holds or an older one (`p-664cad3633`, `d-5ed7e8-066a00`).
+- A harvest's proposal ends its evidence with *Why it was not applied*, *Older rules that contradicted it* and *What the method could do*, and the harvest's report and log entry name the root causes they share (`proposals/README.md`, `prompt-harvest.md` step 2; `p-7f2483dc7e`, `d-5ed7e8-066a00`).
+- When the host refuses a worktree or branch removal the owner approved, the close's step 8 hands the owner one guarded script (each tree clean, each branch merged or tagged, what remains listed) and reads its output back, as the `plan` skill's §5 says of any block the host imposes (`p-481f1d8ffe`, `d-5ed7e8-066a00`).
+
 ### Changed
 
 - The stop hook warns and lets the session end, as the session start says the checks do; it blocks only on a real leak. A carrier no longer needs a wrapper of its own to turn the block into a warning.
 - In a carrier that declares `visibility = "private"`, the after-edit hook runs the privacy check only on what leaves the repository, `.agents/` and its proposals; the Markdown lint and the carrier's own checks still run on every edited file.
 - The release descriptions of `close`, `decision-review` and `user-walk` are a few words shorter, to keep the descriptions every turn loads under their cap with the new skill; the `ag-app` plugin's every-turn budget rises from 460 to 580 bytes for it (about 120 more bytes per turn where that plugin is installed).
 
+- Merging and pushing are no longer presented as questions where the close's step 9 makes them the agent's: the close's pre-review no longer lists whether to push, its step 0 asks only whether to close before a push, and an unattended harvest or update lets a merge and a push wait for a review rather than for a person, with step 9's exceptions kept (a forced push, a repository's own rule, the owner's settings, `push_main = "owner"`) (`p-68a70c4f52`, `d-5ed7e8-066a00`).
+
 ### Fixed
 
 - The request hook reaches a request written in Spanish (`d-5ed7e8-ed5b44`): accents are folded, a short glossary carries common working words to the index's terms, and a request in another language that still matches nothing hears, in one line, how to run the lookup in English. Measured before: every Spanish request got no row.
 - The guard keeps running when its own file cannot start: each run leaves a copy of the tool that ran outside every repository (`~/.cache/agent-guides/guard/`), and the wired command falls back to it before asking the owner. Its last resort names the real causes (no Python 3.11 or newer, or a tool that does not parse, such as one left mid-merge) instead of blaming the interpreter alone. Found when a merge left conflict markers in the tool and every command became an owner's question.
+- `carrier.toml [delegates] at_once` reads as a plain TOML integer (`at_once = 3`) as well as a quoted one; an integer refused the whole carrier file, so the delegate ceiling read 0 and the launch-time check did nothing. Any other number in the file is still refused, and the refusal shows the spelling (`p-f7ea35d0ad`, `d-5ed7e8-066a00`).
 
 - A measured share just short of all no longer reads as "two halves"; it reads as the nearest fraction below one.
 - The core plugin's hooks stay silent in a repository whose own settings wire the same hook, so a machine with the plugin installed runs each hook once. `lineage` no longer gains a blank line with each version it records.
