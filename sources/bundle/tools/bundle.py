@@ -8253,6 +8253,11 @@ def _order(n):
     return "fewer than ten" if n < 10 else "tens" if n < 100 else "hundreds" if n < 1000 else "thousands"
 
 
+def _order_of(n, noun):
+    """An order of magnitude before a noun: "fewer than ten cuts", "hundreds of cuts"."""
+    return f"{_order(n)} {noun}" if n < 10 else f"{_order(n)} of {noun}"
+
+
 def _measure_costs(records):
     time = [r["act_s"] / 60 / r["est_min"] for r in records if r.get("est_min")]
     tokens = [r["act_ktok"] / r["est_ktok"] for r in records if r.get("est_ktok")]
@@ -8426,7 +8431,7 @@ def _about(value: float) -> str:
         rounded = int(float(f"{1 / value:.1g}"))
         return "about " + (_ABOUT_WORDS.get(rounded) or f"one in {rounded}")
     # The nearest simple fraction, a small penalty on the denominator so a familiar one wins a near tie.
-    top, bottom = min(((max(round(value * q), 1), q) for q in range(2, 13)),
+    top, bottom = min(((min(max(round(value * q), 1), q - 1), q) for q in range(2, 13)),
                       key=lambda pair: abs(value - pair[0] / pair[1]) + pair[1] / 100)
     if top == 1:
         return "about " + _ABOUT_WORDS[bottom]
@@ -8497,7 +8502,8 @@ CONTEXT_CAVEATS = (
     f"the first turn's share takes its tokens at {CONTEXT_CHARS_PER_TOKEN} characters each, measured for the "
     "bundle's text; the system prompt and the tools' definitions are in that context and in no row here",
     "the silent rate counts only sessions where the prompt hook spoke at least once, and assumes it is the only "
-    "hook on that event",
+    "hook on that event; the hook also runs on a delegate's notification, whose rows count in its characters per "
+    "turn and answer no typed prompt",
     "the compaction figure counts a record id, path or failure the summary paraphrased as lost",
     "the relearning rate counts the verdicts `another occurrence of` only; a proposal merged under another verdict "
     "is not counted, and it reads this repository's received ledger, which only the home keeps",
@@ -8539,14 +8545,16 @@ def session_context(path: Path) -> dict | None:
     """One session's counts, or None when no prompt was typed in it. Numbers only leave this function."""
     row: dict = {part: 0 for part in CONTEXT_PARTS}
     row.update(turns=0, silent=0, prompt_spoke=False, skills=None, rules=None, first_tokens=None, first_hooks=0)
-    waiting = False  # a typed prompt the prompt hook has not answered yet
+    # The host links a hook's record to the record it ran for (`parentUuid`); the prompt hook also runs on a
+    # delegate's notification, which answers no typed prompt. Without the link, the order of the file decides.
+    typed: list[str | None] = []
+    answered: set[int] = set()
     for record in _probe_records(path):
         if record.get("isSidechain"):
             continue
         if _is_typed_prompt(record):
-            row["silent"] += waiting
             row["turns"] += 1
-            waiting = True
+            typed.append(record.get("uuid"))
             continue
         attachment = record.get("attachment")
         if isinstance(attachment, dict):
@@ -8564,7 +8572,12 @@ def session_context(path: Path) -> dict | None:
                 if row["first_tokens"] is None:
                     row["first_hooks"] += size
                 if part == "prompt" and size:
-                    row["prompt_spoke"], waiting = True, False
+                    row["prompt_spoke"] = True
+                    parent = record.get("parentUuid")
+                    if parent is None and typed:
+                        answered.add(len(typed) - 1)
+                    elif parent is not None and parent in typed:
+                        answered.add(typed.index(parent))
         if record.get("type") == "assistant" and row["first_tokens"] is None:
             message = record.get("message")
             usage = message.get("usage") if isinstance(message, dict) else None
@@ -8572,7 +8585,7 @@ def session_context(path: Path) -> dict | None:
                 tokens = sum(int(usage.get(k) or 0) for k in
                              ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
                 row["first_tokens"] = tokens or None
-    row["silent"] += waiting
+    row["silent"] = len(typed) - len(answered)
     if not row["turns"]:
         return None
     row["skills"], row["rules"] = row["skills"] or 0, row["rules"] or 0
@@ -8606,6 +8619,11 @@ def received_relearning(repo: Path) -> tuple[int, int] | None:
     return sum(1 for v in verdicts if v.startswith("another occurrence of")), len(verdicts)
 
 
+def _share_of(value: float, noun: str) -> str:
+    """A ratio before its noun: "about a third of the turns", "nearly all of the turns"."""
+    return f"{_about(value).removesuffix(' of it')} of {noun}"
+
+
 def _chars(value: float) -> str:
     return f"about {_sig1(value)} characters" if value else "none"
 
@@ -8630,17 +8648,17 @@ def _measure_context(rows, files, repo):
     general = [f"per turn, in the median session, the hooks inject {hooks or 'nothing'}",
                f"once per session the skills listing is {_chars(skills)} and the rule files {_chars(rules)}"]
     if firsts:
-        general.append(f"with the session start's hooks they are {_about(statistics.median(firsts))} of the first "
-                       "turn's context")
-    general.append(f"the prompt hook stays silent on {_about(silent / asked)} of the turns" if asked else
+        general.append("with the session start's hooks they are "
+                       + _share_of(statistics.median(firsts), "the first turn's context"))
+    general.append(f"the prompt hook stays silent on {_share_of(silent / asked, 'the turns')}" if asked else
                    "the prompt hook never spoke in these sessions")
     if cuts:
-        general.append(f"over {_order(len(cuts))} compactions the summary kept " + ", ".join(
-            f"{_about(k / n)} of the {label}" for (k, n), label in
+        general.append(f"over {_order_of(len(cuts), 'compactions')} the summary kept " + ", ".join(
+            _share_of(k / n, f"the {label}") for (k, n), label in
             zip(kept.values(), ("record ids", "paths", "exact failure texts")) if n))
     if relearn and relearn[1]:
-        general.append(f"{_about(relearn[0] / relearn[1])} of the proposals received were another occurrence of a "
-                       f"note already held, over {_order(relearn[1])}")
+        general.append(f"{_share_of(relearn[0] / relearn[1], 'the proposals received')} were another occurrence of a "
+                       f"note already held, over {_order_of(relearn[1], 'proposals')}")
 
     def pct(k, n):
         return f"{100 * k / n:.1f}%" if n else "n/a"

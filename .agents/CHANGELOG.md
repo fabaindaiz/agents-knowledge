@@ -23,6 +23,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ### Fixed
 
+- A measured share just short of all no longer reads as "two halves"; it reads as the nearest fraction below one.
 - The core plugin's hooks stay silent in a repository whose own settings wire the same hook, so a machine with the plugin installed runs each hook once. `lineage` no longer gains a blank line with each version it records.
 
 ## [0.0.43] - 2026-12-07

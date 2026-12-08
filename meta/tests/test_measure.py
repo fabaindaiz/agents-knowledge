@@ -116,6 +116,27 @@ class ContextInventory(Base):
         self.assertEqual(self.FIRST, row["first_tokens"])
         self.assertEqual(300, row["first_hooks"])     # what the hooks put in before the first answer
 
+    def test_a_hook_linked_to_a_notification_answers_no_typed_prompt(self) -> None:
+        # The host links a hook's record to the record it ran for; the prompt hook also runs on a delegate's
+        # notification, which follows a typed prompt in the file and must not count as answering it.
+        folder = self.root / "linked"
+        folder.mkdir()
+        records = [{"uuid": "u1", **human("first")},
+                   {"uuid": "n1", "type": "user", "message": {"content": "<task-notification>done"}},
+                   {"parentUuid": "n1", **hook("UserPromptSubmit", "r" * 50)},
+                   {"uuid": "u2", **human("second")},
+                   {"parentUuid": "u2", **hook("UserPromptSubmit", "r" * 50)}]
+        path = folder / "s.jsonl"
+        path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+        row = B.session_context(path)
+        self.assertEqual((2, 1, 100), (row["turns"], row["silent"], row["prompt"]))
+
+    def test_a_share_just_short_of_all_reads_as_a_fraction_below_one(self) -> None:
+        self.assertEqual("about nine tenths", B._about(0.93))
+        self.assertEqual("nearly all of the turns", B._share_of(0.99, "the turns"))
+        self.assertEqual("hundreds of compactions", B._order_of(250, "compactions"))
+        self.assertEqual("fewer than ten compactions", B._order_of(3, "compactions"))
+
     def test_the_figures_are_medians_over_every_carrier_and_the_home_is_read_too(self) -> None:
         one, home = self.carrier("one"), self.carrier("home")
         (home / "sources/bundle/tools").mkdir(parents=True)
