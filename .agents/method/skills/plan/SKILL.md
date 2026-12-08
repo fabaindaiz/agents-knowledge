@@ -80,8 +80,12 @@ Throughout:
   The run prepares the exact commands, goes on with what does not depend on them, and hands them over together in
   the final message; when no one can answer, the act that would stop is prepared as a draft, never waited on.
 - The run reports what it did **and what it did not**, by task, with each estimate beside what it took.
+- **An actual waits as pending, never as a guess**: no figure enters without the user's consent, and the user
+  is away, so each landed task's actual cell names what will measure it (`pending: <start>..<end>`, the
+  task's first and last commit or the delegate's id), and the final message asks every consent in one batch;
+  the column is filled from the measurement once it is given.
 
 ## 6. Close the loop
 
 When the plan ends, write each task's actual beside its estimate, and the rounds each milestone's review took. The
-next plan's calibration is only as good as that column.
+next plan's calibration is only as good as that column; a cell still `pending` is asked for, not left.

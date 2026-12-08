@@ -38,9 +38,14 @@ version it holds with `bundle.py changelog --since <its version>`.
   hook (PostToolUse on Bash, Read, Grep and a background command's output, `d-5ed7e8-737376`) replaces each value of
   eight characters or more that the session's sources hold, and its base64, URL, hex and JSON forms, by
   `[secret:NAME]` in what the model sees, and withholds the output when a source cannot be read; best effort, said so.
+- The delegate ceiling is enforced at launch, not only counted by the close: `bundle.py hook delegate`, wired with the other hooks and in the core plugin as a PreToolUse hook on `Agent|Task` and on SubagentStart and SubagentStop, refuses a launch when the session already runs the number `carrier.toml [delegates] at_once` declares, naming what runs, and says the live count at each launch it lets through. A resumed agent counts as running, read-only agents count like writers, and whatever the hook cannot read lets the launch through. The `lanes` skill says so.
+- An unattended plan run writes an actual it may not record yet as `pending` with what will measure it, and asks every consent in its final message (`plan` skill, plan template).
+- `a-check-must-be-seen-to-fail`: a red, or a pass, that belongs to the command-line framework's own usage error is not the check's; the test asserts the command's own message.
 
 ### Changed
 
+- The stop hook warns and lets the session end, as the session start says the checks do; it blocks only on a real leak. A carrier no longer needs a wrapper of its own to turn the block into a warning.
+- In a carrier that declares `visibility = "private"`, the after-edit hook runs the privacy check only on what leaves the repository, `.agents/` and its proposals; the Markdown lint and the carrier's own checks still run on every edited file.
 - The release descriptions of `close`, `decision-review` and `user-walk` are a few words shorter, to keep the descriptions every turn loads under their cap with the new skill; the `ag-app` plugin's every-turn budget rises from 460 to 580 bytes for it (about 120 more bytes per turn where that plugin is installed).
 
 ### Fixed

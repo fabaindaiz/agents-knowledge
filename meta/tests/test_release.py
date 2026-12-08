@@ -2226,7 +2226,8 @@ class PluginsFromTheRelease(Base):
         self.assertNotIn("plugins/ag-core/bundle/carrier.toml", out)
         self.assertFalse([k for k in out if "/bundle/proposals/p-" in k])
         hooks = json.loads(out["plugins/ag-core/hooks/hooks.json"])["hooks"]
-        self.assertEqual(sorted(hooks), ["PostToolUse", "PreToolUse", "SessionStart", "Stop", "UserPromptSubmit"])
+        self.assertEqual(sorted(hooks), ["PostToolUse", "PreToolUse", "SessionStart", "Stop", "SubagentStart", "SubagentStop",
+                                         "UserPromptSubmit"])
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py", json.dumps(hooks))
         # the guard (`d-5ed7e8-5cedf9`) reads every Bash command wherever the plugin is installed
         guard = hooks["PreToolUse"][0]
