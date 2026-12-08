@@ -5409,7 +5409,7 @@ def _red_remember(repo: Path, key: str) -> None:
 # say and never prints more than `HOOK_BUDGET`, because whatever a hook prints is paid for in the context.
 # `bundle.py hook EVENT` reads the host's event as JSON on stdin; the host's wiring is a line per event.
 
-HOOK_BUDGET = 3 * 500  # characters: a short paragraph, well under the host's own cap on what a hook adds
+HOOK_BUDGET = 4 * 500  # characters: two short paragraphs, well under the host's own cap on what a hook adds
 HOOK_SITUATION = ("Situation: the host compacts the context on its own, so nothing ends early to save room. "
                   "Checks run after each edit and at the stop and report here; they inform, and the work goes on to "
                   "fix what they find. Only a real leak, an edit of a guard, an irreversible act or a release's cut "
@@ -5807,10 +5807,39 @@ def activation_line(repo: Path) -> str:
             "`bundle.py activate` runs what needs no judgement and prints what is left), then answer their message.")
 
 
+ROADMAPS = ("docs/roadmap.md", "meta/roadmap.md", "ROADMAP.md", "roadmap.md")  # where a repository keeps its state
+HANDOFFS = ("docs/handoff.md", "docs/hand-off.md", "HANDOFF.md")
+WHERE_HEADINGS = re.compile(r"^##\s+(?:where we are|dónde estamos|donde estamos)\s*$", re.IGNORECASE | re.MULTILINE)
+WHERE_BUDGET = 600  # characters of the section's opening; the rest is read from the file
+
+
+def where_we_are_line(repo: Path) -> str:
+    """The opening of the repository's *Where we are*, cut at its budget, with the file to read the rest in and the
+    hand-off beside it, so a session starts from the state the last one left (`d-5ed7e8-2cf493`)."""
+    for rel in ROADMAPS:
+        try:
+            text = (repo / rel).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        found = WHERE_HEADINGS.search(text)
+        if not found:
+            continue
+        rest = text[found.end():]
+        end = re.search(r"^##\s", rest, re.MULTILINE)
+        body = " ".join(rest[: end.start() if end else len(rest)].split())
+        cut = len(body) > WHERE_BUDGET
+        body = body[:WHERE_BUDGET].rsplit(" ", 1)[0] + " ..." if cut else body
+        handoff = next((h for h in HANDOFFS if (repo / h).is_file()), None)
+        return (f"Where we are ({rel}): {body}" + (f" (read the rest in {rel})" if cut else "")
+                + (f" Hand-off: {handoff}." if handoff else ""))
+    return ""
+
+
 def hook_session_start(repo: Path, event: dict) -> str:
-    """The session's situation, the owner's preferences and a release waiting to be activated, stated once at its
-    start and again after a compaction."""
-    return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo)) if line))
+    """The session's situation, the owner's preferences, a release waiting to be activated and where the work
+    stands, stated once at its start and again after a compaction."""
+    return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo),
+                                                 where_we_are_line(repo)) if line))
 
 
 def hook_prompt(repo: Path, event: dict) -> str:

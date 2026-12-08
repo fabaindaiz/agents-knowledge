@@ -243,3 +243,45 @@ class AnOlderReleaseWaitingOnABranch(Base):
             said = B.activation_line(self.repo)
         self.assertIn("older than", said)
         self.assertNotIn("activate it now", said)
+
+
+class WhereWeAreAtTheStart(Base):
+    """The session start says where the work stands, from the repository's own roadmap (`d-5ed7e8-2cf493`): the
+    opening of its *Where we are* section, cut short, and where to read the rest."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = init_repo(self.root / "carrier")
+        make_bundle(self.repo, "0.0.1")
+        (self.repo / "docs").mkdir()
+
+    def test_the_opening_of_where_we_are_is_said_with_its_file(self) -> None:
+        (self.repo / "docs/roadmap.md").write_text(
+            "# Roadmap\n\n## Next\n\n- other\n\n## Where we are\n\nThe parser is done; the emitter waits on a fixture.\n\n"
+            "- detail one\n\n## Later\n\n- not this\n")
+        said = B.where_we_are_line(self.repo)
+        self.assertIn("The parser is done; the emitter waits on a fixture.", said)
+        self.assertIn("docs/roadmap.md", said)
+        self.assertNotIn("not this", said)
+
+    def test_a_spanish_heading_is_read_too(self) -> None:
+        (self.repo / "docs/roadmap.md").write_text("## Dónde estamos\n\nLa versión dos está en pruebas.\n")
+        self.assertIn("La versión dos está en pruebas.", B.where_we_are_line(self.repo))
+
+    def test_a_long_section_is_cut_with_the_way_to_the_rest(self) -> None:
+        (self.repo / "docs/roadmap.md").write_text("## Where we are\n\n" + "word " * 600 + "\n")
+        said = B.where_we_are_line(self.repo)
+        self.assertLess(len(said), 900)
+        self.assertIn("read the rest", said)
+
+    def test_no_roadmap_says_nothing(self) -> None:
+        self.assertEqual(B.where_we_are_line(self.repo), "")
+
+    def test_a_hand_off_file_is_pointed_at(self) -> None:
+        (self.repo / "docs/roadmap.md").write_text("## Where we are\n\nState.\n")
+        (self.repo / "docs/handoff.md").write_text("# Hand-off\n")
+        self.assertIn("docs/handoff.md", B.where_we_are_line(self.repo))
+
+    def test_the_session_start_carries_it(self) -> None:
+        (self.repo / "docs/roadmap.md").write_text("## Where we are\n\nState here.\n")
+        self.assertIn("State here.", B.hook_session_start(self.repo, {}))
