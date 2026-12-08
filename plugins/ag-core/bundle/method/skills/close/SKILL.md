@@ -64,6 +64,9 @@ Walk the list:
 - `grep` the documents for every claim the diff made false: a number, a path, a rule, a count, a
   "nothing yet". The root instruction file's map names where each kind lives.
 - A new dated record (research, plan, spec) gets its folder's index row.
+- `python3 .agents/tools/bundle.py prune` lists the records rules say may leave: *Done* entries two months old,
+  superseded or declined decisions nothing cites, records over 600 lines. Judge each: delete what no reader needs
+  (git keeps it), move a long log's old entries to an archive, and say what left in the entry. It deletes nothing.
 - A rule or a settled question: a decision row with its Status and its enforcer. Run
   `python3 .agents/tools/bundle.py decisions <the decisions log>` (`docs/decisions.md` unless the root file's map
   names another): each `proposed` row is a decision for

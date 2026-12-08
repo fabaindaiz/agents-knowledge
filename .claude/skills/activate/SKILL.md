@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 c7c995df892f7134
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 e382abaa879cc5d2
 name: activate
 description: Use when the session start says this repository holds a release of agent-guides it has not activated, when a newer release has just arrived in `.agents/`, or when the user asks, in any language, to activate, initialize or bring up to date the bundle here ("inicializa lo pendiente de la nueva versión"). Runs `bundle.py activate`, triages each change against this repository, and asks the owner only what is theirs.
 allowed-tools: Bash, Read, Edit, AskUserQuestion
@@ -18,8 +18,10 @@ python3 .agents/tools/bundle.py activate
 ```
 
 It installs the skills and the subagents the release ships, prunes the received proposals, writes the surfaces the
-carrier lists, sets `core.hooksPath` where `.githooks/` exists, verifies, and prints what is left. A line marked
-`!` is a step for the owner (a plugin to update, a hook to wire); say it in the report, do not stop on it.
+carrier lists, sets `core.hooksPath` where `.githooks/` exists, writes the bundle's hooks into `.claude/settings.json`
+beside the repository's own (the owner decided this for every carrier: `d-5ed7e8-232dd8`), verifies, and prints what is
+left. A line marked
+`!` is a step for the owner (a plugin to update); say it in the report, do not stop on it.
 
 ## 2. The triage
 

@@ -1715,6 +1715,9 @@ DECISION_STATUS = re.compile(
     rf"(?:\s*·\s*(?P<decider>h\d+|agent\s+s-[0-9a-f]{{6}}-[0-9a-f]{{3,6}}|found))?"
     r"(?:\s*·\s*decides:\s*(?P<decides>h\d+))?$")
 SUPERSEDES = re.compile(rf"\bsupersedes\s+({_DECISION_ID})\b")
+# Words by which a newer row replaces an older one without the `supersedes` the check reads both ways.
+IMPLICIT_SUPERSEDES = re.compile(rf"\b(?:replaces|replaced|replacing|reverses|reversed|overrides|overridden|instead of|no longer|drops)\b[^|.;]{{0,40}}?"
+                                 rf"`?(?P<id>{_DECISION_ID})", re.IGNORECASE)
 DEBT_HEADING = "looks deliberate, is not"
 DECISION_COLUMNS = ("Id", "Status", "Decision", "Why", "Enforced in")
 TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
@@ -1840,6 +1843,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
             raise RefusedError(f"{path}: no such file; give the decisions log this repository keeps (its root file's map names it)")
         rows: dict[str, DecisionRow] = {}
         retired = retired_decision_ids(path)  # rows that left the log, one line each (`d-5ed7e8-cc81a0`)
+        texts: dict[str, str] = {}  # each row's Decision and Why, read for words that replace an older row
         root = _repo_root(path)
         known = None
         for debt, table in _decision_tables(path):
@@ -1864,6 +1868,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 status = DECISION_STATUS.match(re.sub(r"[`*]", "", cells[1]).strip())
                 row = DecisionRow(cells[0], where, status, cells[3], cells[4])
                 rows[row.id] = row
+                texts[row.id] = cells[2] + " " + cells[3]
                 counts["rows"] += 1
                 if status is None:
                     errors.append(f"{where}: {row.id}: status {cells[1]!r} does not read as `<state> <date> · <decider>` "
@@ -1940,6 +1945,22 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 if row.state == "accepted" and row.decider.startswith("agent") and old.by_person():
                     errors.append(f"{row.where}: {row.id}: an agent accepted a change to {old_id}, which a person "
                                   f"decided; write it as proposed, for a person to accept")
+        # Two live rows that disagree, neither saying so: a newer accepted row says in words that it replaces an
+        # older accepted one (the review of 2026-12-08 found fourteen such rows still `accepted`). Warned, never
+        # failed: the words are a sign, and the older row may still hold a clause the newer one leaves alone.
+        order = list(rows)
+        for row in rows.values():
+            if row.state != "accepted":
+                continue
+            for found in IMPLICIT_SUPERSEDES.finditer(texts.get(row.id, "")):
+                old = rows.get(found.group("id"))
+                if old is None or old.state != "accepted" or order.index(old.id) >= order.index(row.id):
+                    continue
+                if f"superseded in part by {row.id}" in old.why or f"supersedes {old.id}" in row.why:
+                    continue
+                warnings.append(f"{old.where}: {old.id}: {row.id} may replace it (\"{found.group(0).strip()}\"), and "
+                                f"both read accepted: mark it `superseded by {row.id}`, or `superseded in part by "
+                                f"{row.id}: <the clause>` in its Why")
     return errors, warnings, counts
 
 
@@ -3632,6 +3653,173 @@ def attribution_warnings(repo: Path) -> list[str]:
                            f"git config core.hooksPath {folder}")
             break
     return out
+
+
+# A rule a carrier kept from an older release narrows what the agent may do without asking, so the sessions there
+# ask what the bundle no longer asks (`d-5ed7e8-d0c281`, the review of 2026-12-08). The phrasings below are the ones
+# that review found, in English and in Spanish; a rule the repository keeps on purpose says so on its line.
+STALE_RULES = (
+    (re.compile(r"nothing is committed unless|commit only when|commits? (?:only )?when the user asks|"
+                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+     "commits wait for the owner's word; the bundle commits on a branch without asking"),
+    (re.compile(r"(?:merge|push)\b[^.\n]{0,60}\bonly when (?:the (?:user|owner) asks|asked)|"
+                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+     "the merge or the push of main waits for the owner's word; the bundle merges after the gate and a review, and "
+     "pushes (`push_main = \"owner\"` keeps the push per machine)"),
+    (re.compile(r"only (?:through|by|via) [`']?prompt-update\.md|solo (?:con|por|mediante) [`']?prompt-update\.md",
+                re.IGNORECASE),
+     "an update by pasting `prompt-update.md`; a release is now activated on offer (`activate`)"),
+    (re.compile(r"ask before (?:any |each |every )?structural change|pregunta antes de (?:cualquier |cada |todo )?"
+                r"cambios? estructural", re.IGNORECASE),
+     "every structural change asked first; the bundle asks before what cannot be undone, and decides what can"),
+)
+STALE_FILES = ("CLAUDE.md", "AGENTS.md", "docs/decisions.md", "docs/decisiones.md")
+
+
+# --- a carrier prunes its own records -------------------------------------------------------------------
+# The home's records grew more than its release, and the rule that nothing is deleted was dropped
+# (`d-5ed7e8-9b6493`); its pruning lists candidates by rule and the agent judges each (`d-5ed7e8-8b1320`). A carrier's
+# records grow the same way, so the same listing runs there (`d-5ed7e8-2cf493`). It lists; it never deletes.
+
+RECORD_BUDGET_LINES = 600
+CARRIER_RECORDS = ("docs/roadmap.md", "docs/decisions.md", "docs/decisiones.md")
+DONE_AGE_DAYS = 60  # a carrier has no release tags to measure by; two months is about two of the home's releases
+_DONE_HEADING = re.compile(r"^## (?:Done|Hecho|Terminado)[ \t]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+
+
+@dataclass(frozen=True)
+class PruneCandidate:
+    rule: str
+    path: str
+    item: str
+    why: str
+
+
+def carrier_prune(repo: Path, today: datetime.date | None = None) -> list[PruneCandidate]:
+    """What a carrier's records no longer need, by rule: *Done* entries older than `DONE_AGE_DAYS`, superseded or
+    declined decisions no other tracked file cites, and records over `RECORD_BUDGET_LINES`."""
+    today = today or datetime.date.today()
+    cutoff = (today - datetime.timedelta(days=DONE_AGE_DAYS)).isoformat()
+    log = carrier_log(repo) if (repo / ".agents" / CARRIER_FILE).is_file() else None
+    files = [repo / rel for rel in CARRIER_RECORDS] + ([log] if log else [])
+    found: list[PruneCandidate] = []
+    roadmap = repo / "docs/roadmap.md"
+    if roadmap.is_file():
+        done = _DONE_HEADING.search(roadmap.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(r"^- \*\*((\d{4}-\d{2}-\d{2})[^*]*?)\*\*", done.group(1) if done else "", re.M):
+            if m.group(2) < cutoff:
+                found.append(PruneCandidate("done-long-ago", "docs/roadmap.md", m.group(1).strip(),
+                                            f"done before {cutoff}, {DONE_AGE_DAYS} days ago"))
+    for rel in ("docs/decisions.md", "docs/decisiones.md"):
+        path = repo / rel
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            cells = table_cells(line)
+            if len(cells) < 2 or not re.fullmatch(_DECISION_ID, cells[0]) or not cells[1].startswith(("superseded", "declined")):
+                continue
+            try:
+                cited = [p for p in str(git(repo, "grep", "-l", "-F", cells[0])).split() if p != rel]
+            except subprocess.CalledProcessError:
+                cited = []
+            if not cited:
+                found.append(PruneCandidate("decision-cited-by-nothing", rel, cells[0],
+                                            f"{cells[1].split(' ')[0]}, and no other file cites it"))
+    for path in files:
+        if path.is_file() and (lines := path.read_text(encoding="utf-8", errors="replace").count("\n")) > RECORD_BUDGET_LINES:
+            rel = path.relative_to(repo).as_posix()
+            found.append(PruneCandidate("record-over-budget", rel, rel, f"{lines} lines, over the budget of {RECORD_BUDGET_LINES}"))
+    return found
+
+
+def note_disagreements(repo: Path, rev: str) -> list[str]:
+    """A note this repository adapted or declined within `rev`: where a carrier wins over a note, the note's limit is
+    incomplete, and that is a proposal to the home (the introduction's pending item, `d-5ed7e8-ffd8c0`)."""
+    try:
+        diff = str(git(repo, "diff", rev, "--", f".agents/{CARRIER_FILE}"))
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    slugs = {p.stem for p in (repo / ".agents/knowledge/notes").glob("*/*.md")} | \
+            {p.stem for p in (repo / ".agents/knowledge/cards").glob("*.md")}
+    out = []
+    for line in diff.splitlines():
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        for slug in sorted(s for s in slugs if s in line):
+            out.append(f"{slug}: adapted or declined here this session; if the note's limit missed this repository's "
+                       f"case, draft it as a proposal (`bundle.py propose`, kind knowledge, on `{slug}`)")
+    return out
+
+
+def red_check_warnings(repo: Path) -> list[str]:
+    """A gate whose new tests are never seen to fail proves less than it seems: `red-check` runs them on the parent
+    of each fix, and needs the repository's test command in `[red_check]`."""
+    carrier = read_carrier(repo / ".agents") or {}
+    if _is_home(repo / ".agents", carrier) or carrier.get("red_check"):
+        return []
+    return ["no `[red_check]` in .agents/carrier.toml, so no fix's new test is seen to fail before it passes: "
+            "name the test command there (`bundle.py red-check`)"]
+
+
+def main_protection(repo: Path, branch: str = "main") -> str:
+    """Whether the forge refuses a forced push and a deletion of `branch`: the firm backstop behind the guard, which is
+    a parser (`i-5ed7e8-b14c1a`). Asked of the forge through `gh`, read-only; said, never failed."""
+    if shutil.which("gh") is None:
+        return f"{branch}'s protection not asked: no `gh` here"
+    try:
+        done = subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/branches/{branch}/protection"], cwd=repo,
+                              capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"{branch}'s protection not asked: {type(exc).__name__}"
+    try:
+        body = _as_dict(json.loads(done.stdout or "{}"))
+    except ValueError:
+        body = {}
+    if done.returncode != 0:
+        if "not protected" in str(body.get("message") or done.stdout + done.stderr).lower():
+            return (f"{branch} is not protected on the forge: a forced push or a deletion there is held only by the "
+                    "guard; protecting it is the owner's (`i-5ed7e8-b14c1a`)")
+        return f"{branch}'s protection not asked: {str(body.get('message') or done.stderr).strip()[:80] or 'gh failed'}"
+    force = _as_dict(body.get("allow_force_pushes")).get("enabled")
+    delete = _as_dict(body.get("allow_deletions")).get("enabled")
+    if force is False and delete is False:
+        return f"{branch} is protected: the forge refuses a forced push and a deletion"
+    return f"{branch} is protected, but the forge allows " + " and ".join(
+        w for w, on in (("a forced push", force), ("a deletion", delete)) if on is not False)
+
+
+def stale_rule_warnings(repo: Path) -> list[str]:
+    """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
+    with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
+    files = [repo / rel for rel in STALE_FILES] + sorted((repo / ".claude/rules").glob("*.md"))
+    out = []
+    for path in files:
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for number, line in enumerate(lines, 1):
+            if "stale-allow:" in line:
+                continue
+            for pattern, now in STALE_RULES:
+                if pattern.search(line):
+                    rel = path.relative_to(repo).as_posix()
+                    fix = ("supersede the row with a new one (a decision is never rewritten)" if "decisi" in rel
+                           else "rewrite it")
+                    out.append(f"{rel}:{number}: an older release's rule, {now}: {fix}, or keep it with "
+                               "`stale-allow: <reason>` on its line")
+                    break
+    return out
+
+
+def hook_wiring_warnings(repo: Path) -> list[str]:
+    """A carrier whose sessions do not start with the bundle's hook never hears of a release, a state or a check."""
+    if _is_home(repo / ".agents", read_carrier(repo / ".agents") or {}) or hooks_declined(repo / ".agents"):
+        return []
+    if _session_start_wired(repo):
+        return []
+    return ["no session here starts with the bundle's hook, so nothing offers a release or says where the work "
+            "stands: `bundle.py activate` writes the hooks into .claude/settings.json"]
 
 
 def user_deny_warnings(repo: Path) -> list[str]:
@@ -5444,7 +5632,7 @@ def _red_remember(repo: Path, key: str) -> None:
 # say and never prints more than `HOOK_BUDGET`, because whatever a hook prints is paid for in the context.
 # `bundle.py hook EVENT` reads the host's event as JSON on stdin; the host's wiring is a line per event.
 
-HOOK_BUDGET = 3 * 500  # characters: a short paragraph, well under the host's own cap on what a hook adds
+HOOK_BUDGET = 4 * 500  # characters: two short paragraphs, well under the host's own cap on what a hook adds
 HOOK_SITUATION = ("Situation: the host compacts the context on its own, so nothing ends early to save room. "
                   "Checks run after each edit and at the stop and report here; they inform, and the work goes on to "
                   "fix what they find. Only a real leak, an edit of a guard, an irreversible act or a release's cut "
@@ -5688,9 +5876,15 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
             hooks_path = str(git(repo, "config", "--get", "core.hooksPath")).strip()
         except subprocess.CalledProcessError:
             hooks_path = ""
-        if not hooks_path:
+        own = [p.name for p in (repo / ".git/hooks").glob("*") if p.is_file() and not p.name.endswith(".sample")] \
+            if (repo / ".git/hooks").is_dir() else []
+        if not hooks_path and own:
+            out.append(f"  ! .githooks/ is not wired, and .git/hooks runs {', '.join(sorted(own))}: setting "
+                       "core.hooksPath would switch those off; the owner chooses")
+        elif not hooks_path:
             git(repo, "config", "core.hooksPath", ".githooks")
             out.append("  + git config core.hooksPath .githooks")
+    out += [f"  + .claude/settings.json: {event}" for event in wire_hooks(repo)]
     plugin = _plugin_version()
     if thin and plugin is not None and plugin and semver_key(plugin) < semver_key(held):
         out.append(f"  ! the core plugin is at {plugin}, this repository at {held}: the owner runs "
@@ -5729,13 +5923,121 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
     return out + left + ([f"  . verify fails ({len(problems)}): fix it before `--done`"] if problems else []), 0
 
 
+JUDGE_PROMPT = ("You review one edit an agent just made. The hook input is: $ARGUMENTS. If the edited file is not "
+                "source code (Markdown, JSON, TOML, YAML, plain text, a lock file), return {\"ok\": true}. Otherwise "
+                "judge only the changed lines against these principles, which no linter covers: one decision kept in "
+                "one place; no wrapper, adapter or option that serves a single caller; a state that should never exist "
+                "is fixed at its cause, not hidden by a guard, retry or default; a state change is safe to run twice; "
+                "names say what a thing is. Return {\"ok\": true} unless a principle is clearly broken. When one is, "
+                "return {\"ok\": false, \"reason\": \"<the principle>, <file>:<line>: <one sentence on the fix>\"}. "
+                "Never report style, taste or anything a test or linter would catch.")
+WIRED_TOOL = '"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py"'  # the carrier's own tool, as its settings call it
+
+
+def bundle_hooks(tool: str) -> dict:
+    """The bundle's hooks as the host's settings hold them, run by `tool`: the core plugin's copy and the one the
+    activation writes into a carrier's settings come from this one table, so the two never drift."""
+    def run(event: str, timeout: int) -> dict:
+        return {"type": "command", "timeout": timeout, "command": f'python3 {tool} hook {event} --repo "$CLAUDE_PROJECT_DIR"'}
+
+    return {
+        "SessionStart": [{"hooks": [run("session-start", 20)]}],
+        "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_FALLBACK}]},
+                       {"matcher": QUESTION_TOOL, "hooks": [run("question", 10)]}],
+        "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
+                         "hooks": [run("after-edit", 120),
+                                   {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
+                                    "prompt": JUDGE_PROMPT}]}],
+        "Stop": [{"hooks": [run("stop", 60)]}],
+    }
+
+
+def hooks_declined(tree: Path) -> bool:
+    """Whether the carrier file's `declined` refuses the bundle's hooks: an entry beginning `hooks`."""
+    return any(isinstance(e, str) and re.match(r"hooks(?:[\s:]|$)", e.strip().casefold())
+               for e in _as_list((read_carrier(tree) or {}).get("declined")))
+
+
+def wire_hooks(repo: Path) -> list[str]:
+    """Writes into `.claude/settings.json` each of the bundle's hooks the repository's settings do not already run,
+    beside its own hooks and never over them; returns what it added (`d-5ed7e8-232dd8`). A judge prompt is added only
+    where the repository runs none of its own; a carrier that declines `hooks` is left alone."""
+    if hooks_declined(repo / ".agents"):
+        return []
+    present = [d for shown, d in _settings_files(repo) if shown != "the user settings"]
+    path = repo / ".claude/settings.json"
+    if path.is_symlink():
+        return []  # it may point outside the repository; the owner wires such a file by hand
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (ValueError, OSError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    hooks = data.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        return []
+
+    def runs(event: str, test) -> bool:
+        return any(test(_as_dict(h)) for d in present for e in _as_list(_as_dict(d.get("hooks")).get(event))
+                   for h in _as_list(_as_dict(e).get("hooks")))
+
+    added = []
+    for event, entries in bundle_hooks(WIRED_TOOL).items():
+        if not isinstance(hooks.get(event, []), list):
+            continue  # a shape the host would not read either; left as the repository wrote it
+        for entry in entries:
+            name = next(re.search(r" hook ([a-z-]+) ", h["command"]).group(1) for h in entry["hooks"] if "command" in h)
+            if runs(event, lambda h, n=name: f"hook {n} " in str(h.get("command") or "") + " "):
+                continue
+            keep = [h for h in entry["hooks"] if h.get("type") != "prompt" or not runs(event, lambda x: x.get("type") == "prompt")]
+            hooks.setdefault(event, []).append({**entry, "hooks": keep})
+            added.append(event)
+    if added:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return added
+
+
+def _tool_version() -> str | None:
+    """The release this running tool belongs to: the repository's own, or the machine's plugin."""
+    return bundle_version(OWN_BUNDLE)
+
+
+def _carry_branches(repo: Path) -> list[str]:
+    """Local branches named for a carried release, newest version first."""
+    try:
+        names = str(git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/chore/")).split()
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    found = [(m.group(1), n) for n in names if (m := re.fullmatch(r"chore/agent-guides-(\d+\.\d+\.\d+)", n))]
+    return [n for _, n in sorted(found, key=lambda p: semver_key(p[0]), reverse=True)]
+
+
 def activation_line(repo: Path) -> str:
-    """What the session start says about the release here: an activation to offer, a bootstrap to offer, or nothing."""
+    """What the session start says about the release here: an activation to offer, a bootstrap to offer, a carry
+    waiting on a branch, or nothing."""
     tree = repo / ".agents"
     if (tree / "README.md").is_file() and not (tree / CARRIER_FILE).is_file() and bundle_version(tree):
         return (f"Release: this repository holds agent-guides {bundle_version(tree)} without having adopted it. At the "
                 "owner's first message, offer in one question to adopt it (`.agents/method/prompt-bootstrap.md`).")
     gap = activation_gap(repo)
+    tool = _tool_version()
+    held = bundle_version(tree)
+    carrier = read_carrier(tree) if (tree / CARRIER_FILE).is_file() else None
+    if (carrier is not None and held and tool and SEMVER.match(tool) and semver_key(held) < semver_key(tool)
+            and not _is_home(tree, carrier)):
+        # The repository's own release predates the tool running this hook (the machine's plugin): that release has
+        # no `activate`, so what to offer is the newer release, carried on a branch or not carried yet.
+        branches = _carry_branches(repo)
+        if branches:
+            return (f"Release: this repository's checkout holds agent-guides {held}, and `{branches[0]}` carries a "
+                    "newer one, not merged. At the owner's first message, offer in one question to review that branch "
+                    "and merge it by the repository's own rules, then activate it; then answer their message.")
+        return (f"Release: this repository holds agent-guides {held}, older than the {tool} this machine runs; it "
+                "gets the newer release from the home's next carry, or through `.agents/incoming/` "
+                "(`incoming/README.md`). Say so once if the owner asks about the bundle.")
     if gap is None:
         return ""
     return (f"Release: this repository holds agent-guides {gap[0]}, activated " + (f"at {gap[1]}" if gap[1] else "never")
@@ -5743,10 +6045,39 @@ def activation_line(repo: Path) -> str:
             "`bundle.py activate` runs what needs no judgement and prints what is left), then answer their message.")
 
 
+ROADMAPS = ("docs/roadmap.md", "meta/roadmap.md", "ROADMAP.md", "roadmap.md")  # where a repository keeps its state
+HANDOFFS = ("docs/handoff.md", "docs/hand-off.md", "HANDOFF.md")
+WHERE_HEADINGS = re.compile(r"^##\s+(?:where we are|dónde estamos|donde estamos)\s*$", re.IGNORECASE | re.MULTILINE)
+WHERE_BUDGET = 600  # characters of the section's opening; the rest is read from the file
+
+
+def where_we_are_line(repo: Path) -> str:
+    """The opening of the repository's *Where we are*, cut at its budget, with the file to read the rest in and the
+    hand-off beside it, so a session starts from the state the last one left (`d-5ed7e8-2cf493`)."""
+    for rel in ROADMAPS:
+        try:
+            text = (repo / rel).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        found = WHERE_HEADINGS.search(text)
+        if not found:
+            continue
+        rest = text[found.end():]
+        end = re.search(r"^##\s", rest, re.MULTILINE)
+        body = " ".join(rest[: end.start() if end else len(rest)].split())
+        cut = len(body) > WHERE_BUDGET
+        body = body[:WHERE_BUDGET].rsplit(" ", 1)[0] + " ..." if cut else body
+        handoff = next((h for h in HANDOFFS if (repo / h).is_file()), None)
+        return (f"Where we are ({rel}): {body}" + (f" (read the rest in {rel})" if cut else "")
+                + (f" Hand-off: {handoff}." if handoff else ""))
+    return ""
+
+
 def hook_session_start(repo: Path, event: dict) -> str:
-    """The session's situation, the owner's preferences and a release waiting to be activated, stated once at its
-    start and again after a compaction."""
-    return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo)) if line))
+    """The session's situation, the owner's preferences, a release waiting to be activated and where the work
+    stands, stated once at its start and again after a compaction."""
+    return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo),
+                                                 where_we_are_line(repo)) if line))
 
 
 def hook_prompt(repo: Path, event: dict) -> str:
@@ -6868,8 +7199,72 @@ def repo_wires_hook(repo: Path, event: str) -> bool:
     return False
 
 
+# --- the question rules, where the question is asked ---------------------------------------------------
+# Principle 15: up to four questions in one message, and on every decision question one more answer, *review more*
+# (`d-5ed7e8-0fec6e`). The session that wrote the rule broke it on its next question, so it is held on the question
+# tool itself; the home ran it as a hook of its own, and every carrier now runs it with the bundle's hooks
+# (`d-5ed7e8-2cf493`). It fails open on input it cannot read: a hook must never be why the owner is not asked.
+
+QUESTION_TOOL = "AskUserQuestion"
+QUESTIONS_AT_ONCE = 4
+REVIEW_MORE = re.compile(r"\b(review|revisar|ver)\s+m[aá]s\b|\breview more\b", re.I)
+QUESTION_EXEMPT = re.compile(r"\b(pre-?flight|pre-?vuelo|fact|hecho|confirm(a|e)?r?\b)", re.I)  # read from the header
+
+
+def question_refusals(questions: list) -> list[str]:
+    """What principle 15 forbids in one message of questions: too many, or a decision question with no way to
+    ask for more review. The header alone says a question is a fact or a run's opening one."""
+    questions = [q for q in questions if isinstance(q, dict)]
+    out = []
+    if len(questions) > QUESTIONS_AT_ONCE:
+        out.append(f"{len(questions)} questions in one message; the cap is {QUESTIONS_AT_ONCE}: split the batch, never squeeze it")
+    for index, question in enumerate(questions, 1):
+        header = str(question.get("header") or "")
+        labels = " | ".join(str(_as_dict(o).get("label") or "") for o in _as_list(question.get("options")))
+        if not QUESTION_EXEMPT.search(header) and not REVIEW_MORE.search(labels):
+            out.append(f"question {index} ({header or str(question.get('question') or '')[:40]!r}): no *review more* "
+                       "answer among its options; every decision question carries it (a fact question says so in its "
+                       "header) (`d-5ed7e8-0fec6e`)")
+    return out
+
+
+def hook_question(repo: Path, event: dict) -> str:
+    """The host's PreToolUse answer for the question tool: a refusal with its reasons, or nothing."""
+    if event.get("tool_name") != QUESTION_TOOL:
+        return ""
+    refusals = question_refusals(_as_list(_as_dict(event.get("tool_input")).get("questions")))
+    if not refusals:
+        return ""
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                              "permissionDecisionReason": "; ".join(refusals) + ". Fix the question and "
+                                              "ask again; nothing was shown to the owner."}})
+
+
+def questions_asked(folders: list[Path], session: str) -> dict[str, int]:
+    """One session's questions to the owner, from its transcript: the calls, the questions in them, and how many
+    calls a hook refused or the owner answered. A measure the close reports, never a target."""
+    counts = {"calls": 0, "questions": 0, "refused": 0, "answered": 0}
+    calls: set[str] = set()
+    for folder in folders:
+        for path in sorted(folder.glob(f"{session}.jsonl")):
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    message = _as_dict(_as_dict(json.loads(line)).get("message"))
+                except ValueError:
+                    continue
+                for item in _as_list(message.get("content")):
+                    item = _as_dict(item)
+                    if item.get("type") == "tool_use" and item.get("name") == QUESTION_TOOL:
+                        calls.add(str(item.get("id")))
+                        counts["calls"] += 1
+                        counts["questions"] += len(_as_list(_as_dict(item.get("input")).get("questions")))
+                    elif item.get("type") == "tool_result" and str(item.get("tool_use_id")) in calls:
+                        counts["refused" if item.get("is_error") else "answered"] += 1
+    return counts
+
+
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
-         "guard": hook_guard}
+         "guard": hook_guard, "question": hook_question}
 
 
 def hook_output(name: str, text: str) -> str:
@@ -6928,6 +7323,15 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     session = os.environ.get("CLAUDE_CODE_SESSION_ID") or None
     steps.append(CloseStep("handed to the owner", False,
                            (handoff_line(handoffs(repo, session=session)) if session else "no session named by the host",)))
+    if session:
+        asked = questions_asked(transcript_dirs(repo), session)
+        steps.append(CloseStep("questions", False, (
+            f"{asked['questions']} questions in {asked['calls']} messages to the owner, {asked['refused']} refused by the "
+            "question rules; a measure, never a target: each one a reversible decision could have spared goes in the "
+            "entry's *What went wrong*" if asked["calls"] else "none asked",)))
+    if rev:
+        steps.append(CloseStep("notes disagreed with", False, tuple(note_disagreements(repo, rev)) or ("none",)))
+    steps.append(CloseStep("the forge", False, (main_protection(repo),)))
     steps.append(guard_failures_step(repo))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
@@ -9338,6 +9742,8 @@ def _parser() -> argparse.ArgumentParser:
     action.add_argument("--prune", action="store_true", help="remove the proposals the release lists as received")
     action.add_argument("--pack", metavar="FILE", help="write them into one tar file, for a home that cannot open this repository")
     action.add_argument("--from-outbox", action="store_true", help="convert the outbox of 0.0.22 and 0.0.23 into proposals, then remove it")
+    p = sub.add_parser("prune", help="this repository's records that rules say may leave, listed; nothing is deleted")
+    p.add_argument("--repo", default=str(OWN_REPO))
     p = sub.add_parser("activate", help="bring the release this repository received into use: what needs no judgement, "
                                         "run; what is left, printed; --done records it")
     p.add_argument("--repo", default=str(OWN_REPO))
@@ -9798,7 +10204,9 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
         problems = verify_problems(tree, privacy, release=args.release)
         for note in privacy.notes() if privacy else []:
             print(note)
-        for warning in [] if args.release else user_deny_warnings(tree.resolve().parent):
+        home = tree.resolve().parent
+        for warning in [] if args.release else (user_deny_warnings(home) + hook_wiring_warnings(home)
+                                                + stale_rule_warnings(home)):
             print("  ! " + warning)
         for problem in problems:
             print("  x " + problem)
@@ -9812,7 +10220,8 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(line)
         found = check_local_all(repos)
         for repo in repos:
-            for warning in user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo):
+            for warning in (user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo)
+                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo) + red_check_warnings(repo)):
                 print(f"  ! {repo.name}: {warning}")
         for name, problems in found:
             for problem in problems:
@@ -10042,6 +10451,12 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(f"  . written by hand, left alone: {rel}")
         print(f"surfaces ({', '.join(kinds)}): " + (f"{len(problems)} problems" if problems else "current"))
         return 1 if problems else 0
+    if args.command == "prune":
+        found = carrier_prune(Path(args.repo))
+        for c in found:
+            print(f"  {c.rule}: {c.item} — {c.why} ({c.path})")
+        print(f"prune: {len(found)} candidates; judge each, delete what is not needed, and say so in the session's entry")
+        return 0
     if args.command == "activate":
         lines, code = activate(Path(args.repo), done=args.done)
         for line in lines:

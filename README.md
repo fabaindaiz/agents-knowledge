@@ -6,6 +6,10 @@ of engineering judgement, released with a version so it can be copied between re
 **What it is for, what it will not become, and the limits every release is held to are in
 [`MANIFEST.md`](MANIFEST.md).** Read it first.
 
+**New to the project?** [`docs/introduccion.html`](docs/introduccion.html) explains it for a first-time reader, in
+Spanish: each piece with a real case and why it exists, how a repository adopts it, and what it has shown. Open it
+in a browser.
+
 Agents are well read. Ask one about retries, defaults, test doubles or deploy ordering and it
 gives you the textbook answer, and usually the textbook is right. The expensive cases are the
 ones where it is wrong, and nothing in the agent's training tells it which case it is in. This
