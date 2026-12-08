@@ -1135,16 +1135,9 @@ def plugin_build(root: Path = ROOT, check: bool = False) -> list[str]:
 # sees the whole list in one message at the cut. Ids stay frozen; a carrier's proposal is its own to remove. This
 # lists and never deletes: git keeps whatever leaves, and the commit that removes it says why.
 
-RECORD_BUDGET_LINES = 600
+RECORD_BUDGET_LINES = B.RECORD_BUDGET_LINES
 RECORD_FILES = ("meta/roadmap.md", "meta/decisions.md", "meta/archive/*.md", "meta/tracking/*.md")
-
-
-@dataclass(frozen=True)
-class PruneCandidate:
-    rule: str
-    path: str
-    item: str
-    why: str
+PruneCandidate = B.PruneCandidate  # one shape for the home's prune and a carrier's (`bundle.py prune`)
 
 
 def _texts_for_citations(root: Path) -> dict[str, str]:

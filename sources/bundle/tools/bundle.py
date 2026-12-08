@@ -3641,6 +3641,62 @@ STALE_RULES = (
 STALE_FILES = ("CLAUDE.md", "AGENTS.md", "docs/decisions.md", "docs/decisiones.md")
 
 
+# --- a carrier prunes its own records -------------------------------------------------------------------
+# The home's records grew more than its release, and the rule that nothing is deleted was dropped
+# (`d-5ed7e8-9b6493`); its pruning lists candidates by rule and the agent judges each (`d-5ed7e8-8b1320`). A carrier's
+# records grow the same way, so the same listing runs there (`d-5ed7e8-2cf493`). It lists; it never deletes.
+
+RECORD_BUDGET_LINES = 600
+CARRIER_RECORDS = ("docs/roadmap.md", "docs/decisions.md", "docs/decisiones.md")
+DONE_AGE_DAYS = 60  # a carrier has no release tags to measure by; two months is about two of the home's releases
+_DONE_HEADING = re.compile(r"^## (?:Done|Hecho|Terminado)[ \t]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+
+
+@dataclass(frozen=True)
+class PruneCandidate:
+    rule: str
+    path: str
+    item: str
+    why: str
+
+
+def carrier_prune(repo: Path, today: datetime.date | None = None) -> list[PruneCandidate]:
+    """What a carrier's records no longer need, by rule: *Done* entries older than `DONE_AGE_DAYS`, superseded or
+    declined decisions no other tracked file cites, and records over `RECORD_BUDGET_LINES`."""
+    today = today or datetime.date.today()
+    cutoff = (today - datetime.timedelta(days=DONE_AGE_DAYS)).isoformat()
+    log = carrier_log(repo) if (repo / ".agents" / CARRIER_FILE).is_file() else None
+    files = [repo / rel for rel in CARRIER_RECORDS] + ([log] if log else [])
+    found: list[PruneCandidate] = []
+    roadmap = repo / "docs/roadmap.md"
+    if roadmap.is_file():
+        done = _DONE_HEADING.search(roadmap.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(r"^- \*\*((\d{4}-\d{2}-\d{2})[^*]*?)\*\*", done.group(1) if done else "", re.M):
+            if m.group(2) < cutoff:
+                found.append(PruneCandidate("done-long-ago", "docs/roadmap.md", m.group(1).strip(),
+                                            f"done before {cutoff}, {DONE_AGE_DAYS} days ago"))
+    for rel in ("docs/decisions.md", "docs/decisiones.md"):
+        path = repo / rel
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            cells = table_cells(line)
+            if len(cells) < 2 or not re.fullmatch(_DECISION_ID, cells[0]) or not cells[1].startswith(("superseded", "declined")):
+                continue
+            try:
+                cited = [p for p in str(git(repo, "grep", "-l", "-F", cells[0])).split() if p != rel]
+            except subprocess.CalledProcessError:
+                cited = []
+            if not cited:
+                found.append(PruneCandidate("decision-cited-by-nothing", rel, cells[0],
+                                            f"{cells[1].split(' ')[0]}, and no other file cites it"))
+    for path in files:
+        if path.is_file() and (lines := path.read_text(encoding="utf-8", errors="replace").count("\n")) > RECORD_BUDGET_LINES:
+            rel = path.relative_to(repo).as_posix()
+            found.append(PruneCandidate("record-over-budget", rel, rel, f"{lines} lines, over the budget of {RECORD_BUDGET_LINES}"))
+    return found
+
+
 def stale_rule_warnings(repo: Path) -> list[str]:
     """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
     with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
@@ -9575,6 +9631,8 @@ def _parser() -> argparse.ArgumentParser:
     action.add_argument("--prune", action="store_true", help="remove the proposals the release lists as received")
     action.add_argument("--pack", metavar="FILE", help="write them into one tar file, for a home that cannot open this repository")
     action.add_argument("--from-outbox", action="store_true", help="convert the outbox of 0.0.22 and 0.0.23 into proposals, then remove it")
+    p = sub.add_parser("prune", help="this repository's records that rules say may leave, listed; nothing is deleted")
+    p.add_argument("--repo", default=str(OWN_REPO))
     p = sub.add_parser("activate", help="bring the release this repository received into use: what needs no judgement, "
                                         "run; what is left, printed; --done records it")
     p.add_argument("--repo", default=str(OWN_REPO))
@@ -10282,6 +10340,12 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(f"  . written by hand, left alone: {rel}")
         print(f"surfaces ({', '.join(kinds)}): " + (f"{len(problems)} problems" if problems else "current"))
         return 1 if problems else 0
+    if args.command == "prune":
+        found = carrier_prune(Path(args.repo))
+        for c in found:
+            print(f"  {c.rule}: {c.item} — {c.why} ({c.path})")
+        print(f"prune: {len(found)} candidates; judge each, delete what is not needed, and say so in the session's entry")
+        return 0
     if args.command == "activate":
         lines, code = activate(Path(args.repo), done=args.done)
         for line in lines:
