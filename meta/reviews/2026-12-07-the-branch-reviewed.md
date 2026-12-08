@@ -64,6 +64,9 @@ where bash does not, in the tokens, the substitutions and the heredoc reader ali
 it appears rather than parsed three times; and an escaped backslash before a newline read as a line continuation,
 now joined only after an odd run of backslashes.
 A seventh review found the join of continued lines still disagreeing with bash: a backslash-newline inside `$'...'`
-rebuilt the asked quote, and a trailing backslash inside a comment hid the next line. Rather than teach the join every
-place bash does not join, the guard now reads a text with a continuation both joined and line by line, and keeps
-the stricter verdict. Left: an `'\''` idiom or a `$'` inside double quotes is asked where bash would not need it.
+rebuilt the asked quote, and a trailing backslash inside a comment hid the next line. A first fix read a continued
+text both joined and line by line; an eighth review found that refused ordinary continued commands (`docker run \`
+then `rm -rf /tmp/cache`), so the join now skips, as bash does, a backslash in a comment or in quotes. The same
+review found only older heredoc spellings an evasion writes (a continued marker, a `<<` in a quote opened on an
+earlier line), recorded as the declared limit (`d-5ed7e8-062113`); the rounds stop there. Left: an `'\''` idiom or a
+`$'` inside double quotes is asked where bash would not need it.

@@ -15,8 +15,7 @@ version it holds with `bundle.py changelog --since <its version>`.
   shell's `-c` inside a flag cluster with a valued flag (`bash -co pipefail CMD`) as the program, and a glob's `*` as
   skipping hidden entries; a backslash-escaped quote or space as text, and a shell's `--rcfile` and `--init-file`
   values as values; `\\` before a newline as no continuation. An ANSI-C quote holding an escaped quote is asked
-  of the owner, and a text with a line continuation is read both joined and line by line, the stricter verdict
-  kept.
+  of the owner, and a line continuation is joined as bash joins it, never inside a comment or single quotes.
 
 ## [0.0.42] - 2026-12-07
 

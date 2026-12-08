@@ -5854,8 +5854,22 @@ def _guard_write(paths: list[str], cwd: Path, repo: Path, local: dict[str, str] 
     return []
 
 
-_CONTINUATION = re.compile(r"(?<!\\)((?:\\\\)*)\\\n")
 _ANSI_ESCAPED_QUOTE = re.compile(r"\$'(?:[^'\\]|\\.)*\\'", re.S)
+
+
+def _guard_join(text: str) -> str:
+    """Line continuations joined where bash joins them: after an odd run of backslashes, but not in a comment nor in
+    single quotes (`_guard_quoted`, line by line), where the backslash is text and the newline still ends the line."""
+    lines, out = text.split("\n"), []
+    for line in lines:
+        if out and out[-1][1]:
+            out[-1] = (out[-1][0][:-1] + line, False)
+        else:
+            out.append((line, False))
+        joined = out[-1][0]
+        ends = re.search(r"(?<!\\)(?:\\\\)*\\$", joined)
+        out[-1] = (joined, bool(ends) and not _guard_quoted(joined, len(joined) - 1))
+    return "\n".join(line for line, _ in out)
 
 
 def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
@@ -5873,9 +5887,7 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     if _ANSI_ESCAPED_QUOTE.search(text):
         found.append(("ask", "an ANSI-C quote (`$'...'`) holding an escaped quote: the guard cannot tell where bash ends "
                              "it, so the owner decides"))
-    if _CONTINUATION.search(text):
-        found += guard_findings(_CONTINUATION.sub(lambda m: m.group(1) + "\n", text), cwd, repo)
-    text, inner = _guard_substitutions(_CONTINUATION.sub(r"\1", text))
+    text, inner = _guard_substitutions(_guard_join(text))
     for body in inner:
         found += guard_findings(body, cwd, repo)
     local: dict[str, str] = {}

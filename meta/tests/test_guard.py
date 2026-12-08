@@ -719,3 +719,8 @@ class TheLastFixesReviewed(Guard):
         self.denied("echo a # x\\\nrm -rf ~", "true # x\\\ngit push origin main")
         self.assertIn(self.verdict("echo $'\\\n\\'' ; rm -rf ~ ; echo \\'"), ("ask", "deny"))
         self.passed("ls \\\n  -la", "git log \\\n  --oneline")
+
+    def test_a_continued_command_whose_next_line_names_a_guarded_verb_passes(self) -> None:
+        self.passed("docker run --rm \\\n  alpine \\\n  rm -rf /tmp/cache", "ssh host \\\n  rm -rf /tmp/x",
+                    "echo \\\nrm -rf ~")
+        self.denied("git \\\npush origin main", "echo 'a\\\n' ; rm -rf ~")
