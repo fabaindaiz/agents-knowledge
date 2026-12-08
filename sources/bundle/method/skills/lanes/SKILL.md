@@ -11,6 +11,8 @@ topics: [delegated-implementers]
 Work splits badly when the split is improvised. Two parts that look separate turn out to write one file,
 or a part is called a lane because it is a chapter of the plan rather than a branch of the repository.
 This skill proposes the split and writes it down; it never runs the check, which `close` runs by itself.
+A bare "continue" on a plan with open tasks is the ask: the `plan` skill's unattended run splits its ready tasks
+here without waiting for another word (`plan` §5).
 
 ## 1. A lane is a branch, not a chapter
 

@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 1364dd39dbe42e44
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 24a8db3a6f713dd3
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -87,6 +87,20 @@ Start it with `python3 .agents/tools/bundle.py new entry "<title>" --write`: a s
 newest entry, with its minted id and every field of the log's own format (the method's when the log
 states none). Replace each comment, and beyond the format:
 - **Review:** who reviewed, isolated or not, findings by severity, what was deferred.
+- **Findings:** every review finding and every observation the human made this session, as a table the close reads;
+  a row with no destination fails `bundle.py close` (step `findings`, p-2787bdee2a). The destination is one of
+  `fixed in <commit>`, `roadmap <i-id>` (or `parked <i-id>`) or `declined: <reason>`:
+
+  ```text
+  | Finding | Severity | Destination |
+  |---|---|---|
+  | the parser drops a wrapped row | important | fixed in 1a2b3c4 |
+  | the page is slow on a long plan | minor | roadmap i-5ed7e8-0a1b2c |
+  | a label the human questioned | observation | declined: the human kept it |
+  ```
+
+  The step reads the session log and every Markdown file the range changed (a plan's ledger included), outside
+  fences and `.agents/`.
 - **Cards relied on**, and the checks that ran (`.agents/knowledge/INDEX.md`).
 - **Rulings:** every decision taken on the human's behalf, copied from the plan's ledger.
 - **Learned:** general (the harvest's) and local (where each was routed).
@@ -200,7 +214,7 @@ says, the worktree before its branch.
 ## 9. Gate, commits, and only then the remote
 
 - `python3 .agents/tools/bundle.py close --base <the session's base>` runs every check of this close that needs
-  no judgement (verify, trailers, record ids, decisions, docs-drift, local memory) in one command, and fails on
+  no judgement (verify, trailers, record ids, decisions, findings, docs-drift, local memory) in one command, and fails on
   any; it passes before the commit.
 - The repository's gate, chained to the commit (`<gate> && git commit …`), split by dependency. The
   commit runs on the gate's own exit status: never through a filter (`<gate> | tail`), or only under

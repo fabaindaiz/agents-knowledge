@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 3444a1943a6d1925
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 548fc23ae012e8bd
 name: lanes
 description: "Use when the user asks to split work between parallel agents, or asks for a plan that runs in several lanes, and only when they ask: it proposes the split by disjoint file sets, prices each lane, and writes the declaration the check reads. Not for running the check, which the close runs on its own, and not for a single-threaded plan."
 allowed-tools: Bash, Read, Grep, Glob
@@ -11,6 +11,8 @@ topics: ["delegated-implementers"]
 Work splits badly when the split is improvised. Two parts that look separate turn out to write one file,
 or a part is called a lane because it is a chapter of the plan rather than a branch of the repository.
 This skill proposes the split and writes it down; it never runs the check, which `close` runs by itself.
+A bare "continue" on a plan with open tasks is the ask: the `plan` skill's unattended run splits its ready tasks
+here without waiting for another word (`plan` §5).
 
 ## 1. A lane is a branch, not a chapter
 

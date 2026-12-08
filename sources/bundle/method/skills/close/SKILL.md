@@ -87,6 +87,20 @@ Start it with `python3 .agents/tools/bundle.py new entry "<title>" --write`: a s
 newest entry, with its minted id and every field of the log's own format (the method's when the log
 states none). Replace each comment, and beyond the format:
 - **Review:** who reviewed, isolated or not, findings by severity, what was deferred.
+- **Findings:** every review finding and every observation the human made this session, as a table the close reads;
+  a row with no destination fails `bundle.py close` (step `findings`, p-2787bdee2a). The destination is one of
+  `fixed in <commit>`, `roadmap <i-id>` (or `parked <i-id>`) or `declined: <reason>`:
+
+  ```text
+  | Finding | Severity | Destination |
+  |---|---|---|
+  | the parser drops a wrapped row | important | fixed in 1a2b3c4 |
+  | the page is slow on a long plan | minor | roadmap i-5ed7e8-0a1b2c |
+  | a label the human questioned | observation | declined: the human kept it |
+  ```
+
+  The step reads the session log and every Markdown file the range changed (a plan's ledger included), outside
+  fences and `.agents/`.
 - **Cards relied on**, and the checks that ran (`.agents/knowledge/INDEX.md`).
 - **Rulings:** every decision taken on the human's behalf, copied from the plan's ledger.
 - **Learned:** general (the harvest's) and local (where each was routed).
@@ -200,7 +214,7 @@ says, the worktree before its branch.
 ## 9. Gate, commits, and only then the remote
 
 - `python3 .agents/tools/bundle.py close --base <the session's base>` runs every check of this close that needs
-  no judgement (verify, trailers, record ids, decisions, docs-drift, local memory) in one command, and fails on
+  no judgement (verify, trailers, record ids, decisions, findings, docs-drift, local memory) in one command, and fails on
   any; it passes before the commit.
 - The repository's gate, chained to the commit (`<gate> && git commit …`), split by dependency. The
   commit runs on the gate's own exit status: never through a filter (`<gate> | tail`), or only under

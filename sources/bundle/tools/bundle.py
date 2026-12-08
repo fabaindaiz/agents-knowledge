@@ -4906,6 +4906,35 @@ def _plan_items(lines: list[str]) -> list[str]:
     return [re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", line) for line in lines]
 
 
+PLAN_NOTHING = {"", "-", "—", "–", "none", "nothing"}
+
+
+def _plan_waits(head: list[str], body: list[list[str]]) -> tuple[list[str], list[str]]:
+    """(problems, tasks ready to launch) of a tasks table's *Waits on* column (p-2787bdee2a, step 1 of a continue).
+
+    A cell names task numbers (`2`, `#2, #3`) or a gate the owner holds, in words. A waiting or blocked task that
+    names nothing, or a number that is no row of its table, is a problem; a task whose named tasks are all done is
+    ready, so a run relaunches it the moment its blocker lands. A gate is never read as landed: the owner says so.
+    """
+    col = {name.split(" (")[0].rstrip(".").lower(): i for i, name in enumerate(head)}
+    if "waits on" not in col or "state" not in col or "#" not in col:
+        return [], []
+    w, s, n = col["waits on"], col["state"], col["#"]
+    rows = {r[n].strip().lstrip("#"): r for r in body if len(r) > max(w, s, n)}
+    problems, ready = [], []
+    for number, row in rows.items():
+        state = (re.findall(r"[a-z]+", row[s].lower()) or [""])[0]
+        tokens = [t.strip() for t in re.split(r"[,;]|\band\b", row[w]) if t.strip().lower() not in PLAN_NOTHING]
+        refs = [m.group(1) for t in tokens if (m := re.fullmatch(r"(?:task\s+)?#?(\d+)", t, re.I))]
+        problems += [f"task {number} waits on task {ref}, which is no row of its table" for ref in refs if ref not in rows]
+        if state in ("waiting", "blocked") and not tokens:
+            problems.append(f"task {number} is {state} and its *Waits on* names nothing: name the task or the owner's gate")
+        elif (state in ("waiting", "blocked") and refs and len(refs) == len(tokens)
+              and all(ref in rows and _plan_state(rows[ref][s]) == "done" for ref in refs)):
+            ready.append(number)
+    return problems, ready
+
+
 def _plan_table(lines: list[str], tasks: bool = False) -> tuple[str, list[str]]:
     rows = [split_row(line) for line in lines if not set(line.strip()) <= set("|-: ")]
     if not rows:
@@ -4937,6 +4966,8 @@ def _plan_table(lines: list[str], tasks: bool = False) -> tuple[str, list[str]]:
         tasks_word = lambda n: f"{n} task" + ("" if n == 1 else "s")
         notes.append(f"done: {tasks_word(len(done))}, {_plan_fmt(d_est)} {unit} estimated, {_plan_fmt(d_act)} {unit} actual{ratio}".replace("  ", " "))
         notes.append(f"left: {tasks_word(len(left))}, {_plan_fmt(sum(_plan_num(r[est]) or 0 for r in left))} {unit} estimated".replace("  ", " "))
+    if tasks:
+        notes += [f"ready to launch: task {number} (what it waited on is done)" for number in _plan_waits(head, body)[1]]
     table = ('<div class="tbl"><table><thead><tr>' + "".join(f"<th>{_plan_inline(h)}</th>" for h in head)
              + "</tr></thead><tbody>" + "".join(cells) + "</tbody></table></div>")
     return table, notes
@@ -5029,6 +5060,11 @@ def plan_page(plan: Path, template: Path | None = None, lang: str = "en") -> tup
         if heading == "Needs, risks and the fresh read":
             problems += [f"`## {heading}`: {line.strip()!r} is a bare none; say why there is none"
                          for line in body if re.fullmatch(r"\s*[-*]?\s*(?:\*\*[^*]+\*\*:?|[^:*`_]+:)?\s*[_*`]*none[_*`]*\s*[.;!]?\s*", line, re.I)]
+    for (heading, body), name in zip(sections, names):  # what each waiting task waits on (p-2787bdee2a)
+        if name == "Tasks":
+            for kind, block in _plan_blocks(body):
+                rows = [split_row(line) for line in block if not set(line.strip()) <= set("|-: ")] if kind == "table" else []
+                problems += [f"`## {heading}`: {p}" for p in (_plan_waits(rows[0], rows[1:])[0] if rows else [])]
     problems += [f"line {n}: {m.group(0)!r} is a template placeholder still to fill (wrap real angle brackets in backticks)"
                  for n, line in enumerate(lines, 1) for m in [PLAN_PLACEHOLDER.search(INLINE_CODE.sub("", line))] if m]
     if problems:
@@ -7314,6 +7350,54 @@ class CloseStep:
     lines: tuple[str, ...]
 
 
+# A review finding or an owner's observation with no destination is lost at the close (p-2787bdee2a, step 6): the
+# close skill's *Findings* table, `| Finding | Severity | Destination |`, read from the session log and from every
+# Markdown file the range changed, outside fences and the release. A destination is one of three forms.
+FINDING_DESTINATION = re.compile(r"\s*(?:fixed in\s+`?(?P<sha>[0-9a-f]{7,40})`?"
+                                 r"|(?:roadmap|parked)\s+`?[dis]-[0-9a-f]{6}-[0-9a-f]{3,6}`?"
+                                 r"|declined:\s*\S)", re.I)
+
+
+def findings_step(repo: Path, rev: str | None) -> CloseStep:
+    """The close's `findings`: fails on a row of a *Findings* table whose destination is none of the three forms."""
+    paths = [carrier_log(repo)]
+    if rev:
+        try:
+            paths += [repo / p for p in sorted(_changed_in(repo, rev)) if p.endswith(".md") and not p.startswith(".agents/")]
+        except subprocess.CalledProcessError:
+            pass  # a base git cannot read: the log alone is read
+    problems, rows = [], 0
+    for path in dict.fromkeys(p for p in paths if p.is_file()):
+        lines = path.read_text(encoding="utf-8", errors="replace").split("\n")
+        prose, table = _prose(lines), None
+        for n, line in enumerate(lines, 1):
+            if not prose[n - 1] or not line.lstrip().startswith("|"):
+                table = None
+                continue
+            cells = [c.lower() for c in split_row(line)]
+            if table is None:
+                table = (cells.index("finding"), cells.index("destination")) if {"finding", "destination"} <= set(cells) else ()
+                continue
+            if not table or set(line.strip()) <= set("|-: "):
+                continue
+            row = split_row(line)
+            what = row[table[0]] if len(row) > table[0] else ""
+            where = row[table[1]] if len(row) > table[1] else ""
+            rows += 1
+            m = FINDING_DESTINATION.match(where)
+            label = f"{path.relative_to(repo) if path.is_relative_to(repo) else path}:{n}"
+            if not m:
+                problems.append(f"{label}: {what!r} has no destination (fixed in <commit>, roadmap <i-id>, declined: <reason>)")
+            elif m.group("sha"):
+                try:
+                    git(repo, "rev-parse", "--verify", "--quiet", m.group("sha") + "^{commit}")
+                except subprocess.CalledProcessError:
+                    problems.append(f"{label}: {what!r} is fixed in {m.group('sha')}, which names no commit here")
+    if problems:
+        return CloseStep("findings", True, tuple(problems))
+    return CloseStep("findings", False, (f"{rows} findings, each with its destination" if rows else "no findings table read",))
+
+
 def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     """Every check a close runs that needs no judgement, over the session's range when `base` is given."""
     tree = repo / ".agents"
@@ -7331,6 +7415,7 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
     logs = [p for p in (repo / "docs/decisions.md", repo / "meta/decisions.md") if p.is_file()]
     d_errors, d_warnings, _ = decision_check(logs) if logs else ([], [], {})
     steps.append(CloseStep("decisions", bool(d_errors), tuple(d_errors + d_warnings) or ("no proposed or unconfirmed row",)))
+    steps.append(findings_step(repo, rev))
     if (repo / DOCS_MAP).is_file() and rev:
         fails, warns = docs_drift_range(repo, rev)
         steps.append(CloseStep("docs-drift", bool(fails), tuple(f"{d.doc}: not changed, while {', '.join(d.changed[:3])} did"
