@@ -19,6 +19,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 - `bundle.py decisions` warns of an accepted row that a newer accepted row says in words it replaces (replaces, reverses, overrides, instead of, no longer, drops), when neither says `supersedes`: two live rules that disagree. A row whose Why says `superseded in part by <id>: <the clause>` is not warned again.
 - The question rules travel with the bundle: `bundle.py hook question`, wired with the other hooks and in the core plugin, refuses a message of more than four questions and a decision question with no *review more* answer, as the home's own guard did (`d-5ed7e8-0fec6e`). The close counts the session's questions to the owner and how many the rules refused, a measure for the entry's *What went wrong*, never a target.
 - `bundle.py prune` lists what a carrier's own records no longer need, by the home's rules: *Done* entries older than two months, superseded or declined decisions no other file cites, records over 600 lines; the close runs it, the agent judges each, and nothing is deleted by it (`d-5ed7e8-8b1320`).
+- The close also says which notes this repository adapted or declined in the session, each a proposal to draft (where a carrier wins over a note, the note's limit missed a case), and whether the forge protects `main` against a forced push and a deletion, the firm backstop behind the guard (read through `gh`, never failed). `check-local` warns where no `[red_check]` names the test command, so no fix's new test is seen to fail (`d-5ed7e8-ffd8c0`).
 
 ### Fixed
 

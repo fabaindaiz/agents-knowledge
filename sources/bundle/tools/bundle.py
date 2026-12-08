@@ -3697,6 +3697,62 @@ def carrier_prune(repo: Path, today: datetime.date | None = None) -> list[PruneC
     return found
 
 
+def note_disagreements(repo: Path, rev: str) -> list[str]:
+    """A note this repository adapted or declined within `rev`: where a carrier wins over a note, the note's limit is
+    incomplete, and that is a proposal to the home (the introduction's pending item, `d-5ed7e8-ffd8c0`)."""
+    try:
+        diff = str(git(repo, "diff", rev, "--", f".agents/{CARRIER_FILE}"))
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    slugs = {p.stem for p in (repo / ".agents/knowledge/notes").glob("*/*.md")} | \
+            {p.stem for p in (repo / ".agents/knowledge/cards").glob("*.md")}
+    out = []
+    for line in diff.splitlines():
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        for slug in sorted(s for s in slugs if s in line):
+            out.append(f"{slug}: adapted or declined here this session; if the note's limit missed this repository's "
+                       f"case, draft it as a proposal (`bundle.py propose`, kind knowledge, on `{slug}`)")
+    return out
+
+
+def red_check_warnings(repo: Path) -> list[str]:
+    """A gate whose new tests are never seen to fail proves less than it seems: `red-check` runs them on the parent
+    of each fix, and needs the repository's test command in `[red_check]`."""
+    carrier = read_carrier(repo / ".agents") or {}
+    if _is_home(repo / ".agents", carrier) or carrier.get("red_check"):
+        return []
+    return ["no `[red_check]` in .agents/carrier.toml, so no fix's new test is seen to fail before it passes: "
+            "name the test command there (`bundle.py red-check`)"]
+
+
+def main_protection(repo: Path, branch: str = "main") -> str:
+    """Whether the forge refuses a forced push and a deletion of `branch`: the firm backstop behind the guard, which is
+    a parser (`i-5ed7e8-b14c1a`). Asked of the forge through `gh`, read-only; said, never failed."""
+    if shutil.which("gh") is None:
+        return f"{branch}'s protection not asked: no `gh` here"
+    try:
+        done = subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/branches/{branch}/protection"], cwd=repo,
+                              capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"{branch}'s protection not asked: {type(exc).__name__}"
+    try:
+        body = _as_dict(json.loads(done.stdout or "{}"))
+    except ValueError:
+        body = {}
+    if done.returncode != 0:
+        if "not protected" in str(body.get("message") or done.stdout + done.stderr).lower():
+            return (f"{branch} is not protected on the forge: a forced push or a deletion there is held only by the "
+                    "guard; protecting it is the owner's (`i-5ed7e8-b14c1a`)")
+        return f"{branch}'s protection not asked: {str(body.get('message') or done.stderr).strip()[:80] or 'gh failed'}"
+    force = _as_dict(body.get("allow_force_pushes")).get("enabled")
+    delete = _as_dict(body.get("allow_deletions")).get("enabled")
+    if force is False and delete is False:
+        return f"{branch} is protected: the forge refuses a forced push and a deletion"
+    return f"{branch} is protected, but the forge allows " + " and ".join(
+        w for w, on in (("a forced push", force), ("a deletion", delete)) if on is not False)
+
+
 def stale_rule_warnings(repo: Path) -> list[str]:
     """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
     with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
@@ -7221,6 +7277,9 @@ def close_report(repo: Path, base: str | None = None) -> list[CloseStep]:
             f"{asked['questions']} questions in {asked['calls']} messages to the owner, {asked['refused']} refused by the "
             "question rules; a measure, never a target: each one a reversible decision could have spared goes in the "
             "entry's *What went wrong*" if asked["calls"] else "none asked",)))
+    if rev:
+        steps.append(CloseStep("notes disagreed with", False, tuple(note_disagreements(repo, rev)) or ("none",)))
+    steps.append(CloseStep("the forge", False, (main_protection(repo),)))
     steps.append(guard_failures_step(repo))
     steps.append(lanes_step(repo, base, lanes_plan(repo)))
     if rev:
@@ -10110,7 +10169,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
         found = check_local_all(repos)
         for repo in repos:
             for warning in (user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo)
-                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo)):
+                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo) + red_check_warnings(repo)):
                 print(f"  ! {repo.name}: {warning}")
         for name, problems in found:
             for problem in problems:

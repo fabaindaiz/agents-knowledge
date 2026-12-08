@@ -1157,6 +1157,30 @@ def _texts_for_citations(root: Path) -> dict[str, str]:
     return out
 
 
+def ladder_markdown(root: Path = ROOT) -> str:
+    """How much of what the bundle claims rests on what: the notes by confidence, and the live decisions no check
+    enforces (written only, the ladder's first rung). The introduction marks both as pending (`d-5ed7e8-ffd8c0`)."""
+    confidence = collections.Counter()
+    for path in sorted((root / "sources/notes/active").glob("*.md")):
+        try:
+            data, _ = B.read_frontmatter(path.read_text(encoding="utf-8"), path.name)
+        except B.FrontmatterError:
+            continue
+        confidence[str(data.get("confidence") or "unstated")] += 1
+    unenforced = []
+    log = root / "meta/decisions.md"
+    for line in log.read_text(encoding="utf-8").splitlines() if log.is_file() else []:
+        cells = B.table_cells(line)
+        if len(cells) == 5 and re.fullmatch(r"d-[0-9a-f]{6}-[0-9a-f]{6}", cells[0]) and cells[1].startswith("accepted") \
+                and cells[4].strip(" `*") in ("", "—", "-", "none"):
+            unenforced.append(cells[0])
+    lines = ["## The ladder", "", "Active notes by confidence: " + ", ".join(
+        f"{k} {v}" for k, v in sorted(confidence.items())) + " (`inherited`: learned elsewhere, not verified here).",
+             f"Accepted decisions with no enforcer: {len(unenforced)}" + (f" ({', '.join(unenforced[:12])}"
+                                                                           + (", ..." if len(unenforced) > 12 else "") + ")" if unenforced else "") + "."]
+    return "\n".join(lines)
+
+
 def prune_candidates(root: Path = ROOT, cutoff: str | None = None) -> list[PruneCandidate]:
     """What the records no longer need, by rule. `cutoff`: *Done* entries dated before it have stayed one release
     (default: the date of the release before the latest)."""
@@ -3195,6 +3219,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             data = B.report(ROOT / ".agents")
             print(B.report_markdown(data))
             print("## Funnel\n\n" + json.dumps(funnel(ROOT), indent=2))
+            print("\n" + ladder_markdown(ROOT))
             problems = B.budget_problems(ROOT / ".agents", data)
             for problem in problems:
                 print("  x " + problem)
