@@ -1,6 +1,6 @@
 {
   "name": "ag-core",
-  "version": "0.0.42",
+  "version": "0.0.43",
   "description": "The method's core: orientation, briefs, plans, decisions, the close, the knowledge router, the reviewer and researcher agents, and the automatic triggers.",
   "author": {
     "name": "agent-guides"
