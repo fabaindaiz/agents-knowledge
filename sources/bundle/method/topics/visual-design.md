@@ -3,8 +3,9 @@
 A topic document: a mechanism, its rules and what to check, read **at the moment of use** and never by
 default. The `design` skill names it. The repository's design guide and tokens win over it.
 
-Load it when colour, a theme, a status marker, a surface, spacing, type sizes or the layout of a screen,
-card, list, bar or button is being added or changed, light and dark included.
+Load it when colour (the colors of a screen), contrast, a theme, a status marker, a surface, spacing,
+type sizes or the layout of a screen, card, list, bar or button is being added or changed, light and
+dark included.
 
 **The mechanism.** An agent picks each colour and size where it is needed and judges the result by eye on
 one screen, at one width, in one theme. The meanings drift apart (green is both "ok" and the accent), a
@@ -23,11 +24,13 @@ pushes the layout. Each rule below turns a judgement into a value read from one 
    component is a second source that drifts; a parity test holds the theme to the tokens file.
 3. **Colour is never the only cue.** Every state also carries its word and, where an icon is drawn, its
    own shape; a colour-vision deficiency or a monochrome mode leaves the meaning intact.
-4. **Contrast is computed, not judged**: text at least 4.5:1 (3:1 for large text), marks, borders and
-   focus rings at least 3:1 against what they touch, in light and dark, over every adjacent pair, with
-   transparency composited.
-5. **Surfaces come in levels and borders in two strengths.** Dark mode follows the system and is not an
-   inversion: a raised surface is lighter. The product adds no private appearance switch.
+4. **Contrast is computed, not judged**: text at least 4.5:1 (3:1 for large text); the boundary that
+   identifies a control, a focus ring and a graphic needed to understand the content at least 3:1
+   against what they touch (a disabled control is exempt), in light and dark, over every adjacent pair,
+   with transparency composited.
+5. **Surfaces come in levels and borders in two strengths.** Dark mode is not an inversion: a raised
+   surface is lighter. Follow the system's light or dark setting by default; an in-app override is the
+   repository's decision.
 6. **A selected or open item shows more than one cue** (an edge, a raised surface, a weight), never a
    tint alone.
 7. **Nothing jumps.** Controls keep a minimum height and reserve room for what appears later (a badge,

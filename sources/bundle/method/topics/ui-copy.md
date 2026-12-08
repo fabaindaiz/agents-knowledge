@@ -37,7 +37,8 @@ sees it in use. The rules below make the set checkable instead of tasteful.
 9. **What is shown once is said at that moment** (a secret that will not be shown again); a limit states
    the figure and the way out of it; a recommended option is marked as such.
 10. **One case style and plain punctuation.** Sentence case throughout, unless the repository states
-    another; no dashes standing in for a sentence; a short text never breaks over two lines.
+    another; no dashes standing in for a sentence. That a short text never breaks over two lines is a
+    default a repository may set; at large text sizes and on reflow, wrapping wins over cutting.
 11. **A message from another system is translated at the edge**, and the translation says what the
     original says without adding steps; a reader never meets a foreign-language or internal message.
 12. **Copy is the owner's.** A new or changed string is marked as unseen and batched for the owner;

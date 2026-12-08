@@ -5,8 +5,10 @@ A topic document: a mechanism, its rules and what to check, read **at the moment
 default. The `design` and `user-walk` skills name it. A platform's own guidance and the repository's
 rules win over it.
 
-Load it when a control, a dialog, a list row, a status message, an animation or a gesture is being
-built or changed, or when an observation from use concerns reading, reaching or hearing the interface.
+Load it when a control or button, a dialog, a list row, a status message, an animation or a gesture is being
+built or changed — an accessibility label, an accessible name, alt text, keyboard focus, contrast, what a
+screen reader announces — or when an observation from use concerns reading, reaching or hearing the
+interface.
 
 **The mechanism.** An agent tests what it can see: the screen rendered, clicked with a precise pointer,
 read at the default size. The assistive path — a screen reader, the keyboard alone, large text, reduced
@@ -36,7 +38,8 @@ which it is not.
    is not a live region.
 8. **Motion respects the system's reduce-motion setting**, is never the only signal, and nothing flashes
    more than three times a second; text grows to the platform's large sizes without being cut.
-9. **Structure is real**: one top heading per page, headings for sections, native buttons and links for
+9. **Structure is real**: headings for sections (one top heading per page is a common default a
+   repository may set), native buttons and links for
    actions and navigation, so the reader's own navigation works.
 10. **A simulated or automated walk is labelled as such.** A tool's pass shows that rules hold, not that
     a person can use the screen; say which assistive technology no one has run.
