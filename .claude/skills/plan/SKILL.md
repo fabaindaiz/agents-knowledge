@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 5aad96dfce9dd6da
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 431e028e1aa5e543
 name: plan
 description: Use when the user asks for a plan for work that will take more than one sitting, asks what a piece of work would cost, or asks to run a plan unattended. It prices each task, measures the plan against what earlier plans actually took, declares the gates that stop an unattended run, and proposes the split. Not for a task that fits in one answer, and not for reviewing decisions already written, which is decision-review.
 allowed-tools: Bash, Read, Grep, Glob
@@ -49,7 +49,25 @@ implementer rules.
 
 ## 5. Running unattended
 
-Only when the user asks for it. Then:
+When the user asks for it, and **when a bare "continue" (continue, go on, continúa, sigue, dale) lands on a plan with
+open tasks**: that is the request, never a cue to ask whether to (p-2787bdee2a, the owner's six steps). The main thread
+then orchestrates the rest, reviewing and committing on the gate:
+
+1. **Classify every task** as done, ready or blocked, from the tasks table's *Waits on* column: a blocked task names
+   the task or the owner's gate it waits on, and `plan page` lists the ready ones.
+2. **Split the ready tasks into lanes** by disjoint files (the `lanes` skill, without waiting to be asked) and run
+   them with parallel delegates **up to the declared limit** (`carrier.toml` `[delegates] at_once`): never above it,
+   and never one at a time while a lane is free.
+3. **Relaunch a blocked task the moment what it waited on lands**, without a new order. A gate the owner holds lands
+   only on the owner's word.
+4. **Review each milestone as it closes**, in a fresh context: its findings fixed test-first, then another round on
+   the fixes, until no important finding is left. The review runs inside the run, not as a reason to stop it; its
+   rounds go in the *Rounds* column.
+5. **End with nothing pending**: every review finding and every observation of the owner fixed (its commit), parked
+   (its roadmap id) or declined (its reason), as a row of the *Findings* table, whose missing destination fails
+   `bundle.py close`; then the plan and the log current, and the report.
+
+Throughout:
 
 - **At a gate, that task stops. The run goes on** with every task that does not depend on it.
 - **Questions are kept for one message**, grouped by theme, each with its options, their prices and the
@@ -58,9 +76,12 @@ Only when the user asks for it. Then:
   unconfirmed, and listed for the user to reverse. Nothing else is.
 - **A failing gate stops the run**, not just the task: a red check means the next task starts from a
   broken base.
+- **A block the host imposes is a gate the owner holds**: a path the sandbox will not write, a command it refuses.
+  The run prepares the exact commands, goes on with what does not depend on them, and hands them over together in
+  the final message; when no one can answer, the act that would stop is prepared as a draft, never waited on.
 - The run reports what it did **and what it did not**, by task, with each estimate beside what it took.
 
 ## 6. Close the loop
 
-When the plan ends, write each task's actual beside its estimate, and the rounds each review took. The
+When the plan ends, write each task's actual beside its estimate, and the rounds each milestone's review took. The
 next plan's calibration is only as good as that column.
