@@ -50,6 +50,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ### Fixed
 
+- The request hook reaches a request written in Spanish (`d-5ed7e8-ed5b44`): accents are folded, a short glossary carries common working words to the index's terms, and a request in another language that still matches nothing hears, in one line, how to run the lookup in English. Measured before: every Spanish request got no row.
 - The guard keeps running when its own file cannot start: each run leaves a copy of the tool that ran outside every repository (`~/.cache/agent-guides/guard/`), and the wired command falls back to it before asking the owner. Its last resort names the real causes (no Python 3.11 or newer, or a tool that does not parse, such as one left mid-merge) instead of blaming the interpreter alone. Found when a merge left conflict markers in the tool and every command became an owner's question.
 
 - A measured share just short of all no longer reads as "two halves"; it reads as the nearest fraction below one.

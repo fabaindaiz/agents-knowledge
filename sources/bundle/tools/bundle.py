@@ -4520,10 +4520,57 @@ def _stem(word: str) -> str:
     return word
 
 
+# The index is written in English; a request typed in another language shares none of its words, and the router
+# declined every one (`d-5ed7e8-ed5b44`, measured 2026-12-08 on the owner's own requests). A short glossary carries
+# the common working words of Spanish, the language this bundle's owners type most, to the index's terms; what it
+# does not reach, the hook's hint sends to an English lookup. Accents are folded first.
+LOOKUP_GLOSSARY = {w: e for line in """
+borrar:remove eliminar:remove quitar:remove limpiar:clean agregar:add anadir:add crear:create escribir:write
+leer:read guardar:store almacenar:store cambiar:change modificar:change editar:edit corregir:fix arreglar:fix
+reparar:fix probar:test prueba:test pruebas:test verificar:verify revisar:review revision:review comprobar:check
+chequeo:check publicar:publish publicados:pushed publicado:pushed subir:push empujar:push desplegar:deploy
+despliegue:deploy lanzar:launch ejecutar:run correr:run reproducir:reproduce migrar:migrate migracion:migration
+copiar:copy mover:move renombrar:rename fusionar:merge mezclar:merge rama:branch ramas:branch historial:history
+reescribir:rewrite linea:line lineas:line atribucion:attribution archivo:file archivos:file carpeta:folder
+repositorio:repository clave:key claves:key secreto:secret secretos:secret credencial:credential credenciales:credential
+contrasena:password cache:cache token:token sesion:session usuario:user usuarios:user cliente:client servidor:server
+base:database datos:data esquema:schema tabla:table consulta:query indice:index fecha:date hora:time zona:zone
+dinero:money moneda:currency pago:payment pagos:payment precio:price reintento:retry reintentar:retry cola:queue
+mensaje:message notificacion:notification correo:email registro:log registros:log error:error errores:error
+fallo:failure falla:failure falla:fails depurar:debug diagnosticar:diagnose medir:measure medicion:measurement
+rendimiento:performance lento:slow memoria:memory hilo:thread concurrencia:concurrency bloqueo:lock
+integracion:integration continua:continuous compilar:build construir:build dependencia:dependency
+dependencias:dependency paquete:package version:version actualizar:update actualizacion:update configuracion:config
+ajuste:setting ajustes:settings permiso:permission permisos:permission entrada:input salida:output pantalla:screen
+boton:button formulario:form texto:text traducir:translate idioma:language agente:agent agentes:agent delegar:delegate
+plan:plan tarea:task tareas:task decision:decision decisiones:decision documento:document documentacion:documentation
+guardia:guard hook:hook regla:rule reglas:rule informe:report auditoria:audit privado:private privacidad:privacy
+seguridad:security usuario:user dispositivo:device produccion:production entorno:environment contenedor:container
+script:script herramienta:tool comando:command valor:value valores:value numero:number cifra:figure formato:format
+""".split() for w, e in [line.split(":", 1)]}
+LOOKUP_STOP_ES = set("""el la los las un una unos unas de del al y o u en con por para que como cuando donde
+porque pero sin sobre entre hasta desde este esta estos estas ese esa eso esto lo le les se su sus mi mis tu ya no
+si es son ser fue hay muy mas menos todo todos toda todas otro otra antes despues luego aqui alli puede pueden""".split())
+
+
+def _fold(text: str) -> str:
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
 def _lookup_tokens(text: str) -> list[str]:
-    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)  # camelCase splits
-    return [_stem(w) for w in (m.lower() for m in re.findall(r"[A-Za-z][A-Za-z0-9]*", text.replace("_", " ")))
-            if w not in LOOKUP_STOP and len(w) >= 3]
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", _fold(text))  # accents folded, camelCase splits
+    words = (m.lower() for m in re.findall(r"[A-Za-z][A-Za-z0-9]*", text.replace("_", " ")))
+    return [_stem(LOOKUP_GLOSSARY.get(w, w)) for w in words
+            if w not in LOOKUP_STOP and w not in LOOKUP_STOP_ES and len(w) >= 3]
+
+
+def lookup_language_hint(text: str) -> str:
+    """One line for a request mostly in another language than the index, telling how to consult it in English."""
+    words = [w.lower() for w in re.findall(r"[A-Za-z]+", _fold(text))]
+    if len(words) < 3 or sum(w in LOOKUP_STOP_ES for w in words) < max(2, len(words) // 6):
+        return ""
+    return ("The bundle's index is in English and matched nothing in this request: before acting, run "
+            "`bundle.py lookup \"<the request in English>\"` and read the card it names, if any.")
 
 
 @dataclass(frozen=True)
@@ -6149,7 +6196,7 @@ def hook_prompt(repo: Path, event: dict) -> str:
     except (OSError, ValueError, RefusedError):
         return ""
     if not hits:
-        return ""
+        return lookup_language_hint(prompt)
     lines = ["Rows of the bundle that may apply to this request (`bundle.py lookup`; read the card before acting):"]
     for hit in hits:
         card = tree / hit.card
