@@ -4,6 +4,41 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-07, after 0.0.43 (s-5ed7e8-e32dbc)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-07 (`s-5ed7e8-e32dbc`): 0.0.42 is cut, tagged, pushed and carried to the ten carriers open on
+this machine, each on a pushed `chore/agent-guides-0.0.42` branch, not merged; `align` reports them aligned.**
+0.0.41 was cut the same day, then a fresh review found important defects inside it; at the owner's word its carry
+was paused, the defects fixed test-first over three review rounds (`meta/reviews/2026-12-07-the-branch-reviewed.md`),
+and 0.0.42 cut and carried instead. No carrier wires the guard yet: it turns on where the `ag-core` plugin is
+installed, the owner's choice per machine.
+
+**The agent pushes `main`** (`d-5ed7e8-2a5a73`, superseding `d-5ed7e8-0ccf86`): after the gate, the trailers and
+`privacy --commits`, as a command of its own; a forced push, a mirror or a deletion of `main` is asked of the owner,
+and a machine whose preferences hold `push_main = "owner"` keeps the push for the owner. Merging into `main` is the
+agent's once the gate passes and a review has read the change (`d-5ed7e8-2bb865`).
+
+**To continue, on any machine:**
+
+1. `git fetch --tags && git switch main` once the owner has pushed it (else `ideas/talk-context-and-tooling`).
+   Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
+2. **The next release (`i-5ed7e8-3c9f71`)** holds the third review round's guard fixes, already on the branch
+   and the six rounds after it (escapes, ANSI-C quotes, line continuations joined as bash joins them), the last
+   review clean; heredoc evasions recorded as the declared limit (`d-5ed7e8-062113`, unconfirmed). A fix release,
+   cut at the owner's word.
+3. **Each carrier's `chore/agent-guides-0.0.42` branch** waits for its own merge: the owner's word, or the carrier's
+   own review route where its rules keep merging for a person.
+
+**Waiting on the owner:** the cut of the next release; the four items needing a decision-review first (records out
+of the repositories `i-5ed7e8-d3be83`, D3's build `d-5ed7e8-37cb0c`, the secret used unseen `i-5ed7e8-c06ecf`, the
+settings layers' format `i-5ed7e8-41200f`); the agent-decided rows marked `unconfirmed:` in `meta/decisions.md`
+(the close lists them); the cost calibration run, which needs the owner's API key.
+
+**On this machine only:** the carry's worktrees and backups in the session scratch folder (removable once the
+carriers merge); the owner's settings backups beside the settings files.
+
 ## Replaced 2026-12-07 (s-5ed7e8-e32dbc)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
