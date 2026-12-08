@@ -1045,7 +1045,8 @@ def _core_hooks() -> dict:
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30,
                                     "continueOnBlock": True, "prompt": JUDGE_PROMPT}]},
                         # `d-5ed7e8-737376`: a secret's value and its encodings replaced in what a command printed
-                        {"matcher": "Bash", "hooks": [run("redact", 20)]}],
+                        # on every tool whose output shows the model text: a command's, a file's, a search's
+                        {"matcher": "Bash|Read|Grep|BashOutput|TaskOutput", "hooks": [run("redact", 20)]}],
         "Stop": [{"hooks": [run("stop", 60)]}],
     }}
 

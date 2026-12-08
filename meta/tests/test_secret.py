@@ -168,7 +168,7 @@ class Commands(Secret):
         self.assertIsNone(self.keychain.get("svc", "A"))
 
     def test_a_key_or_service_name_out_of_form_is_refused(self) -> None:
-        for argv in (("ask", "keychain:svc", "BAD-NAME"), ("keys", "keychain:../x"), ("keys", "keychain:")):
+        for argv in (("ask", "keychain:svc", "BAD NAME"), ("ask", "keychain:svc", "9X"), ("keys", "keychain:../x"), ("keys", "keychain:")):
             with self.subTest(argv=argv):
                 code, _, err = self.secret(*argv, prompter=lambda text: VALUE)
                 self.assertEqual(code, 2)
@@ -218,8 +218,11 @@ class Commands(Secret):
         sessions.mkdir(parents=True)
         old = sessions / "old.txt"
         old.write_text("keychain:x\n")
-        os.utime(old, (1000.0, 1000.0))
-        B._secret_remember(["keychain:y"], "new", clock=lambda: 1000.0 + 8 * B.DAY_SECONDS)
+        made = time.time()
+        os.utime(old, (made, made))
+        B._secret_remember(["keychain:y"], "new", clock=lambda: made + 6 * B.DAY_SECONDS)
+        self.assertTrue(old.exists())  # a week is the limit, read on the clock given
+        B._secret_remember(["keychain:y"], "new", clock=lambda: made + 8 * B.DAY_SECONDS)
         self.assertFalse(old.exists())
         self.assertEqual(B._secret_remembered("new"), ["keychain:y"])
 
@@ -357,7 +360,7 @@ class Admission(Base):
                          ("python3 -c 'import os; print(os.environ)'", "inline"), ("node -e 'x'", "inline"),
                          ("python3", "inline"), ("awk 'BEGIN{print ENVIRON[\"K\"]}'", "ENVIRON"),
                          ("jq -n env", "env"), ("cat /proc/self/environ", "environ"),
-                         ("xargs sh", "shell"), ("cat .env", "secret")):
+                         ("xargs sh", "shell"), ("cat .env", "secret"), ("ps eww", "ps")):
             with self.subTest(cmd=cmd):
                 decision, reason = self.verdict(f"{tool} {cmd}")
                 self.assertEqual(decision, "deny")
@@ -376,6 +379,143 @@ class Wiring(Base):
     def test_the_core_plugin_redacts_after_every_bash_command(self) -> None:
         from meta.tests.support import release
         hooks = json.loads(release().plugin_outputs()["plugins/ag-core/hooks/hooks.json"])["hooks"]
-        bash = [e for e in hooks["PostToolUse"] if e.get("matcher") == "Bash"]
+        bash = [e for e in hooks["PostToolUse"] if "Bash" in e.get("matcher", "").split("|")]
         self.assertEqual(len(bash), 1)
         self.assertIn("hook redact", bash[0]["hooks"][0]["command"])
+        self.assertTrue({"Bash", "Read", "Grep", "BashOutput"} <= set(bash[0]["matcher"].split("|")))
+
+
+class ReviewFindings(Secret):
+    """The isolated review of the lane: each finding a test that fails without its fix."""
+
+    def bash(self, command: str, stdout: str, session: str = "r") -> dict:
+        return {"tool_name": "Bash", "cwd": str(self.work), "session_id": session,
+                "tool_input": {"command": command}, "tool_response": {"stdout": stdout, "stderr": ""}}
+
+    def test_a_source_that_cannot_be_read_withholds_the_output_and_is_never_remembered(self) -> None:
+        (self.work / "blob.env").write_bytes(b"\xff\xfeA=\x00\x81\n")
+        out = json.loads(B.hook_redact(self.work, self.bash("bundle.py secret keys blob.env", "anything")))
+        shown = out["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
+        self.assertIn("withheld", shown)
+        self.assertIn("blob.env", shown)
+        self.assertEqual(B._secret_remembered("r"), [])
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "r2"}):
+            code, out, err = self.secret("keys", "blob.env")
+        self.assertEqual(code, 2)
+        self.assertEqual(B._secret_remembered("r2"), [])
+
+    def test_a_redaction_that_fails_withholds_the_output(self) -> None:
+        (self.work / ".env").write_text(f"A={B._dotenv_quote(VALUE)}\n")
+        with mock.patch.object(B, "redact_secrets", side_effect=RuntimeError("boom")):
+            out = json.loads(B.hook_redact(self.work, self.bash("bundle.py secret run .env -- ./x", VALUE)))
+        self.assertNotIn(VALUE, json.dumps(out))
+        self.assertIn("withheld", out["hookSpecificOutput"]["updatedToolOutput"]["stdout"])
+        event = json.dumps(self.bash("ls", VALUE))
+        with mock.patch.dict(B.HOOKS, {"redact": mock.Mock(side_effect=RuntimeError("boom"))}), \
+                mock.patch.object(B.sys, "stdin", io.StringIO(event)):
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+                B.main(["hook", "redact", "--repo", str(self.work)])
+        self.assertNotIn(VALUE, printed.getvalue())
+        self.assertIn("withheld", json.loads(printed.getvalue())["hookSpecificOutput"]["updatedToolOutput"]["stdout"])
+
+    def test_a_read_or_a_search_after_the_session_used_a_source_is_redacted(self) -> None:
+        (self.work / ".env").write_text(f"A={B._dotenv_quote(VALUE)}\n")
+        B.hook_redact(self.work, self.bash("bundle.py secret run .env -- ./server > log.txt", ""))
+        read = {"tool_name": "Read", "session_id": "r", "tool_input": {"file_path": "log.txt"},
+                "tool_response": {"type": "text", "file": {"filePath": "log.txt", "content": f"x {VALUE} y"}}}
+        out = json.loads(B.hook_redact(self.work, read))["hookSpecificOutput"]["updatedToolOutput"]
+        self.assertEqual(out["file"]["content"], "x [secret:A] y")
+        grep = {"tool_name": "Grep", "session_id": "r", "tool_input": {}, "tool_response": {"content": VALUE}}
+        self.assertIn("[secret:A]", B.hook_redact(self.work, grep))
+
+    def test_a_source_must_be_named_like_a_dotenv_file(self) -> None:
+        for name in ("id_rsa", "notes.txt", "credentials"):
+            (self.work / name).write_text("QUJDREVGR0g=\n")
+            with self.subTest(name=name):
+                code, out, err = self.secret("keys", name)
+                self.assertEqual(code, 2)
+                self.assertNotIn("QUJD", out + err)
+        for name in (".env", ".env.local", "prod.env", ".envrc"):
+            (self.work / name).write_text("A=1\n")
+            with self.subTest(name=name):
+                self.assertEqual(self.secret("keys", name)[0], 0)
+
+    def test_a_key_may_hold_dots_and_dashes(self) -> None:
+        code, out, _ = self.secret("ask", ".env", "a.b-c", prompter=lambda text: "value-long-enough")
+        self.assertEqual((code, out.strip()), (0, "a.b-c stored"))
+
+    def test_a_value_shorter_than_eight_characters_is_never_redacted(self) -> None:
+        text = "PORT 3000 DEBUG true NAME abcdefg"
+        self.assertEqual(B.redact_secrets(text, {"PORT": "3000", "DEBUG": "true", "NAME": "abcdefg"}), text)
+        self.assertEqual(B.redact_secrets("k abcdefgh", {"K": "abcdefgh"}), "k [secret:K]")
+
+    def test_a_json_escaped_value_is_redacted(self) -> None:
+        out = B.redact_secrets(json.dumps({"k": VALUE}), {"TOKEN": VALUE})
+        self.assertIn("[secret:TOKEN]", out)
+        self.assertNotIn("v@l", out)
+
+    def test_a_child_killed_by_a_signal_exits_as_the_shell_reports_it(self) -> None:
+        (self.work / ".env").write_text("A=1\n")
+        code, _, _ = self.secret("run", ".env", "--", sys.executable, "-c",
+                                 "import os, signal; os.kill(os.getpid(), signal.SIGTERM)")
+        self.assertEqual(code, 143)
+
+    def test_a_write_goes_through_a_link_and_keeps_line_ends_and_comments(self) -> None:
+        real = self.work / "real.env"
+        real.write_text("A=1 # keep me\r\nB=2\r\n")
+        link = self.work / ".env"
+        link.symlink_to(real)
+        B.secret_source(str(link)).set("A", "x y")
+        self.assertTrue(link.is_symlink())
+        text = real.read_bytes().decode()
+        self.assertEqual(text, "A='x y' # keep me\r\nB=2\r\n")
+        self.assertEqual(B.dotenv_parse(text), {"A": "x y", "B": "2"})
+
+    def test_a_value_needing_no_escape_is_single_quoted(self) -> None:
+        for value in ("a^b~c%", "a$b", "a b"):
+            with self.subTest(value=value):
+                self.assertEqual(B._dotenv_quote(value), f"'{value}'")
+
+
+class ReviewAdmission(Admission):
+    def test_an_expansion_in_a_bundle_call_is_refused(self) -> None:
+        tool = "python3 .agents/tools/bundle.py"
+        for command in (f"{tool} secret run keychain:s -- $(echo env)", f"{tool} secret run keychain:s -- `echo env`",
+                        f'{tool} secret run keychain:s -- "$CMD"', f'{tool} secret run keychain:s -- "${{E:-env}}"',
+                        f"S=secret; {tool} $S run keychain:s -- env", f"{tool} secret $(echo run) keychain:s -- env",
+                        f"{tool} secret run $SRC -- npm test", "python3 $(echo bundle.py) secret run keychain:s -- env"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+
+    def test_a_source_not_named_like_a_dotenv_file_is_refused(self) -> None:
+        tool = "python3 .agents/tools/bundle.py secret"
+        for command in (f"{tool} keys ~/.ssh/id_rsa", f"{tool} rm notes.txt K", f"{tool} mv /etc/passwd A B",
+                        f"{tool} run ~/.aws/credentials -- npm test"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+        self.assertEqual(self.verdict(f"{tool} keys prod.env")[0], "")
+
+    def test_more_commands_that_print_the_environment_are_refused(self) -> None:
+        tool = "python3 .agents/tools/bundle.py secret run keychain:s --"
+        for cmd in ("bun -e x", "deno eval x", "lua -e x", "Rscript -e x", "osascript -e x", "osascript",
+                    "pwsh -c x", "node --print=x", "node --eval=x", "node -p x", "find . -exec sh -c x ;",
+                    "find . -execdir env ;", "script -q /dev/null sh", "busybox sh", "uv run python -c x",
+                    "npx -y node -e x", "git -c core.pager=env log", "git -c 'alias.x=!env' x",
+                    "python3 /dev/stdin", "cat /proc/1/env*", "cat /proc/*/environ", "ps eww"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.verdict(f"{tool} {cmd}")[0], "deny")
+        for cmd in ("find . -name x", "uv run pytest", "git log", "npx prettier --check .", "node server.js"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.verdict(f"{tool} {cmd}")[0], "")
+
+    def test_a_secret_path_is_read_after_normalising_it(self) -> None:
+        for command in ("cat ~/.config/agent-guides/./secrets/x.env", "cat ~/.config//agent-guides/secrets/x.env",
+                        "cat ~/.config/agent-guides/../agent-guides/secrets/a",
+                        "cd ~/.config/agent-guides && cat secrets/svc.keys", "cat .en?", "cat .e*", "cat ~/.ss?/id_rsa",
+                        "grep -r token ~/.config", "grep -r token ~/.config/agent-guides", "rg token ~/.config",
+                        f"cat {B._secrets_dir()}/svc.env"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+        self.assertEqual(self.verdict("cat *.md")[0], "")
+        self.assertEqual(self.verdict("grep -r token ~/.config/nvim")[0], "")

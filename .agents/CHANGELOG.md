@@ -18,9 +18,11 @@ version it holds with `bundle.py changelog --since <its version>`.
   values to that command's environment alone; nothing prints a value or its length. A keychain service keeps an
   index of its key names, never a value. The guard admits `secret`'s forms, refuses a `secret run` command that
   would print the environment (a shell, `env`, an interpreter's inline code), and refuses the keychains' dump forms
-  and `.envrc` like any dotenv file. The core plugin's new `redact` hook (PostToolUse on Bash, `d-5ed7e8-737376`)
-  replaces each value the session's sources hold, and its base64, URL and hex forms, by `[secret:NAME]` in what the
-  model sees; best effort, said so.
+  and `.envrc` like any dotenv file, reading a path once normalised and a glob by what it could name; a `secret` call
+  holding an expansion is refused, and a file source must be named like a dotenv file. The core plugin's new `redact`
+  hook (PostToolUse on Bash, Read, Grep and a background command's output, `d-5ed7e8-737376`) replaces each value of
+  eight characters or more that the session's sources hold, and its base64, URL, hex and JSON forms, by
+  `[secret:NAME]` in what the model sees, and withholds the output when a source cannot be read; best effort, said so.
 
 ### Fixed
 

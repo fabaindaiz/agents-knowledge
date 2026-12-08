@@ -96,10 +96,16 @@ names each key and whether it is set; `ask SOURCE KEY` opens a hidden-input dial
 only `KEY stored`; `rm` and `mv` remove and rename a key; `run SOURCE... -- CMD...` runs CMD with the values in its
 environment alone, never in argv, and passes its exit status on. Nothing prints a value or its length. The guard
 keeps refusing a direct read of a dotenv file or a keychain's dump, and refuses a `secret run` whose command is a
-shell, an environment printer or an interpreter given inline code. The `redact` hook (PostToolUse on Bash) replaces
-each value of the sources the session used, and its base64, URL and hex forms, by `[secret:NAME]` in what the model
-sees. It is best effort: a value transformed otherwise passes, a script the command runs may still print its
-environment, and the host's own logs keep the original output.
+shell, an environment printer or an interpreter given inline code, and any `$`, backtick or substitution in a
+`secret` call. A file source must be named like a dotenv file (`.env`, `.env.*`, `*.env`, `.envrc`). The `redact`
+hook (PostToolUse on Bash, Read, Grep and a background command's output) replaces each value of the sources the
+session used, and its base64, URL, hex and JSON forms, by `[secret:NAME]` in what the model sees; a source it cannot
+read, or a redaction that fails, withholds the whole output behind a notice.
+
+The limits, stated: the guard is a parser, so a program that prints its own environment (a script file, a server
+echoing headers) is caught only by the redaction; the redaction is a pattern, so a value cut, compressed or encoded
+otherwise passes it; a value shorter than eight characters is never redacted; the host's own logs keep the original
+output.
 
 ## Verifying a copy
 
