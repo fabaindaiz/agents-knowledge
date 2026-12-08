@@ -519,3 +519,26 @@ class ReviewAdmission(Admission):
                 self.assertEqual(self.verdict(command)[0], "deny")
         self.assertEqual(self.verdict("cat *.md")[0], "")
         self.assertEqual(self.verdict("grep -r token ~/.config/nvim")[0], "")
+
+
+class SecondReview(Admission):
+    """The second review of the lane: a glob inside a segment of the secrets folder, and git reading a dotenv file."""
+
+    def test_a_glob_that_could_expand_into_the_secrets_folder_is_refused(self) -> None:
+        for command in ("cat ~/.config/agent-guides/sec*/x.env", "cat ~/.config/agent-*/secrets/svc.keys",
+                        "cat ~/.config/agent-guides/s?crets/a", "cat ~/.c*/agent-guides/secrets/a",
+                        f"cat {B._secrets_dir().parent}/se*/svc.env"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+        self.assertEqual(self.verdict("cat ~/.config/agent-guides/pref*.toml")[0], "")
+
+    def test_git_reading_a_dotenv_file_is_refused(self) -> None:
+        for command in ("git show HEAD:.env", "git show :.env", "git show HEAD:config/.env.local",
+                        "git diff --no-index /dev/null .env", "git cat-file -p HEAD:.env", "git log -p -- .env",
+                        "git grep . -- .env", "git blame .env", "git -C sub show HEAD:.envrc"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+        for command in ("git log -- .env", "git rm --cached .env", "git check-ignore .env",
+                        "git show HEAD:.env.example", "git commit -m 'keep .env out'"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "")

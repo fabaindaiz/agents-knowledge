@@ -102,8 +102,10 @@ hook (PostToolUse on Bash, Read, Grep and a background command's output) replace
 session used, and its base64, URL, hex and JSON forms, by `[secret:NAME]` in what the model sees; a source it cannot
 read, or a redaction that fails, withholds the whole output behind a notice.
 
-The limits, stated: the guard is a parser, so a program that prints its own environment (a script file, a server
-echoing headers) is caught only by the redaction; the redaction is a pattern, so a value cut, compressed or encoded
+The limits, stated: the guard is a parser, so a path built at run time (a command substitution such as
+`cat $(echo .env)`, or a path inside an interpreter's code) passes it, and a program that prints its own environment
+(a script file, a server echoing headers) is caught only by the redaction; the redaction and the sandbox profile are
+the backstops; the redaction is a pattern, so a value cut, compressed or encoded
 otherwise passes it; a value shorter than eight characters is never redacted; the host's own logs keep the original
 output.
 

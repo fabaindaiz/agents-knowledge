@@ -6426,9 +6426,18 @@ def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]
     return []
 
 
-def _guard_secret_dirs() -> list[Path]:
-    """The folders of `bundle.py secret`'s file keychain and index: this machine's, and the default one."""
-    return [Path(os.path.realpath(d)) for d in (_secrets_dir(), Path.home() / ".config/agent-guides/secrets")]
+def _guard_secret_dirs(resolved: bool = True) -> list[Path]:
+    """The folders of `bundle.py secret`'s file keychain and index: this machine's, and the default one; as the disk
+    resolves them, or also as spelt (a glob is matched against both)."""
+    given = (_secrets_dir(), Path.home() / ".config/agent-guides/secrets")
+    found = [Path(os.path.realpath(d)) for d in given]
+    return found if resolved else list(dict.fromkeys(found + [Path(os.path.normpath(d)) for d in given]))
+
+
+def _guard_glob_reaches(pattern: Path, folder: Path) -> bool:
+    """Whether a glob, segment by segment, could expand to the folder or a path inside it."""
+    want, have = folder.parts, pattern.parts
+    return len(have) >= len(want) and all(fnmatch.fnmatchcase(w, h) for w, h in zip(want, have))
 
 
 _SECRET_NAMES = (".env", ".envrc", ".env.local", ".ssh", ".aws", ".docker")
@@ -6445,11 +6454,40 @@ def _guard_secret_spot(word: str, cwd: Path, local: dict[str, str] | None = None
         if any(part.startswith(".") and re.search(r"[*?\[]", part) and any(
                 fnmatch.fnmatchcase(n, part) for n in _SECRET_NAMES) for part in Path(expanded).parts):
             return True
+        spelt = Path(os.path.normpath(cwd / expanded))
+        if any(_guard_glob_reaches(spelt, d) for d in _guard_secret_dirs(resolved=False)):
+            return True
         pattern = expanded if Path(expanded).is_absolute() else str(Path(glob.escape(str(cwd))) / expanded)
         candidates += glob.glob(pattern)[:200]
     for candidate in candidates:
         path = Path(os.path.realpath(cwd / candidate))
         if SECRET_TEXT.search(path.as_posix()) or any(path.is_relative_to(d) for d in _guard_secret_dirs()):
+            return True
+    return False
+
+
+_GIT_READERS = {"show", "cat-file", "grep", "blame", "annotate", "diff", "difftool", "archive"}
+_GIT_PATCH = {"-p", "-u", "--patch", "--patch-with-stat", "--patch-with-raw", "--full-diff"}
+
+
+def _guard_git_reads_secret(args: list[str]) -> bool:
+    """Whether git prints a dotenv or other secret file's content: a `REV:path` (or `:path`) naming one, or a path
+    given to a subcommand that prints content (`show`, `cat-file`, `grep`, `blame`, `diff`, `log -p`)."""
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        i += 2 if args[i] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env") else 1
+    if i >= len(args):
+        return False
+    sub, rest = args[i], args[i + 1:]
+    log = sub in ("log", "whatchanged") and any(w in _GIT_PATCH or re.fullmatch(r"-[A-Za-z]*p[A-Za-z]*", w)
+                                                for w in rest)
+    if sub not in _GIT_READERS and not log:
+        return False
+    for word in rest:
+        if word.startswith("-") and word != "-":
+            continue
+        path = word.rsplit(":", 1)[-1] if ":" in word else word
+        if path and SECRET_TEXT.search(path):
             return True
     return False
 
@@ -6719,7 +6757,8 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
                          "could be any act (`d-5ed7e8-737376`); spell it out")]
     if tool is not None and tool[:1] == ["secret"]:
         return _guard_secret(tool[1:], cwd, repo, raw, local, stdin_file)
-    if _guard_names_secret(name, args, cwd, local) or _guard_keychain_dump(name, args):
+    if (_guard_names_secret(name, args, cwd, local) or _guard_keychain_dump(name, args)
+            or (name == "git" and _guard_git_reads_secret(args))):
         found.append(secret)
     if "prefs" in args and "push_main" in args[args.index("prefs"):]:
         found.append(("ask", "who pushes `main` on this machine is the owner's to set (`d-5ed7e8-2a5a73`)"))
