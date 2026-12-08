@@ -28,9 +28,10 @@ sees it in use. The rules below make the set checkable instead of tasteful.
 6. **An error says what happened, naming the few likely causes; what did not happen, when that matters;
    and what to do** — beside the thing that caused it, with no blame and no apology filler. A field
    error names the valid values.
-7. **An irreversible confirmation carries, in order**: the verb and the named object, the concrete
-   effect, whether it can be undone, and whose it is when not the reader's. A confirmation without the
-   effect is clicked through.
+7. **Undo instead of confirming what can be undone**; confirm only the rare irreversible action, and a
+   very destructive one confirms and still offers its way back, or says there is none. A confirmation
+   carries, in order: the verb and the named object, the concrete effect, whether it can be undone, and
+   whose it is when not the reader's. One without the effect is clicked through.
 8. **Zero, plurals, dates, sizes and statuses come from one helper or dictionary**, never inline: zero
    has its own word, and a raw enum or identifier never reaches the reader.
 9. **What is shown once is said at that moment** (a secret that will not be shown again); a limit states
