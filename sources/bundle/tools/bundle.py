@@ -45,7 +45,10 @@ own tool, never by this one.
                                                                 a named question answered already generalised, over
                                                                 this machine's own sessions; `--raw` the exact counts
                                                                 for the owner alone; without `--approve` nothing is
-                                                                written and the refusal is said aloud
+                                                                written and the refusal is said aloud; `context` the
+                                                                per-turn inventory over every carrier's transcripts
+    python3 .agents/tools/bundle.py schedule --install|--remove|--status   the daily plugin update on this machine
+                                                                (launchd or cron), outside every repository
     python3 .agents/tools/bundle.py spec FILE [--decisions LOG] [--plan PLAN]   a spec's requirements: each decided,
                                                                 with a scenario, nothing open; --plan: each one cited
     python3 .agents/tools/bundle.py docs fingerprint OLD NEW | --rev REV FILE   what carries meaning, kept by an edit
@@ -116,6 +119,8 @@ import io
 import json
 import math
 import os
+import platform
+import plistlib
 import posixpath
 import re
 import secrets
@@ -9512,6 +9517,11 @@ def _order(n):
     return "fewer than ten" if n < 10 else "tens" if n < 100 else "hundreds" if n < 1000 else "thousands"
 
 
+def _order_of(n, noun):
+    """An order of magnitude before a noun: "fewer than ten cuts", "hundreds of cuts"."""
+    return f"{_order(n)} {noun}" if n < 10 else f"{_order(n)} of {noun}"
+
+
 def _measure_costs(records):
     time = [r["act_s"] / 60 / r["est_min"] for r in records if r.get("est_min")]
     tokens = [r["act_ktok"] / r["est_ktok"] for r in records if r.get("est_ktok")]
@@ -9685,7 +9695,7 @@ def _about(value: float) -> str:
         rounded = int(float(f"{1 / value:.1g}"))
         return "about " + (_ABOUT_WORDS.get(rounded) or f"one in {rounded}")
     # The nearest simple fraction, a small penalty on the denominator so a familiar one wins a near tie.
-    top, bottom = min(((max(round(value * q), 1), q) for q in range(2, 13)),
+    top, bottom = min(((min(max(round(value * q), 1), q - 1), q) for q in range(2, 13)),
                       key=lambda pair: abs(value - pair[0] / pair[1]) + pair[1] / 100)
     if top == 1:
         return "about " + _ABOUT_WORDS[bottom]
@@ -9738,12 +9748,203 @@ def _measure_consult_rate(rows):
     return general, raw
 
 
+# --- the per-message context inventory, over every carrier's transcripts on this machine (A.4) -----------
+# What enters a session's context besides the work: each hook's injection, by its event; the skills listing;
+# the rule files (CLAUDE.md, AGENTS.md); and their share of the first turn (`d-5ed7e8-2cf493`). The same rule
+# as the share above: counts only, no text read is printed, written or stored. The home is read too, since
+# what a turn carries costs the same there; the shares above leave it out because they measure the work.
+
+CONTEXT_EVENTS = {"SessionStart": "session-start", "UserPromptSubmit": "prompt", "PostToolUse": "after-edit",
+                  "Stop": "stop", "PreToolUse": "pre-tool"}
+CONTEXT_PARTS = ("session-start", "prompt", "after-edit", "stop", "pre-tool", "other")
+CONTEXT_RULE_FILES = frozenset({"CLAUDE.md", "AGENTS.md", "CLAUDE.local.md"})
+CONTEXT_CHARS_PER_TOKEN = 2.9  # measured for the bundle's text on one machine (2026-10-05); an estimate elsewhere
+USAGE_CONTEXT = "every carrier's session transcripts on this machine, the home's included"
+CONTEXT_CAVEATS = (
+    "a hook is attributed by its event, so another plugin's hook on the same event counts with the bundle's",
+    "a turn is a prompt a person typed; a delegate's notification or a queued prompt is not one",
+    f"the first turn's share takes its tokens at {CONTEXT_CHARS_PER_TOKEN} characters each, measured for the "
+    "bundle's text; the system prompt and the tools' definitions are in that context and in no row here",
+    "the silent rate counts only sessions where the prompt hook spoke at least once, and assumes it is the only "
+    "hook on that event; the hook also runs on a delegate's notification, whose rows count in its characters per "
+    "turn and answer no typed prompt",
+    "the compaction figure counts a record id, path or failure the summary paraphrased as lost",
+    "the relearning rate counts the verdicts `another occurrence of` only; a proposal merged under another verdict "
+    "is not counted, and it reads this repository's received ledger, which only the home keeps",
+)
+
+
+def _context_injected(attachment: dict) -> int:
+    """Characters one hook record put into the context: its output, its added context, or the block it sent."""
+    kind, content = attachment.get("type"), attachment.get("content")
+    if kind == "hook_success":
+        return len(content) if isinstance(content, str) else 0
+    if kind == "hook_additional_context":
+        if isinstance(content, str):
+            return len(content)
+        return sum(len(part) for part in content if isinstance(part, str)) if isinstance(content, list) else 0
+    if kind == "hook_blocking_error":
+        error = attachment.get("blockingError")
+        text = error.get("blockingError") if isinstance(error, dict) else error
+        return len(text) if isinstance(text, str) else 0
+    return 0
+
+
+def _is_typed_prompt(record: dict) -> bool:
+    """A prompt a person typed: a user record that is not a tool's result, the host's note or a summary."""
+    if record.get("type") != "user" or record.get("isMeta") or record.get("isCompactSummary") \
+            or record.get("isSidechain") or "toolUseResult" in record:
+        return False
+    message = record.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, list):
+        if any(isinstance(part, dict) and part.get("type") == "tool_result" for part in content):
+            return False
+        content = " ".join(part.get("text", "") for part in content
+                           if isinstance(part, dict) and isinstance(part.get("text"), str))
+    return isinstance(content, str) and bool(content.strip()) and not content.lstrip().startswith(TRANSCRIPT_NOISE)
+
+
+def session_context(path: Path) -> dict | None:
+    """One session's counts, or None when no prompt was typed in it. Numbers only leave this function."""
+    row: dict = {part: 0 for part in CONTEXT_PARTS}
+    row.update(turns=0, silent=0, prompt_spoke=False, skills=None, rules=None, first_tokens=None, first_hooks=0)
+    # The host links a hook's record to the record it ran for (`parentUuid`); the prompt hook also runs on a
+    # delegate's notification, which answers no typed prompt. Without the link, the order of the file decides.
+    typed: list[str | None] = []
+    answered: set[int] = set()
+    for record in _probe_records(path):
+        if record.get("isSidechain"):
+            continue
+        if _is_typed_prompt(record):
+            row["turns"] += 1
+            typed.append(record.get("uuid"))
+            continue
+        attachment = record.get("attachment")
+        if isinstance(attachment, dict):
+            kind = str(attachment.get("type") or "")
+            if kind == "skill_listing" and row["skills"] is None and isinstance(attachment.get("content"), str):
+                row["skills"] = len(attachment["content"])
+            elif kind == "instructions" and row["rules"] is None and isinstance(attachment.get("files"), list):
+                row["rules"] = sum(len(f["content"]) for f in attachment["files"] if isinstance(f, dict)
+                                   and isinstance(f.get("content"), str)
+                                   and str(f.get("path", "")).replace("\\", "/").rsplit("/", 1)[-1] in CONTEXT_RULE_FILES)
+            elif kind.startswith("hook_"):
+                size = _context_injected(attachment)
+                part = CONTEXT_EVENTS.get(str(attachment.get("hookEvent")), "other")
+                row[part] += size
+                if row["first_tokens"] is None:
+                    row["first_hooks"] += size
+                if part == "prompt" and size:
+                    row["prompt_spoke"] = True
+                    parent = record.get("parentUuid")
+                    if parent is None and typed:
+                        answered.add(len(typed) - 1)
+                    elif parent is not None and parent in typed:
+                        answered.add(typed.index(parent))
+        if record.get("type") == "assistant" and row["first_tokens"] is None:
+            message = record.get("message")
+            usage = message.get("usage") if isinstance(message, dict) else None
+            if isinstance(usage, dict):
+                tokens = sum(int(usage.get(k) or 0) for k in
+                             ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                row["first_tokens"] = tokens or None
+    row["silent"] = len(typed) - len(answered)
+    if not row["turns"]:
+        return None
+    row["skills"], row["rules"] = row["skills"] or 0, row["rules"] or 0
+    return row
+
+
+def machine_transcripts(manifest: Path | None = None) -> tuple[list[Path], int]:
+    """(every transcript of every carrier this machine lists, the home's included; how many carriers had one)."""
+    path = manifest or (_config_dir() / "carriers.toml")
+    files: list[Path] = []
+    carriers = 0
+    for name in manifest_carriers(path) if path.is_file() else []:
+        repo = Path(name).expanduser()
+        if not repo.is_dir():
+            continue
+        found = [f for folder in transcript_dirs(repo) for f in sorted(folder.glob("*.jsonl")) if f not in files]
+        files += found
+        carriers += bool(found)
+    return files, carriers
+
+
+def received_relearning(repo: Path) -> tuple[int, int] | None:
+    """(proposals recorded as another occurrence of a note already held, proposals with a verdict), or None
+    without the home's received ledger."""
+    ledger = repo / "meta/tracking/received.md"
+    if not ledger.is_file():
+        return None
+    verdicts = [cells[3].strip() for line in ledger.read_text(encoding="utf-8").splitlines()
+                if line.startswith("| `p-") and len(cells := line.split("|")) >= 5]
+    verdicts = [v for v in verdicts if v and v not in ("—", "-")]
+    return sum(1 for v in verdicts if v.startswith("another occurrence of")), len(verdicts)
+
+
+def _share_of(value: float, noun: str) -> str:
+    """A ratio before its noun: "about a third of the turns", "nearly all of the turns"."""
+    return f"{_about(value).removesuffix(' of it')} of {noun}"
+
+
+def _chars(value: float) -> str:
+    return f"about {_sig1(value)} characters" if value else "none"
+
+
+def _measure_context(rows, files, repo):
+    """The inventory's generalised sentence, its raw figures, and its caveats."""
+    if not rows:
+        return None
+    if len(rows) < MEASURE_MIN:
+        return "too few"
+    med = {part: statistics.median(row[part] / row["turns"] for row in rows) for part in CONTEXT_PARTS}
+    skills, rules = statistics.median(r["skills"] for r in rows), statistics.median(r["rules"] for r in rows)
+    firsts = [(r["skills"] + r["rules"] + r["first_hooks"]) / (r["first_tokens"] * CONTEXT_CHARS_PER_TOKEN)
+              for r in rows if r["first_tokens"]]
+    spoke = [r for r in rows if r["prompt_spoke"]]
+    silent, asked = sum(r["silent"] for r in spoke), sum(r["turns"] for r in spoke)
+    cuts = compaction_probe(files)
+    kept = {kind: (sum(c[f"{kind}_kept"] for c in cuts), sum(c[f"{kind}_named"] for c in cuts))
+            for kind in ("ids", "paths", "failures")}
+    relearn = received_relearning(repo)
+    hooks = ", ".join(f"{part} {_chars(med[part])}" for part in CONTEXT_PARTS if med[part])
+    general = [f"per turn, in the median session, the hooks inject {hooks or 'nothing'}",
+               f"once per session the skills listing is {_chars(skills)} and the rule files {_chars(rules)}"]
+    if firsts:
+        general.append("with the session start's hooks they are "
+                       + _share_of(statistics.median(firsts), "the first turn's context"))
+    general.append(f"the prompt hook stays silent on {_share_of(silent / asked, 'the turns')}" if asked else
+                   "the prompt hook never spoke in these sessions")
+    if cuts:
+        general.append(f"over {_order_of(len(cuts), 'compactions')} the summary kept " + ", ".join(
+            _share_of(k / n, f"the {label}") for (k, n), label in
+            zip(kept.values(), ("record ids", "paths", "exact failure texts")) if n))
+    if relearn and relearn[1]:
+        general.append(f"{_share_of(relearn[0] / relearn[1], 'the proposals received')} were another occurrence of a "
+                       f"note already held, over {_order_of(relearn[1], 'proposals')}")
+
+    def pct(k, n):
+        return f"{100 * k / n:.1f}%" if n else "n/a"
+    raw = ["characters per turn, median: " + ", ".join(f"{part} {med[part]:.1f}" for part in CONTEXT_PARTS),
+           f"once per session, median: skills listing {skills:.0f}, rule files {rules:.0f}",
+           f"first turn {_pct(firsts)} (n={len(firsts)} sessions with a token count)",
+           f"prompt hook silent on {silent} of {asked} turns, in {len(spoke)} sessions where it spoke",
+           f"compaction: {len(cuts)} cuts; kept record ids {pct(*kept['ids'])}, paths {pct(*kept['paths'])}, "
+           f"exact failure text {pct(*kept['failures'])}",
+           (f"relearning: {relearn[0]} of {relearn[1]} received proposals were another occurrence of a note"
+            if relearn else "relearning: no received ledger in this repository (only the home keeps one)")]
+    return "; ".join(general), "; ".join(raw), [f"caveat: {c}" for c in CONTEXT_CAVEATS]
+
+
 USAGE_QUESTIONS = {
     "agent-cost-ratio": ("agent_costs", "how far delegated work's actual time and tokens run from their estimate", _measure_costs),
     "frictions-per-session": ("frictions", "how often each friction happens in a session", _measure_frictions),
     "ablation-effect": ("ablation", "whether stored preferences change how often an instruction is repeated", _measure_ablation),
     "bundle-share": (USAGE_TRANSCRIPTS, "what share of what a real session reads is the bundle's", _measure_bundle_share),
     "consult-rate": (USAGE_TRANSCRIPTS, "how often a real session consults the knowledge base", _measure_consult_rate),
+    "context": (USAGE_CONTEXT, "what each hook, the rule files and the skills listing add to a session's context, per turn",
+                _measure_context),
 }
 MEASURE_ID = re.compile(r"^u-[0-9a-f]{6}$")
 MEASURE_MIN = 10  # below it, one significant figure of a median is still the raw figure, or nearly
@@ -9816,6 +10017,14 @@ def usage_measure(repo, rest, today, raw_too=False, record=None, approve=False):
         if not usage_effective(usage_consent()).get(category):
             return [f"nothing to measure: {category} is not recorded on this machine (`usage set`)"]
         found, what_few = answer(usage_records(repo, category, today)), f"{category} records"
+    elif category == USAGE_CONTEXT:
+        files, carriers = machine_transcripts()
+        sessions = [row for row in (session_context(f) for f in files) if row]
+        if not sessions:
+            return ["nothing to measure: no session transcript of a carrier this machine lists holds a typed prompt"]
+        found, what_few = answer(sessions, files, repo), "sessions"
+        read = (f"read: {len(sessions)} sessions with a prompt, in {carriers} carrier{'s' * (carriers != 1)}, "
+                "this machine's alone and never combined with another machine's")
     else:
         sessions, carriers = usage_sessions()
         if not sessions:
@@ -9829,7 +10038,7 @@ def usage_measure(repo, rest, today, raw_too=False, record=None, approve=False):
     if found == "too few":
         return [f"nothing to measure: too few {what_few} (fewer than {MEASURE_MIN}) to generalise without "
                 "showing the raw figure"]
-    generalised, raw = found
+    generalised, raw, *caveats = found
     if approve and not Path(record).is_file():  # refused before the ledger says it was entered
         raise RefusedError(f"{record}: no such file; a measurement enters a record that exists already")
     taken = {r["id"] for r in rows}
@@ -9842,6 +10051,7 @@ def usage_measure(repo, rest, today, raw_too=False, record=None, approve=False):
         lines.append(read)
     if raw_too or category in USAGE_CATEGORIES:
         lines.append(f"raw, for you only, never into a record: {raw}")
+    lines += caveats[0] if caveats else []
     if record is None:
         lines.append(f"ask the owner, naming the one record: `usage measure {ident} into RECORD`, or "
                      f"`usage measure {ident} withhold RECORD`")
@@ -9883,6 +10093,121 @@ def usage_command(repo, action, rest, as_json=None, memory=None, today=None, raw
         return ops[action]()
     except (IndexError, json.JSONDecodeError) as error:
         raise RefusedError(f"usage {action}: arguments as `--help` shows ({error})") from error
+
+
+# ---------------------------------------------------------------------------
+# The daily plugin update per machine (D3, `d-5ed7e8-b7b946`)
+#
+# One job per machine, launchd on macOS and cron elsewhere, runs only the plugins' update: the marketplace, then
+# each `ag-*` plugin of it this machine has installed, the core first. It writes in no repository and carries no
+# carrier: a carrier is carried only when the owner asks. Its output goes to one local log, whose last line
+# `--status` shows. The plugins follow the latest release tag (`d-5ed7e8-e1791d`), so only a cut release reaches it.
+
+SCHEDULE_LABEL = "local.agent-guides.update"
+SCHEDULE_MARKETPLACE = "agent-guides"
+SCHEDULE_HOUR, SCHEDULE_MINUTE = 10, 17  # once a day, off the hour
+SCHEDULE_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+
+def _schedule_plist() -> Path:
+    return Path.home() / "Library/LaunchAgents" / f"{SCHEDULE_LABEL}.plist"
+
+
+def _schedule_log() -> Path:
+    return _config_dir() / "update.log"
+
+
+def _schedule_plugins() -> list[str]:
+    """The installed plugins of the bundle's marketplace, the core first; the core alone when none is listed."""
+    registry = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    try:
+        names = list(json.loads(registry.read_text(encoding="utf-8")).get("plugins", {}))
+    except (OSError, ValueError, AttributeError):
+        names = []
+    ours = sorted(n for n in names if isinstance(n, str) and n.endswith("@" + SCHEDULE_MARKETPLACE) and n.startswith("ag-"))
+    return [PLUGIN_ID, *[n for n in ours if n != PLUGIN_ID]]
+
+
+def _schedule_script(claude: str) -> str:
+    """The job's one shell line: a dated start, the updates, and a dated exit status, all into the log."""
+    q, log = shlex.quote(claude), shlex.quote(str(_schedule_log()))
+    steps = " && ".join([f"{q} plugin marketplace update {SCHEDULE_MARKETPLACE}",
+                         *[f"{q} plugin update {shlex.quote(name)}" for name in _schedule_plugins()]])
+    stamp = "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    return f'{{ echo "{stamp} update"; {steps}; echo "{stamp} exit $?"; }} >> {log} 2>&1'
+
+
+def _schedule_cron(run) -> list[str]:
+    code, text = run(["crontab", "-l"])
+    return text.splitlines() if code == 0 else []
+
+
+def _schedule_run(argv, input=None):
+    done = subprocess.run(argv, input=input, capture_output=True, text=True)
+    return done.returncode, done.stdout
+
+
+def schedule(action: str, system: str | None = None, run=None, which=None, uid: int | None = None) -> list[str]:
+    """`install`, `remove` or `status` of the daily update; `run` and `which` are injected by the tests."""
+    system = system or platform.system()
+    run = run or _schedule_run
+    which = which or shutil.which
+    mac = system == "Darwin"
+    log = _schedule_log()
+    if action == "status":
+        if mac:
+            installed = _schedule_plist().is_file()
+        else:
+            installed = any(SCHEDULE_LABEL in line for line in _schedule_cron(run))
+        where = str(_schedule_plist()) if mac else "the crontab"
+        lines = [f"schedule: {'installed' if installed else 'not installed'} ({where})"]
+        last = [line for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()] \
+            if log.is_file() else []
+        lines.append(f"last log line: {last[-1]}" if last else f"no log yet at {log}")
+        return lines
+    uid = os.getuid() if uid is None and hasattr(os, "getuid") else uid
+    if action == "install":
+        claude = which("claude")
+        if not claude:
+            raise RefusedError("schedule --install: no `claude` command on PATH; install the host first")
+        script = _schedule_script(claude)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        if mac:
+            path = _schedule_plist()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(plistlib.dumps({
+                "Label": SCHEDULE_LABEL, "ProgramArguments": ["/bin/sh", "-c", script],
+                "StartCalendarInterval": {"Hour": SCHEDULE_HOUR, "Minute": SCHEDULE_MINUTE},
+                "EnvironmentVariables": {"PATH": f"{Path(claude).parent}:{SCHEDULE_PATH}"},
+                "RunAtLoad": False}))
+            run(["launchctl", "bootout", f"gui/{uid}/{SCHEDULE_LABEL}"])  # an older copy, if loaded
+            code, _ = run(["launchctl", "bootstrap", f"gui/{uid}", str(path)])
+            said = "loaded" if code == 0 else f"written, but `launchctl bootstrap` exited {code}"
+            return [f"schedule: installed {path}, {said}; daily at {SCHEDULE_HOUR:02}:{SCHEDULE_MINUTE:02}, "
+                    f"log {log}", f"updates: {', '.join(_schedule_plugins())}"]
+        kept = [line for line in _schedule_cron(run) if SCHEDULE_LABEL not in line]
+        line = (f"{SCHEDULE_MINUTE} {SCHEDULE_HOUR} * * * PATH={Path(claude).parent}:{SCHEDULE_PATH} "
+                f"/bin/sh -c {shlex.quote(script)} # {SCHEDULE_LABEL}").replace("%", "\\%")  # cron reads a bare % as a newline
+        code, _ = run(["crontab", "-"], input="\n".join([*kept, line]) + "\n")
+        if code:
+            raise RefusedError(f"schedule --install: `crontab -` exited {code}")
+        return [f"schedule: installed in the crontab, daily at {SCHEDULE_HOUR:02}:{SCHEDULE_MINUTE:02}, log {log}",
+                f"updates: {', '.join(_schedule_plugins())}"]
+    if action == "remove":
+        if mac:
+            path = _schedule_plist()
+            run(["launchctl", "bootout", f"gui/{uid}/{SCHEDULE_LABEL}"])
+            if path.is_file():
+                path.unlink()
+                return [f"schedule: removed {path}; the log {log} is kept"]
+            return ["schedule: not installed; nothing removed"]
+        lines = _schedule_cron(run)
+        kept = [line for line in lines if SCHEDULE_LABEL not in line]
+        if len(kept) == len(lines):
+            return ["schedule: not installed; nothing removed"]
+        run(["crontab", "-"], input="\n".join(kept) + "\n" if kept else "")
+        return [f"schedule: removed from the crontab; the log {log} is kept"]
+    raise RefusedError("schedule: one of --install, --remove, --status")
 
 
 # ---------------------------------------------------------------------------
@@ -10750,12 +11075,23 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--done", action="store_true", help="remove this session's state (what `close` runs)")
     p.add_argument("--session", help="the session id (default: the harness's)")
     p.add_argument("--repo", default=".")
+    p = sub.add_parser("schedule", help="the daily plugin update on this machine: launchd on macOS, cron elsewhere; "
+                       "writes in no repository")
+    which = p.add_mutually_exclusive_group(required=True)
+    which.add_argument("--install", dest="schedule_action", action="store_const", const="install",
+                       help="write and load the job (again replaces it)")
+    which.add_argument("--remove", dest="schedule_action", action="store_const", const="remove",
+                       help="unload and delete the job; the log is kept")
+    which.add_argument("--status", dest="schedule_action", action="store_const", const="status",
+                       help="whether it is installed, and the log's last line")
     p = sub.add_parser("compaction", help="what each compaction's summary still named, as counts; reads local "
                        "transcripts and prints no text from them")
     p.add_argument("dirs", nargs="*", metavar="PROJECT_DIR",
                    help="transcript folders (default: REPO's in ~/.claude/projects, and its worktrees')")
     p.add_argument("--window", type=int, default=COMPACT_WINDOW, metavar="N",
                    help=f"records each side of a cut that count as in flight (default {COMPACT_WINDOW})")
+    p.add_argument("--all-projects", action="store_true",
+                   help="every carrier's transcripts this machine lists (the home's included), instead of REPO's")
     p.add_argument("--repo", default=str(OWN_REPO))
     p = sub.add_parser("memory-diff", help="each local assistant memory, and whether the repository holds what it names")
     p.add_argument("--repo", default=str(OWN_REPO))
@@ -11615,9 +11951,15 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(line)
         print(f"now: {len(now_files(repo))} live-state files, this session's first")
         return 0
+    if args.command == "schedule":
+        print("\n".join(schedule(args.schedule_action)))
+        return 0
     if args.command == "compaction":
-        folders = [Path(d) for d in args.dirs] or transcript_dirs(Path(args.repo))
-        files = sorted(p for d in folders if d.is_dir() for p in d.glob("*.jsonl"))
+        if args.all_projects:
+            files = sorted(machine_transcripts()[0])
+        else:
+            folders = [Path(d) for d in args.dirs] or transcript_dirs(Path(args.repo))
+            files = sorted(p for d in folders if d.is_dir() for p in d.glob("*.jsonl"))
         if not files:
             print(f"no transcripts for this repository under {Path('~/.claude/projects')}: give PROJECT_DIR")
             return 0

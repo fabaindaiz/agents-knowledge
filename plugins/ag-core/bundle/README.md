@@ -144,7 +144,15 @@ knows which note contradicts something it settled on purpose.
 **The global parts can also arrive as a plugin.** The home's marketplace lists four plugins built from each release
 (`ag-core`, with the tool, the knowledge, the method, the agents and the automatic triggers; and one per kind of
 work). A machine installs them once, pinned to a release tag; a repository then declares `thin = "yes"` (below) and
-keeps only what its own gate needs.
+keeps only what its own gate needs. `bundle.py schedule --install` keeps them current: a daily job (launchd on
+macOS, cron elsewhere) updates the marketplace and each installed `ag-*` plugin, logs to
+`~/.config/agent-guides/update.log`, and writes in no repository; `--status` shows its last log line, `--remove`
+takes it away.
+
+**What a turn carries is measured, not guessed.** `bundle.py usage measure context` reads every carrier's transcripts
+on this machine and prints, as counts with their caveats and never a word it read, what each hook injects per turn,
+the skills listing and rule files once per session, their share of the first turn, how often the prompt hook stays
+silent, what compactions kept, and, in the home, the share of proposals that relearned a note already held.
 
 **A release received is activated on offer.** Whichever way it arrived, the next session here says the version held is not yet activated and offers to do it: `bundle.py activate` installs the skills and subagents, prunes the received proposals and verifies, and the `activate` skill triages each change against this repository, asking the owner only what is theirs; `activate --done` records it in `activated`. The offer needs the session start's hook: `activate` writes the bundle's hooks into `.claude/settings.json`, beside the repository's own (an entry `hooks` in `declined` refuses them), and the `ag-core` plugin installed on the machine runs them where a repository has not yet (its hooks stay silent in a repository that wires its own).
 
