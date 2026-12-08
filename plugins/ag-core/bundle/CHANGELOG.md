@@ -16,6 +16,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 - A carrier whose checkout holds a release older than the tool running its session start (the machine's plugin) is no longer offered to activate that release: the session start names the carry waiting on a `chore/agent-guides-*` branch, or says the release is older.
 - The session start says where the work stands: the opening of the repository's *Where we are* (or *Dónde estamos*) section in its roadmap, cut at 600 characters with the file to read the rest in, and its hand-off file when there is one (`d-5ed7e8-2cf493`). The hooks' budget grows to 2,000 characters to hold it.
 - `verify` and `check-local` warn of a rule a carrier kept from an older release that makes its sessions ask what the bundle no longer asks (commits, merges and pushes only on the owner's word, updates only by pasting `prompt-update.md`, every structural change asked first), in its root instruction files, `.claude/rules/` and its decisions log, each with what the bundle says now; a rule kept on purpose carries `stale-allow: <reason>` on its line (`d-5ed7e8-d0c281`). They also warn when no session starts with the bundle's hook.
+- `bundle.py decisions` warns of an accepted row that a newer accepted row says in words it replaces (replaces, reverses, overrides, instead of, no longer, drops), when neither says `supersedes`: two live rules that disagree. A row whose Why says `superseded in part by <id>: <the clause>` is not warned again.
 
 ### Fixed
 

@@ -1518,6 +1518,8 @@ DECISION_STATUS = re.compile(
     rf"(?:\s*·\s*(?P<decider>h\d+|agent\s+s-[0-9a-f]{{6}}-[0-9a-f]{{3,6}}|found))?"
     r"(?:\s*·\s*decides:\s*(?P<decides>h\d+))?$")
 SUPERSEDES = re.compile(rf"\bsupersedes\s+({_DECISION_ID})\b")
+IMPLICIT_SUPERSEDES = re.compile(rf"\b(?:replac\w*|revers\w*|overrid\w*|instead of|no longer|drops)\b[^|.;]{{0,40}}?"
+                                 rf"`?(?P<id>{_DECISION_ID})", re.IGNORECASE)
 DEBT_HEADING = "looks deliberate, is not"
 DECISION_COLUMNS = ("Id", "Status", "Decision", "Why", "Enforced in")
 TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
@@ -1641,6 +1643,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
         if not path.is_file():
             raise RefusedError(f"{path}: no such file; give the decisions log this repository keeps (its root file's map names it)")
         rows: dict[str, DecisionRow] = {}
+        texts: dict[str, str] = {}
         root = _repo_root(path)
         known = None
         for debt, table in _decision_tables(path):
@@ -1662,6 +1665,7 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 status = DECISION_STATUS.match(re.sub(r"[`*]", "", cells[1]).strip())
                 row = DecisionRow(cells[0], where, status, cells[3], cells[4])
                 rows[row.id] = row
+                texts[row.id] = cells[2] + " " + cells[3]
                 counts["rows"] += 1
                 if status is None:
                     errors.append(f"{where}: {row.id}: status {cells[1]!r} does not read as `<state> <date> · <decider>` "
@@ -1726,6 +1730,19 @@ def decision_check(files: list[Path], today: datetime.date | None = None) -> tup
                 if row.state == "accepted" and row.decider.startswith("agent") and old.by_person():
                     errors.append(f"{row.where}: {row.id}: an agent accepted a change to {old_id}, which a person "
                                   f"decided; write it as proposed, for a person to accept")
+        order = list(rows)
+        for row in rows.values():
+            if row.state != "accepted":
+                continue
+            for found in IMPLICIT_SUPERSEDES.finditer(texts.get(row.id, "")):
+                old = rows.get(found.group("id"))
+                if old is None or old.state != "accepted" or order.index(old.id) >= order.index(row.id):
+                    continue
+                if f"superseded in part by {row.id}" in old.why or f"supersedes {old.id}" in row.why:
+                    continue
+                warnings.append(f"{old.where}: {old.id}: {row.id} may replace it (\"{found.group(0).strip()}\"), and "
+                                f"both read accepted: mark it `superseded by {row.id}`, or `superseded in part by "
+                                f"{row.id}: <the clause>` in its Why")
     return errors, warnings, counts
 
 
