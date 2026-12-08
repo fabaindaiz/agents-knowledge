@@ -48,6 +48,16 @@
             "prompt": "You review one edit an agent just made. The hook input is: $ARGUMENTS. If the edited file is not source code (Markdown, JSON, TOML, YAML, plain text, a lock file), return {\"ok\": true}. Otherwise judge only the changed lines against these principles, which no linter covers: one decision kept in one place; no wrapper, adapter or option that serves a single caller; a state that should never exist is fixed at its cause, not hidden by a guard, retry or default; a state change is safe to run twice; names say what a thing is. Return {\"ok\": true} unless a principle is clearly broken. When one is, return {\"ok\": false, \"reason\": \"<the principle>, <file>:<line>: <one sentence on the fix>\"}. Never report style, taste or anything a test or linter would catch."
           }
         ]
+      },
+      {
+        "matcher": "Bash|Read|Grep|BashOutput|TaskOutput",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook redact --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
       }
     ],
     "Stop": [
@@ -89,6 +99,16 @@
             "statusMessage": "The question rules, before the question is shown"
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -98,6 +118,28 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/state_guard.py\" keep",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
       }
