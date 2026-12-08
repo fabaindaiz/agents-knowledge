@@ -29,6 +29,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ### Fixed
 
+- The guard keeps running when its own file cannot start: each run leaves a copy of the tool that ran outside every repository (`~/.cache/agent-guides/guard/`), and the wired command falls back to it before asking the owner. Its last resort names the real causes (no Python 3.11 or newer, or a tool that does not parse, such as one left mid-merge) instead of blaming the interpreter alone. Found when a merge left conflict markers in the tool and every command became an owner's question.
+
 - The core plugin's hooks stay silent in a repository whose own settings wire the same hook, so a machine with the plugin installed runs each hook once. `lineage` no longer gains a blank line with each version it records.
 
 ## [0.0.43] - 2026-12-07

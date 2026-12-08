@@ -29,7 +29,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: it could not run here (an interpreter older than 3.11, or no python3); the owner decides\"}}'"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" || python3 \"${XDG_CACHE_HOME:-$HOME/.cache}/agent-guides/guard/bundle.py\" hook guard --spare --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'"
           }
         ]
       },

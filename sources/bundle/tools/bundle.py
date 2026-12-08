@@ -5931,6 +5931,8 @@ JUDGE_PROMPT = ("You review one edit an agent just made. The hook input is: $ARG
                 "names say what a thing is. Return {\"ok\": true} unless a principle is clearly broken. When one is, "
                 "return {\"ok\": false, \"reason\": \"<the principle>, <file>:<line>: <one sentence on the fix>\"}. "
                 "Never report style, taste or anything a test or linter would catch.")
+GUARD_SPARE_RUN = (' || python3 "${XDG_CACHE_HOME:-$HOME/.cache}/agent-guides/guard/bundle.py" hook guard --spare '
+                   '--repo "$CLAUDE_PROJECT_DIR"')  # the last copy that ran, when this one cannot start
 WIRED_TOOL = '"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py"'  # the carrier's own tool, as its settings call it
 
 
@@ -5943,7 +5945,7 @@ def bundle_hooks(tool: str) -> dict:
     return {
         "SessionStart": [{"hooks": [run("session-start", 20)]}],
         "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
-        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_FALLBACK}]},
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_SPARE_RUN + GUARD_FALLBACK}]},
                        {"matcher": QUESTION_TOOL, "hooks": [run("question", 10)]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
@@ -6178,7 +6180,7 @@ def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | No
 
 GUARD_PROTECTED = ("main",)
 GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json", ".githooks/")
-GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: it could not run here (an interpreter older than 3.11, or no python3); the owner decides\"}}'")  # appended to the wired command: a guard that cannot start asks (`d-5ed7e8-ca4f26`)
+GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")  # appended to the wired command: a guard that cannot start asks (`d-5ed7e8-ca4f26`), after its spare copy failed too
 GUARD_BUDGET = 8.0  # seconds: under the hook's timeout, so a slow read asks instead of letting the host run it
 SECRET_TEXT = re.compile(
     r"(?<![\w\\])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
@@ -7091,6 +7093,27 @@ def guard_verdict(repo: Path, command: str, cwd: Path | None = None) -> tuple[st
         if reasons:
             return level, " ".join(reasons)
     return "", ""
+
+
+def guard_spare() -> Path:
+    """Where the guard keeps a copy of the last version of the tool that ran: outside every repository, so a merge, an
+    edit half made or a checkout cannot break both (2026-12-08: conflict markers left in the repository's copy made
+    every command an owner's question)."""
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "agent-guides/guard/bundle.py"
+
+
+def refresh_guard_spare() -> None:
+    """Copies this running tool to the spare when it differs in size or time: a tool that is running parses."""
+    spare, me = guard_spare(), Path(__file__)
+    try:
+        if spare.is_file() and spare.stat().st_size == me.stat().st_size and spare.stat().st_mtime >= me.stat().st_mtime:
+            return
+        spare.parent.mkdir(parents=True, exist_ok=True)
+        part = spare.with_suffix(".part")
+        part.write_bytes(me.read_bytes())
+        os.replace(part, spare)
+    except OSError:
+        pass  # a spare that cannot be written leaves the guard as it was: it still runs from the repository's copy
 
 
 def hook_guard(repo: Path, event: dict) -> str:
@@ -9804,6 +9827,7 @@ def _parser() -> argparse.ArgumentParser:
                                    "quiet with nothing to say, and prints at most HOOK_BUDGET characters. guard "
                                    "(PreToolUse on Bash) refuses or asks before the acts meta/blocks.md names.")
     p.add_argument("event", choices=sorted(HOOKS))
+    p.add_argument("--spare", action="store_true", help="run as the guard's spare copy: the repository's own tool could not start")
     p.add_argument("--repo", default=".", help="the repository (default: the working directory)")
     p = sub.add_parser("close", help="the close's deterministic checks in one command: verify, trailers, ids, decisions, docs-drift, memory, machines, "
                        "red-check (exit 1 on any)")
@@ -10546,8 +10570,10 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             event = json.loads(sys.stdin.read() or "{}")
         except ValueError:
             event = {}
-        if repo_wires_hook(Path(args.repo), args.event):
+        if not args.spare and repo_wires_hook(Path(args.repo), args.event):
             return 0  # the repository's own settings run this hook with its own tool; the plugin's copy stays silent
+        if args.event == "guard" and not args.spare:
+            refresh_guard_spare()
         try:
             text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
         except Exception as exc:  # noqa: BLE001 - a hook that fails informs; it never stops the session
