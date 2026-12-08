@@ -27,10 +27,15 @@ class Guard(Base):
         (self.repo / "a.txt").write_text("one\n")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "--no-verify", "-m", "chore: a file")
-        home = mock.patch.dict(os.environ, {"HOME": str(self.root / "home")})
+        home = mock.patch.dict(os.environ, {"HOME": str(self.root / "home"), "XDG_CONFIG_HOME": str(self.root / "config")})
         home.start()
         self.addCleanup(home.stop)
         (self.root / "home").mkdir()
+        # The parser's tests read a push to `main` as the stock refusal: they run on a machine that opted out
+        # (`push_main = "owner"`, `d-5ed7e8-2a5a73`); `TheAgentPushesMain` covers the default.
+        self.prefs = self.root / "config/agent-guides/preferences.toml"
+        self.prefs.parent.mkdir(parents=True)
+        self.prefs.write_text('push_main = "owner"\n')
 
     def verdict(self, command: str) -> str:
         """`deny`, `ask` or `` for a command run in the repository."""
@@ -728,3 +733,62 @@ class TheLastFixesReviewed(Guard):
     def test_a_quote_opened_on_an_earlier_line_is_carried_to_the_join(self) -> None:
         self.denied("echo 'a\nx' # 'y\\\nrm -rf ~", "echo \"a\nx\" # \"y\\\ngit push origin main")
         self.passed('git commit -m "one \\\ntwo"', "echo ok # note \\\nls", "echo 'a\\\nb'")
+
+
+class TheAgentPushesMain(Guard):
+    """`d-5ed7e8-2a5a73`: the agent pushes `main` by default; a machine opts out with `push_main = "owner"`."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.prefs.unlink()
+
+    def test_a_plain_push_of_main_passes_by_default(self) -> None:
+        self.passed("git push origin main", "git push origin HEAD:refs/heads/main", "git push origin --all")
+        git(self.repo, "switch", "-q", "-c", "main") if B._guard_branch(self.repo) != "main" else None
+        self.passed("git push", "git push origin")
+
+    def test_a_forced_push_or_a_mirror_of_main_is_asked(self) -> None:
+        for command in ("git push --force origin main", "git push -f origin main", "git push origin +main",
+                        "git push --force-with-lease origin main", "git push --mirror origin"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+
+    def test_the_opt_out_refuses_it(self) -> None:
+        self.prefs.write_text('push_main = "owner"\n')
+        self.denied("git push origin main")
+        self.prefs.write_text('push_main = "agent"\n')
+        self.passed("git push origin main")
+
+    def test_the_agent_setting_the_preference_is_asked(self) -> None:
+        for command in ("python3 .agents/tools/bundle.py prefs set push_main agent",
+                        f"echo x >> {self.prefs}"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+        self.passed("python3 .agents/tools/bundle.py prefs set conversation en")
+
+    def test_the_preference_is_set_and_shown_with_prefs(self) -> None:
+        self.assertEqual(B.push_main_pref(), "agent")
+        self.assertEqual(B.set_pref(self.repo, "push_main", "owner"), "owner")
+        self.assertEqual(B.push_main_pref(), "owner")
+        with self.assertRaises(B.RefusedError):
+            B.set_pref(self.repo, "push_main", "maybe")
+
+    def test_deleting_the_remote_main_is_asked(self) -> None:
+        for command in ("git push --delete origin main", "git push -d origin main", "git push origin :main",
+                        "git push origin :refs/heads/main", "git push --del origin main"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+
+    def test_setting_the_preference_with_options_between_is_asked(self) -> None:
+        for command in ("python3 .agents/tools/bundle.py prefs set --repo . push_main agent",
+                        "python3 .agents/tools/bundle.py prefs --repo . set push_main agent"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+
+    def test_a_push_configured_through_git_config_is_asked(self) -> None:
+        for command in ("git -c remote.origin.mirror=true push origin",
+                        "git -c remote.origin.push=+refs/heads/main:refs/heads/main push origin",
+                        "git config remote.origin.mirror true", "git config --add remote.origin.push +main:main"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+        self.passed("git config user.name x")

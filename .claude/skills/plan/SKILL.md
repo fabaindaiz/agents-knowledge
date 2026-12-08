@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 80a312f2163b7b2f
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 20f1beb57ea87c0e
 name: plan
 description: Use when the user asks for a plan for work that will take more than one sitting, asks what a piece of work would cost, or asks to run a plan unattended. It prices each task, measures the plan against what earlier plans actually took, declares the gates that stop an unattended run, and proposes the split. Not for a task that fits in one answer, and not for reviewing decisions already written, which is decision-review.
 allowed-tools: Bash, Read, Grep, Glob
@@ -34,7 +34,7 @@ opens a priced spike with its own row. Everything else goes to the user.
 ## 3. Declare the gates, in *The owner's*
 
 A gate is a decision the run may not take: a design rule, a contrast, a figure in the frame, a merge no review has
-read, a push of the main branch, a release, a real device, a production system, anything not reversible in ten minutes. Each one names the
+read, a forced push, a release, a real device, a production system, anything not reversible in ten minutes. Each one names the
 tasks that wait on it.
 
 **A gate discovered by walking into it was not declared, and the run has already guessed.**

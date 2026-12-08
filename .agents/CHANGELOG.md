@@ -9,6 +9,14 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Changed
+
+- The agent pushes the main branch itself, after the gate, the trailers and the privacy check (`d-5ed7e8-2a5a73`):
+  the guard passes a plain push to `main`, asks before a forced one, a `--mirror`, a deletion of the remote `main` or a
+  remote's `mirror`/`push` setting, and refuses it on a machine whose
+  preferences hold `push_main = "owner"` (`bundle.py prefs set push_main owner`, asked of the owner). The `close` and
+  `plan` skills say so.
+
 ### Fixed
 
 - The guard reads a `#` as a comment only where it starts a word, as bash does (`echo a#b ; ...` hid the rest), a

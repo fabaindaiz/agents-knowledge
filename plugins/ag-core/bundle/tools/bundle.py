@@ -5050,8 +5050,24 @@ _LANGUAGE_NAMES = {"en": ("english", "inglés", "ingles"), "es": ("spanish", "es
                    "de": ("german", "alemán", "aleman", "deutsch"), "it": ("italian", "italiano")}
 
 
+SWITCH_KEYS = {"push_main": ("agent", "owner")}
+
+
 def _prefs_file() -> Path:
     return _config_dir() / "preferences.toml"
+
+
+def _machine_prefs() -> dict:
+    try:
+        return tomllib.loads(_prefs_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def push_main_pref() -> str:
+    """Who pushes `main` on this machine: `agent` (the default) or `owner`, the opt-out (`d-5ed7e8-2a5a73`)."""
+    value = _machine_prefs().get("push_main")
+    return value if value in SWITCH_KEYS["push_main"] else SWITCH_KEYS["push_main"][0]
 
 
 def _language_tag(value: str) -> str:
@@ -5086,15 +5102,14 @@ def effective_prefs(repo: Path) -> dict[str, str | None]:
 
 def set_pref(repo: Path, key: str, value: str) -> str:
     """Store one preference where it belongs; return the tag stored."""
-    if key not in PREF_KEYS:
-        raise RefusedError(f"`{key}` is not a preference; one of {', '.join(PREF_KEYS)}")
-    tag = _language_tag(value)
-    if PREF_KEYS[key] == "machine":
+    if key not in PREF_KEYS and key not in SWITCH_KEYS:
+        raise RefusedError(f"`{key}` is not a preference; one of {', '.join([*PREF_KEYS, *SWITCH_KEYS])}")
+    if key in SWITCH_KEYS and value not in SWITCH_KEYS[key]:
+        raise RefusedError(f"`{key}` takes one of {', '.join(SWITCH_KEYS[key])}")
+    tag = value if key in SWITCH_KEYS else _language_tag(value)
+    if key in SWITCH_KEYS or PREF_KEYS[key] == "machine":
         path = _prefs_file()
-        try:
-            current = tomllib.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            current = {}
+        current = _machine_prefs()
         current[key] = tag
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("# The owner's preferences on this machine, written by `bundle.py prefs set`.\n"
@@ -5534,7 +5549,11 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
                         found.append(("deny", "`git commit -n` skips the git hooks; fix what the hook found instead"))
                     if letter in "mFcCtSu":
                         break
-    elif sub == "push":
+    remote = re.compile(r"remote\.[^.]+\.(mirror|push)\b", re.I)
+    if sub == "push" and any(remote.match(c) for c in configs) or sub == "config" and any(remote.match(w) for w in rest):
+        found.append(("ask", "a remote's `mirror` or `push` setting decides what a push sends, a forced one or a "
+                             "mirror included: the owner decides (`d-5ed7e8-2a5a73`)"))
+    if sub == "push":
         found += _guard_push(rest, cwd)
     elif sub == "config":
         keys = [w for w in rest if w.lower() == "core.hookspath"]
@@ -5560,21 +5579,30 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
         i += 1
     flags = [w for w in words if w.startswith("-")]
     positional = [w for w in words if not w.startswith("-")]
-    owner = ("deny", "a push to `main` is the owner's (`d-5ed7e8-0ccf86`): hand the owner `git push origin main` "
-                     "after the gate, the trailers and `privacy --commits` have printed")
-    if any(_guard_opt([f], o) for f in flags for o in ("--all", "--mirror", "--branches")):
-        return [owner]
+    shorts = "".join(f[1:] for f in flags if not f.startswith("--"))
+    forced = "f" in shorts or any(_guard_opt([f], o) for f in flags for o in ("--force", "--force-with-lease"))
+    forced = forced or "d" in shorts or any(_guard_opt([f], "--delete") for f in flags)
+    mirror = any(_guard_opt([f], "--mirror") for f in flags)
+    forced = forced or mirror
     named_remote = _guard_opt(rest, "--repo")
     specs = positional if named_remote else positional[1:]
-    if not specs:
-        return [owner] if _guard_branch(cwd) in GUARD_PROTECTED else []
+    main = mirror or any(_guard_opt([f], o) for f in flags for o in ("--all", "--branches"))
+    main = main or (not specs and _guard_branch(cwd) in GUARD_PROTECTED)
     for spec in specs:
+        forced = forced or spec.startswith(("+", ":"))
         spec = spec.lstrip("+")
         dst = spec.split(":", 1)[1] if ":" in spec else spec
         if dst == "HEAD" or (not dst and ":" not in spec):
             dst = _guard_branch(cwd)
-        if any(fnmatch.fnmatchcase(p, dst) for b in GUARD_PROTECTED for p in (b, f"refs/heads/{b}")):
-            return [owner]
+        main = main or any(fnmatch.fnmatchcase(p, dst) for b in GUARD_PROTECTED for p in (b, f"refs/heads/{b}"))
+    if not main:
+        return []
+    if push_main_pref() == "owner":
+        return [("deny", "a push to `main` is the owner's on this machine (`push_main = \"owner\"`, "
+                         "`d-5ed7e8-2a5a73`): hand the owner `git push origin main` after the gate, the trailers and "
+                         "`privacy --commits` have printed")]
+    if forced:
+        return [("ask", "a forced push to `main` rewrites what others have: the owner decides (`d-5ed7e8-2a5a73`)")]
     return []
 
 
@@ -5722,6 +5750,8 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
                        "then run it")
     if _guard_names_secret(name, args):
         found.append(secret)
+    if "prefs" in args and "push_main" in args[args.index("prefs"):]:
+        found.append(("ask", "who pushes `main` on this machine is the owner's to set (`d-5ed7e8-2a5a73`)"))
     inline = _guard_inline_program(name, args)
     if name in ("eval", "source", "."):
         if any(GUARD_FETCH in w for w in args):
@@ -5842,6 +5872,9 @@ def _guard_write(paths: list[str], cwd: Path, repo: Path, local: dict[str, str] 
     root = Path(os.path.realpath(repo))
     for word in paths:
         path = _guard_path(word, cwd, local)
+        if path is not None and path == Path(os.path.realpath(_prefs_file())):
+            return [("ask", f"`{path}` holds who pushes `main` on this machine (`d-5ed7e8-2a5a73`): a change to it is "
+                            "the owner's to approve")]
         if path is not None and path in _guard_user_settings():
             return [("ask", f"`{path}` is the host's user settings, where every guard can be turned off "
                             "(`d-5ed7e8-c343b6`): a change to it is the owner's to approve")]
@@ -8579,7 +8612,7 @@ def _parser() -> argparse.ArgumentParser:
                                    "documentation in this repository's .agents/carrier.toml. A value is a language tag "
                                    "(en, es, pt-BR) or a language's name.")
     p.add_argument("action", choices=["show", "set"])
-    p.add_argument("key", nargs="?", choices=sorted(PREF_KEYS))
+    p.add_argument("key", nargs="?", choices=sorted([*PREF_KEYS, *SWITCH_KEYS]))
     p.add_argument("value", nargs="?")
     p.add_argument("--repo", default=".")
     p = sub.add_parser("hook", help="an automatic trigger: reads the host's event as JSON on stdin, prints what the session should hear",
@@ -9291,12 +9324,13 @@ def _run(args: argparse.Namespace) -> int:
             except RefusedError as exc:
                 print(f"prefs: {exc}", file=sys.stderr)
                 return 1
-            print(f"saved: {args.key} = {tag} ({'this machine' if PREF_KEYS[args.key] == 'machine' else 'this repository'})")
+            print(f"saved: {args.key} = {tag} ({'this repository' if PREF_KEYS.get(args.key) == 'repository' else 'this machine'})")
             return 0
         stored, used = read_prefs(repo), effective_prefs(repo)
         for key, where in PREF_KEYS.items():
             note = "" if stored[key] else (" (follows conversation)" if used[key] else " (not set)")
             print(f"{key}: {used[key] or '-'}{note}   [{'this machine' if where == 'machine' else 'this repository'}]")
+        print(f"push_main: {push_main_pref()}{'' if 'push_main' in _machine_prefs() else ' (the default)'}   [this machine]")
         return 0
     if args.command == "hook":
         try:

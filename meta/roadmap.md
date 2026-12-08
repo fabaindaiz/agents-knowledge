@@ -26,8 +26,9 @@ was paused, the defects fixed test-first over three review rounds (`meta/reviews
 and 0.0.42 cut and carried instead. No carrier wires the guard yet: it turns on where the `ag-core` plugin is
 installed, the owner's choice per machine.
 
-**The push of `main` is the owner's** (`d-5ed7e8-0ccf86`): the guard and the owner's settings refuse it to the agent;
-hand over `git push origin main` after the gate, the trailers and `privacy --commits`. Merging into `main` is the
+**The agent pushes `main`** (`d-5ed7e8-2a5a73`, superseding `d-5ed7e8-0ccf86`): after the gate, the trailers and
+`privacy --commits`, as a command of its own; a forced push, a mirror or a deletion of `main` is asked of the owner,
+and a machine whose preferences hold `push_main = "owner"` keeps the push for the owner. Merging into `main` is the
 agent's once the gate passes and a review has read the change (`d-5ed7e8-2bb865`).
 
 **To continue, on any machine:**
