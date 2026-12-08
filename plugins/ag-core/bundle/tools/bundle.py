@@ -67,6 +67,12 @@ own tool, never by this one.
     python3 .agents/tools/bundle.py install-skills [NAME...] [--check] [--force]
                                                                 the bundle's skills, each merged with the
                                                                 carrier's LOCAL.md, into .claude/skills/
+    python3 .agents/tools/bundle.py secret keys|ask|rm|mv SOURCE [KEY [NEW]]
+    python3 .agents/tools/bundle.py secret run SOURCE... -- CMD...
+                                                                a secret used, never seen: SOURCE is
+                                                                keychain:SERVICE or a dotenv file; keys and whether
+                                                                set, a hidden dialog for a value, CMD run with the
+                                                                values in its environment alone; never a value
     python3 .agents/tools/bundle.py new entry TITLE... [--write] a changelog entry skeleton with its minted id
     python3 .agents/tools/bundle.py docs-drift --range BASE..HEAD   documents a change left stale (also --staged,
                                                                 --map, --refs, --report --since 7d); docs-map.toml
@@ -5554,7 +5560,8 @@ def bundle_hooks(tool: str) -> dict:
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
-                                    "prompt": JUDGE_PROMPT}]}],
+                                    "prompt": JUDGE_PROMPT}]},
+                        {"matcher": "Bash|Read|Grep|BashOutput|TaskOutput", "hooks": [run("redact", 20)]}],
         "Stop": [{"hooks": [run("stop", 60)]}],
     }
 
@@ -5770,14 +5777,598 @@ def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | No
 
 
 
+SECRET_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+SECRET_MIN = 8
+DOTENV_NAME = re.compile(r"^(?:\.env(?:\..+)?|.+\.env|\.envrc)$")
+SECRET_SERVICE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+SECRET_SESSION_DAYS = 7
+DAY_SECONDS = 24 * 60 * 60
+SECRET_USAGE = ("usage: bundle.py secret keys SOURCE | ask SOURCE KEY | rm SOURCE KEY | mv SOURCE OLD NEW"
+                " | run SOURCE... -- CMD...   (SOURCE: keychain:SERVICE, or a dotenv file's path)")
+_DOTENV_KEY = re.compile(r"^(\s*(?:export\s+)?)([A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*")
+
+
+class SecretError(Exception):
+    """A `secret` command refused: said once, and never with a value."""
+
+
+def _secrets_dir() -> Path:
+    """This machine's folder for the keychain's key index, the sessions' records and the file keychain."""
+    return _config_dir() / "secrets"
+
+
+def _private_dir(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(path, 0o700)
+    return path
+
+
+def _write_private(path: Path, text: str) -> None:
+    """Replace a file at once, readable by the owner alone (`0o600`) from its first byte; a link is written through
+    to its target, and stays a link."""
+    path = Path(os.path.realpath(path))
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.unlink(missing_ok=True)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as out:
+            out.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    os.chmod(path, 0o600)
+
+
+def _dotenv_value(rest: str, lines: list[str], at: int) -> tuple[str, int, str]:
+    """The value written after `=` on line `at`, the line it ends on, and what follows it there (a comment): a quoted
+    value may span lines; an unquoted one ends at a ` #` comment."""
+    if rest[:1] in ("'", '"', "`"):
+        quote, body, line, text = rest[0], [], at, rest[1:]
+        while True:
+            k = 0
+            while k < len(text):
+                ch = text[k]
+                if quote == '"' and ch == "\\" and k + 1 < len(text):
+                    nxt = text[k + 1]
+                    body.append({"n": "\n", "r": "\r", "t": "\t"}.get(nxt, nxt if nxt in '"\\$`' else "\\" + nxt))
+                    k += 2
+                    continue
+                if ch == quote:
+                    return "".join(body), line, text[k + 1:]
+                body.append(ch)
+                k += 1
+            line += 1
+            if line >= len(lines):
+                return rest.strip(), at, ""
+            body.append("\n")
+            text = lines[line]
+    comment = re.search(r"\s#", rest)
+    return (rest[:comment.start()] if comment else rest).strip(), at, rest[comment.start():] if comment else ""
+
+
+def _dotenv_entries(lines: list[str]) -> list[tuple[int, int, str, str, str, str]]:
+    """Each assignment: its first and last line, key, prefix (indent and `export `), value and what follows it."""
+    out, i = [], 0
+    while i < len(lines):
+        match = _DOTENV_KEY.match(lines[i])
+        if not match:
+            i += 1
+            continue
+        value, end, tail = _dotenv_value(lines[i][match.end():], lines, i)
+        out.append((i, end, match.group(2), match.group(1), value, tail))
+        i = end + 1
+    return out
+
+
+def dotenv_parse(text: str) -> dict[str, str]:
+    """A dotenv file's keys and values: `KEY=VALUE`, an `export ` prefix, single, double or backtick quotes, a
+    comment line or a ` #` comment after an unquoted value; the last of a repeated key wins."""
+    return {key: value for _, _, key, _, value, _ in _dotenv_entries(text.replace("\r\n", "\n").split("\n"))}
+
+
+def _dotenv_quote(value: str) -> str:
+    """A value as a dotenv line holds it, read back the same by `dotenv_parse`: bare when it is plain, in single quotes
+    when it needs no escape, else in double quotes with `\\`, `"`, `$`, a backtick and line ends escaped (the common
+    parsers agree on the first two forms and differ on some escapes of the third)."""
+    if re.fullmatch(r"[\w./:@+,-]*", value):
+        return value
+    if "'" not in value and "\n" not in value and "\r" not in value:
+        return f"'{value}'"
+    escaped = value
+    for old, new in (("\\", "\\\\"), ('"', '\\"'), ("$", "\\$"), ("`", "\\`"), ("\n", "\\n"), ("\r", "\\r")):
+        escaped = escaped.replace(old, new)
+    return f'"{escaped}"'
+
+
+class DotenvSource:
+    """A dotenv file as a secret source. Every write keeps the other lines and comments, and leaves the file `0o600`."""
+
+    def __init__(self, path: Path) -> None:
+        if not DOTENV_NAME.match(path.name):
+            raise SecretError(f"{path.name}: a file source is named like a dotenv file (`.env`, `.env.*`, `*.env`, "
+                              "`.envrc`)")
+        if path.is_dir():
+            raise SecretError(f"{path} is a folder, not a dotenv file")
+        self.path = path
+        self.spec = str(path)
+        self.label = f"the file {path.name}"
+
+    def _text(self) -> str:
+        try:
+            with self.path.open(encoding="utf-8", newline="") as text:
+                return text.read()
+        except FileNotFoundError:
+            return ""
+        except UnicodeDecodeError:
+            raise SecretError(f"{self.label} is not UTF-8 text") from None
+
+    def values(self) -> dict[str, str]:
+        return dotenv_parse(self._text())
+
+    def keys(self) -> dict[str, bool]:
+        return {key: bool(value) for key, value in self.values().items()}
+
+    def get(self, key: str) -> str | None:
+        return self.values().get(key)
+
+    def _rewrite(self, key: str, line: Callable[[str], str] | None) -> bool:
+        """KEY's first assignment replaced by `line(prefix)` and any later one removed; all removed when `line` is
+        None. Whether KEY was there; a missing KEY is appended when `line` is given."""
+        text = self._text()
+        newline = "\r\n" if "\r\n" in text else "\n"
+        lines = text.replace("\r\n", "\n").split("\n") if text else [""]
+        hits = [e for e in _dotenv_entries(lines) if e[2] == key]
+        starts = {e[0]: e for e in hits}
+        out, i = [], 0
+        while i < len(lines):
+            if i in starts:
+                entry = starts[i]
+                if line is not None and entry is hits[0]:
+                    tail = entry[5] if entry[5].strip().startswith("#") else ""
+                    out.append(line(entry[3]) + tail.rstrip())
+                i = entry[1] + 1
+                continue
+            out.append(lines[i])
+            i += 1
+        if not hits and line is not None:
+            if out and out[-1] == "":
+                out.insert(len(out) - 1, line(""))
+            else:
+                out += [line(""), ""]
+        if hits or line is not None:
+            _write_private(self.path, newline.join(out))
+        return bool(hits)
+
+    def set(self, key: str, value: str) -> None:
+        self._rewrite(key, lambda prefix: f"{prefix}{key}={_dotenv_quote(value)}")
+
+    def remove(self, key: str) -> bool:
+        return self._rewrite(key, None)
+
+    def rename(self, old: str, new: str) -> None:
+        values = self.values()
+        if old not in values:
+            raise SecretError(f"{old} is not in {self.label}")
+        if new in values:
+            raise SecretError(f"{new} is already in {self.label}; remove it first")
+        value = values[old]
+        self._rewrite(old, lambda prefix: f"{prefix}{new}={_dotenv_quote(value)}")
+
+
+def _mac_password(stderr: str) -> str | None:
+    """The value `security find-generic-password -g` prints: `password: "VALUE"`, or `password: 0xHEX  "..."` when
+    the value holds a byte it does not print plainly (its `-w` prints bare hex then, which reads as a value)."""
+    match = re.search(r'^password: (?:0x([0-9A-Fa-f]*)(?:\s.*)?|"(.*)")$', stderr, re.M)
+    if match is None:
+        return "" if re.search(r"^password:\s*$", stderr, re.M) else None
+    if match.group(1) is not None:
+        return bytes.fromhex(match.group(1)).decode("utf-8", "replace")
+    return match.group(2)
+
+
+class MacKeychain:
+    """The login keychain through `security`: a value goes in on standard input, hex-encoded, never in argv."""
+
+    def __init__(self, run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> None:
+        self.run = run
+
+    def _call(self, args: list[str], stdin: str | None = None) -> subprocess.CompletedProcess:
+        return self.run(["security", *args], input=stdin, capture_output=True, text=True)
+
+    def has(self, service: str, key: str) -> bool:
+        return self._call(["find-generic-password", "-s", service, "-a", key]).returncode == 0
+
+    def get(self, service: str, key: str) -> str | None:
+        found = self._call(["find-generic-password", "-s", service, "-a", key, "-g"])
+        return _mac_password(found.stderr) if found.returncode == 0 else None
+
+    def put(self, service: str, key: str, value: str) -> None:
+        line = f"add-generic-password -U -s {service} -a {key} -l agent-guides:{service} -X {value.encode().hex()}\n"
+        if self._call(["-i"], line).returncode != 0 or not self.has(service, key):
+            raise SecretError(f"{key}: the keychain did not store it")
+
+    def delete(self, service: str, key: str) -> bool:
+        return self._call(["delete-generic-password", "-s", service, "-a", key]).returncode == 0
+
+
+class SecretToolKeychain:
+    """The Secret Service (GNOME Keyring, KWallet) through `secret-tool`: a value goes in on standard input."""
+
+    def __init__(self, run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> None:
+        self.run = run
+
+    def _call(self, args: list[str], stdin: str | None = None) -> subprocess.CompletedProcess:
+        return self.run(["secret-tool", *args], input=stdin, capture_output=True, text=True)
+
+    def get(self, service: str, key: str) -> str | None:
+        found = self._call(["lookup", "service", service, "account", key])
+        return found.stdout if found.returncode == 0 else None
+
+    def has(self, service: str, key: str) -> bool:
+        return self.get(service, key) is not None
+
+    def put(self, service: str, key: str, value: str) -> None:
+        if self._call(["store", f"--label=agent-guides:{service}", "service", service, "account", key],
+                      value).returncode != 0:
+            raise SecretError(f"{key}: the Secret Service did not store it")
+
+    def delete(self, service: str, key: str) -> bool:
+        return self._call(["clear", "service", service, "account", key]).returncode == 0
+
+
+class FileKeychain:
+    """Where neither keychain exists: one dotenv file per service under this machine's agent-guides folder, outside
+    every repository, the file `0o600` and its folder `0o700`."""
+
+    def _source(self, service: str) -> DotenvSource:
+        return DotenvSource(_private_dir(_secrets_dir()) / f"{service}.env")
+
+    def get(self, service: str, key: str) -> str | None:
+        return self._source(service).get(key)
+
+    def has(self, service: str, key: str) -> bool:
+        return self.get(service, key) is not None
+
+    def put(self, service: str, key: str, value: str) -> None:
+        self._source(service).set(key, value)
+
+    def delete(self, service: str, key: str) -> bool:
+        return self._source(service).remove(key)
+
+
+def keychain_backend(platform: str | None = None, which: Callable[[str], str | None] | None = None) -> object:
+    """This machine's keychain: macOS's, else the Secret Service, else the private file."""
+    platform, which = platform or sys.platform, which or shutil.which
+    if platform == "darwin" and which("security"):
+        return MacKeychain()
+    if which("secret-tool"):
+        return SecretToolKeychain()
+    return FileKeychain()
+
+
+class KeychainSource:
+    """A keychain service as a secret source. The keychain cannot list a service's accounts portably, so the source
+    keeps an index of its keys beside the file keychain: names only, never a value, `0o600`."""
+
+    def __init__(self, service: str, backend: object) -> None:
+        if not SECRET_SERVICE.match(service):
+            raise SecretError(f"`keychain:{service}`: a service is letters, digits, `.`, `_` and `-`")
+        self.service, self.backend = service, backend
+        self.spec, self.label = f"keychain:{service}", f"the keychain service {service}"
+        self.index = _secrets_dir() / f"{service}.keys"
+
+    def _names(self) -> list[str]:
+        try:
+            return [n for n in self.index.read_text(encoding="utf-8").split() if SECRET_KEY.match(n)]
+        except FileNotFoundError:
+            return []
+
+    def _write_names(self, names: list[str]) -> None:
+        _private_dir(self.index.parent)
+        _write_private(self.index, "".join(f"{n}\n" for n in sorted(set(names))))
+
+    def keys(self) -> dict[str, bool]:
+        return {name: self.backend.has(self.service, name) for name in self._names()}
+
+    def get(self, key: str) -> str | None:
+        return self.backend.get(self.service, key)
+
+    def values(self) -> dict[str, str]:
+        found = {name: self.get(name) for name in self._names()}
+        return {name: value for name, value in found.items() if value is not None}
+
+    def set(self, key: str, value: str) -> None:
+        self.backend.put(self.service, key, value)
+        self._write_names([*self._names(), key])
+
+    def remove(self, key: str) -> bool:
+        names = self._names()
+        removed = self.backend.delete(self.service, key) or key in names
+        self._write_names([n for n in names if n != key])
+        return removed
+
+    def rename(self, old: str, new: str) -> None:
+        value = self.get(old)
+        if value is None:
+            raise SecretError(f"{old} is not in {self.label}")
+        if self.backend.has(self.service, new):
+            raise SecretError(f"{new} is already in {self.label}; remove it first")
+        self.set(new, value)
+        self.remove(old)
+
+
+def secret_source(spec: str, cwd: Path | None = None, backend: object | None = None) -> "DotenvSource | KeychainSource":
+    """`keychain:SERVICE`, or a dotenv file's path (relative to `cwd`)."""
+    if spec.startswith("keychain:"):
+        return KeychainSource(spec.removeprefix("keychain:"), backend or keychain_backend())
+    path = Path(os.path.expanduser(spec))
+    return DotenvSource(Path(os.path.abspath(path if path.is_absolute() else (cwd or Path.cwd()) / path)))
+
+
+def _applescript_text(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def secret_prompt(text: str) -> str | None:
+    """The value the owner types into a hidden-input dialog, or None when they cancel. macOS: `osascript`; Linux:
+    `zenity` or `kdialog`; else the terminal's hidden read, only when there is a terminal. Never a visible read."""
+    def dialog(argv: list[str]) -> str | None:
+        answer = subprocess.run(argv, capture_output=True, text=True)
+        return answer.stdout.removesuffix("\n") if answer.returncode == 0 else None
+
+    if sys.platform == "darwin" and shutil.which("osascript"):
+        return dialog(["osascript", "-e", f"text returned of (display dialog {_applescript_text(text)} default answer "
+                                          '"" with hidden answer with title "agent-guides secret" '
+                                          'buttons {"Cancel", "Store"} default button "Store")'])
+    if shutil.which("zenity"):
+        return dialog(["zenity", "--password", "--title", f"agent-guides secret: {text}"])
+    if shutil.which("kdialog"):
+        return dialog(["kdialog", "--title", "agent-guides secret", "--password", text])
+    if sys.stdin.isatty():
+        import getpass
+        try:
+            return getpass.getpass(f"{text}: ")
+        except (EOFError, KeyboardInterrupt):
+            return None
+    raise SecretError("no dialog on this machine and no terminal: the owner runs `bundle.py secret ask` in a terminal")
+
+
+def _secret_session_file(session: str) -> Path:
+    return _secrets_dir() / "sessions" / f"{re.sub(r'[^A-Za-z0-9._-]', '_', session)[:100]}.txt"
+
+
+def _secret_remembered(session: str) -> list[str]:
+    """The sources a session named (`keychain:SERVICE` or a file's absolute path): never a value."""
+    try:
+        return [line for line in _secret_session_file(session).read_text(encoding="utf-8").splitlines() if line]
+    except (FileNotFoundError, ValueError):
+        return []
+
+
+def _secret_remember(specs: list[str], session: str | None = None, clock: Callable[[], float] = time.time) -> None:
+    """Add sources to a session's record, so the redaction hook reads them after every later command; drop the
+    records older than `SECRET_SESSION_DAYS`."""
+    session = session if session is not None else os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not session or not specs:
+        return
+    path = _secret_session_file(session)
+    folder = _private_dir(path.parent)
+    for old in folder.glob("*.txt"):
+        try:
+            if old != path and old.stat().st_mtime < clock() - SECRET_SESSION_DAYS * DAY_SECONDS:
+                old.unlink()
+        except OSError:
+            continue
+    known = _secret_remembered(session)
+    _write_private(path, "".join(f"{s}\n" for s in dict.fromkeys([*known, *specs])))
+
+
+def _secret_key(key: str) -> str:
+    if not SECRET_KEY.match(key):
+        raise SecretError(f"`{key}`: a key is letters, digits, `_`, `.` and `-`, starting with a letter or `_`")
+    return key
+
+
+def secret_main(argv: list[str], backend: object | None = None, prompter: Callable[[str], str | None] | None = None,
+                runner: Callable[..., subprocess.CompletedProcess] | None = None,
+                clock: Callable[[], float] = time.time) -> int:
+    """`bundle.py secret`. Prints keys, whether each is set, and what changed; never a value or its length."""
+    if not argv or argv[0] in ("-h", "--help"):
+        print(SECRET_USAGE, file=sys.stdout if argv else sys.stderr)
+        return 0 if argv else 2
+    action, rest = argv[0], argv[1:]
+    try:
+        if action == "run":
+            if "--" not in rest:
+                raise SecretError("`run` names its command after `--`: `secret run SOURCE... -- CMD...`")
+            at = rest.index("--")
+            specs, cmd = rest[:at], rest[at + 1:]
+            if not specs or not cmd:
+                raise SecretError("`run` takes at least one source before `--` and a command after it")
+            sources = [secret_source(s, backend=backend) for s in specs]
+            env = dict(os.environ)
+            for source in sources:
+                env.update(source.values())
+            _secret_remember([s.spec for s in sources], clock=clock)
+            try:
+                code = (runner or subprocess.run)(cmd, env=env).returncode
+            except FileNotFoundError:
+                print(f"  x secret run: {cmd[0]}: no such program", file=sys.stderr)
+                return 127
+            except PermissionError:
+                print(f"  x secret run: {cmd[0]}: not executable", file=sys.stderr)
+                return 126
+            return 128 - code if code < 0 else code
+        arity = {"keys": 1, "ask": 2, "rm": 2, "mv": 3}.get(action)
+        if arity is None or len(rest) != arity:
+            print(SECRET_USAGE, file=sys.stderr)
+            return 2
+        source = secret_source(rest[0], backend=backend)
+        if action == "keys":
+            keys = source.keys()
+            _secret_remember([source.spec], clock=clock)
+            for key, present in keys.items():
+                print(f"{key}  {'set' if present else 'empty' if isinstance(source, DotenvSource) else 'not set'}")
+            return 0
+        key = _secret_key(rest[1])
+        if action == "ask":
+            value = (prompter or secret_prompt)(
+                f"Type the value of {key} for {source.label}. It is stored there and handed only to a command run "
+                "by `bundle.py secret run`; the agent never sees it.")
+            if not value:
+                print(f"{key} unchanged: {'nothing was typed' if value == '' else 'the dialog was cancelled'}")
+                return 1
+            source.set(key, value)
+            _secret_remember([source.spec], clock=clock)
+            print(f"{key} stored")
+            return 0
+        if action == "rm":
+            print(f"{key} removed" if source.remove(key) else f"{key} was not in {source.label}")
+            return 0
+        source.rename(key, _secret_key(rest[2]))
+        _secret_remember([source.spec], clock=clock)
+        print(f"{key} renamed {rest[2]}")
+        return 0
+    except SecretError as refusal:
+        print(f"  x secret: {refusal}", file=sys.stderr)
+        return 2
+
+
+def secret_forms(value: str) -> list[str]:
+    """The spellings of a value the redaction replaces, longest first: the value, its JSON-escaped and URL forms, its
+    hex and its base64 (standard and URL-safe, padded or not, and the part that stays the same wherever the value sits
+    inside a longer base64 text, such as `user:VALUE` in a basic authorization). None for a value shorter than
+    `SECRET_MIN` characters: it would match unrelated text everywhere, so it is a stated limit, never redacted."""
+    import base64
+    from urllib.parse import quote, quote_plus
+    if len(value) < SECRET_MIN:
+        return []
+    raw = value.encode("utf-8")
+    forms = {value, quote(value, safe=""), quote(value), quote_plus(value), raw.hex(), raw.hex().upper(),
+             json.dumps(value)[1:-1], json.dumps(value, ensure_ascii=False)[1:-1]}
+    for encode in (base64.b64encode, base64.urlsafe_b64encode):
+        whole = encode(raw).decode()
+        forms |= {whole, whole.rstrip("=")}
+        for shift in range(3):
+            text = encode(b"\0" * shift + raw).decode()
+            forms.add(text[-(-8 * shift // 6):8 * (shift + len(raw)) // 6])
+    return sorted((f for f in forms if f), key=lambda f: (-len(f), f))
+
+
+def redact_secrets(text: str, values: dict[str, str]) -> str:
+    """Every spelling of every value replaced by `[secret:NAME]`, in one pass, so a label is never rewritten."""
+    names: dict[str, str] = {}
+    for name, value in values.items():
+        for form in secret_forms(value) if value else []:
+            names.setdefault(form, name)
+    if not names:
+        return text
+    pattern = re.compile("|".join(re.escape(f) for f in sorted(names, key=lambda f: (-len(f), f))))
+    return pattern.sub(lambda m: f"[secret:{names[m.group(0)]}]", text)
+
+
+def _redact_value(value: object, values: dict[str, str]) -> object:
+    if isinstance(value, str):
+        return redact_secrets(value, values)
+    if isinstance(value, dict):
+        return {k: _redact_value(v, values) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_value(v, values) for v in value]
+    return value
+
+
+def secret_specs_in(command: str, cwd: Path) -> list[str]:
+    """The sources a command line hands to `bundle.py secret`, as `_secret_remember` keeps them."""
+    tokens, out = _guard_tokens(command), []
+    for i, token in enumerate(tokens):
+        if Path(token).name != "bundle.py" or tokens[i + 1:i + 2] != ["secret"] or i + 2 >= len(tokens):
+            continue
+        action, words = tokens[i + 2], []
+        for word in tokens[i + 3:]:
+            if word in _OPERATORS or word == "--":
+                break
+            words.append(word)
+        for word in words if action == "run" else words[:1] if action in ("keys", "ask", "rm", "mv") else []:
+            if "$" in word or "`" in word:
+                continue
+            try:
+                out.append(secret_source(word, cwd, backend=FileKeychain()).spec)
+            except SecretError:
+                continue
+    return list(dict.fromkeys(out))
+
+
+_STRUCTURE_KEYS = {"type", "filePath", "file_path", "isImage", "interrupted", "mode", "numLines", "startLine"}
+
+
+def _withheld(response: object, reason: str) -> str:
+    """The redaction failing closed: every text of the output replaced by a notice, its structure kept."""
+    notice = f"[output withheld by the secret redaction: {reason}]"
+
+    def walk(value: object, key: str = "") -> object:
+        if isinstance(value, str):
+            return value if key in _STRUCTURE_KEYS else notice
+        if isinstance(value, dict):
+            return {k: walk(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [walk(v) for v in value]
+        return value
+
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                              "updatedToolOutput": walk(response if response is not None else "")}})
+
+
+def hook_redact(repo: Path, event: dict) -> str:
+    """PostToolUse on the tools that show the model text (Bash, Read, Grep, a background command's output;
+    `d-5ed7e8-737376`): the output with every value of the sources a Bash command named and of every source the
+    session used replaced by `[secret:NAME]`, in the host's `updatedToolOutput`, the output's shape kept. The values
+    are read again from their sources at each call, so none is stored here. It fails closed: a source it cannot read,
+    or a redaction that fails, withholds the whole output behind a notice naming why; a source is remembered only once
+    it was read.
+
+    Best effort, and said so: a value transformed otherwise (cut, reversed, compressed, another encoding) passes; a
+    value shorter than `SECRET_MIN` characters is never redacted; a source the session never named through
+    `bundle.py secret` is not read; the host's own logs keep the original."""
+    response = event.get("tool_response")
+    if response is None:
+        return ""
+    try:
+        tool_input = _as_dict(event.get("tool_input"))
+        command = str(tool_input.get("command") or "") if event.get("tool_name") == "Bash" else ""
+        named = secret_specs_in(command, Path(event.get("cwd") or repo))
+        session = str(event.get("session_id") or "")
+        specs = list(dict.fromkeys([*named, *(_secret_remembered(session) if session else [])]))
+        values: dict[str, str] = {}
+        failed: list[str] = []
+        for spec in specs:
+            try:
+                values.update(secret_source(spec).values())
+            except Exception:
+                failed.append(spec)
+        if session:
+            _secret_remember([s for s in named if s not in failed], session)
+        if failed:
+            return _withheld(response, f"the secret source {', '.join(failed)} could not be read; fix or remove it")
+        if not values:
+            return ""
+        replaced = _redact_value(response, values)
+    except Exception as exc:
+        return _withheld(response, f"the redaction failed ({type(exc).__name__})")
+    if replaced == response:
+        return ""
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": replaced}})
+
+
+
 GUARD_PROTECTED = ("main",)
 GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json", ".githooks/")
 GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")
 GUARD_BUDGET = 8.0
 SECRET_TEXT = re.compile(
     r"(?<![\w\\])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
-    r"|\.docker/config\.json|\.config/containers/auth\.json"
-    r"|\.env(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))")
+    r"|\.docker/config\.json|\.config/containers/auth\.json|\.config/agent-guides/secrets(?![\w.-])"
+    r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))")
 SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
@@ -5801,6 +6392,10 @@ GUARD_SUBST = "${__guard_subst__}"
 GUARD_FETCH = "${__guard_fetch__}"
 _GIT_ENV_HOOKS = re.compile(r"(?i)\bGIT_CONFIG_(?:KEY_\d+|PARAMETERS)=\S*core\.hookspath")
 _GREPS = {"grep", "egrep", "fgrep", "rg", "ag", "ack"}
+_ENV_PRINTERS = {"env", "printenv", "set", "export", "declare", "typeset", "eval", "source", ".", "compgen", "exec"}
+_ENV_READERS = {"awk": "`ENVIRON`", "gawk": "`ENVIRON`", "mawk": "`ENVIRON`", "nawk": "`ENVIRON`",
+                "jq": "`env` and `$ENV`", "gojq": "`env` and `$ENV`", "yq": "`env` and `$ENV`",
+                "ps": "a process's environment (`ps e`)"}
 
 
 def _guard_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
@@ -6187,7 +6782,74 @@ def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]
     return []
 
 
-def _guard_names_secret(name: str, args: list[str]) -> bool:
+def _guard_secret_dirs(resolved: bool = True) -> list[Path]:
+    """The folders of `bundle.py secret`'s file keychain and index: this machine's, and the default one; as the disk
+    resolves them, or also as spelt (a glob is matched against both)."""
+    given = (_secrets_dir(), Path.home() / ".config/agent-guides/secrets")
+    found = [Path(os.path.realpath(d)) for d in given]
+    return found if resolved else list(dict.fromkeys(found + [Path(os.path.normpath(d)) for d in given]))
+
+
+def _guard_glob_reaches(pattern: Path, folder: Path) -> bool:
+    """Whether a glob, segment by segment, could expand to the folder or a path inside it."""
+    want, have = folder.parts, pattern.parts
+    return len(have) >= len(want) and all(fnmatch.fnmatchcase(w, h) for w, h in zip(want, have))
+
+
+_SECRET_NAMES = (".env", ".envrc", ".env.local", ".ssh", ".aws", ".docker")
+
+
+def _guard_secret_spot(word: str, cwd: Path, local: dict[str, str] | None = None) -> bool:
+    """Whether a path names a secret once normalised (`.`, `..`, `//`, a link, the folder `cd` left), or a glob could
+    expand to one: a hidden name's pattern that matches a secret's name, or a match on the disk now."""
+    expanded = _guard_expand(word, local)
+    if expanded is None or "\n" in expanded or len(expanded) > 4096:
+        return False
+    candidates = [expanded]
+    if re.search(r"[*?\[]", expanded):
+        if any(part.startswith(".") and re.search(r"[*?\[]", part) and any(
+                fnmatch.fnmatchcase(n, part) for n in _SECRET_NAMES) for part in Path(expanded).parts):
+            return True
+        spelt = Path(os.path.normpath(cwd / expanded))
+        if any(_guard_glob_reaches(spelt, d) for d in _guard_secret_dirs(resolved=False)):
+            return True
+        pattern = expanded if Path(expanded).is_absolute() else str(Path(glob.escape(str(cwd))) / expanded)
+        candidates += glob.glob(pattern)[:200]
+    for candidate in candidates:
+        path = Path(os.path.realpath(cwd / candidate))
+        if SECRET_TEXT.search(path.as_posix()) or any(path.is_relative_to(d) for d in _guard_secret_dirs()):
+            return True
+    return False
+
+
+_GIT_READERS = {"show", "cat-file", "grep", "blame", "annotate", "diff", "difftool", "archive"}
+_GIT_PATCH = {"-p", "-u", "--patch", "--patch-with-stat", "--patch-with-raw", "--full-diff"}
+
+
+def _guard_git_reads_secret(args: list[str]) -> bool:
+    """Whether git prints a dotenv or other secret file's content: a `REV:path` (or `:path`) naming one, or a path
+    given to a subcommand that prints content (`show`, `cat-file`, `grep`, `blame`, `diff`, `log -p`)."""
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        i += 2 if args[i] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env") else 1
+    if i >= len(args):
+        return False
+    sub, rest = args[i], args[i + 1:]
+    log = sub in ("log", "whatchanged") and any(w in _GIT_PATCH or re.fullmatch(r"-[A-Za-z]*p[A-Za-z]*", w)
+                                                for w in rest)
+    if sub not in _GIT_READERS and not log:
+        return False
+    for word in rest:
+        if word.startswith("-") and word != "-":
+            continue
+        path = word.rsplit(":", 1)[-1] if ":" in word else word
+        if path and SECRET_TEXT.search(path):
+            return True
+    return False
+
+
+def _guard_names_secret(name: str, args: list[str], cwd: Path | None = None,
+                        local: dict[str, str] | None = None) -> bool:
     """Whether a command names a secret as something to read. What `echo`, `printf` and git write or name is data, and
     so is a search's pattern or glob; a word with spaces counts only when it ends in a secret's path."""
     if name in ("echo", "printf", "git", ":", "true"):
@@ -6211,6 +6873,8 @@ def _guard_names_secret(name: str, args: list[str]) -> bool:
             if SECRET_PATH.search(word):
                 return True
         elif any(SECRET_TEXT.search(part) for part in word.split("=")):
+            return True
+        elif cwd is not None and not word.startswith("-") and _guard_secret_spot(word, cwd, local):
             return True
     return False
 
@@ -6279,6 +6943,157 @@ def _guard_reads_program(name: str, args: list[str]) -> bool:
     return True
 
 
+def _guard_keychain_dump(name: str, args: list[str]) -> bool:
+    """Whether a command prints a keychain's values: `security find-*-password -w` or `-g`, `dump-keychain`, `export`,
+    its interactive mode (commands read from standard input); `secret-tool lookup` or `search`."""
+    if name == "secret-tool":
+        return bool(args) and args[0] in ("lookup", "search")
+    if name != "security":
+        return False
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if "i" in args[i][1:] and not args[i].startswith("--"):
+            return True
+        i += 2 if args[i] == "-p" else 1
+    if i >= len(args):
+        return False
+    sub, rest = args[i], args[i + 1:]
+    if sub in ("dump-keychain", "export", "interactive"):
+        return True
+    return sub.startswith("find-") and sub.endswith("-password") and any(
+        w.startswith("-") and not w.startswith("--") and set(w[1:]) & {"w", "g"} for w in rest)
+
+
+def _guard_expands(word: str) -> bool:
+    """Whether a word's value is known only when the shell runs it: a variable, a backtick, a substitution."""
+    return "$" in word or "`" in word
+
+
+def _guard_bundle_call(name: str, args: list[str]) -> list[str] | None:
+    """The words after the bundle's tool when a command runs a file named `bundle.py` (directly or through `python`),
+    or None. A script word the shell expands, followed by `secret`, counts as the tool: its subcommand then reads as
+    an expansion, which is refused."""
+    if name == "bundle.py":
+        return args
+    if not re.fullmatch(r"python[\d.]*", name):
+        return None
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i] == "-" or (not args[i].startswith("--") and set(args[i][1:]) & {"c", "m"}):
+            return None
+        i += 2 if args[i] in ("-W", "-X") else 1
+    if i >= len(args):
+        return None
+    if _guard_expands(args[i]) and "secret" in args[i + 1:]:
+        return [GUARD_SUBST, *args[i + 1:]]
+    return args[i + 1:] if Path(args[i]).name == "bundle.py" else None
+
+
+_INLINE_FLAGS = {"bun": {"-e", "--eval", "-p", "--print"}, "deno": {"eval", "repl"}, "lua": {"-e", "-"},
+                 "luajit": {"-e", "-"}, "rscript": {"-e", "--expr"}, "osascript": {"-e"},
+                 "pwsh": {"-c", "-command", "-encodedcommand", "-ec", "-e"},
+                 "powershell": {"-c", "-command", "-encodedcommand", "-ec", "-e"}}
+_STDIN_PROGRAMS = {"-", "/dev/stdin", "/dev/fd/0"}
+_GIT_RUNS = ("core.pager", "pager.", "alias.", "core.sshcommand", "core.editor", "core.fsmonitor", "sequence.editor",
+             "diff.external", "core.hookspath")
+_UV_VALUED = {"--with", "--python", "-p", "--from", "--env-file", "--directory", "--project", "--group", "--extra",
+              "--with-requirements", "--index", "--index-url"}
+
+
+def _guard_after_flags(args: list[str], valued: set[str] = frozenset()) -> list[str]:
+    """The words after a program's leading flags, a valued flag's value skipped."""
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        i += 2 if args[i] in valued else 1
+    return args[i:]
+
+
+def _guard_secret_command(cmd: list[str]) -> str | None:
+    """Why `secret run`'s command would print the values it is handed, or None: a shell, an environment printer, an
+    interpreter given its program inline or on standard input, a program whose own language reads the
+    environment. A script file it runs is not read here; the redaction hook is the net behind it."""
+    words, through = _guard_unwrap(list(cmd))
+    if not words:
+        return "`env` with no command, which prints the environment" if "env" in through else "no command"
+    name, args = Path(words[0]).name, words[1:]
+    low = name.lower()
+    inline = "with its program inline or on standard input, which can print them"
+    if name in _SHELLS:
+        return f"a shell (`{name}`), which expands them into what it prints"
+    if name in _ENV_PRINTERS:
+        return f"`{name}`, which prints the environment"
+    if _INTERPRETERS.match(name) or low in _INLINE_FLAGS:
+        if (_INTERPRETERS.match(name) and (_guard_inline_program(name, args) is not None
+                                           or _guard_reads_program(name, args))):
+            return f"`{name}` {inline}"
+        if low in _INLINE_FLAGS and (not args and low in ("osascript", "pwsh", "powershell") or any(
+                a.lower().split("=", 1)[0] in _INLINE_FLAGS[low] for a in args)):
+            return f"`{name}` {inline}"
+        if any(a in ("-p", "--print", "--eval") or a.startswith(("--print=", "--eval=")) or a in _STDIN_PROGRAMS
+               for a in args):
+            return f"`{name}` {inline}"
+    if name in _ENV_READERS:
+        return f"`{name}`, whose program reads {_ENV_READERS[name]}"
+    if any("/proc/" in w and re.search(r"env|[*?\[]", w.split("/proc/", 1)[1]) for w in words):
+        return "a read of a process's `environ`"
+    if name == "find":
+        for at, word in enumerate(args):
+            if word in ("-exec", "-execdir", "-ok", "-okdir"):
+                inner = args[at + 1:]
+                ends = [k for k, w in enumerate(inner) if w in (";", "\\;", "+")]
+                inner = inner[:ends[0]] if ends else inner
+                why = _guard_secret_command(inner) if inner else None
+                if why:
+                    return why
+        return None
+    if name == "script":
+        if any(a == "-c" or (a.startswith("-") and not a.startswith("--") and "c" in a[1:]) for a in args):
+            return "`script -c`, which runs its command through a shell"
+        rest = _guard_after_flags(args, {"-F", "-t", "-T", "-E", "-I", "-O", "-B", "-m"})[1:]
+        return _guard_secret_command(rest) if rest else "`script` with no command, which starts a shell"
+    if name == "busybox":
+        return _guard_secret_command(args) if args else None
+    if name in ("npx", "bunx", "pnpx"):
+        if any(a in ("-c", "--call") or a.startswith("--call=") for a in args):
+            return f"`{name} -c`, which runs its command through a shell"
+        rest = _guard_after_flags(args, {"-p", "--package"})
+        return _guard_secret_command(rest) if rest else None
+    if name == "uv" and args[:1] == ["run"]:
+        rest = _guard_after_flags(args[1:], _UV_VALUED)
+        return _guard_secret_command(rest) if rest else None
+    if name == "git":
+        configs = [args[k + 1] for k, a in enumerate(args[:-1]) if a in ("-c", "--config-env")]
+        configs += [a[2:] for a in args if a.startswith("-c") and len(a) > 2]
+        if any(c.lower().startswith(_GIT_RUNS) for c in configs):
+            return "`git -c` with a setting that runs a command (a pager, an alias, an editor)"
+    return None
+
+
+def _guard_secret(rest: list[str], cwd: Path, repo: Path, raw: str, local: dict[str, str] | None,
+                  stdin_file: bool) -> list[tuple[str, str]]:
+    """`bundle.py secret`: its sources are read by the tool, which prints no value, so naming a dotenv file passes;
+    `run`'s command after `--` is checked as any command is, and refused when it would print the environment."""
+    named = rest[1:rest.index("--")] if rest[:1] == ["run"] and "--" in rest else rest[1:2]
+    for spec in named:
+        if not (spec.startswith("keychain:") or DOTENV_NAME.match(Path(spec).name)):
+            return [("deny", f"`{spec}` is not a secret source: a source is `keychain:SERVICE` or a file named like a "
+                             "dotenv file (`.env`, `.env.*`, `*.env`, `.envrc`) (`d-5ed7e8-89b299`)")]
+    if rest[:1] != ["run"]:
+        return []
+    if "--" not in rest:
+        return [("deny", "`secret run` names its command after `--` (`secret run SOURCE... -- CMD...`), so the "
+                         "guard can read it")]
+    at = rest.index("--")
+    cmd = rest[at + 1:]
+    if not cmd or at < 2:
+        return [("deny", "`secret run` takes a source before `--` and a command after it")]
+    why = _guard_secret_command(cmd)
+    if why:
+        return [("deny", f"`secret run` would hand the values to {why}, and they would reach the output "
+                         "(`d-5ed7e8-737376`); run the program or a script file that uses them")]
+    return _guard_simple(cmd, cwd, repo, raw, local, stdin_file)
+
+
 def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
                   local: dict[str, str] | None = None, stdin_file: bool = False) -> list[tuple[str, str]]:
     """The findings for one simple command, already split from its operators and redirections."""
@@ -6290,7 +7105,16 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
     secret = ("deny", "a secret is never read by the agent (`d-5ed7e8-ed03e4`); ask the owner for what it holds")
     fetched = ("deny", "a download run as a program runs code nobody read (`d-5ed7e8-d58e6a`); download it, read it, "
                        "then run it")
-    if _guard_names_secret(name, args):
+    tool = _guard_bundle_call(name, args)
+    if tool is not None and ((tool[:1] and _guard_expands(tool[0]))
+                             or (tool[:1] == ["secret"] and any(_guard_expands(w) for w in tool))):
+        return [("deny", "the bundle's tool runs a literal subcommand, and a `secret` call holds no `$`, backtick or "
+                         "substitution: the guard reads the act, and a value known only when the shell runs it "
+                         "could be any act (`d-5ed7e8-737376`); spell it out")]
+    if tool is not None and tool[:1] == ["secret"]:
+        return _guard_secret(tool[1:], cwd, repo, raw, local, stdin_file)
+    if (_guard_names_secret(name, args, cwd, local) or _guard_keychain_dump(name, args)
+            or (name == "git" and _guard_git_reads_secret(args))):
         found.append(secret)
     if "prefs" in args and "push_main" in args[args.index("prefs"):]:
         found.append(("ask", "who pushes `main` on this machine is the owner's to set (`d-5ed7e8-2a5a73`)"))
@@ -6318,7 +7142,9 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
             w in ("--recursive", "-r", "-R") or (re.match(r"^-[a-zA-Z]+$", w) and set(w[1:]) & {"r", "R"})
             for w in args if name != "find")
         home, root = Path(os.path.realpath(Path.home())), Path("/")
-        if recursive and any(_guard_path(w, cwd) in (home, root) for w in args if not w.startswith("-")):
+        searched = [p for p in (_guard_path(w, cwd) for w in args if not w.startswith("-")) if p is not None]
+        if recursive and any(p in (home, root) or any(d.is_relative_to(p) for d in _guard_secret_dirs())
+                             for p in searched):
             found.append(("deny", "a recursive search over the home folder or the root reads every secret on the "
                                   "machine (`d-5ed7e8-ed03e4`); search the repository"))
     elif name in ("curl", "wget"):
@@ -6869,7 +7695,7 @@ def questions_asked(folders: list[Path], session: str) -> dict[str, int]:
 
 
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
-         "guard": hook_guard, "question": hook_question}
+         "guard": hook_guard, "question": hook_question, "redact": hook_redact}
 
 
 def hook_output(name: str, text: str) -> str:
@@ -9273,12 +10099,17 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("key", nargs="?", choices=sorted([*PREF_KEYS, *SWITCH_KEYS]))
     p.add_argument("value", nargs="?")
     p.add_argument("--repo", default=".")
+    p = sub.add_parser("secret", help="a secret used, never seen: keys, ask, rm, mv, run SOURCE... -- CMD",
+                       description=SECRET_USAGE)
+    p.add_argument("words", nargs=argparse.REMAINDER, help="read by `secret_main`, never by argparse")
     p = sub.add_parser("hook", help="an automatic trigger: reads the host's event as JSON on stdin, prints what the session should hear",
                        description="The processes that run themselves (d-5ed7e8-4cec8e): session-start states the "
                                    "situation, prompt offers the bundle's rows for the request, after-edit runs the "
                                    "checks on the edited file, stop runs the close's checks once. Each informs, is "
                                    "quiet with nothing to say, and prints at most HOOK_BUDGET characters. guard "
-                                   "(PreToolUse on Bash) refuses or asks before the acts meta/blocks.md names.")
+                                   "(PreToolUse on Bash) refuses or asks before the acts meta/blocks.md names. "
+                                   "redact (PostToolUse on Bash) replaces the values of the secret sources the "
+                                   "session used, and their encodings, in what a command printed (best effort).")
     p.add_argument("event", choices=sorted(HOOKS))
     p.add_argument("--spare", action="store_true", help="run as the guard's spare copy: the repository's own tool could not start")
     p.add_argument("--repo", default=".", help="the repository (default: the working directory)")
@@ -9641,7 +10472,10 @@ def _privacy_with_baseline(result: PrivacyReport, held: list, repo: Path, path: 
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(_trailers_argv(list(sys.argv[1:] if argv is None else argv)))
+    given = list(sys.argv[1:] if argv is None else argv)
+    if given[:1] == ["secret"] and given[1:2] not in (["-h"], ["--help"]):
+        return secret_main(given[1:])
+    args = _parser().parse_args(_trailers_argv(given))
     try:
         return _run(args)
     except REFUSALS as refusal:
@@ -10017,7 +10851,10 @@ def _run(args: argparse.Namespace) -> int:
         try:
             text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
         except Exception as exc:
-            text = f"bundle.py hook {args.event} failed: {exc}" if args.event not in ("prompt", "guard") else ""
+            text = f"bundle.py hook {args.event} failed: {exc}" if args.event not in ("prompt", "guard", "redact") else ""
+            if args.event == "redact":
+                text = _withheld(event.get("tool_response") if isinstance(event, dict) else None,
+                                 f"the redaction failed ({type(exc).__name__})")
             if args.event == "guard":
                 print(f"bundle.py hook guard failed: {exc}", file=sys.stderr)
                 text = json.dumps({"hookSpecificOutput": {

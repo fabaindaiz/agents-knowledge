@@ -23,6 +23,18 @@ version it holds with `bundle.py changelog --since <its version>`.
 - `bundle.py prune` lists what a carrier's own records no longer need, by the home's rules: *Done* entries older than two months, superseded or declined decisions no other file cites, records over 600 lines; the close runs it, the agent judges each, and nothing is deleted by it (`d-5ed7e8-8b1320`).
 - The close also says which notes this repository adapted or declined in the session, each a proposal to draft (where a carrier wins over a note, the note's limit missed a case), and whether the forge protects `main` against a forced push and a deletion, the firm backstop behind the guard (read through `gh`, never failed). `check-local` warns where no `[red_check]` names the test command, so no fix's new test is seen to fail (`d-5ed7e8-ffd8c0`).
 
+- `bundle.py secret` (`d-5ed7e8-e377bc`, `d-5ed7e8-89b299`): one command over any secret source, a keychain service
+  (`keychain:SERVICE`) or a dotenv file. `keys` names each key and whether it is set, `ask` stores what the owner
+  types into a hidden-input dialog, `rm` and `mv` remove and rename a key, and `run SOURCE... -- CMD` hands the
+  values to that command's environment alone; nothing prints a value or its length. A keychain service keeps an
+  index of its key names, never a value. The guard admits `secret`'s forms, refuses a `secret run` command that
+  would print the environment (a shell, `env`, an interpreter's inline code), and refuses the keychains' dump forms
+  and `.envrc` like any dotenv file, reading a path once normalised and a glob by what it could name; a `secret` call
+  holding an expansion is refused, and a file source must be named like a dotenv file. The core plugin's new `redact`
+  hook (PostToolUse on Bash, Read, Grep and a background command's output, `d-5ed7e8-737376`) replaces each value of
+  eight characters or more that the session's sources hold, and its base64, URL, hex and JSON forms, by
+  `[secret:NAME]` in what the model sees, and withholds the output when a source cannot be read; best effort, said so.
+
 ### Changed
 
 - The release descriptions of `close`, `decision-review` and `user-walk` are a few words shorter, to keep the descriptions every turn loads under their cap with the new skill; the `ag-app` plugin's every-turn budget rises from 460 to 580 bytes for it (about 120 more bytes per turn where that plugin is installed).
