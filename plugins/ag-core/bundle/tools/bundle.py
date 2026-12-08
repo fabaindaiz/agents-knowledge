@@ -5550,7 +5550,10 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
                     if letter in "mFcCtSu":
                         break
     remote = re.compile(r"remote\.[^.]+\.(mirror|push)\b", re.I)
-    if sub == "push" and any(remote.match(c) for c in configs) or sub == "config" and any(remote.match(w) for w in rest):
+    reads = any(w.startswith("--get") or w in ("--list", "-l") for w in rest)
+    if (sub == "push" and any(remote.match(c) for c in configs)
+            or sub == "config" and not reads and any(remote.match(w) for w in rest)
+            or sub == "remote" and rest[:1] == ["add"] and any(w.startswith("--mirror") for w in rest)):
         found.append(("ask", "a remote's `mirror` or `push` setting decides what a push sends, a forced one or a "
                              "mirror included: the owner decides (`d-5ed7e8-2a5a73`)"))
     if sub == "push":
@@ -5587,14 +5590,15 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     named_remote = _guard_opt(rest, "--repo")
     specs = positional if named_remote else positional[1:]
     main = mirror or any(_guard_opt([f], o) for f in flags for o in ("--all", "--branches"))
-    main = main or (not specs and _guard_branch(cwd) in GUARD_PROTECTED)
+    main = main or (not specs and "--tags" not in flags and _guard_branch(cwd) in GUARD_PROTECTED)
     for spec in specs:
         forced = forced or spec.startswith(("+", ":"))
         spec = spec.lstrip("+")
         dst = spec.split(":", 1)[1] if ":" in spec else spec
-        if dst == "HEAD" or (not dst and ":" not in spec):
+        if dst in ("HEAD", "@") or (not dst and ":" not in spec):
             dst = _guard_branch(cwd)
-        main = main or any(fnmatch.fnmatchcase(p, dst) for b in GUARD_PROTECTED for p in (b, f"refs/heads/{b}"))
+        dst = dst.removeprefix("refs/").removeprefix("heads/")
+        main = main or any(fnmatch.fnmatchcase(b, dst) or fnmatch.fnmatchcase(f"heads/{b}", dst) for b in GUARD_PROTECTED)
     if not main:
         return []
     if push_main_pref() == "owner":

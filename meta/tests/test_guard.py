@@ -792,3 +792,14 @@ class TheAgentPushesMain(Guard):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command), "ask")
         self.passed("git config user.name x")
+
+    def test_every_name_git_gives_main_is_read(self) -> None:
+        git(self.repo, "switch", "-q", "-c", "main") if B._guard_branch(self.repo) != "main" else None
+        for command in ("git push -f origin @", "git push origin +@", "git push -f origin HEAD:heads/main",
+                        "git remote add --mirror=push backup /tmp/x", "git remote add --mirror backup /tmp/x"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), "ask")
+        self.passed("git config --get remote.origin.push", "git push --tags", "git remote add backup /tmp/x")
+        self.prefs.write_text('push_main = "owner"\n')
+        self.denied("git push origin @", "git push origin HEAD:heads/main")
+        self.passed("git push --tags")
