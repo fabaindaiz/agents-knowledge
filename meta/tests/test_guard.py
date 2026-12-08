@@ -724,3 +724,7 @@ class TheLastFixesReviewed(Guard):
         self.passed("docker run --rm \\\n  alpine \\\n  rm -rf /tmp/cache", "ssh host \\\n  rm -rf /tmp/x",
                     "echo \\\nrm -rf ~")
         self.denied("git \\\npush origin main", "echo 'a\\\n' ; rm -rf ~")
+
+    def test_a_quote_opened_on_an_earlier_line_is_carried_to_the_join(self) -> None:
+        self.denied("echo 'a\nx' # 'y\\\nrm -rf ~", "echo \"a\nx\" # \"y\\\ngit push origin main")
+        self.passed('git commit -m "one \\\ntwo"', "echo ok # note \\\nls", "echo 'a\\\nb'")

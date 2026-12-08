@@ -5858,18 +5858,36 @@ _ANSI_ESCAPED_QUOTE = re.compile(r"\$'(?:[^'\\]|\\.)*\\'", re.S)
 
 
 def _guard_join(text: str) -> str:
-    """Line continuations joined where bash joins them: after an odd run of backslashes, but not in a comment nor in
-    single quotes (`_guard_quoted`, line by line), where the backslash is text and the newline still ends the line."""
-    lines, out = text.split("\n"), []
-    for line in lines:
-        if out and out[-1][1]:
-            out[-1] = (out[-1][0][:-1] + line, False)
-        else:
-            out.append((line, False))
-        joined = out[-1][0]
-        ends = re.search(r"(?<!\\)(?:\\\\)*\\$", joined)
-        out[-1] = (joined, bool(ends) and not _guard_quoted(joined, len(joined) - 1))
-    return "\n".join(line for line, _ in out)
+    """Line continuations joined where bash joins them, read over the whole text with one quote state: a backslash
+    before a newline joins outside quotes and in double quotes, never in single quotes, `$'...'` or a comment."""
+    out, quote, comment, starts, dollars, i = [], "", False, True, 0, 0
+    while i < len(text):
+        ch = text[i]
+        if comment:
+            comment = ch != "\n"
+            starts = not comment
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "\\" and quote != "'":
+            if i + 1 < len(text) and text[i + 1] == "\n" and quote != "$'":
+                i += 2
+                continue
+            out.append(text[i:i + 2])
+            i += 2
+            starts, dollars = False, 0
+            continue
+        if not quote and ch == "#" and starts:
+            comment = True
+        elif quote:
+            quote = "" if ch == quote[-1] else quote
+        elif ch in "'\"":
+            quote = "$'" if ch == "'" and dollars % 2 else ch
+        starts = not quote and ch in " \t\n;&|()"
+        dollars = dollars + 1 if ch == "$" and not quote else 0
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:

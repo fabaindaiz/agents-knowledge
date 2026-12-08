@@ -70,3 +70,5 @@ then `rm -rf /tmp/cache`), so the join now skips, as bash does, a backslash in a
 review found only older heredoc spellings an evasion writes (a continued marker, a `<<` in a quote opened on an
 earlier line), recorded as the declared limit (`d-5ed7e8-062113`); the rounds stop there. Left: an `'\''` idiom or a
 `$'` inside double quotes is asked where bash would not need it.
+A ninth review found the per-line join fooled by a quote opened on an earlier line (`echo 'a` / `x' # 'y\` / a
+command); the join now scans the whole text with one quote and comment state, as bash does.
