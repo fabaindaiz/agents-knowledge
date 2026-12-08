@@ -4588,7 +4588,7 @@ contrasena:password cache:cache token:token sesion:session usuario:user usuarios
 base:database datos:data esquema:schema tabla:table consulta:query indice:index fecha:date hora:time zona:zone
 dinero:money moneda:currency pago:payment pagos:payment precio:price reintento:retry reintentar:retry cola:queue
 mensaje:message notificacion:notification correo:email registro:log registros:log error:error errores:error
-fallo:failure falla:failure falla:fails depurar:debug diagnosticar:diagnose medir:measure medicion:measurement
+fallo:failure falla:failure depurar:debug diagnosticar:diagnose medir:measure medicion:measurement
 rendimiento:performance lento:slow memoria:memory hilo:thread concurrencia:concurrency bloqueo:lock
 integracion:integration continua:continuous compilar:build construir:build dependencia:dependency
 dependencias:dependency paquete:package version:version actualizar:update actualizacion:update configuracion:config
@@ -4596,7 +4596,7 @@ ajuste:setting ajustes:settings permiso:permission permisos:permission entrada:i
 boton:button formulario:form texto:text traducir:translate idioma:language agente:agent agentes:agent delegar:delegate
 plan:plan tarea:task tareas:task decision:decision decisiones:decision documento:document documentacion:documentation
 guardia:guard hook:hook regla:rule reglas:rule informe:report auditoria:audit privado:private privacidad:privacy
-seguridad:security usuario:user dispositivo:device produccion:production entorno:environment contenedor:container
+seguridad:security dispositivo:device produccion:production entorno:environment contenedor:container
 script:script herramienta:tool comando:command valor:value valores:value numero:number cifra:figure formato:format
 """.split() for w, e in [line.split(":", 1)]}
 LOOKUP_STOP_ES = set("""el la los las un una unos unas de del al y o u en con por para que como cuando donde
@@ -4608,17 +4608,21 @@ def _fold(text: str) -> str:
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
-def _lookup_tokens(text: str) -> list[str]:
+def _lookup_tokens(text: str, request: bool = False) -> list[str]:
+    """The terms of a text, accents folded; a request's Spanish words are carried to the index's terms first, which
+    the index's own English text never is (a card's "base rate" stays a base)."""
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", _fold(text))  # accents folded, camelCase splits
-    words = (m.lower() for m in re.findall(r"[A-Za-z][A-Za-z0-9]*", text.replace("_", " ")))
-    return [_stem(LOOKUP_GLOSSARY.get(w, w)) for w in words
-            if w not in LOOKUP_STOP and w not in LOOKUP_STOP_ES and len(w) >= 3]
+    words = [m.lower() for m in re.findall(r"[A-Za-z][A-Za-z0-9]*", text.replace("_", " "))]
+    if request:
+        words = [LOOKUP_GLOSSARY.get(w, w) for w in words if w not in LOOKUP_STOP_ES]
+    return [_stem(w) for w in words if w not in LOOKUP_STOP and len(w) >= 3]
 
 
 def lookup_language_hint(text: str) -> str:
     """One line for a request mostly in another language than the index, telling how to consult it in English."""
-    words = [w.lower() for w in re.findall(r"[A-Za-z]+", _fold(text))]
-    if len(words) < 3 or sum(w in LOOKUP_STOP_ES for w in words) < max(2, len(words) // 6):
+    words = [w.lower() for w in re.findall(r"[A-Za-z]{2,}", _fold(text))]
+    spanish = [w for w in words if w in LOOKUP_STOP_ES and w not in LOOKUP_STOP and w not in ("no", "son", "sin", "con")]
+    if len(words) < 3 or len(spanish) < max(2, len(words) // 6):
         return ""
     return ("The bundle's index is in English and matched nothing in this request: before acting, run "
             "`bundle.py lookup \"<the request in English>\"` and read the card it names, if any.")
@@ -4696,7 +4700,7 @@ def lookup(tree: Path, text: str, top: int = 3, floor: float = 0.5) -> list[Look
     layers = [(_bm25([_lookup_tokens(do + " " + wrong) for do, _, _, wrong in rows]), 1.0),
               (_bm25([_lookup_tokens(card(rel)) for _, _, rel, _ in rows]), 0.6),
               (_bm25([_lookup_tokens(" ".join(cues(slug))) for _, slug, _, _ in rows]), 1.0)]
-    query = collections.Counter(_lookup_tokens(text))
+    query = collections.Counter(_lookup_tokens(text, request=True))
     best: dict[str, tuple[float, int]] = {}
     for i, (_, slug, _, _) in enumerate(rows):
         score = 0.0
@@ -6347,7 +6351,7 @@ def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | No
     # the session only on a real leak, the one of the owner's four stops a close check sees (an edit of a guard and
     # an irreversible act are asked by the guard at the act; a cut is the owner's word). A block on known, recorded
     # items trains its reader to dismiss it.
-    if any(line.startswith("privacy:") for step in failed for line in step.lines):
+    if stop_blocks(failed):
         return json.dumps({"decision": "block", "reason": text})
     return json.dumps({"systemMessage": text})
 
@@ -8116,13 +8120,19 @@ def guard_spare() -> Path:
 def refresh_guard_spare() -> None:
     """Copies this running tool to the spare when it differs in size or time: a tool that is running parses."""
     spare, me = guard_spare(), Path(__file__)
+    stamp, mine = spare.parent / "VERSION", _tool_version() or ""
     try:
-        if spare.is_file() and spare.stat().st_size == me.stat().st_size and spare.stat().st_mtime >= me.stat().st_mtime:
+        held = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else ""
+        if spare.is_file() and SEMVER.match(held) and (not SEMVER.match(mine) or semver_key(mine) < semver_key(held)):
+            return  # one spare serves every repository on the machine: an older release never replaces a newer one
+        if spare.is_file() and spare.read_bytes() == me.read_bytes():
             return
         spare.parent.mkdir(parents=True, exist_ok=True)
         part = spare.with_suffix(".part")
         part.write_bytes(me.read_bytes())
         os.replace(part, spare)
+        if SEMVER.match(mine):
+            stamp.write_text(mine + "\n", encoding="utf-8")
     except OSError:
         pass  # a spare that cannot be written leaves the guard as it was: it still runs from the repository's copy
 
@@ -8406,7 +8416,9 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
             state.pop(session, None)
         for other in [s for s in state if s != session]:  # a session long gone leaves nothing behind
             entries = _as_dict(_as_dict(state[other]).get("running"))
-            if not any(_delegate_alive(_as_dict(v), None, now) for v in entries.values()):
+            held = [t for t in _as_list(_as_dict(state[other]).get("pending"))
+                    if isinstance(t, (int, float)) and now - t <= DELEGATE_PENDING_S]
+            if not held and not any(_delegate_alive(_as_dict(v), None, now) for v in entries.values()):
                 state.pop(other)
         try:
             path.write_text(json.dumps(state), encoding="utf-8")
@@ -8439,6 +8451,13 @@ class CloseStep:
     name: str
     failed: bool
     lines: tuple[str, ...]
+
+
+def stop_blocks(failed: list[CloseStep]) -> bool:
+    """Whether the stop holds the session: a real leak only (`d-5ed7e8-37c343`), never a proposal's warning, which the
+    home's intake holds and the agent answers itself."""
+    return any(line.startswith("privacy:") and "a warning in a proposal" not in line
+               for step in failed for line in step.lines)
 
 
 # A review finding or an owner's observation with no destination is lost at the close (p-2787bdee2a, step 6): the
@@ -10475,7 +10494,7 @@ def _schedule_script(claude: str) -> str:
     steps = " && ".join([f"{q} plugin marketplace update {SCHEDULE_MARKETPLACE}",
                          *[f"{q} plugin update {shlex.quote(name)}" for name in _schedule_plugins()]])
     stamp = "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    return f'{{ echo "{stamp} update"; {steps}; echo "{stamp} exit $?"; }} >> {log} 2>&1'
+    return f'{{ echo "{stamp} update"; {steps}; rc=$?; echo "{stamp} exit $rc"; }} >> {log} 2>&1'
 
 
 def _schedule_cron(run) -> list[str]:
