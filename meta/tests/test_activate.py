@@ -285,3 +285,59 @@ class WhereWeAreAtTheStart(Base):
     def test_the_session_start_carries_it(self) -> None:
         (self.repo / "docs/roadmap.md").write_text("## Where we are\n\nState here.\n")
         self.assertIn("State here.", B.hook_session_start(self.repo, {}))
+
+
+class WiringReviewed(Base):
+    """What the isolated review of lane A found (2026-12-08): odd settings shapes, a symlinked file, an own hook with
+    no trailing space."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        config = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.root / "claude")})
+        config.start()
+        self.addCleanup(config.stop)
+        self.repo = init_repo(self.root / "carrier")
+        make_bundle(self.repo, "0.0.1")
+        self.settings = self.repo / ".claude/settings.json"
+        self.settings.parent.mkdir(parents=True)
+
+    def test_an_event_that_is_not_a_list_is_left_alone(self) -> None:
+        self.settings.write_text(json.dumps({"hooks": {"Stop": {"hooks": []}}}))
+        added = B.wire_hooks(self.repo)
+        self.assertNotIn("Stop", added)
+        self.assertEqual(json.loads(self.settings.read_text())["hooks"]["Stop"], {"hooks": []})
+
+    def test_a_symlinked_settings_file_is_not_written(self) -> None:
+        outside = self.root / "elsewhere.json"
+        outside.write_text("{}")
+        self.settings.symlink_to(outside)
+        self.assertEqual(B.wire_hooks(self.repo), [])
+        self.assertEqual(outside.read_text(), "{}")
+
+    def test_settings_that_are_not_an_object_are_not_overwritten(self) -> None:
+        self.settings.write_text("[1, 2]")
+        self.assertEqual(B.wire_hooks(self.repo), [])
+        self.assertEqual(self.settings.read_text(), "[1, 2]")
+
+    def test_an_own_hook_with_no_trailing_argument_counts(self) -> None:
+        self.settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
+            {"type": "command", "command": "python3 .agents/tools/bundle.py hook stop"}]}]}}))
+        self.assertNotIn("Stop", B.wire_hooks(self.repo))
+
+    def test_the_plugin_and_the_wiring_hold_the_same_table_but_the_tool(self) -> None:
+        plugin = json.dumps(B.bundle_hooks("TOOL-A")).replace("TOOL-A", "T")
+        wired = json.dumps(B.bundle_hooks("TOOL-B")).replace("TOOL-B", "T")
+        self.assertEqual(plugin, wired)
+        self.assertIn("TOOL-A", json.dumps(B.bundle_hooks("TOOL-A")))
+
+
+class ANewerCarryAfterAnActivation(Base):
+    def test_an_activated_carrier_hears_of_a_newer_carry_branch(self) -> None:
+        repo = init_repo(self.root / "carrier")
+        agents = make_bundle(repo, "0.0.1")
+        B.write_activated(agents, "0.0.1")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "base")
+        git(repo, "branch", "chore/agent-guides-0.0.9")
+        with mock.patch.object(B, "_tool_version", return_value="0.0.9"):
+            self.assertIn("chore/agent-guides-0.0.9", B.activation_line(repo))

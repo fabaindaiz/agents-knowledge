@@ -1518,7 +1518,7 @@ DECISION_STATUS = re.compile(
     rf"(?:\s*·\s*(?P<decider>h\d+|agent\s+s-[0-9a-f]{{6}}-[0-9a-f]{{3,6}}|found))?"
     r"(?:\s*·\s*decides:\s*(?P<decides>h\d+))?$")
 SUPERSEDES = re.compile(rf"\bsupersedes\s+({_DECISION_ID})\b")
-IMPLICIT_SUPERSEDES = re.compile(rf"\b(?:replac\w*|revers\w*|overrid\w*|instead of|no longer|drops)\b[^|.;]{{0,40}}?"
+IMPLICIT_SUPERSEDES = re.compile(rf"\b(?:replaces|replaced|replacing|reverses|reversed|overrides|overridden|instead of|no longer|drops)\b[^|.;]{{0,40}}?"
                                  rf"`?(?P<id>{_DECISION_ID})", re.IGNORECASE)
 DEBT_HEADING = "looks deliberate, is not"
 DECISION_COLUMNS = ("Id", "Status", "Decision", "Why", "Enforced in")
@@ -3495,8 +3495,11 @@ def stale_rule_warnings(repo: Path) -> list[str]:
                 continue
             for pattern, now in STALE_RULES:
                 if pattern.search(line):
-                    out.append(f"{path.relative_to(repo).as_posix()}:{number}: an older release's rule, {now}: rewrite "
-                               "it, or keep it with `stale-allow: <reason>` on its line")
+                    rel = path.relative_to(repo).as_posix()
+                    fix = ("supersede the row with a new one (a decision is never rewritten)" if "decisi" in rel
+                           else "rewrite it")
+                    out.append(f"{rel}:{number}: an older release's rule, {now}: {fix}, or keep it with "
+                               "`stale-allow: <reason>` on its line")
                     break
     return out
 
@@ -5442,7 +5445,12 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
             hooks_path = str(git(repo, "config", "--get", "core.hooksPath")).strip()
         except subprocess.CalledProcessError:
             hooks_path = ""
-        if not hooks_path:
+        own = [p.name for p in (repo / ".git/hooks").glob("*") if p.is_file() and not p.name.endswith(".sample")] \
+            if (repo / ".git/hooks").is_dir() else []
+        if not hooks_path and own:
+            out.append(f"  ! .githooks/ is not wired, and .git/hooks runs {', '.join(sorted(own))}: setting "
+                       "core.hooksPath would switch those off; the owner chooses")
+        elif not hooks_path:
             git(repo, "config", "core.hooksPath", ".githooks")
             out.append("  + git config core.hooksPath .githooks")
     out += [f"  + .claude/settings.json: {event}" for event in wire_hooks(repo)]
@@ -5528,9 +5536,13 @@ def wire_hooks(repo: Path) -> list[str]:
         return []
     present = [d for shown, d in _settings_files(repo) if shown != "the user settings"]
     path = repo / ".claude/settings.json"
+    if path.is_symlink():
+        return []
     try:
-        data = _as_dict(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else {}
-    except ValueError:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (ValueError, OSError):
+        return []
+    if not isinstance(data, dict):
         return []
     hooks = data.setdefault("hooks", {})
     if not isinstance(hooks, dict):
@@ -5542,9 +5554,11 @@ def wire_hooks(repo: Path) -> list[str]:
 
     added = []
     for event, entries in bundle_hooks(WIRED_TOOL).items():
+        if not isinstance(hooks.get(event, []), list):
+            continue
         for entry in entries:
             name = next(re.search(r" hook ([a-z-]+) ", h["command"]).group(1) for h in entry["hooks"] if "command" in h)
-            if runs(event, lambda h, n=name: f"hook {n} " in str(h.get("command") or "")):
+            if runs(event, lambda h, n=name: f"hook {n} " in str(h.get("command") or "") + " "):
                 continue
             keep = [h for h in entry["hooks"] if h.get("type") != "prompt" or not runs(event, lambda x: x.get("type") == "prompt")]
             hooks.setdefault(event, []).append({**entry, "hooks": keep})
@@ -5579,13 +5593,16 @@ def activation_line(repo: Path) -> str:
                 "owner's first message, offer in one question to adopt it (`.agents/method/prompt-bootstrap.md`).")
     gap = activation_gap(repo)
     tool = _tool_version()
-    if gap is not None and tool and SEMVER.match(tool) and semver_key(gap[0]) < semver_key(tool):
+    held = bundle_version(tree)
+    carrier = read_carrier(tree) if (tree / CARRIER_FILE).is_file() else None
+    if (carrier is not None and held and tool and SEMVER.match(tool) and semver_key(held) < semver_key(tool)
+            and not _is_home(tree, carrier)):
         branches = _carry_branches(repo)
         if branches:
-            return (f"Release: this repository's checkout holds agent-guides {gap[0]}, and `{branches[0]}` carries a "
+            return (f"Release: this repository's checkout holds agent-guides {held}, and `{branches[0]}` carries a "
                     "newer one, not merged. At the owner's first message, offer in one question to review that branch "
                     "and merge it by the repository's own rules, then activate it; then answer their message.")
-        return (f"Release: this repository holds agent-guides {gap[0]}, older than the {tool} this machine runs; it "
+        return (f"Release: this repository holds agent-guides {held}, older than the {tool} this machine runs; it "
                 "gets the newer release from the home's next carry, or through `.agents/incoming/` "
                 "(`incoming/README.md`). Say so once if the owner asks about the bundle.")
     if gap is None:
