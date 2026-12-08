@@ -97,3 +97,22 @@ delegate's working file; the summary here):
 
 The plugin is installed from the 0.0.44 tag at its cut, not from a branch now (`d-5ed7e8-708ef4`, the agent's,
 unconfirmed). The work is `i-5ed7e8-c23685` in the roadmap.
+
+## 5. What the introduction marks as failing or pending
+
+The introduction for a first-time reader (`docs/introduccion.html`, written the same day) names thirty-five
+failures, limits, gaps and caveats. Read against the repository, they fall in three groups, and the owner chose "A
+ahora, B tras la carga" (`d-5ed7e8-ffd8c0`):
+
+- **A, in 0.0.44, the agent's:** `verify` warns when the session-start hook is not wired; `release.py report` lists the
+  notes still inherited (learned elsewhere, unverified) and the rules still written with no enforcer; the "seen to
+  fail" check reaches the gates a carrier declares; a warning when the remote's default branch is not protected; a
+  proposal drafted at the close when a carrier adapts or declines a note; lookups that returned nothing logged for
+  sampling; the compaction loss and the relearning rate measured from this machine's data.
+- **B, the session after the carry:** questions per session in the carriers, the consult rate with the lookup hook
+  on, and whether each carrier's session start fires.
+- **C, the owner's, in the roadmap with a recommendation each:** the guard asking before an in-place formatter runs
+  over unsaved work; branch protection on the remotes (`i-5ed7e8-b14c1a`); the cost calibration, which needs the
+  owner's API key; the designed external-task study; whether the Cursor and Copilot copies leave experimental.
+
+The cost and results figures the page shows are marked there as due for the next measurement, a debt, not a fault.

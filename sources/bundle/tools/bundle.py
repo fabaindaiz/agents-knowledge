@@ -3599,6 +3599,58 @@ def attribution_warnings(repo: Path) -> list[str]:
     return out
 
 
+# A rule a carrier kept from an older release narrows what the agent may do without asking, so the sessions there
+# ask what the bundle no longer asks (`d-5ed7e8-d0c281`, the review of 2026-12-08). The phrasings below are the ones
+# that review found, in English and in Spanish; a rule the repository keeps on purpose says so on its line.
+STALE_RULES = (
+    (re.compile(r"nothing is committed unless|commit only when|commits? (?:only )?when the user asks|"
+                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+     "commits wait for the owner's word; the bundle commits on a branch without asking"),
+    (re.compile(r"(?:merge|push)\b[^.\n]{0,60}\bonly when (?:the (?:user|owner) asks|asked)|"
+                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+     "the merge or the push of main waits for the owner's word; the bundle merges after the gate and a review, and "
+     "pushes (`push_main = \"owner\"` keeps the push per machine)"),
+    (re.compile(r"only (?:through|by|via) [`']?prompt-update\.md|solo (?:con|por|mediante) [`']?prompt-update\.md",
+                re.IGNORECASE),
+     "an update by pasting `prompt-update.md`; a release is now activated on offer (`activate`)"),
+    (re.compile(r"ask before (?:any |each |every )?structural change|pregunta antes de (?:cualquier |cada |todo )?"
+                r"cambios? estructural", re.IGNORECASE),
+     "every structural change asked first; the bundle asks before what cannot be undone, and decides what can"),
+)
+STALE_FILES = ("CLAUDE.md", "AGENTS.md", "docs/decisions.md", "docs/decisiones.md")
+
+
+def stale_rule_warnings(repo: Path) -> list[str]:
+    """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
+    with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
+    files = [repo / rel for rel in STALE_FILES] + sorted((repo / ".claude/rules").glob("*.md"))
+    out = []
+    for path in files:
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for number, line in enumerate(lines, 1):
+            if "stale-allow:" in line:
+                continue
+            for pattern, now in STALE_RULES:
+                if pattern.search(line):
+                    out.append(f"{path.relative_to(repo).as_posix()}:{number}: an older release's rule, {now}: rewrite "
+                               "it, or keep it with `stale-allow: <reason>` on its line")
+                    break
+    return out
+
+
+def hook_wiring_warnings(repo: Path) -> list[str]:
+    """A carrier whose sessions do not start with the bundle's hook never hears of a release, a state or a check."""
+    if _is_home(repo / ".agents", read_carrier(repo / ".agents") or {}) or hooks_declined(repo / ".agents"):
+        return []
+    if _session_start_wired(repo):
+        return []
+    return ["no session here starts with the bundle's hook, so nothing offers a release or says where the work "
+            "stands: `bundle.py activate` writes the hooks into .claude/settings.json"]
+
+
 def user_deny_warnings(repo: Path) -> list[str]:
     """Deny rules in the user's own settings that cover files committed in this repository: every committed
     file a rule matches, broader than the files a gate or hook writes, which the tool cannot tell apart.
@@ -9891,7 +9943,9 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
         problems = verify_problems(tree, privacy, release=args.release)
         for note in privacy.notes() if privacy else []:
             print(note)
-        for warning in [] if args.release else user_deny_warnings(tree.resolve().parent):
+        home = tree.resolve().parent
+        for warning in [] if args.release else (user_deny_warnings(home) + hook_wiring_warnings(home)
+                                                + stale_rule_warnings(home)):
             print("  ! " + warning)
         for problem in problems:
             print("  x " + problem)
@@ -9905,7 +9959,8 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(line)
         found = check_local_all(repos)
         for repo in repos:
-            for warning in user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo):
+            for warning in (user_deny_warnings(repo) + attribution_warnings(repo) + settings_warnings(repo)
+                            + hook_wiring_warnings(repo) + stale_rule_warnings(repo)):
                 print(f"  ! {repo.name}: {warning}")
         for name, problems in found:
             for problem in problems:
