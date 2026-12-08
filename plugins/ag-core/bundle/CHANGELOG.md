@@ -22,9 +22,14 @@ version it holds with `bundle.py changelog --since <its version>`.
 - The question rules travel with the bundle: `bundle.py hook question`, wired with the other hooks and in the core plugin, refuses a message of more than four questions and a decision question with no *review more* answer, as the home's own guard did (`d-5ed7e8-0fec6e`). The close counts the session's questions to the owner and how many the rules refused, a measure for the entry's *What went wrong*, never a target.
 - `bundle.py prune` lists what a carrier's own records no longer need, by the home's rules: *Done* entries older than two months, superseded or declined decisions no other file cites, records over 600 lines; the close runs it, the agent judges each, and nothing is deleted by it (`d-5ed7e8-8b1320`).
 - The close also says which notes this repository adapted or declined in the session, each a proposal to draft (where a carrier wins over a note, the note's limit missed a case), and whether the forge protects `main` against a forced push and a deletion, the firm backstop behind the guard (read through `gh`, never failed). `check-local` warns where no `[red_check]` names the test command, so no fix's new test is seen to fail (`d-5ed7e8-ffd8c0`).
+- The delegate ceiling is enforced at launch, not only counted by the close: `bundle.py hook delegate`, wired with the other hooks and in the core plugin as a PreToolUse hook on `Agent|Task` and on SubagentStart and SubagentStop, refuses a launch when the session already runs the number `carrier.toml [delegates] at_once` declares, naming what runs, and says the live count at each launch it lets through. A resumed agent counts as running, read-only agents count like writers, and whatever the hook cannot read lets the launch through. The `lanes` skill says so.
+- An unattended plan run writes an actual it may not record yet as `pending` with what will measure it, and asks every consent in its final message (`plan` skill, plan template).
+- `a-check-must-be-seen-to-fail`: a red, or a pass, that belongs to the command-line framework's own usage error is not the check's; the test asserts the command's own message.
 
 ### Changed
 
+- The stop hook warns and lets the session end, as the session start says the checks do; it blocks only on a real leak. A carrier no longer needs a wrapper of its own to turn the block into a warning.
+- In a carrier that declares `visibility = "private"`, the after-edit hook runs the privacy check only on what leaves the repository, `.agents/` and its proposals; the Markdown lint and the carrier's own checks still run on every edited file.
 - The release descriptions of `close`, `decision-review` and `user-walk` are a few words shorter, to keep the descriptions every turn loads under their cap with the new skill; the `ag-app` plugin's every-turn budget rises from 460 to 580 bytes for it (about 120 more bytes per turn where that plugin is installed).
 
 ### Fixed

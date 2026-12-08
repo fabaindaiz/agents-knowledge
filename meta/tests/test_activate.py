@@ -165,7 +165,7 @@ class WiringTheHooks(Base):
                             ("PreToolUse", "guard"), ("PostToolUse", "after-edit"), ("Stop", "stop")):
             commands = [h.get("command", "") for e in hooks[event] for h in e["hooks"]]
             self.assertTrue(any(f"hook {name} " in c and ".agents/tools/bundle.py" in c for c in commands), event)
-        self.assertEqual(len(added), 6)
+        self.assertEqual(len(added), 9)  # the delegate hook on three events (p-d335dc3d59)
         self.assertTrue(any(h.get("type") == "prompt" for e in hooks["PostToolUse"] for h in e["hooks"]))
 
     def test_the_carriers_own_hooks_and_keys_stay(self) -> None:
@@ -196,7 +196,7 @@ class WiringTheHooks(Base):
             {"type": "command", "command": "python3 x/bundle.py hook stop --repo ."}]}]}}))
         added = B.wire_hooks(self.repo)
         self.assertNotIn("Stop", self.wired())
-        self.assertEqual(len(added), 5)
+        self.assertEqual(len(added), 8)
 
     def test_a_carrier_that_declines_the_hooks_is_left_alone(self) -> None:
         carrier = B.read_carrier(self.agents)

@@ -42,6 +42,38 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook question --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

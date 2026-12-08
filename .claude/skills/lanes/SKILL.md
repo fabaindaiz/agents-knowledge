@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 3444a1943a6d1925
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 3208fb1b8fc2eef6
 name: lanes
 description: "Use when the user asks to split work between parallel agents, or asks for a plan that runs in several lanes, and only when they ask: it proposes the split by disjoint file sets, prices each lane, and writes the declaration the check reads. Not for running the check, which the close runs on its own, and not for a single-threaded plan."
 allowed-tools: Bash, Read, Grep, Glob
@@ -30,6 +30,11 @@ For each candidate lane, name the files it will write, as globs. Then read them 
 
 Each lane states its model, its estimated wall time and tokens, and what waits on it. The cheapest model
 the task allows. A read-only lane is cheaper than one that writes and needs no branch of its own.
+
+**The delegate ceiling binds every agent, read-only ones included**: a reviewer launched beside the writing
+lanes takes a slot like them. Where `carrier.toml [delegates] at_once` declares it, the delegate hook
+(`bundle.py hook delegate`) refuses the launch that would pass it, and says the live count at each launch it
+lets through; say that count as each lane starts.
 
 ## 4. Write the declaration into the plan
 

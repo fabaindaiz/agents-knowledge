@@ -5550,7 +5550,10 @@ def bundle_hooks(tool: str) -> dict:
         "SessionStart": [{"hooks": [run("session-start", 20)]}],
         "UserPromptSubmit": [{"hooks": [run("prompt", 20)]}],
         "PreToolUse": [{"matcher": "Bash", "hooks": [{**run("guard", 10), "command": run("guard", 10)["command"] + GUARD_SPARE_RUN + GUARD_FALLBACK}]},
-                       {"matcher": QUESTION_TOOL, "hooks": [run("question", 10)]}],
+                       {"matcher": QUESTION_TOOL, "hooks": [run("question", 10)]},
+                       {"matcher": "|".join(DELEGATE_TOOLS), "hooks": [run("delegate", 10)]}],
+        "SubagentStart": [{"hooks": [run("delegate", 10)]}],
+        "SubagentStop": [{"hooks": [run("delegate", 10)]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
                          "hooks": [run("after-edit", 120),
                                    {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
@@ -5713,6 +5716,23 @@ def _after_edit_commands(repo: Path) -> list[str]:
     return [c for c in commands if isinstance(c, str)] if isinstance(commands, list) else []
 
 
+def _after_edit_privacy_applies(repo: Path, path: Path) -> bool:
+    """Whether the after-edit privacy check reads this file (`p-dc1df05ff1`): in a carrier that declares itself
+    `visibility = "private"`, only what leaves it, the bundle folder and its proposals, since its own documents
+    name versions, counts and ids on purpose and a check that fires on each of them gets switched off, with the
+    lint wired beside it; everywhere in any other carrier."""
+    try:
+        visibility = (read_carrier(repo / ".agents") or {}).get("visibility", "")
+    except RefusedError:
+        return True
+    if visibility != "private":
+        return True
+    try:
+        return path.resolve().is_relative_to((repo / ".agents").resolve())
+    except OSError:
+        return True
+
+
 def hook_after_edit(repo: Path, event: dict) -> str:
     """What the checks find in the file just edited: a leak or a warning, a Markdown problem, a carrier's own check."""
     tool_input = event.get("tool_input") or {}
@@ -5721,8 +5741,9 @@ def hook_after_edit(repo: Path, event: dict) -> str:
     if not raw or not path.is_file() or not (repo / ".agents" / CARRIER_FILE).is_file():
         return ""
     found: list[str] = []
-    report = privacy_check(paths=[path])
-    found += [f"privacy {f.level} {f.rule}: {f.match}" for f in report.findings]
+    if _after_edit_privacy_applies(repo, path):
+        report = privacy_check(paths=[path])
+        found += [f"privacy {f.level} {f.rule}: {f.match}" for f in report.findings]
     if path.suffix == ".md":
         problems, _ = docs_lint(path)
         found += [f"docs: {p}" for p in problems]
@@ -5744,7 +5765,8 @@ def _stop_seen_file(repo: Path) -> Path:
 
 
 def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | None = None) -> str:
-    """The close's deterministic checks that fail, told once per session and per set of failures, never in a loop."""
+    """The close's deterministic checks that fail, told once per session and per set of failures, never in a loop:
+    the host's JSON answer, a warning that lets the session end, or a block on a real leak."""
     if event.get("stop_hook_active") or not (repo / ".agents" / CARRIER_FILE).is_file():
         return ""
     failed = [s for s in (steps or (lambda: close_report(repo)))() if s.failed]
@@ -5766,7 +5788,10 @@ def hook_stop(repo: Path, event: dict, steps: Callable[[], list[CloseStep]] | No
     lines = ["Before stopping: these checks of the close fail (`bundle.py close`). Fix what is yours, or say why not:"]
     for step in failed:
         lines.append(f"- {step.name}: " + "; ".join(step.lines[:2]))
-    return _hook_cap("\n".join(lines))
+    text = _hook_cap("\n".join(lines))
+    if any(line.startswith("privacy:") for step in failed for line in step.lines):
+        return json.dumps({"decision": "block", "reason": text})
+    return json.dumps({"systemMessage": text})
 
 
 
@@ -6868,8 +6893,116 @@ def questions_asked(folders: list[Path], session: str) -> dict[str, int]:
     return counts
 
 
+
+DELEGATE_TOOLS = ("Agent", "Task")
+DELEGATE_PENDING_S = 60
+DELEGATE_STALE_S = 6 * 60 * 60
+
+
+def _delegate_file(repo: Path) -> Path:
+    """The live count, in the repository's common git folder, so every worktree of a session shares it."""
+    common = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir").strip())
+    return common / "agent-guides" / "delegates.json"
+
+
+def _delegate_id(raw: object) -> str:
+    """The host names one agent `agent-<id>` at its start and `<id>` at its stop; the bare id is the key."""
+    text = str(raw or "")
+    return text[len("agent-"):] if text.startswith("agent-") else text
+
+
+def _delegate_alive(entry: dict, transcript: Path | None, now: float) -> bool:
+    last = float(entry.get("since") or 0)
+    if transcript is not None:
+        try:
+            last = max(last, transcript.stat().st_mtime)
+        except OSError:
+            pass
+    return now - last <= DELEGATE_STALE_S
+
+
+def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
+    """The host's answer at a delegate's launch, start or stop: a refusal when the session already runs the ceiling's
+    number of delegates, the live count when it passes, nothing otherwise."""
+    name = str(event.get("hook_event_name") or "")
+    session = str(event.get("session_id") or "")
+    launching = name in ("PreToolUse", "") and event.get("tool_name") in DELEGATE_TOOLS
+    if not launching and name not in ("SubagentStart", "SubagentStop"):
+        return ""
+    if not session or not (repo / ".agents" / CARRIER_FILE).is_file():
+        return ""
+    ceiling = delegate_ceiling(repo)
+    if launching and ceiling < 1:
+        return ""
+    now = time.time() if now is None else now
+    try:
+        path = _delegate_file(repo)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lock = open(path.with_suffix(".lock"), "a+", encoding="utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    with lock:
+        try:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        except (ImportError, OSError):
+            pass
+        try:
+            state = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (OSError, ValueError):
+            state = {}
+        state = state if isinstance(state, dict) else {}
+        own = _as_dict(state.get(session))
+        running = {k: _as_dict(v) for k, v in _as_dict(own.get("running")).items()}
+        pending = [float(t) for t in _as_list(own.get("pending")) if isinstance(t, (int, float))]
+        pending = [t for t in pending if now - t <= DELEGATE_PENDING_S]
+        answer = ""
+        if name == "SubagentStart":
+            agent = _delegate_id(event.get("agent_id"))
+            if agent:
+                running[agent] = {"type": str(event.get("agent_type") or "?"), "since": now}
+                pending = pending[1:]
+        elif name == "SubagentStop":
+            running.pop(_delegate_id(event.get("agent_id")), None)
+        elif launching:
+            folder = Path(str(event.get("transcript_path") or "")).with_suffix("") / "subagents" \
+                if event.get("transcript_path") else None
+            running = {k: v for k, v in running.items()
+                       if _delegate_alive(v, folder / f"agent-{k}.jsonl" if folder else None, now)}
+            count = len(running) + len(pending)
+            kinds = ", ".join(f"{n} {t}" for t, n in sorted(collections.Counter(
+                str(v.get("type") or "?") for v in running.values()).items()))
+            if count >= ceiling:
+                answer = json.dumps({"hookSpecificOutput": {
+                    "hookEventName": "PreToolUse", "permissionDecision": "deny",
+                    "permissionDecisionReason": (
+                        f"{count} delegates already run in this session ({kinds or 'launched in this message'}), "
+                        f"the ceiling this repository declares in carrier.toml [delegates] at_once is {ceiling}. "
+                        "Wait for one to finish (its notification says so) and launch this one then, or do it in "
+                        "the main thread; only the owner raises the ceiling.")}})
+            else:
+                pending.append(now)
+                answer = json.dumps({"hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "additionalContext": f"Delegates: this launch makes {count + 1} of {ceiling} running in this "
+                                         f"session" + (f" (already: {kinds})" if kinds else "") + "."}})
+        if running or pending:
+            state[session] = {"running": running, "pending": pending}
+        else:
+            state.pop(session, None)
+        for other in [s for s in state if s != session]:
+            entries = _as_dict(_as_dict(state[other]).get("running"))
+            if not any(_delegate_alive(_as_dict(v), None, now) for v in entries.values()):
+                state.pop(other)
+        try:
+            path.write_text(json.dumps(state), encoding="utf-8")
+        except OSError:
+            pass
+    return answer
+
+
 HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
-         "guard": hook_guard, "question": hook_question}
+         "guard": hook_guard, "question": hook_question, "delegate": hook_delegate}
 
 
 def hook_output(name: str, text: str) -> str:
@@ -6878,9 +7011,7 @@ def hook_output(name: str, text: str) -> str:
         return ""
     if name == "after-edit":
         return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
-    if name == "stop":
-        return json.dumps({"decision": "block", "reason": text})
-    if name == "guard":
+    if name in ("stop", "guard", "delegate"):
         return text
     return text
 
@@ -7675,6 +7806,16 @@ def delegates(repo: Path, home: Path | None = None, session: str | None = None) 
             "scope": "this session" if session else "every session"}
 
 
+def delegate_ceiling(repo: Path) -> int:
+    """The ceiling `carrier.toml [delegates] at_once` declares, or 0 when none is declared or it does not read."""
+    try:
+        carrier = read_carrier(repo / ".agents") or {}
+    except RefusedError:
+        return 0
+    raw = _as_dict(carrier.get("delegates")).get("at_once")
+    return int(raw) if isinstance(raw, str) and raw.strip().isdigit() else 0
+
+
 def delegate_problems(repo: Path, home: Path | None = None, session: str | None = None) -> list[str]:
     """The sessions' delegates against the ceiling this repository declares, in `carrier.toml`:
 
@@ -7684,12 +7825,7 @@ def delegate_problems(repo: Path, home: Path | None = None, session: str | None 
     No ceiling declared is no problem reported: this check holds a repository to its own number, and
     never to one the tool invented.
     """
-    try:
-        carrier = read_carrier(repo / ".agents") or {}
-    except RefusedError:
-        return []
-    raw = (carrier.get("delegates") or {}).get("at_once")
-    ceiling = int(raw) if isinstance(raw, str) and raw.strip().isdigit() else 0
+    ceiling = delegate_ceiling(repo)
     if ceiling < 1:
         return []
     report = delegates(repo, home, session)
@@ -9276,9 +9412,12 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("hook", help="an automatic trigger: reads the host's event as JSON on stdin, prints what the session should hear",
                        description="The processes that run themselves (d-5ed7e8-4cec8e): session-start states the "
                                    "situation, prompt offers the bundle's rows for the request, after-edit runs the "
-                                   "checks on the edited file, stop runs the close's checks once. Each informs, is "
-                                   "quiet with nothing to say, and prints at most HOOK_BUDGET characters. guard "
-                                   "(PreToolUse on Bash) refuses or asks before the acts meta/blocks.md names.")
+                                   "checks on the edited file (privacy only on what leaves a private carrier), stop "
+                                   "runs the close's checks once and warns, blocking only on a real leak. Each "
+                                   "informs, is quiet with nothing to say, and prints at most HOOK_BUDGET characters. "
+                                   "guard (PreToolUse on Bash) refuses or asks before the acts meta/blocks.md names. "
+                                   "delegate (PreToolUse on Agent|Task, SubagentStart, SubagentStop) refuses a launch "
+                                   "past carrier.toml [delegates] at_once, and passes whatever it cannot read.")
     p.add_argument("event", choices=sorted(HOOKS))
     p.add_argument("--spare", action="store_true", help="run as the guard's spare copy: the repository's own tool could not start")
     p.add_argument("--repo", default=".", help="the repository (default: the working directory)")
@@ -10017,7 +10156,7 @@ def _run(args: argparse.Namespace) -> int:
         try:
             text = HOOKS[args.event](Path(args.repo), event if isinstance(event, dict) else {})
         except Exception as exc:
-            text = f"bundle.py hook {args.event} failed: {exc}" if args.event not in ("prompt", "guard") else ""
+            text = f"bundle.py hook {args.event} failed: {exc}" if args.event not in ("prompt", "guard", "delegate") else ""
             if args.event == "guard":
                 print(f"bundle.py hook guard failed: {exc}", file=sys.stderr)
                 text = json.dumps({"hookSpecificOutput": {

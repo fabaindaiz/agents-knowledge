@@ -60,3 +60,6 @@ A gate discovered by walking into it is a gate that was not declared, and the ru
 | 1 | <task> | <done | running | waiting | blocked> | <id> | <minutes> | <once landed> | <tokens> | <once landed> | <review rounds> |
 
 Calibration: <the ratio the earlier plans measured, actual over estimate, or "uncalibrated">.
+
+An unattended run writes an actual it may not yet record as `pending: <start>..<end>` (the task's first and
+last commit, or the delegate's id), and asks the consents for all of them in its final message.

@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 5aad96dfce9dd6da
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 7b8824bd0ec59fb4
 name: plan
 description: Use when the user asks for a plan for work that will take more than one sitting, asks what a piece of work would cost, or asks to run a plan unattended. It prices each task, measures the plan against what earlier plans actually took, declares the gates that stop an unattended run, and proposes the split. Not for a task that fits in one answer, and not for reviewing decisions already written, which is decision-review.
 allowed-tools: Bash, Read, Grep, Glob
@@ -59,8 +59,12 @@ Only when the user asks for it. Then:
 - **A failing gate stops the run**, not just the task: a red check means the next task starts from a
   broken base.
 - The run reports what it did **and what it did not**, by task, with each estimate beside what it took.
+- **An actual waits as pending, never as a guess**: no figure enters without the user's consent, and the user
+  is away, so each landed task's actual cell names what will measure it (`pending: <start>..<end>`, the
+  task's first and last commit or the delegate's id), and the final message asks every consent in one batch;
+  the column is filled from the measurement once it is given.
 
 ## 6. Close the loop
 
 When the plan ends, write each task's actual beside its estimate, and the rounds each review took. The
-next plan's calibration is only as good as that column.
+next plan's calibration is only as good as that column; a cell still `pending` is asked for, not left.
