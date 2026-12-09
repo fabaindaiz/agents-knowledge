@@ -1692,6 +1692,11 @@ directory is how the repo explains itself — it belongs to the team.
 
 A repository that keeps it elsewhere names the path in `carrier.toml` (`log`), and
 `bundle.py new entry` and `count` read it there. The log belongs to no assistant.
+With `log_store = "machine"` in `carrier.toml`, new entries go to this machine's store,
+outside every repository (the agent-guides configuration folder, one folder per carrier
+id), so no branch commits the log and parallel branches never meet in it; the old log
+stays as read-only history, and `count`, `close` and `prune` read both. What another
+machine needs of the last entry travels in the roadmap's hand-off.
 
 ```markdown
 ## YYYY-MM-DD · s-<repo6>-<content6> — <one-line title>
