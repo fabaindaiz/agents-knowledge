@@ -54,6 +54,28 @@ class SecretNamesArePathTokens(GuardBase):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command)[0], "deny")
 
+    def test_a_secret_behind_an_empty_expansion_is_denied(self) -> None:
+        # the second review of 2026-12-09: an expansion that comes out empty leaves the secret's name, as 0.0.44 knew
+        (self.repo / ".env").write_text("A=1\n")
+        for command in ("cat ${UNSET}.env", "cat ${X:-}.env", "cat $(true).env", "cat `true`.env", 'cat "${X}".env'):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+
+    def test_the_guard_budget_fits_the_limit_its_wiring_gives_it(self) -> None:
+        # the second review: a 0.0.44 wiring gives the guard 10 s; a 50 s budget let the host kill it unchecked
+        settings = self.repo / ".claude/settings.json"
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        guard = {"type": "command", "timeout": 10,
+                 "command": 'python3 "$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py" hook guard --repo "$CLAUDE_PROJECT_DIR"'}
+        settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [guard]}]}}))
+        self.assertEqual(B.guard_budget(self.repo), 8)
+        settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{**guard, "timeout": 4}]}]}}))
+        self.assertEqual(B.guard_budget(self.repo), 3)  # never under 3 s
+        settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{**guard, "timeout": 60}]}]}}))
+        self.assertEqual(B.guard_budget(self.repo), B.GUARD_BUDGET)
+        settings.write_text("not json")
+        self.assertEqual(B.guard_budget(self.repo), B.GUARD_BUDGET)
+
     def test_env_as_code_passes(self) -> None:
         for command in ('node -e "const x = {...env}; console.log(x)"', 'node -e "console.log(process.env.HOME)"',
                         "python3 -c 'import os; print(os.environ)'", "python3 dotenv_loader.py",
