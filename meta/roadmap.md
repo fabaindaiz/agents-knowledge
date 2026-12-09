@@ -89,7 +89,11 @@ never committed; the names of private carriers are in the local private-terms li
   reviews and the changelog are each touched by a sixth to a third of all commits. A research delegate weighs, per
   kind of record, fragments in the repository, a union merge driver, a records branch or repository, the forge, a
   chat channel and a per-machine store. **First:** the research, then a `decision-review` with the owner, kind by
-  kind; nothing moves before. *Estimate:* research under an hour; the move, a release of its own. *Collides with:*
+  kind; nothing moves before. **Researched and measured 2026-12-09** (`meta/reviews/2026-12-09-records-per-kind.md`):
+  step a is in 0.0.45; steps b (decisions as files) and c (the roadmap split) conflict most and come first in their
+  review, which also considers three ideas from a public ADR skill set: an eligibility filter, a routing test between
+  decision, policy and procedure, and a review of a diff against the accepted decisions
+  (`meta/reviews/2026-12-09-adr-skills-against-decisions.md`). *Estimate:* research under an hour; the move, a release of its own. *Collides with:*
   the session log, the decisions log, the roadmap and every carrier's own records.
 
 - **0.0.41 · The new direction, all at once** (`d-5ed7e8-c20d99`). The talk's summary and the twelve decisions are in
