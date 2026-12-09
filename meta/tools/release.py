@@ -3125,8 +3125,10 @@ def fast_gate(modules: list[str], files: list[str]) -> tuple[tuple[str, list[str
     """The fast tier of the commit gate (`d-5ed7e8-1e9727`): the feature's own test modules and privacy over the files
     named. The release's staleness is checked before any tier (`commit_files`'s `stale`). The full gate stays the
     default, and runs at the integration points: a merge into an integration branch, the cut, a close."""
-    return (("tests", [sys.executable, "-m", "unittest", *modules]),
-            ("privacy", [sys.executable, ".agents/tools/bundle.py", "privacy", "--paths", *files]))
+    tests = ("tests", [sys.executable, "-m", "unittest", *modules])
+    if not files:  # a commit that only deletes has nothing to read, and `privacy --paths` with no path exits 2
+        return (tests,)
+    return (tests, ("privacy", [sys.executable, ".agents/tools/bundle.py", "privacy", "--paths", *files]))
 
 
 def export_index(root: Path, files: list[str], into: Path) -> Path:

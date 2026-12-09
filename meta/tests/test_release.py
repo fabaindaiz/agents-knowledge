@@ -2555,6 +2555,13 @@ class CommitTwoTiers(Base):
         self.assertEqual(code, 0)
         self.assertNotIn("gate", committed.call_args.kwargs)  # the full gate, COMMIT_GATE, by default
 
+    def test_a_fast_commit_of_deleted_files_only_has_no_privacy_step_to_fail(self) -> None:
+        # `bundle.py privacy --paths` with no path exits 2: a commit that only deletes would always be refused.
+        self.assertEqual([name for name, _ in self.R.fast_gate(["meta.tests.test_release"], [])], ["tests"])
+        code, committed, _ = self.main("--fast", "--tests", "meta.tests.test_release", "-m", "chore: x", "meta/gone-for-good.md")
+        self.assertEqual(code, 0)
+        self.assertEqual([name for name, _ in committed.call_args.kwargs["gate"]], ["tests"])
+
     def test_the_fast_tier_names_its_tests_and_takes_no_module_that_is_not_one(self) -> None:
         for argv in (("--fast", "-m", "x", "a.md"), ("--fast", "--tests", "rm -rf", "-m", "x", "a.md"),
                      ("--tests", "meta.tests.test_release", "-m", "x", "a.md")):
