@@ -46,7 +46,37 @@ sees it in use. The rules below make the set checkable instead of tasteful.
     text the owner wrote is not reworded without asking.
 
 Language-specific choices (formal or informal address, which verb form buttons take) are the
-repository's, recorded with an example; they are not general rules.
+repository's, recorded with an example. One profile is common enough to ship:
+
+## Neutral Spanish, the profile most carriers use
+
+Applies where the repository writes its product text or its documents in Spanish for readers in more
+than one country, unless its own copy guide says otherwise.
+
+- **«Tú», with imperatives**: «Agrega una actividad», «Vuelve y ábrela otra vez». Never an infinitive
+  beside an imperative on the same surface («Agregar» on one button, «Guarda» on the next); a form label
+  stays a noun («Duración»).
+- **Neutral words**: no regional forms («vos», «vosotros»), no local slang, and the word most readers
+  share when two compete; «ustedes» for a plural address.
+- **No English left in Spanish, and the reverse**, except the technical names the project has adopted:
+  those are kept as written («bundle», «carrier», «hook», «gate», «skill»), listed in the glossary with a
+  one-line definition, and never translated in one place and kept in another.
+- **Say what the thing is**: «Cabe una noche de 9 h», not a stored value shown raw («cabe noche Normal»).
+- **Sentence case and plain punctuation**: no em dash standing in for a sentence; «» quotes in running
+  text when the repository uses them, one style throughout.
+- **Zero has its word** («ahora», not «en 0 min»); an error says what happened, then what to do («No se
+  pudo guardar. Inténtalo de nuevo.»), without blame.
+
+The register per surface, in this profile:
+
+| Surface | Register | Example |
+|---|---|---|
+| Glance | two to five words, no verb | «Trabajo en 10 h» |
+| Form label | a noun | «Duración» |
+| Explanation, empty state | one conversational sentence | «Aún no tienes actividades. Crea una con +.» |
+| Error | what happened, then what to do | «No se pudo guardar. Inténtalo de nuevo.» |
+| Spoken description | a full phrase | «Reunión, de 9:00 a 10:00, 1 hora» |
+| Title of a section or page | a claim a reader could repeat, sentence case | «Lo aprendido vuelve a todos los repositorios» |
 
 ## Before calling it done
 
@@ -55,5 +85,6 @@ repository's, recorded with an example; they are not general rules.
 - The new or changed strings are listed for the owner, with where each appears and what it replaces.
 - Both languages, where there are two, were read on the rendered screen at the largest text size.
 
-Restates, in its own words, the copy rules several repositories wrote for themselves and ideas from
-public writing and accessibility guidance; no third-party text is reproduced.
+Restates, in its own words, the copy rules several repositories wrote for themselves (the neutral Spanish
+profile from one carrier's copy guide, at the owner's request of 2026-12-08) and ideas from public writing
+and accessibility guidance; no third-party text is reproduced.

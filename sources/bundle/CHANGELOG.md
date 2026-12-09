@@ -8,6 +8,10 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+### Added
+
+- Two carriers' guides enter the knowledge base whole (`d-5ed7e8-427559` extended): `ui-copy` gains the neutral Spanish profile (address, imperatives, adopted English technical names kept as written, a register per surface with examples), `talk-slides` gains the limits and the talk's shape (one idea, limitations first, outline after the motivation, a closing slide that stays up, the night-before checklist), and `documentation` an explainer page's rules (claim titles, examples apart from the main text, one repeated motif).
+
 ## [0.0.44] - 2026-12-08
 
 ### Added

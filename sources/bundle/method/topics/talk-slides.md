@@ -27,6 +27,25 @@ unreadable from the back of the room, and only rendering it shows that.
    text when a figure is scaled to fit, so diagrams are drawn at slide scale; a whole screenshot is
    unreadable, so the strip that matters is cropped.
 8. **Backup slides do not count** in the visible total, and the progress shown is slides, not pages.
+9. **Limits the audit warns on**: a title of two lines at most (longer blocks are often not read), lists
+   of two to four items, and about a minute per slide on average; transition slides are shorter on
+   purpose.
+10. **One visual motif, repeated**: a chain of steps drawn the same way for every route, flow or
+    sequence of states, so the room learns to read it once.
+
+## The talk's shape
+
+- **One central idea**, and every slide serves it.
+- **Open with the concrete problem**, not an outline: an outline at the start says almost nothing. An
+  outline for orientation belongs after the motivation, unless the repository decided otherwise (then
+  it says so and why), with signals at each transition, since a room cannot skim ahead.
+- **Show the limitations before they are asked.**
+- **Prepared cuts and backup slides**: the short version and the answers to the likely questions exist
+  before the day.
+- **Close on the contribution**, a last slide that stays on screen during the questions; never a bare
+  "thanks" or "questions?".
+- **The night before**, a checklist: the projector, the legibility of every diagram from the back, and
+  the presenter view, never assumed.
 
 ## Before calling it done
 
@@ -37,5 +56,6 @@ unreadable from the back of the room, and only rendering it shows that.
 - The presenter view was opened once: the notes appear on the slide they belong to, split into
   paragraphs.
 
-Restates, in its own words, the slide rules a repository wrote for itself and common advice on
-claim-and-evidence slides; no third-party text is reproduced.
+Restates, in its own words, the slide rules a repository wrote for itself (integrated whole at the owner's
+request of 2026-12-08) and public advice on talks: the assertion-evidence approach (Alley), how to give a
+research talk (Peyton Jones) and how to speak (Winston); no third-party text is reproduced.
