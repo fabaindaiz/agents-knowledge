@@ -44,8 +44,7 @@ classifier refused the carry's edit (`d-5ed7e8-104a17`).
    `i-5ed7e8-c06ecf`, the settings layers' format `i-5ed7e8-41200f`).
 4. **Group B's measurements** after the carry: questions per session, consult rate, whether the session start fires.
 
-**Waiting on the owner:** the held merge; the agent-decided rows marked `unconfirmed:` in `meta/decisions.md` (the
-adopted English names beyond "bundle" and "carrier", `d-5ed7e8-3e0f46`); entering lane E's measurement in a record;
+**Waiting on the owner:** the held merge; entering lane E's measurement in a record;
 branch protection on the remotes (`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key.
 
 **On this machine only:** the carry backups in the session scratch folder; the older `carry042` worktrees of two
