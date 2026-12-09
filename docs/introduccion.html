@@ -246,7 +246,7 @@ td.when { font-weight: 600; white-space: nowrap; }
   </div>
   <div class="meta">
     <span>Versión <b>0.0.44</b></span>
-    <span>Actualizado <b>8 dic 2026</b></span>
+    <span>Actualizado <b>9 dic 2026</b></span>
   </div>
 </header>
 
@@ -273,10 +273,11 @@ td.when { font-weight: 600; white-space: nowrap; }
 <section class="part" id="glosario">
   <div class="rail">Glosario</div>
   <div class="body">
-    <h2>Ocho términos bastan para leer esta página</h2>
+    <h2>Diez términos bastan para leer esta página</h2>
     <p>Los nombres técnicos se usan en inglés, tal como aparecen en los archivos y en los comandos. Cada término lleva a la sección que lo explica.</p>
     <dl class="gloss">
       <dt><a href="#problema">Contexto</a></dt><dd>Todo lo que el agente tiene a la vista en un turno. Lo que no está ahí, para él no existe.</dd>
+      <dt><a href="#problema">Compactación</a></dt><dd>Cuando la conversación se llena, el asistente la reemplaza por un resumen y sigue desde ahí. Lo que el resumen no conserva, se pierde.</dd>
       <dt><a href="#ciclo">Bundle</a></dt><dd>Lo que se distribuye, en versiones numeradas llamadas <em>releases</em>: notas, tarjetas, guías, skills, hooks y una herramienta de terminal.</dd>
       <dt><a href="#ciclo">Home y carrier</a></dt><dd>El home es el único repositorio donde se escribe el bundle. Un carrier es un repositorio que lleva una copia y puede adaptar o rechazar cualquier parte.</dd>
       <dt><a href="#notas">Nota y tarjeta</a></dt><dd>Una nota es una heurística de ingeniería escrita completa, con cuándo no aplica y su evidencia; la tarjeta es su forma corta, la que el agente lee en el momento.</dd>
@@ -294,12 +295,12 @@ td.when { font-weight: 600; white-space: nowrap; }
     <h2>El agente empieza cada sesión sin memoria y olvida a mitad de camino</h2>
     <div class="evidence">
       <div class="claim">
-        <span class="v">≈1 %</span>
-        <p>de los textos exactos de error sobrevive a una compactación del contexto. De los identificadores sobrevive cerca de un cuarto; de las rutas de archivo, cerca de un sexto.</p>
+        <span class="v">≈0 %</span>
+        <p>de los textos exactos de error sobrevive a una <a href="#glosario">compactación</a>. De los identificadores sobrevive cerca de un cuarto; de las rutas de archivo, cerca de un quinto.</p>
       </div>
       <div class="caveat">
         <span class="k">Cuánto pesa esta cifra</span>
-        <p>Medido el 8 de diciembre de 2026 sobre cientos de compactaciones en una sola máquina; una paráfrasis cuenta como pérdida. Por eso el sistema guarda lo literal antes de compactar y cita todo por identificador.</p>
+        <p>Se cuenta, en cada resumen, qué quedó escrito tal cual; una paráfrasis cuenta como pérdida. Medido en una sola máquina: en 16 compactaciones del 9 de diciembre de 2026 no quedó ningún texto de error; el día anterior, cerca de 1 de cada 100. Por eso el sistema guarda lo literal antes de compactar y cita todo por identificador.</p>
       </div>
     </div>
     <ol class="learned">
@@ -311,57 +312,18 @@ td.when { font-weight: 600; white-space: nowrap; }
   </div>
 </section>
 
-<section class="part" id="ciclo">
-  <div class="rail">Cómo circula</div>
-  <div class="body">
-    <h2>El bundle se escribe en un solo lugar y lo aprendido vuelve a él</h2>
-    <div class="figure" role="img" aria-label="El ciclo: el home genera un release, el release llega a los carriers, se usa en cada sesión, y lo aprendido vuelve como propuesta al home">
-      <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg"> <!-- privacy-allow: agent: font weights and diagram coordinates, not counts -->
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-        <rect class="box" x="10" y="30" width="190" height="96" rx="6"/>
-        <text x="26" y="60" font-size="17" font-weight="600">Home</text>
-        <text class="mono" x="26" y="82">un solo repositorio</text>
-        <text class="dim" x="26" y="104">lo único que se edita a mano</text>
-
-        <rect class="box" x="240" y="30" width="190" height="96" rx="6"/>
-        <text x="256" y="60" font-size="17" font-weight="600">Release</text>
-        <text class="mono" x="256" y="82">con sumas SHA-256</text>
-        <text class="dim" x="256" y="104">generado, nunca editado</text>
-
-        <rect class="box" x="470" y="30" width="190" height="96" rx="6"/>
-        <text x="486" y="60" font-size="17" font-weight="600">Carriers</text>
-        <text class="mono" x="486" y="82">una copia cada uno</text>
-        <text class="dim" x="486" y="104">adaptan o rechazan partes</text>
-
-        <rect class="box hi" x="700" y="30" width="190" height="96" rx="6"/>
-        <text x="716" y="60" font-size="17" font-weight="600">Sesiones</text>
-        <text class="mono" x="716" y="82">hooks · tarjetas · gate</text>
-        <text class="dim" x="716" y="104">donde el agente trabaja</text>
-
-        <rect class="box" x="355" y="170" width="190" height="66" rx="6"/>
-        <text x="371" y="198" font-size="17" font-weight="600">Propuestas</text>
-        <text class="mono" x="371" y="220">selladas por hash</text>
-
-        <line class="arrow" x1="200" y1="78" x2="236" y2="78" marker-end="url(#ah)"/>
-        <line class="arrow" x1="430" y1="78" x2="466" y2="78" marker-end="url(#ah)"/>
-        <line class="arrow" x1="660" y1="78" x2="696" y2="78" marker-end="url(#ah)"/>
-        <path class="arrow" d="M795,126 L795,203 L549,203" marker-end="url(#ah)"/>
-        <path class="arrow" d="M355,203 L105,203 L105,130" marker-end="url(#ah)"/>
-        <text class="dim" x="580" y="195">lo que se aprendió al usarlo</text>
-        <text class="dim" x="130" y="195">revisado antes de entrar</text>
-      </svg>
-    </div>
-    <p>Cada release se genera en el home con una lista de sumas SHA-256 y se copia en cada carrier. El carrier puede adaptar o rechazar cualquier parte y lo declara en su propio archivo. Lo que aprende vuelve como propuesta.</p>
-    <div class="why"><span class="k">Por qué así</span><p>Un solo lugar donde se escribe evita copias que divergen. Las sumas convierten «tengo la versión correcta» en algo que se comprueba. Las propuestas selladas permiten que lo aprendido vuelva sin que nadie edite el bundle de otro.</p></div>
-  </div>
-</section>
-
 <section class="part" id="notas">
   <div class="rail">Pieza 1 · Notas y tarjetas</div>
   <div class="body">
     <h2>Las tarjetas corrigen al agente justo donde la respuesta habitual falla</h2>
     <div class="piece"><span class="label">Qué es</span>
-      <p>53 notas, cada una con su tarjeta. Una nota dice cuándo la respuesta habitual falla y cuándo la nota misma deja de aplicar. En cada pedido, un hook entrega al agente como máximo tres tarjetas, o ninguna; el agente abre la nota completa solo si duda, y antes de terminar corre el chequeo de cada tarjeta que usó.</p>
+      <p>Una <b>nota</b> es una lección de ingeniería escrita completa: el caso real en que la respuesta habitual falló, cuándo aplica, cuándo no, y cómo comprobar que se cumplió. Su <b>tarjeta</b> es la versión de cuatro líneas que el agente lee mientras trabaja, como la del <a href="#ejemplo">ejemplo</a>; se genera de la nota, nadie la escribe a mano. Hoy hay 53.</p>
+    </div>
+    <div class="piece"><span class="label">De dónde vienen</span>
+      <p>Cada nota nació de un incidente en un repositorio real. Cuando un agente aprende algo trabajando, lo devuelve al home como <a href="#propuestas">propuesta</a>, y la lección entra como nota solo cuando un segundo repositorio trae el mismo caso. De unas 900 propuestas recibidas, cerca de 4 de cada 10 sumaron otro caso a una nota existente, otras 4 esperan su segundo caso y cerca de 1 de cada 7 se rechazó.</p>
+    </div>
+    <div class="piece"><span class="label">Cómo llegan al agente</span>
+      <p>Cada vez que escribes algo, un hook busca en el índice y entrega hasta tres tarjetas, o ninguna si nada calza. El agente abre la nota completa solo si duda, y antes de terminar corre el chequeo de cada tarjeta que usó.</p>
     </div>
     <div class="examples"><span class="label">Ejemplos: de dónde salieron</span>
       <ul>
@@ -379,7 +341,10 @@ td.when { font-weight: 600; white-space: nowrap; }
   <div class="body">
     <h2>Lo que no cabe en una tarjeta se carga solo cuando hace falta</h2>
     <div class="piece"><span class="label">Qué es</span>
-      <p>Nueve guías más largas, cada una con un mecanismo, sus reglas y qué revisar: documentación, entorno, implementación, texto de interfaz, diseño visual, accesibilidad, charlas, agentes delegados e instrumentación para depurar. Nunca se cargan por defecto: la skill que hace la tarea la nombra en el momento de uso.</p>
+      <p>Nueve guías, una por tipo de trabajo: documentación, entorno, implementación, texto de interfaz, diseño visual, accesibilidad, charlas, agentes delegados e instrumentación para depurar. La diferencia con una tarjeta: la tarjeta corrige <b>una decisión</b> en el momento; la guía reúne <b>todas las reglas de un tipo de tarea</b>, en orden, con qué revisar al final.</p>
+    </div>
+    <div class="piece"><span class="label">De dónde vienen y cuándo se cargan</span>
+      <p>Salen de las guías que los propios repositorios escribieron para sí (una de textos de interfaz, otra de diapositivas, otra de accesibilidad), generalizadas sin nombres de proyecto. Cada regla dice su fuente pública, o que es práctica de los repositorios, o que falta verificarla. Nunca se cargan por defecto: la skill que hace la tarea, como <code>design</code> o <code>edit-docs</code>, abre la guía que corresponde.</p>
     </div>
     <div class="examples"><span class="label">Ejemplo · guía de entorno</span>
       <p>Un formateador que puede perder datos nunca corre sobre un árbol con trabajo sin guardar: se formatea una copia, se mira el diff y se aplica a mano. El veredicto de un chequeo depende de dónde corrió.</p>
@@ -424,7 +389,7 @@ td.when { font-weight: 600; white-space: nowrap; }
         <thead><tr><th>Momento</th><th>Qué hace</th><th>Por qué nació</th></tr></thead>
         <tbody>
           <tr><td class="when">Al iniciar la sesión</td><td>Dice cómo se trabaja aquí, en qué idioma hablarte, dónde quedó el trabajo y si llegó un release nuevo</td><td>Una regla que el agente debe recordar se olvida la primera vez que no cargó el archivo que la dice</td></tr>
-          <tr><td class="when">En cada pedido</td><td>Busca en el índice y entrega hasta tres tarjetas, o nada; entiende pedidos en español</td><td>Abrir el índice en cada tarea explicaba casi todo el sobrecosto de los pilotos</td></tr>
+          <tr><td class="when">En cada pedido</td><td>Busca en el índice y entrega hasta tres tarjetas, o nada; entiende pedidos en español</td><td>En los pilotos, el sobrecosto venía sobre todo de abrir el índice y leer notas en cada tarea</td></tr>
           <tr><td class="when">Antes de cada comando</td><td>El <a href="#guardia">guard</a>: lee el comando y frena lo irreversible</td><td>Una regla de permisos compara texto, no actos</td></tr>
           <tr><td class="when">Antes de lanzar un agente</td><td>Rechaza el lanzamiento si ya corren tantos agentes como el repositorio permite</td><td>El límite escrito se pasó igual: solo se contaba al final</td></tr>
           <tr><td class="when">Antes de preguntarte</td><td>Rechaza más de cuatro preguntas juntas, o una decisión sin la opción «revisar más»</td><td>La sesión que escribió esa regla la rompió en la pregunta siguiente</td></tr>
@@ -471,7 +436,7 @@ td.when { font-weight: 600; white-space: nowrap; }
   . tests: <span class="ok">exit 0</span>
   . check: <span class="ok">exit 0</span>
 commit: … with N files; nothing else staged or committed</div>
-    <p class="caption">La única forma de hacer commit en el home: corre 1.132 pruebas y el chequeo completo sobre exactamente lo que se va a guardar, y guarda solo los archivos nombrados.</p>
+    <p class="caption">La única forma de hacer commit en el home: corre unas 1.200 pruebas y el chequeo completo sobre exactamente lo que se va a guardar, y guarda solo los archivos nombrados.</p>
     <div class="why"><span class="k">Por qué existe</span><p>Lo que se hace cumplir con una herramienta se mantiene; lo que solo está escrito se degrada.</p></div>
   </div>
 </section>
@@ -551,6 +516,51 @@ commit: … with N files; nothing else staged or committed</div>
   </div>
 </section>
 
+<section class="part" id="ciclo">
+  <div class="rail">Cómo circula</div>
+  <div class="body">
+    <h2>El bundle se escribe en un solo lugar y lo aprendido vuelve a él</h2>
+    <div class="figure" role="img" aria-label="El ciclo: el home genera un release, el release llega a los carriers, se usa en cada sesión, y lo aprendido vuelve como propuesta al home">
+      <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg"> <!-- privacy-allow: agent: font weights and diagram coordinates, not counts -->
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="30" width="190" height="96" rx="6"/>
+        <text x="26" y="60" font-size="17" font-weight="600">Home</text>
+        <text class="mono" x="26" y="82">un solo repositorio</text>
+        <text class="dim" x="26" y="104">lo único que se edita a mano</text>
+
+        <rect class="box" x="240" y="30" width="190" height="96" rx="6"/>
+        <text x="256" y="60" font-size="17" font-weight="600">Release</text>
+        <text class="mono" x="256" y="82">con sumas SHA-256</text>
+        <text class="dim" x="256" y="104">generado, nunca editado</text>
+
+        <rect class="box" x="470" y="30" width="190" height="96" rx="6"/>
+        <text x="486" y="60" font-size="17" font-weight="600">Carriers</text>
+        <text class="mono" x="486" y="82">una copia cada uno</text>
+        <text class="dim" x="486" y="104">adaptan o rechazan partes</text>
+
+        <rect class="box hi" x="700" y="30" width="190" height="96" rx="6"/>
+        <text x="716" y="60" font-size="17" font-weight="600">Sesiones</text>
+        <text class="mono" x="716" y="82">hooks · tarjetas · gate</text>
+        <text class="dim" x="716" y="104">donde el agente trabaja</text>
+
+        <rect class="box" x="355" y="170" width="190" height="66" rx="6"/>
+        <text x="371" y="198" font-size="17" font-weight="600">Propuestas</text>
+        <text class="mono" x="371" y="220">selladas por hash</text>
+
+        <line class="arrow" x1="200" y1="78" x2="236" y2="78" marker-end="url(#ah)"/>
+        <line class="arrow" x1="430" y1="78" x2="466" y2="78" marker-end="url(#ah)"/>
+        <line class="arrow" x1="660" y1="78" x2="696" y2="78" marker-end="url(#ah)"/>
+        <path class="arrow" d="M795,126 L795,203 L549,203" marker-end="url(#ah)"/>
+        <path class="arrow" d="M355,203 L105,203 L105,130" marker-end="url(#ah)"/>
+        <text class="dim" x="580" y="195">lo que se aprendió al usarlo</text>
+        <text class="dim" x="130" y="195">revisado antes de entrar</text>
+      </svg>
+    </div>
+    <p>Cada release se genera en el home con una lista de sumas SHA-256 y se copia en cada carrier. El carrier puede adaptar o rechazar cualquier parte y lo declara en su propio archivo. Lo que aprende vuelve como propuesta.</p>
+    <div class="why"><span class="k">Por qué así</span><p>Un solo lugar donde se escribe evita copias que divergen. Las sumas convierten «tengo la versión correcta» en algo que se comprueba. Las propuestas selladas permiten que lo aprendido vuelva sin que nadie edite el bundle de otro.</p></div>
+  </div>
+</section>
+
 <section class="part" id="adopcion">
   <div class="rail">Adopción</div>
   <div class="body">
@@ -575,18 +585,18 @@ commit: … with N files; nothing else staged or committed</div>
     <div class="evidence">
       <div class="claim">
         <span class="v">≈⅓</span>
-        <p>del contexto del primer turno lo ocupa lo que se carga al iniciar: la lista de skills, los archivos de reglas y los hooks de inicio. Después, los hooks de cada turno casi no suman.</p>
+        <p>de lo que el agente lee antes de tu primer mensaje es el bundle: la lista de skills, los archivos de reglas y lo que dicen los hooks de inicio. Después, los hooks de cada turno casi no suman.</p>
       </div>
       <div class="caveat">
         <span class="k">Cuánto pesa esta cifra</span>
-        <p>Medido el 8 de diciembre de 2026 en 23 sesiones de 11 repositorios de una máquina, convirtiendo caracteres a tokens. No cuenta el mensaje de sistema ni las definiciones de herramientas.</p>
+        <p>Promedio de 23 sesiones en 11 repositorios de una máquina, medido el 8 de diciembre de 2026 convirtiendo caracteres a tokens. No cuenta las instrucciones propias del asistente ni sus herramientas, así que la parte real del bundle es algo menor.</p>
       </div>
     </div>
     <div class="evidence solo">
       <div class="claim">
         <span class="v">×2,1–2,3</span>
-        <p>tokens por tarea con el bundle, en pilotos sobre tareas sintéticas con el modelo grande; cerca de ×1,6 con uno más chico.</p>
-        <p class="cav">Medido en releases anteriores; por actualizar con la próxima medición.</p>
+        <p>Con el bundle, cada tarea cuesta en dinero unas 2 veces lo que cuesta sin él: de 2,1 a 2,3 veces con el modelo grande, cerca de 1,6 con uno más chico. Es el costo estimado por tarea en los pilotos del estudio, sobre tareas escritas para él.</p>
+        <p class="cav">Medido en releases anteriores. Pilotos más recientes dan de 2,2 a 2,8 veces en tareas no triviales y casi lo mismo (×1) en las triviales.</p>
       </div>
     </div>
   </div>
@@ -596,28 +606,39 @@ commit: … with N files; nothing else staged or committed</div>
   <div class="rail">Resultados</div>
   <div class="body">
     <h2>Las notas ayudan cuando nada más apunta a la acción segura</h2>
-    <span class="debt">Cifras por actualizar con la próxima medición</span>
-    <div class="evidence solo">
-      <div class="claim">
-        <span class="v">216 de 216</span>
-        <p>tareas resueltas en todos los grupos, con o sin notas, cuando el dato decisivo estaba junto al código que se editaba. Ahí las notas no aportan.</p>
-      </div>
+    <h3>Cuánto se usa cada parte</h3>
+    <p>Medido en las transcripciones de esta máquina: las sesiones del último mes en los repositorios que llevan el bundle, sin contar el home. Solo se cuentan acciones, nunca se lee el contenido.</p>
+    <div class="tablewrap">
+      <table class="wide">
+        <thead><tr><th>Parte</th><th>Uso medido</th><th>Qué dice</th></tr></thead>
+        <tbody>
+          <tr><td class="when">Índice y tarjetas</td><td>El agente abrió el índice en cerca de la mitad de las sesiones, una tarjeta en una de cada cuatro y una nota completa en una de cada diez</td><td>Las tarjetas se consultan cuando la tarea toca un caso; la nota completa, rara vez</td></tr>
+          <tr><td class="when">Hook de cada pedido</td><td>Conectado desde la 0.0.44; en las primeras sesiones con él entregó tarjetas en cerca de cien pedidos</td><td>Aún sin un mes de uso: se medirá cuántas de esas tarjetas el agente aplicó</td></tr>
+          <tr><td class="when">Guías</td><td>Abiertas en una de cada siete sesiones, varias veces cada una</td><td>Son recientes; las abren las sesiones de diseño, documentación y charlas</td></tr>
+          <tr><td class="when">Skills</td><td><code>close</code> y <code>decision-review</code>, unas 30 veces cada una; <code>user-walk</code>, unas 20; <code>plan</code>, unas 7</td><td>Lo más usado del bundle son sus procedimientos</td></tr>
+          <tr><td class="when">Guard</td><td>Frenó cerca de 20 comandos irreversibles en el mes</td><td>Cada uno era un push forzado, un borrado o una lectura de secreto que no pasó</td></tr>
+          <tr><td class="when">Propuestas</td><td>Una de cada tres sesiones devolvió al menos una lección</td><td>El canal de vuelta se usa solo, sin que nadie lo pida</td></tr>
+        </tbody>
+      </table>
     </div>
+    <h3>Cómo ayudó</h3>
+    <span class="debt">Estudio con tareas escritas por nosotros; por actualizar con la próxima medición</span>
+    <p>El estudio dio las mismas tareas a seis variantes del agente: sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo y otras. Cada vez que una variante resuelve una tarea es un <b>intento</b>, y un test oculto decide si acertó.</p>
     <div class="evidence solo">
       <div class="claim">
-        <span class="v">17 de 18 · 1 de 18</span>
-        <p>En 3 de 16 tareas, con el dato en otro lugar, los grupos se separaron: con el bundle o la nota, 17 de 18 aciertos; sin ellos, 1 de 18. Una nota irrelevante del mismo largo no cambió nada.</p>
-        <p class="cav">Pocas tareas, escritas a partir de las notas: mide si una instrucción llega a una decisión. El estudio sobre tareas externas está diseñado.</p>
+        <span class="v">3 de 16 tareas</span>
+        <p>En 16 tareas, el dato que evita el error estaba lejos del código que se editaba. En 13, todas las variantes acertaron: las notas no hicieron falta. En 3, las notas decidieron: con el bundle o la nota, 17 de 18 intentos acertados; sin ellos, 1 de 18. Una nota irrelevante del mismo largo no cambió nada.</p>
+        <p class="cav">El agente no encontró el dato: aplicó el principio de la nota. Esas 3 tareas son 2 casos distintos (uno a dos distancias), y con tan pocas, ninguna diferencia es estadísticamente significativa. El estudio sobre tareas externas está diseñado.</p>
       </div>
     </div>
     <h3>En uso</h3>
     <div class="figures">
-      <div class="fig"><span class="v">18</span><span class="l">repositorios lo llevan, en una sola máquina</span></div>
+      <div class="fig"><span class="v">≈20</span><span class="l">repositorios lo llevan, en una sola máquina</span></div>
       <div class="fig"><span class="v">25</span><span class="l">releases publicados</span></div>
       <div class="fig"><span class="v">53</span><span class="l">notas activas, cada una con su tarjeta</span></div>
       <div class="fig"><span class="v">11</span><span class="l">skills</span></div>
     </div>
-    <p class="caption">Contado en el home el 8 de diciembre de 2026, que además lleva 1.132 pruebas de sus herramientas y 183 decisiones registradas, cada una con su identificador, su estado y quién la tomó.</p>
+    <p class="caption">Contado en el home el 9 de diciembre de 2026, que además lleva unas 1.200 pruebas de sus herramientas y más de 200 decisiones registradas, cada una con su identificador, su estado y quién la tomó.</p>
   </div>
 </section>
 
@@ -644,9 +665,9 @@ commit: … with N files; nothing else staged or committed</div>
     <h2>Lo que aprendimos al construirlo</h2>
     <div class="learn">
       <div class="item"><b>Lo que se chequea se cumple; lo que solo se escribe, se olvida.</b><p>Por eso cada regla importante tiene un comando, y cada proceso corre en un hook en vez de esperar a que alguien lo inicie.</p></div>
-      <div class="item"><b>Una regla copiada sigue mandando aunque el original cambie.</b><p>Varios repositorios conservaban «haz commit solo cuando te lo pidan», y por eso preguntaban de más.</p></div>
-      <div class="item"><b>Una herramienta se prueba haciéndola fallar.</b><p>Un guard de preguntas pasaba todas sus pruebas y no bloqueaba nada; se descubrió forzando el error, no leyendo el código.</p></div>
-      <div class="item"><b>Lo que reporta un agente delegado se verifica antes de repetirlo.</b><p>Una afirmación sorprendente de un subagente resultó falsa y casi entra a un documento.</p></div>
+      <div class="item"><b>Una regla copiada sigue mandando aunque el original cambie.</b><p>Siete repositorios conservaban «haz commit solo cuando te lo pidan» después de que la regla cambió, y por eso seguían preguntando de más.</p></div>
+      <div class="item"><b>Una herramienta se prueba haciéndola fallar.</b><p>El guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre. Se descubrió forzando el error, no leyendo el código.</p></div>
+      <div class="item"><b>Lo que reporta un agente delegado se verifica antes de repetirlo.</b><p>Un agente delegado es un asistente auxiliar que el agente lanza para una parte del trabajo. Una afirmación sorprendente de uno resultó falsa y casi entra a un documento.</p></div>
     </div>
   </div>
 </section>

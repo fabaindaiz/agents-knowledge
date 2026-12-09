@@ -293,9 +293,9 @@ tr.f { transform: none; }
   <div class="grow">
     <div class="two">
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="v" style="font-size:96px">≈1 %</div>
-        <p>de los textos exactos de error sobrevive a una compactación del contexto: cuando la conversación se llena, el asistente la resume; eso es compactar.</p>
-        <p class="caveat">Medido en una sola máquina el 8 de diciembre de 2026; una paráfrasis cuenta como pérdida.</p>
+        <div class="v" style="font-size:96px">≈0 %</div>
+        <p>de los textos exactos de error sobrevive cuando la conversación se llena y el asistente la resume (eso es compactar). Sobrevive cerca de un cuarto de los identificadores y un quinto de las rutas.</p>
+        <p class="caveat">Medido en una sola máquina: 16 compactaciones el 9 de diciembre de 2026, ninguno de los textos de error conservado; el 8 de diciembre, cerca de 1 de cada 100. Una paráfrasis cuenta como pérdida.</p>
       </div>
       <ul class="list">
         <li class="f">Una regla escrita se cumple solo si el agente la lee, y no siempre la lee.</li>
@@ -305,7 +305,7 @@ tr.f { transform: none; }
     </div>
   </div>
   <div class="note">
-    <p>[1:00] El caso no es raro. El agente empieza cada sesión sin memoria, y cuando el contexto se llena, el asistente lo compacta: conserva nombres y pierde lo exacto. Recuerda que hubo un error, no su texto. De los textos exactos de error sobrevive cerca del uno por ciento; de los identificadores, cerca de un cuarto (aprox.); de las rutas, cerca de un sexto (aprox.). (pausa)</p>
+    <p>[1:00] El caso no es raro. El agente empieza cada sesión sin memoria, y cuando el contexto se llena, el asistente lo compacta: conserva nombres y pierde lo exacto. Recuerda que hubo un error, no su texto. Lo medimos contando, en cada resumen, qué quedó escrito tal cual. De los textos exactos de error no sobrevivió ninguno en dieciséis compactaciones; de los identificadores, uno de cada cuatro; de las rutas, entre uno de cada cinco y uno de cada seis. (pausa)</p>
     <p>Por eso el sistema guarda lo literal antes de compactar y cita todo por identificador. A eso se suman tres problemas: las reglas que no se leen, lo que cada repositorio aprende solo y el manual que a veces se equivoca.</p>
     <p>OJO: di la advertencia de la cifra: medido en una sola máquina.</p>
   </div>
@@ -476,7 +476,7 @@ tr.f { transform: none; }
         <tr class="f"><td>Una sesión se cierra con todo en orden</td><td class="cmd">bundle.py close</td></tr>
       </tbody>
     </table>
-    <p class="small f">El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Un commit en el home corre 1.132 pruebas <!-- verify: test count --> y el chequeo completo sobre exactamente lo que se va a guardar.</p>
+    <p class="small f">El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Un commit en el home corre unas 1.200 pruebas y el chequeo completo sobre exactamente lo que se va a guardar.</p>
   </div>
   <div class="note">
     <p>[1:00] El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Cada regla importante tiene su comando: la privacidad, porque el bundle viaja por repositorios públicos; lo generado, porque una edición a mano es una bifurcación silenciosa; la prueba que falla antes del arreglo, porque una prueba que nunca falló no prueba nada; y el cierre. (pausa)</p>
@@ -552,13 +552,13 @@ tr.f { transform: none; }
   <div class="grow">
     <div class="stat">
       <div class="v">≈⅓</div>
-      <div class="l"><p>del contexto del primer turno lo ocupa lo que se carga al iniciar; después casi no suma.</p>
-        <p class="caveat">23 sesiones de 11 repositorios de una máquina, sin el mensaje de sistema ni las herramientas.</p></div>
+      <div class="l"><p>de lo que el agente lee antes de tu primer mensaje es el bundle: reglas, lista de skills y lo que dicen los hooks de inicio. Después casi no suma.</p>
+        <p class="caveat">Promedio de 23 sesiones en 11 repositorios de una máquina; no cuenta las instrucciones propias del asistente ni sus herramientas.</p></div>
     </div>
     <div class="stat f">
       <div class="v">×2,1–2,3</div>
-      <div class="l"><p>Con el bundle, cada tarea cuesta unas 2 veces más: 2,1 a 2,3 con el modelo grande, 1,6 con uno más chico.</p>
-        <p class="caveat">Medición de pilotos antiguos; los más recientes dan 2,2 a 2,8 en tareas no triviales y cerca de 1 en las triviales.</p></div>
+      <div class="l"><p>Con el bundle, cada tarea cuesta en dinero unas 2 veces lo que cuesta sin él: de 2,1 a 2,3 veces con el modelo grande, 1,6 con uno más chico.</p>
+        <p class="caveat">Costo estimado por tarea en los pilotos del estudio. Los pilotos más recientes dan de 2,2 a 2,8 veces en tareas no triviales y casi lo mismo (×1) en las triviales.</p></div>
     </div>
   </div>
   <div class="note">
@@ -572,13 +572,13 @@ tr.f { transform: none; }
   <div class="kicker">4 · Qué cuesta · resultados</div>
   <h2>Las notas ayudan cuando nada más apunta a la acción segura</h2>
   <div class="grow">
-    <p class="small">El estudio corrió 6 variantes del agente (sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo, y otras); cada corrida de una tarea en una variante es un intento.</p>
+    <p class="small">El estudio dio las mismas tareas a 6 variantes del agente: sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo y otras. Cada vez que una variante resuelve una tarea es un intento, y un test oculto decide si acertó.</p>
     <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div class="fig"><div class="v">216 de 216</div><p class="l">intentos con el dato junto al código: todas las variantes acertaron, las notas no hicieron falta.</p></div>
-      <div class="fig f"><div class="v">13 de 16</div><p class="l">tareas con el dato movido donde todas las variantes acertaron igual: las notas tampoco cambiaron nada.</p></div>
-      <div class="fig f"><div class="v">3 de 16</div><p class="l">tareas donde las variantes con bundle o nota acertaron 17 de 18 intentos y las que no tenían ninguno, 1 de 18.</p></div>
+      <div class="fig"><div class="v">216 de 216</div><p class="l">intentos acertados cuando el dato decisivo estaba en el mismo archivo que se editaba, con o sin notas: el agente lo leyó solo.</p></div>
+      <div class="fig f"><div class="v">13 de 16</div><p class="l">tareas, con el dato movido a otro archivo, en que todas las variantes acertaron igual: las notas no hicieron falta.</p></div>
+      <div class="fig f"><div class="v">3 de 16</div><p class="l">tareas en que las notas decidieron: con el bundle o la nota, 17 de 18 intentos acertados; sin ellos, 1 de 18.</p></div>
     </div>
-    <p class="caveat f">Pocas tareas, escritas a partir de las notas; ninguna diferencia es estadísticamente significativa todavía.</p>
+    <p class="caveat f">Pocas tareas, escritas por nosotros a partir de las notas; con solo 3 tareas que separan a las variantes, ninguna diferencia es estadísticamente significativa todavía.</p>
   </div>
   <div class="note">
     <p>[1:00] ¿Sirven? El estudio corrió seis variantes del agente: sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo y otras; cada corrida de una tarea en una variante es un intento. Primero, lo que no mostró nada: cuando el dato decisivo estaba junto al código que se editaba, los 216 intentos acertaron en todas las variantes. El agente lee el archivo que edita. (pausa)</p>
@@ -611,8 +611,8 @@ tr.f { transform: none; }
   <h2>Lo que se chequea se cumple; lo que solo se escribe, se olvida</h2>
   <div class="grow">
     <ol class="learned">
-      <li class="f">Una regla copiada sigue mandando aunque el original cambie.<span>Varios repositorios conservaban «haz commit solo cuando te lo pidan», y por eso preguntaban de más.</span></li>
-      <li class="f">Una herramienta se prueba haciéndola fallar.<span>Un guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada.</span></li>
+      <li class="f">Una regla copiada sigue mandando aunque el original cambie.<span>Siete repositorios conservaban «haz commit solo cuando te lo pidan» después de que la regla cambió, y por eso seguían preguntando de más.</span></li>
+      <li class="f">Una herramienta se prueba haciéndola fallar.<span>El guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre.</span></li>
       <li class="f">Lo que reporta un asistente auxiliar que el agente lanza se verifica antes de repetirlo.<span>Una afirmación sorprendente de ese asistente resultó falsa y casi entra a un documento.</span></li>
     </ol>
   </div>
