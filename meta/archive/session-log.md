@@ -9,6 +9,92 @@ The hand-off each close replaces lives beside this file, in `roadmap-states.md`:
 states, this one holds what happened on the way. Sessions before 2026-11-24 are recorded only as
 those states and in `meta/tracking/history.md`.
 
+## 2026-12-09 · s-5ed7e8-4deb5e — 0.0.44 built in seven lanes, cut, and carried to thirteen carriers; the introduction rewritten and a talk made from it
+
+**What.** The 0.0.44 plan (`meta/plans/2026-12-08-release-0.0.44.md`) ran in lanes A to E, plus two lanes the owner
+added the same day from carriers' proposals (F: the bare "continue" flow and the delegate hooks; G: six of a second
+carrier's twenty-two). The guard that could not start (a tool left mid-merge) got a spare working copy outside every
+repository; the Spanish requests the router declined got a request-only glossary. The release was cut after one fresh
+review round (`8da7080`), tagged `v0.0.44`, its plugin installed from the tag, and carried by three delegates to the
+thirteen carriers open on this machine: all thirteen hold 0.0.44 on a pushed branch; twelve were merged and pushed, one of them
+after its full gate; one is held (below). The introduction page was rewritten on the owner's seven
+observations, the two carrier guides it names entered `ui-copy`, `talk-slides` and `documentation` whole, and an
+animated talk was built from the page (`docs/presentacion.html`). Agent rulings recorded as `· agent s-5ed7e8-b90a48`
+in `meta/decisions.md` are this session's.
+
+**Areas.** `sources/bundle/tools/bundle.py` and the release, `meta/tools/release.py`, `meta/tests/`,
+`sources/bundle/method/topics/`, `sources/bundle/CHANGELOG.md`, `meta/decisions.md`, `meta/plans/`, `meta/roadmap.md`,
+`meta/tracking/carriers.md`, `docs/introduccion.html`, `docs/presentacion.html`, `.claude/settings.json`; in each
+carrier, `.agents/`, its skills, its changelog and, where read, its root rules.
+
+**Why.** The owner's "fix the guard first rather than only asking"; a pasted request to take in sixteen proposals;
+"verify every other carrier's proposals before the cut"; "cut and carry"; "continue, fix what is needed"; seven
+observations on the introduction page; "work in parallel on an animated presentation following the practices of the
+talk carrier, prepared from the page's concepts"; and the batch answers recorded as `d-5ed7e8-9e13d3`, `-104a17`,
+`-3d6506`.
+
+**Architecture.** ✅ Complies: every shipped change went through `sources/` and `release.py build`; the carriers were
+written only from the tag's clean clone.
+
+**Cards relied on, and the checks that ran.** `an-isolated-copy-is-not-the-working-checkout` (each carry gate ran in
+a fresh worktree: two needed their toolchain set up first, one an import cache); `a-rewrite-cleans-only-what-refs-reach`
+(no history rewritten). `release.py commit` for every home commit; `trailers` and `privacy --commits` before every
+push, home and carriers; `register` and `align` over the thirteen.
+
+**Review.** Each lane's isolated review before its merge; one fresh review of the branch before the cut (findings
+fixed in `8da7080`). The introduction and the talk were read whole by the controller before publishing; no isolated
+review of either.
+
+**What went wrong on the way.**
+- A lane merge was committed with two failing tests, because the commit was chained through `| tail -1`, which
+  returns the filter's status, not the tests'. Caught by the next run; fixed in `3ff6b9d`; later merges ran on each
+  step's own exit status. The close skill already forbids it; this is the first incident in this log.
+- Five delegates ran at once at the peak (`bundle.py close` counts 60 launched in all), over the ceiling of three; the
+  close's delegate check fails on it, and the count stays as the record.
+- The cut's first commit was refused: the queue's row pattern did not allow `/` in a slug naming a method document
+  and its section. Fixed in `release.py` (`QUEUE_ROW`) with a test.
+- A privacy warning on a test fixture refused the review-fix commit; reworded.
+- One gate run on the export failed one test and the next passed: the test was not identified.
+- One carrier's proposal was built into 0.0.44 and credited in its changelog, but the intake had held it back for two
+  quoted lines, so it was never recorded as received and the carrier's prune left it; its own `verify` then failed
+  on it. The carrier withdrew it at the owner's word (`d-5ed7e8-9e13d3`).
+- The host's permission classifier refused two carry delegates' rewrite of older "commit only when asked" rules in
+  seven carriers, although the owner had ruled they be rewritten (`d-5ed7e8-d0c281`); the delegates stopped as told,
+  and the owner left them to each carrier's activation (`d-5ed7e8-104a17`).
+- `release.py register` registered eleven of thirteen at first: two carriers were missing from this machine's
+  manifest list; added, then registered.
+- One carrier's `main` moved while its carry waited; the branch was rebased (the new commits were documents only).
+
+**What was left undone.**
+- One carrier's merge is held: the owner selected it, but its checkout holds the owner's uncommitted work on the
+  bootstrap branch and three newer commits, and its `main` deploys; merging would ship unfinished work.
+- The older commit rules in seven carriers (listed in each carrier's changelog entry).
+- `verify` misses those rules in Spanish, and keeps warning on a decision row another row supersedes in part.
+- The flaky test, unidentified.
+- A proposal built into a release but held back at intake is never pruned: the intake could record it as received
+  once its content ships.
+- Group B's measurements after the carry (questions per session, consult rate, whether the session start fires).
+
+**Deviation from the plan.** Lanes F and G were not in the plan; the owner added both. The carry did not rewrite the
+older rules in seven carriers (above).
+
+**Not verified.** M1, a carrier opened fresh that wires its hooks and states where it stands: it happens at each
+carrier's next session. The talk's timing (estimated from its notes, never rehearsed) and its rendering on a
+projector.
+
+**Measured.** Lane E over 23 sessions of 11 carriers: the session start is about a third of the first turn's context;
+a compaction keeps about a quarter of ids, a sixth of paths and one in a hundred exact error texts. Pending entry in a
+record: the owner's word (`usage measure ... --record`). The carry: about 90 minutes for thirteen carriers over three
+delegates, against 180 estimated.
+
+**Learned.** General: a commit chained after a filter commits on the filter's status, so a red gate commits; a host's
+permission classifier may refuse an edit the owner already approved, and a delegate that meets it stops and reports
+rather than routing around it; a carry that rewrites another repository's own rules should ask that repository's
+session, where the owner is asked in context. Local: the manifest list misses carriers created since it was written
+(`release.py register` should warn of a carrier id that the reached paths lack); routed to the roadmap.
+Captured: 3 learnings, 6 frictions (pipe-chained commit, delegate overrun, queue pattern, classifier refusal,
+manifest gap, flaky test). The held merge and the next release's items wait in the roadmap.
+
 ## 2026-12-06 · s-5ed7e8-e32dbc — 0.0.41 built but the cut; the blocks review walked and researched
 
 **What.** The 0.0.41 plan (`meta/plans/2026-12-03-the-new-direction.md`) carried through every lane but the owner's

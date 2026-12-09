@@ -1,0 +1,834 @@
+<!-- The project's animated talk for a newcomer, in Spanish at the owner's request (2026-12-09), built from docs/introduccion.html and following method/topics/talk-slides.md. Published as a private page; edit this file and republish from it, never the other way round. Keys: arrows or space, n for speaker notes. -->
+<title>agent-guides en 15 minutos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Presentación animada de agent-guides para quien llega: qué es, sus piezas, una sesión, lo que se hace solo y lo que se detiene, qué cuesta y qué no es.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700;800&display=swap"> <!-- privacy-allow: agent: font weights and diagram coordinates, not counts -->
+<style>
+:root {
+  --bg: #EEF1F4;
+  --surface: #FFFFFF;
+  --ink: #141B29;
+  --muted: #4A5566;
+  --rule: #D5DAE1;
+  --accent: #2A5799;
+  --accent-soft: #E2E9F4;
+  --ok: #2F7A4F;
+  --ok-soft: #E2F1E8;
+  --ask: #9A5B12;
+  --ask-soft: #F6EBDB;
+  --term-bg: #18202D;
+  --term-fg: #D9E1EC;
+  --term-ok: #8CC6A0;
+  --term-dim: #8592A6;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+  --bar-h: 48px;
+  --t: 220ms;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F131A; --surface: #171D27; --ink: #E5E9EF; --muted: #A3ADBB; --rule: #2B3340;
+  --accent: #8CB2EA; --accent-soft: #1E2A3C; --ok: #7CC59A; --ok-soft: #17291F; --ask: #E0A863; --ask-soft: #2E2416;
+  --term-bg: #0A0D12; --term-fg: #D9E1EC; --term-ok: #8CC6A0; --term-dim: #7D8899; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F131A; --surface: #171D27; --ink: #E5E9EF; --muted: #A3ADBB; --rule: #2B3340;
+  --accent: #8CB2EA; --accent-soft: #1E2A3C; --ok: #7CC59A; --ok-soft: #17291F; --ask: #E0A863; --ask-soft: #2E2416;
+  --term-bg: #0A0D12; --term-fg: #D9E1EC; --term-ok: #8CC6A0; --term-dim: #7D8899; color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); overflow: hidden; }
+code, .mono { font-family: var(--font-mono); }
+
+/* The stage: a 1280×720 slide scaled to the viewport; under 640px wide it reflows instead */ /* privacy-allow: agent: slide dimensions in pixels, not counts */
+.viewport { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); overflow: hidden; touch-action: pan-y; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.slide { position: absolute; inset: 0; padding: 52px 72px 44px; display: flex; flex-direction: column; gap: 26px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity var(--t) ease-out, transform var(--t) ease-out, visibility 0s linear var(--t); font-size: 26px; line-height: 1.4; }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t) ease-out, transform var(--t) ease-out, visibility 0s; }
+.slide .note { display: none; }
+
+/* Step-by-step reveals: hidden fragments keep their space, so nothing jumps */
+.f { opacity: 0; transform: translateY(8px); transition: opacity var(--t) ease-out, transform var(--t) ease-out; }
+.f.on { opacity: 1; transform: none; }
+svg .f { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.active, .f, .notes { transition: none !important; transform: none !important; }
+}
+
+.kicker { font-family: var(--font-mono); font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: flex; gap: 14px; align-items: center; }
+.kicker::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h2 { font-weight: 800; font-size: 44px; line-height: 1.08; letter-spacing: -.01em; max-width: 26em; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 19px; line-height: 1.45; }
+.caveat { font-size: 17px; line-height: 1.45; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 14px; }
+.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+code { font-size: .86em; background: var(--accent-soft); padding: 1px 6px; border-radius: 3px; overflow-wrap: anywhere; }
+
+/* The repeated motif: a chain of steps, drawn the same way for every flow */
+.chain { display: flex; align-items: stretch; counter-reset: c; }
+.chain .step { position: relative; flex: 1 1 0; min-width: 0; margin-left: 46px; background: var(--bg); border: 1.5px solid transparent; border-radius: 6px; padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.chain .step:first-child { margin-left: 0; }
+.chain .step + .step::before { content: "→"; position: absolute; left: -38px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 30px; font-family: var(--font-body); line-height: 1; }
+.chain .step b { font-family: var(--font-display); font-weight: 700; font-size: 25px; line-height: 1.15; }
+.chain .step span { font-size: 18px; color: var(--muted); line-height: 1.35; }
+.chain .step.hi { background: var(--accent-soft); border-color: var(--accent); }
+.chain .step.hi b { color: var(--accent); }
+.chain.tight .step { margin-left: 34px; padding: 14px 12px; }
+.chain.tight .step + .step::before { left: -29px; font-size: 24px; }
+.chain.tight .step b { font-size: 21px; }
+.chain.tight .step span { font-size: 16px; }
+.chain.noarrow .step + .step::before { content: none; }
+.chain.noarrow .step + .step { margin-left: 16px; }
+.flow .chain.noarrow .step + .step { margin-top: 10px; margin-left: 0; }
+.chain.num .step { counter-increment: c; padding-top: 52px; }
+.chain.num .step::after { content: counter(c); position: absolute; top: 12px; left: 16px; width: 32px; height: 32px; border: 1.5px solid var(--accent); border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent); }
+
+/* Evidence first: a figure, then its label, then its caveat */
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+.fig { padding: 20px 22px 6px 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fig + .fig { padding-left: 22px; border-left: 1px solid var(--rule); }
+.v { font-family: var(--font-display); font-weight: 700; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.fig .l { font-size: 20px; line-height: 1.4; }
+.stat { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 30px; align-items: center; border-left: 4px solid var(--accent); padding-left: 26px; }
+.stat .v { font-size: 72px; white-space: nowrap; }
+.stat .l { display: flex; flex-direction: column; gap: 10px; font-size: 22px; line-height: 1.4; }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.list li { padding-left: 26px; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; }
+ol.learned { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 18px; }
+ol.learned li::marker { font-family: var(--font-mono); color: var(--accent); }
+ol.learned span { display: block; font-size: 18px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+.card { border: 1.5px solid var(--accent); border-radius: 6px; overflow: hidden; }
+.card .ct { background: var(--accent); color: var(--surface); font-family: var(--font-mono); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 18px; }
+.card dl { margin: 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); }
+.card dt, .card dd { margin: 0; padding: 12px 18px; border-top: 1px solid var(--rule); font-size: 20px; line-height: 1.4; }
+.card dt { font-family: var(--font-mono); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); padding-top: 16px; }
+.card dl > :nth-child(-n+2) { border-top: none; }
+
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.pillar { padding: 16px 20px 0 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pillar + .pillar { padding-left: 20px; border-left: 1px solid var(--rule); }
+.pillar b { font-family: var(--font-display); font-weight: 700; font-size: 28px; }
+.pillar b i { color: var(--accent); font-style: normal; }
+.pillar p { font-size: 19px; color: var(--muted); line-height: 1.4; }
+
+.agenda { display: flex; flex-wrap: wrap; gap: 10px 12px; font-family: var(--font-mono); font-size: 18px; }
+.agenda span { border: 1px solid var(--rule); border-radius: 999px; padding: 6px 16px; }
+.agenda span b { color: var(--accent); font-weight: 500; margin-right: 8px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.col { border-radius: 6px; padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
+.col.go { background: var(--ok-soft); }
+.col.stop { background: var(--ask-soft); }
+.col .tag { font-family: var(--font-mono); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+.col.go .tag { color: var(--ok); }
+.col.stop .tag { color: var(--ask); }
+.col ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; font-size: 22px; line-height: 1.35; }
+
+.term { background: var(--term-bg); color: var(--term-fg); border-radius: 6px; padding: 16px 20px; font-family: var(--font-mono); font-size: 18px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .ok { color: var(--term-ok); }
+.term .dim { color: var(--term-dim); }
+.verdict { font-family: var(--font-mono); font-size: 16px; letter-spacing: .05em; text-transform: uppercase; }
+.verdict.no { color: var(--ask); }
+.verdict.yes { color: var(--ok); }
+.limit { background: var(--ask-soft); border-radius: 6px; padding: 18px 24px; display: flex; flex-direction: column; gap: 6px; font-size: 21px; line-height: 1.4; }
+.limit .tag { font-family: var(--font-mono); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--ask); }
+
+table { border-collapse: collapse; width: 100%; font-size: 21px; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+td.cmd { font-family: var(--font-mono); font-size: 18px; color: var(--accent); white-space: nowrap; }
+tr.f { transform: none; }
+.ask { font-size: 22px; font-style: italic; color: var(--muted); }
+
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram text { font-family: var(--font-body); fill: var(--ink); }
+.diagram .nm { font-family: var(--font-display); font-weight: 700; font-size: 27px; }
+.diagram .mo { font-family: var(--font-mono); fill: var(--accent); font-size: 17px; }
+.diagram .dm { fill: var(--muted); font-size: 17px; }
+.diagram .box { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+.diagram .box.hi { fill: var(--accent-soft); stroke: var(--accent); }
+.diagram .arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+.diagram .head { fill: var(--accent); }
+
+/* Cover and closing */
+.cover { justify-content: center; gap: 30px; }
+.cover h1 { font-weight: 800; font-size: 104px; line-height: .95; letter-spacing: -.02em; }
+.cover .sub { font-size: 28px; color: var(--muted); max-width: 40ch; line-height: 1.4; }
+.closing { justify-content: center; gap: 34px; }
+.closing .idea { font-family: var(--font-display); font-weight: 800; font-size: 50px; line-height: 1.12; letter-spacing: -.01em; max-width: 24em; text-wrap: balance; }
+.closing .idea em { font-style: normal; color: var(--accent); }
+.start { font-size: 19px; color: var(--muted); }
+
+/* Backup slides: dense on purpose, out of the count */
+.backup .kicker { color: var(--muted); }
+.gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 34px; }
+.gloss div { border-top: 1px solid var(--rule); padding-top: 8px; font-size: 17px; line-height: 1.4; color: var(--muted); }
+.gloss b { display: block; font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+.faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 34px; }
+.faq div { border-top: 1px solid var(--rule); padding-top: 8px; font-size: 17px; line-height: 1.4; color: var(--muted); }
+.faq b { display: block; color: var(--ink); font-size: 19px; margin-bottom: 2px; }
+
+/* The bar: counter, hint and controls */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); padding: 0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); background: var(--bg); border-top: 1px solid var(--rule); }
+.bar .hint { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; min-width: 44px; height: 36px; padding: 0 12px; cursor: pointer; }
+.bar button:hover { border-color: var(--accent); }
+.bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.count { font-variant-numeric: tabular-nums; color: var(--ink); min-width: 64px; text-align: right; }
+.progress { position: fixed; left: 0; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); height: 3px; background: var(--accent); transition: width var(--t) ease-out; }
+
+/* Speaker notes, toggled with n */
+.notes { position: fixed; left: 50%; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px) + 12px); transform: translateX(-50%); width: min(820px, calc(100% - 32px)); max-height: 46vh; overflow-y: auto; background: var(--term-bg); color: var(--term-fg); border-radius: 8px; padding: 16px 20px; font-size: 16px; line-height: 1.55; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 5; }
+.notes[hidden] { display: none; }
+.notes .nh { font-family: var(--font-mono); font-size: 12.5px; color: var(--term-dim); margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.notes .nh b { color: var(--term-ok); font-weight: 500; }
+.notes p + p { margin-top: 8px; }
+.notes .pausa { font-family: var(--font-mono); font-size: 12.5px; color: var(--term-dim); }
+.notes .cue { border-left: 3px solid var(--term-ok); padding-left: 10px; color: var(--term-ok); font-size: 14px; }
+
+/* Under 640px the slide reflows into one column and scrolls; nothing scales below legibility */
+.flow .stage { position: absolute; inset: 0; width: auto; height: auto; transform: none; border: none; border-radius: 0; }
+.flow .slide { padding: 20px 16px 28px; font-size: 17px; gap: 16px; overflow-y: auto; transform: none; }
+.flow .kicker { font-size: 12px; }
+.flow h2 { font-size: 26px; }
+.flow .grow { justify-content: flex-start; gap: 18px; flex: none; }
+.flow .chain { flex-direction: column; }
+.flow .chain .step, .flow .chain.tight .step { margin-left: 0; margin-top: 30px; padding: 12px 14px; }
+.flow .chain .step:first-child { margin-top: 0; }
+.flow .chain .step + .step::before, .flow .chain.tight .step + .step::before { content: "↓"; left: 50%; top: -27px; transform: translateX(-50%); font-size: 20px; }
+.flow .chain .step b, .flow .chain.tight .step b { font-size: 18px; }
+.flow .chain .step span, .flow .chain.tight .step span { font-size: 15px; }
+.flow .chain.num .step { padding-top: 12px; padding-left: 54px; }
+.flow .chain.num .step::after { top: 50%; transform: translateY(-50%); left: 12px; width: 28px; height: 28px; font-size: 15px; }
+.flow .figs, .flow .two, .flow .split, .flow .pillars, .flow .gloss, .flow .faq { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.flow .fig, .flow .fig + .fig, .flow .pillar, .flow .pillar + .pillar { padding: 12px 0 0; border-left: none; }
+.flow .fig + .fig, .flow .pillar + .pillar { border-top: 1px solid var(--rule); }
+.flow .v { font-size: 42px; }
+.flow .fig .l, .flow .pillar p, .flow .stat .l { font-size: 16px; }
+.flow .stat { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 16px; }
+.flow .stat .v { font-size: 48px; }
+.flow .card dl { grid-template-columns: minmax(0, 1fr); }
+.flow .card dt { padding: 10px 14px 0; border-top: 1px solid var(--rule); }
+.flow .card dd { padding: 4px 14px 10px; border-top: none; font-size: 16px; }
+.flow .card dl > :nth-child(1) { border-top: none; }
+.flow .col ul, .flow .limit, .flow .ask { font-size: 16px; }
+.flow table { font-size: 15px; }
+.flow th, .flow td { padding: 8px 8px; }
+.flow td.cmd { font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
+.flow .term { font-size: 13px; }
+.flow .small, .flow .start { font-size: 15px; }
+.flow .caveat { font-size: 14px; }
+.flow .agenda { font-size: 13px; }
+.flow .cover h1 { font-size: 52px; }
+.flow .cover .sub { font-size: 18px; }
+.flow .closing .idea { font-size: 28px; }
+.flow .pillar b { font-size: 21px; }
+.flow ol.learned span { font-size: 15px; }
+.flow .bar .hint { display: none; }
+.narrow-only { display: none !important; }
+.flow .narrow-only { display: flex !important; }
+.flow .diagram { display: none; }
+</style>
+
+<div class="viewport" id="viewport">
+<div class="stage" id="stage" aria-live="polite">
+
+<!-- 1 · Cover: not counted, like any title page -->
+<section class="slide cover" data-cover aria-label="Portada">
+  <div class="kicker">agent-guides · versión 0.0.44</div>
+  <h1>Agent Guides</h1>
+  <p class="sub">Un bundle que se copia en cada repositorio para que un agente de código trabaje bien ahí sin que nadie le repita las reglas.</p>
+  <div class="pillars">
+    <div class="pillar"><b>Contexto<i>.</i></b><p>Lo que el agente necesita saber, cuando lo necesita, y nada más.</p></div>
+    <div class="pillar"><b>Herramientas<i>.</i></b><p>Comandos que hacen el trabajo mecánico y fallan con un mensaje claro.</p></div>
+    <div class="pillar"><b>Verificación<i>.</i></b><p>Cada regla importante tiene un chequeo que corre solo.</p></div>
+  </div>
+  <div class="note">
+    <p>[0:20] Les voy a presentar agent-guides: un bundle, es decir, un conjunto de archivos que se copia en cada repositorio para que un agente de código trabaje bien ahí sin que nadie le repita las reglas.</p>
+    <p>OJO: no recorras los tres pilares; vuelven en el índice.</p>
+  </div>
+</section>
+
+<!-- 2 · The concrete problem first -->
+<section class="slide" aria-label="Un ejemplo">
+  <div class="kicker">Un ejemplo</div>
+  <h2>Un agente competente puede cobrar dos veces el mismo pedido</h2>
+  <div class="grow">
+    <div class="chain">
+      <div class="step"><b>Llega el webhook</b><span>El agente cobra el pedido; las pruebas pasan</span></div>
+      <div class="step f"><b>La respuesta se pierde</b><span>después de que el cobro se aplicó</span></div>
+      <div class="step f"><b>El proveedor reenvía</b><span>y la llamada de cobro se reintenta</span></div>
+      <div class="step hi f"><b>El cliente paga dos veces</b><span>reintentar era la respuesta equivocada</span></div>
+    </div>
+    <div class="card f">
+      <div class="ct">Tarjeta · reintento sobre un efecto irreversible</div>
+      <dl>
+        <dt>Afirmación</dt><dd>Todo transporte que reintenta terminará repitiendo un efecto irreversible; la idempotencia se construye, no se configura.</dd>
+        <dt>Chequeo</dt><dd>Una prueba que repite la llamada devuelve el primer resultado.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="note">
+    <p>[1:30] Empiezo con un caso. Le pides a un agente: «cuando llegue el webhook del pago, cobra el pedido». Escribe un manejador limpio y las pruebas pasan.</p>
+    <p>Pero el proveedor reenvía el webhook si no recibe respuesta a tiempo, y la llamada de cobro también se reintenta. Un día la respuesta se pierde después de que el cobro se aplicó, y el cliente paga dos veces. (pausa)</p>
+    <p>El agente sabe qué es la idempotencia. Lo que no sabe es que en este caso la respuesta de manual, reintentar, es la equivocada. Este proyecto junta ese conocimiento en fichas cortas, las tarjetas, y se las muestra al agente justo cuando va a hacer eso. Esta es la de este caso.</p>
+    <p>OJO: un clic por cada paso de la cadena; la tarjeta entra al final, traducida y algo recortada.</p>
+  </div>
+</section>
+
+<!-- 3 · The general problem, figure first -->
+<section class="slide" aria-label="El problema">
+  <div class="kicker">El problema</div>
+  <h2>El agente empieza cada sesión sin memoria y olvida a mitad de camino</h2>
+  <div class="grow">
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="v" style="font-size:96px">≈1 %</div>
+        <p>de los textos exactos de error sobrevive a una compactación del contexto.</p>
+        <p class="caveat">Medido el 8 de diciembre de 2026 sobre cientos de compactaciones en una sola máquina; una paráfrasis cuenta como pérdida.</p>
+      </div>
+      <ul class="list">
+        <li class="f">Una regla escrita se cumple solo si el agente la lee, y no siempre la lee.</li>
+        <li class="f">Cada repositorio vuelve a aprender lo que otro ya aprendió.</li>
+        <li class="f">El agente conoce la respuesta de manual, pero no sabe cuándo se equivoca.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">
+    <p>[1:00] El caso no es raro. El agente empieza cada sesión sin memoria, y cuando el contexto se llena, el asistente lo compacta: conserva nombres y pierde lo exacto. Recuerda que hubo un error, no su texto. De los textos exactos de error sobrevive cerca del uno por ciento; de los identificadores, cerca de un cuarto; de las rutas, cerca de un sexto. (pausa)</p>
+    <p>Por eso el sistema guarda lo literal antes de compactar y cita todo por identificador. A eso se suman tres problemas: las reglas que no se leen, lo que cada repositorio aprende solo y el manual que a veces se equivoca.</p>
+    <p>OJO: di la advertencia de la cifra: una sola máquina.</p>
+  </div>
+</section>
+
+<!-- 4 · The outline, after the motivation -->
+<section class="slide" aria-label="Índice">
+  <div class="kicker">La respuesta</div>
+  <h2>El bundle responde con contexto, herramientas y verificación</h2>
+  <div class="grow">
+    <div class="pillars">
+      <div class="pillar"><b>Contexto<i>.</i></b><p>Lo que el agente necesita saber, cuando lo necesita, y nada más.</p></div>
+      <div class="pillar"><b>Herramientas<i>.</i></b><p>Comandos que hacen el trabajo mecánico y fallan con un mensaje claro.</p></div>
+      <div class="pillar"><b>Verificación<i>.</i></b><p>Lo escrito se olvida; lo chequeado se mantiene.</p></div>
+    </div>
+    <div class="agenda f" aria-label="Recorrido">
+      <span><b>1</b>Cómo circula</span><span><b>2</b>Las piezas</span><span><b>3</b>Una sesión</span><span><b>4</b>Qué cuesta</span><span><b>5</b>Qué no es</span>
+    </div>
+  </div>
+  <div class="note">
+    <p>[0:40] La respuesta del proyecto tiene tres ideas. Contexto: lo que el agente necesita saber, cuando lo necesita. Herramientas: comandos que hacen lo mecánico. Y verificación: cada regla importante tiene un chequeo que corre solo. (pausa)</p>
+    <p>Lo recorro en cinco partes: cómo circula el bundle, sus piezas, una sesión de trabajo, lo que cuesta y lo que no es.</p>
+  </div>
+</section>
+
+<!-- 5 · How it circulates: the diagram builds step by step -->
+<section class="slide" aria-label="Cómo circula">
+  <div class="kicker">1 · Cómo circula</div>
+  <h2>El bundle se escribe en un solo lugar y lo aprendido vuelve a él</h2>
+  <div class="grow">
+    <div class="diagram">
+      <svg viewBox="0 0 1136 330" role="img" aria-label="El home genera un release con sumas SHA-256; los carriers lo copian; en sus sesiones trabaja el agente; lo aprendido vuelve al home como propuesta sellada, revisada antes de entrar."> <!-- privacy-allow: agent: font weights and diagram coordinates, not counts -->
+        <defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <g>
+          <rect class="box" x="2" y="10" width="236" height="126" rx="6"/>
+          <text class="nm" x="22" y="52">Home</text>
+          <text class="mo" x="22" y="84">un solo repositorio</text>
+          <text class="dm" x="22" y="112">se edita a mano</text>
+          <line class="arrow" x1="238" y1="73" x2="290" y2="73" marker-end="url(#ah5)"/>
+          <rect class="box" x="298" y="10" width="236" height="126" rx="6"/>
+          <text class="nm" x="318" y="52">Release</text>
+          <text class="mo" x="318" y="84">con sumas SHA-256</text>
+          <text class="dm" x="318" y="112">generado, nunca editado</text>
+        </g>
+        <g class="f" data-f="1">
+          <line class="arrow" x1="534" y1="73" x2="586" y2="73" marker-end="url(#ah5)"/>
+          <rect class="box" x="594" y="10" width="236" height="126" rx="6"/>
+          <text class="nm" x="614" y="52">Carriers</text>
+          <text class="mo" x="614" y="84">una copia cada uno</text>
+          <text class="dm" x="614" y="112">adaptan o rechazan partes</text>
+        </g>
+        <g class="f" data-f="2">
+          <line class="arrow" x1="830" y1="73" x2="882" y2="73" marker-end="url(#ah5)"/>
+          <rect class="box hi" x="890" y="10" width="236" height="126" rx="6"/>
+          <text class="nm" x="910" y="52">Sesiones</text>
+          <text class="mo" x="910" y="84" style="font-size:15px">hooks, tarjetas, gate</text>
+          <text class="dm" x="910" y="112">donde el agente trabaja</text>
+        </g>
+        <g class="f" data-f="3">
+          <rect class="box" x="450" y="214" width="236" height="96" rx="6"/>
+          <text class="nm" x="470" y="254">Propuestas</text>
+          <text class="mo" x="470" y="286">selladas por hash</text>
+          <path class="arrow" d="M1008,136 L1008,262 L692,262" marker-end="url(#ah5)"/>
+          <path class="arrow" d="M450,262 L120,262 L120,142" marker-end="url(#ah5)"/>
+          <text class="dm" x="722" y="250">lo que se aprendió al usarlo</text>
+          <text class="dm" x="146" y="250">revisado antes de entrar</text>
+        </g>
+      </svg>
+    </div>
+    <div class="chain narrow-only" aria-hidden="true">
+      <div class="step"><b>Home</b><span>un solo repositorio, se edita a mano</span></div>
+      <div class="step"><b>Release</b><span>con sumas SHA-256, generado</span></div>
+      <div class="step f" data-f="1"><b>Carriers</b><span>una copia cada uno; adaptan o rechazan partes</span></div>
+      <div class="step hi f" data-f="2"><b>Sesiones</b><span>hooks, tarjetas y gate: donde el agente trabaja</span></div>
+      <div class="step f" data-f="3"><b>Propuestas</b><span>selladas por hash, vuelven al home y se revisan antes de entrar</span></div>
+    </div>
+    <p class="small muted f" data-f="4">Las sumas convierten «tengo la versión correcta» en algo que se comprueba.</p>
+  </div>
+  <div class="note">
+    <p>[1:00] Primera parte: cómo circula. El bundle se escribe en un solo repositorio, el home. Cada versión, un release, se genera ahí con una lista de sumas SHA-256.</p>
+    <p>Cada carrier, un repositorio que lleva una copia, puede adaptar o rechazar cualquier parte y lo declara en su propio archivo. En sus sesiones trabaja el agente. (pausa)</p>
+    <p>Lo que aprende vuelve como propuesta, sellada por un hash. Un solo lugar donde se escribe evita copias que divergen, y con el sello nadie edita el bundle de otro.</p>
+  </div>
+</section>
+
+<!-- 6 · Pieces: context -->
+<section class="slide" aria-label="Notas, guías y skills">
+  <div class="kicker">2 · Las piezas · contexto</div>
+  <h2>El contexto llega en el momento de uso, y nada más</h2>
+  <div class="grow">
+    <div class="figs">
+      <div class="fig"><div class="v">53</div><p class="l">notas, cada una con su tarjeta; llegan como máximo tres por pedido.</p></div>
+      <div class="fig f"><div class="v">9</div><p class="l">guías temáticas, que carga la skill que hace la tarea.</p></div>
+      <div class="fig f"><div class="v">11</div><p class="l">skills: tu pedido activa la que corresponde.</p></div>
+    </div>
+    <div class="chain tight noarrow f" aria-label="Ejemplos de pedidos y skills">
+      <div class="step"><b>«haz un plan para esto»</b><span><code>plan</code>: tareas con precio</span></div>
+      <div class="step"><b>«cierra la sesión»</b><span><code>close</code>: todo listo para otra máquina</span></div>
+      <div class="step"><b>«continúa»</b><span><code>next</code>: sigue hasta tu próximo punto</span></div>
+    </div>
+  </div>
+  <div class="note">
+    <p>[1:00] Segunda parte: las piezas. La primera es el contexto. Hay cincuenta y tres notas. Una nota dice cuándo la respuesta habitual falla y cuándo la nota misma deja de aplicar; su tarjeta es la forma corta. En cada pedido, un hook entrega como máximo tres tarjetas, o ninguna.</p>
+    <p>Lo que no cabe en una tarjeta va en nueve guías más largas, que se cargan solo cuando una skill las nombra. (pausa)</p>
+    <p>Y las skills son once procedimientos: el agente elige uno por lo que pides. Sus descripciones se cargan en cada turno, por eso su largo total tiene un tope de 3.200 caracteres.</p>
+  </div>
+</section>
+
+<!-- 7 · Pieces: hooks, drawn as the chain of a session's moments -->
+<section class="slide" aria-label="Hooks">
+  <div class="kicker">2 · Las piezas · lo que corre solo</div>
+  <h2>Los hooks hacen cumplir las reglas aunque nadie las recuerde</h2>
+  <div class="grow">
+    <div class="chain tight">
+      <div class="step"><b>Al iniciar</b><span>dónde quedó el trabajo y si llegó un release</span></div>
+      <div class="step"><b>En cada pedido</b><span>hasta tres tarjetas, o nada</span></div>
+      <div class="step hi f" data-f="1"><b>Antes de cada comando</b><span>el guard frena lo irreversible</span></div>
+      <div class="step f" data-f="1"><b>Después de editar</b><span>los chequeos del archivo tocado</span></div>
+      <div class="step f" data-f="2"><b>Al compactar</b><span>guarda lo exacto y lo vuelve a entregar</span></div>
+      <div class="step f" data-f="2"><b>Al terminar</b><span>los chequeos del cierre</span></div>
+    </div>
+    <p class="f" data-f="3">Informan y el trabajo sigue; solo frenan ante algo irreversible o una filtración real de datos privados.</p>
+  </div>
+  <div class="note">
+    <p>[1:10] Un hook es un comando que el asistente corre solo en un momento fijo. Al iniciar la sesión dice cómo se trabaja aquí y dónde quedó el trabajo. En cada pedido busca en el índice y entrega hasta tres tarjetas.</p>
+    <p>Antes de cada comando corre el guard, que vemos enseguida. Después de editar corre los chequeos del archivo tocado. Al compactar guarda lo exacto, como el texto del error, y lo vuelve a entregar. Al terminar corre los chequeos del cierre. (pausa)</p>
+    <p>Cada uno nació de una falla concreta. Una regla que depende de que el agente la recuerde falla justo cuando no la recuerda; un hook la vuelve un hecho del entorno.</p>
+  </div>
+</section>
+
+<!-- 8 · Pieces: the guard, with its limit said before anyone asks -->
+<section class="slide" aria-label="El guard">
+  <div class="kicker">2 · Las piezas · el guard</div>
+  <h2>El guard juzga lo que hace un comando, no cómo está escrito</h2>
+  <div class="grow">
+    <div class="two" style="align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="verdict no">Una regla de permisos contra git push</span>
+        <div class="term"><span class="dim">$</span> git -C . push origin main
+<span class="dim"># pasa: compara texto, no actos</span></div>
+      </div>
+      <div class="f" style="display:flex;flex-direction:column;gap:10px">
+        <span class="verdict yes">El guard</span>
+        <div class="term"><span class="dim">$</span> git -C . push origin main
+<span class="ok"># lo analiza, decide por lo que hace</span></div>
+      </div>
+    </div>
+    <div class="limit f"><span class="tag">El límite, dicho</span>Es un analizador de comandos, no un sandbox: un script que arma su propio comando puede pasarlo. El respaldo firme: la protección de ramas del servidor y el sandbox del sistema.</div>
+  </div>
+  <div class="note">
+    <p>[0:50] El guard es el hook que corre antes de cada comando de shell. Decide si el comando es un push forzado, saltarse los hooks de git, borrar trabajo sin guardar, leer un secreto o ejecutar algo descargado; si es así, lo frena y te pregunta.</p>
+    <p>Una regla de permisos contra git push no atrapa la misma orden escrita así. El guard sí, porque analiza el comando. (pausa)</p>
+    <p>Y digo el límite antes de que me lo pregunten: no es un sandbox.</p>
+  </div>
+</section>
+
+<!-- 9 · Pieces: the gate and the tool -->
+<section class="slide" aria-label="El gate">
+  <div class="kicker">2 · Las piezas · verificación</div>
+  <h2>Cada regla importante termina en un comando que puede fallar</h2>
+  <div class="grow">
+    <table>
+      <thead><tr><th>Regla</th><th>La hace cumplir</th></tr></thead>
+      <tbody>
+        <tr><td>Nada identifica un repositorio privado ni a una persona</td><td class="cmd">bundle.py privacy</td></tr>
+        <tr class="f"><td>Lo distribuido nunca se edita a mano</td><td class="cmd">release.py build --check</td></tr>
+        <tr class="f"><td>Un arreglo trae una prueba que fallaba antes de él</td><td class="cmd">bundle.py red-check</td></tr>
+        <tr class="f"><td>Una sesión se cierra con todo en orden</td><td class="cmd">bundle.py close</td></tr>
+      </tbody>
+    </table>
+    <p class="small f">Un commit en el home corre 1.132 pruebas y el chequeo completo sobre exactamente lo que se va a guardar.</p>
+  </div>
+  <div class="note">
+    <p>[1:00] El gate son las pruebas y chequeos que deben pasar antes de cada commit. Cada regla importante tiene su comando: la privacidad, porque el bundle viaja por repositorios públicos; lo generado, porque una edición a mano es una bifurcación silenciosa; la prueba que falla antes del arreglo, porque una prueba que nunca falló no prueba nada; y el cierre. (pausa)</p>
+    <p>Todo eso vive en una herramienta de terminal, bundle.py: Python 3.11, solo la biblioteca estándar. Un comando no ocupa contexto hasta que el agente lo llama.</p>
+    <p>OJO: un clic por fila.</p>
+  </div>
+</section>
+
+<!-- 10 · Pieces: proposals, the same chain motif -->
+<section class="slide" aria-label="Propuestas">
+  <div class="kicker">2 · Las piezas · propuestas</div>
+  <h2>Lo que aprende un carrier vuelve a todos</h2>
+  <div class="grow">
+    <div class="chain">
+      <div class="step"><b>Un carrier aprende</b><span>el agente lo escribe como propuesta, sellada por un hash</span></div>
+      <div class="step f"><b>El home la junta</b><span>en el release siguiente</span></div>
+      <div class="step f"><b>Y decide</b><span>la suma a una nota, la deja en cola o la rechaza</span></div>
+      <div class="step hi f"><b>Llega a todos</b><span>con la razón escrita</span></div>
+    </div>
+    <p class="ask f">Una lección esperaba en cola: solo la había visto un repositorio. Otro carrier trajo el segundo caso, y entró como nota.</p>
+  </div>
+  <div class="note">
+    <p>[0:50] Cuando un carrier aprende algo, el agente lo escribe como propuesta: un archivo sellado por un hash de su contenido, sin nombres del proyecto. El home lo junta en el release siguiente y decide. (pausa)</p>
+    <p>Un ejemplo: subir la versión de un formato hace que los lectores viejos rechacen el registro entero. Esperaba en cola porque solo un repositorio lo había visto; otro trajo una app que no pudo leer ninguno de sus eventos, y la lección entró como nota.</p>
+  </div>
+</section>
+
+<!-- 11 · One session, numbered chain -->
+<section class="slide" aria-label="Una sesión">
+  <div class="kicker">3 · Una sesión</div>
+  <h2>En una sesión el agente trabaja solo y te pregunta una vez</h2>
+  <div class="grow">
+    <p class="ask">Pides: «el reintento de sincronización duplica registros; arréglalo».</p>
+    <div class="chain num tight">
+      <div class="step"><b>Sabe dónde quedó el trabajo</b><span>la rama, lo pendiente, tu idioma</span></div>
+      <div class="step f"><b>Recibe dos tarjetas</b><span>no el índice entero</span></div>
+      <div class="step f"><b>Primero una prueba que falla</b><span>la ve fallar y recién arregla</span></div>
+      <div class="step f"><b>Guarda a través del gate</b><span>el guard frena lo irreversible</span></div>
+      <div class="step hi f"><b>Al cerrar, te pregunta lo tuyo</b><span>todo junto, con una recomendación</span></div>
+    </div>
+    <p class="caveat">Escena ilustrativa: cada paso es un hook o una regla real.</p>
+  </div>
+  <div class="note">
+    <p>[1:10] Tercera parte: una sesión. Pides en el repositorio de una app: «el reintento de sincronización duplica registros; arréglalo».</p>
+    <p>Al abrir, el agente ya sabe dónde quedó el trabajo. Recibe dos tarjetas: la de reintentos sobre efectos irreversibles y la de ordenar escrituras según lo que deja una caída. Reproduce el duplicado con una prueba, la ve fallar y recién entonces arregla. Guarda a través del gate. (pausa)</p>
+    <p>Al cerrar te pregunta lo tuyo, todo junto. Deja el registro, lo pendiente y, si aprendió algo útil para otros, una propuesta.</p>
+  </div>
+</section>
+
+<!-- 12 · Autonomy -->
+<section class="slide" aria-label="Autonomía">
+  <div class="kicker">3 · Una sesión · autonomía</div>
+  <h2>Lo reversible se hace solo; lo irreversible se detiene</h2>
+  <div class="grow">
+    <div class="split">
+      <div class="col go f"><span class="tag">Sin preguntar</span>
+        <ul><li>Leer, buscar y correr las herramientas y el gate</li><li>Editar, hacer commit e integrar en la rama principal</li><li>Cualquier decisión que se pueda deshacer en diez minutos</li></ul></div>
+      <div class="col stop f"><span class="tag">Se detiene y te pregunta</span>
+        <ul><li>Un push forzado, o borrar la rama principal del servidor</li><li>Una filtración real de datos privados</li><li>Borrar algo fuera de git, o publicar fuera de la máquina</li></ul></div>
+    </div>
+    <p class="small muted f">Las preguntas se juntan en un punto con nombre: el fin de una tarea o el cierre.</p>
+  </div>
+  <div class="note">
+    <p>[0:55] La regla de autonomía es simple. Lo que se puede deshacer en diez minutos, el agente lo decide solo y anota cómo deshacerlo. Lo irreversible se detiene y te pregunta. (pausa)</p>
+    <p>Las preguntas no interrumpen el trabajo: se juntan. Si no estás, lo que depende de tu respuesta queda como borrador y el trabajo sigue con lo demás. Preguntar antes de cada paso cansa y no protege más: la gente aprueba en automático.</p>
+  </div>
+</section>
+
+<!-- 13 · Cost, each figure with its caveat -->
+<section class="slide" aria-label="Qué cuesta">
+  <div class="kicker">4 · Qué cuesta</div>
+  <h2>El bundle cuesta tokens, contexto y un poco de tu atención</h2>
+  <div class="grow">
+    <div class="stat">
+      <div class="v">≈⅓</div>
+      <div class="l"><p>del contexto del primer turno lo ocupa lo que se carga al iniciar; después casi no suma.</p>
+        <p class="caveat">23 sesiones de 11 repositorios de una máquina, sin el mensaje de sistema ni las herramientas.</p></div>
+    </div>
+    <div class="stat f">
+      <div class="v">×2,1–2,3</div>
+      <div class="l"><p>tokens por tarea con el bundle, en pilotos sobre tareas sintéticas con el modelo grande; cerca de ×1,6 con uno más chico.</p>
+        <p class="caveat">Medido en releases anteriores; por actualizar con la próxima medición.</p></div>
+    </div>
+  </div>
+  <div class="note">
+    <p>[0:50] Cuarta parte: lo que cuesta. Cerca de un tercio del contexto del primer turno lo ocupa lo que se carga al iniciar: la lista de skills, los archivos de reglas y los hooks de inicio. Después casi no suma. (pausa)</p>
+    <p>En tokens, los pilotos dieron poco más del doble por tarea con el modelo grande. Es una medición vieja y lo digo así.</p>
+  </div>
+</section>
+
+<!-- 14 · Results, with the limitation on screen -->
+<section class="slide" aria-label="Resultados">
+  <div class="kicker">4 · Qué cuesta · resultados</div>
+  <h2>Las notas ayudan cuando nada más apunta a la acción segura</h2>
+  <div class="grow">
+    <div class="figs" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+      <div class="fig"><div class="v">216 de 216</div><p class="l">tareas resueltas en todos los grupos con el dato junto al código: ahí las notas no aportan.</p></div>
+      <div class="fig f"><div class="v">17 de 18 · 1 de 18</div><p class="l">En 3 de 16 tareas, con el dato en otro lugar: con el bundle o la nota, frente a sin ellos.</p></div>
+    </div>
+    <p class="caveat f">Pocas tareas, escritas a partir de las notas. Cifras por actualizar con la próxima medición.</p>
+  </div>
+  <div class="note">
+    <p>[1:00] ¿Sirven? Cuando el dato decisivo estaba junto al código que se editaba, todos los grupos resolvieron todo, con o sin notas. (pausa)</p>
+    <p>Cuando el dato estaba en otro lugar, en tres de dieciséis tareas, los grupos se separaron: diecisiete de dieciocho aciertos con el bundle o la nota, uno de dieciocho sin ellos. Y una nota irrelevante del mismo largo no cambió nada. El estudio sobre tareas externas está diseñado.</p>
+    <p>OJO: di la limitación en voz alta: pocas tareas, escritas a partir de las notas.</p>
+  </div>
+</section>
+
+<!-- 15 · What it is not -->
+<section class="slide" aria-label="Qué no es">
+  <div class="kicker">5 · Qué no es</div>
+  <h2>El bundle no reemplaza tu revisión ni es un sandbox</h2>
+  <div class="grow">
+    <ul class="list">
+      <li>Ni un framework de agentes ni una biblioteca de prompts.</li>
+      <li class="f">Ni un archivo de todo lo aprendido: una nota sale cuando deja de servir.</li>
+      <li class="f">Ni algo que se impone: cada repositorio adapta lo que quiere, y su regla gana.</li>
+      <li class="f">Ni un sandbox: el guard frena errores, no a quien quiera evadirlo.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <p>[0:40] Quinta parte: lo que no es. No es un framework de agentes. No es un archivo de todo lo aprendido: una nota se gana su lugar con un caso donde la respuesta habitual falla. (pausa)</p>
+    <p>No se impone: cada repositorio adapta o rechaza cualquier parte. Y no reemplaza tu revisión.</p>
+  </div>
+</section>
+
+<!-- 16 · Learnings -->
+<section class="slide" aria-label="Aprendizajes">
+  <div class="kicker">Para terminar · aprendizajes</div>
+  <h2>Lo que se chequea se cumple; lo que solo se escribe, se olvida</h2>
+  <div class="grow">
+    <ol class="learned">
+      <li class="f">Una regla copiada sigue mandando aunque el original cambie.<span>Varios repositorios conservaban «haz commit solo cuando te lo pidan», y por eso preguntaban de más.</span></li>
+      <li class="f">Una herramienta se prueba haciéndola fallar.<span>Un guard de preguntas pasaba todas sus pruebas y no bloqueaba nada.</span></li>
+      <li class="f">Lo que reporta un agente delegado se verifica antes de repetirlo.<span>Una afirmación sorprendente de un subagente resultó falsa y casi entra a un documento.</span></li>
+    </ol>
+  </div>
+  <div class="note">
+    <p>[0:50] Lo que aprendimos al construirlo cabe en el título: lo que se chequea se cumple. Por eso cada regla importante tiene un comando y cada proceso corre en un hook. (pausa)</p>
+    <p>Y tres más: una regla copiada sigue mandando aunque el original cambie; una herramienta se prueba haciéndola fallar, porque se descubrió forzando el error y no leyendo el código; y lo que reporta un agente delegado se verifica antes de repetirlo.</p>
+  </div>
+</section>
+
+<!-- 17 · Closing: the central idea stays on screen during the questions -->
+<section class="slide closing" aria-label="En una frase">
+  <div class="kicker">En una frase</div>
+  <p class="idea">Darle al agente contexto, herramientas y, sobre todo, <em>la forma de comprobar lo que hizo</em>, y que todo eso corra solo.</p>
+  <div class="pillars">
+    <div class="pillar"><b>Copia un release</b><p>En la carpeta <code>.agents/</code> del repositorio.</p></div>
+    <div class="pillar"><b>Pega el bloque de arranque</b><p>Está en <code>method/prompt-bootstrap.md</code>.</p></div>
+    <div class="pillar"><b>Decide qué adaptar</b><p>Tu regla gana sobre la del bundle.</p></div>
+  </div>
+  <p class="start">Respaldo: glosario, preguntas frecuentes y adopción.</p>
+  <div class="note">
+    <p>[0:30] En una frase: darle al agente contexto, herramientas y, sobre todo, la forma de comprobar lo que hizo, y que todo eso corra solo. Para empezar bastan tres pasos: copia un release, pega el bloque de arranque y decide qué adaptar.</p>
+    <p>OJO: deja este slide en pantalla durante las preguntas. Para responder, avanza al respaldo y vuelve aquí.</p>
+  </div>
+</section>
+
+<!-- Backup: out of the count -->
+<section class="slide backup" data-backup aria-label="Respaldo: glosario">
+  <div class="kicker">Respaldo · glosario</div>
+  <h2>Ocho términos bastan para seguir la charla</h2>
+  <div class="gloss">
+    <div><b>Contexto</b>Todo lo que el agente tiene a la vista en un turno. Lo que no está ahí, para él no existe.</div>
+    <div><b>Bundle</b>Lo que se distribuye, en versiones numeradas llamadas releases: notas, tarjetas, guías, skills, hooks y una herramienta de terminal.</div>
+    <div><b>Home y carrier</b>El home es el único repositorio donde se escribe el bundle. Un carrier lleva una copia y puede adaptar o rechazar cualquier parte.</div>
+    <div><b>Nota y tarjeta</b>Una nota es una heurística escrita completa, con cuándo no aplica y su evidencia; la tarjeta es su forma corta.</div>
+    <div><b>Hook</b>Un comando que el asistente corre solo en un momento fijo: al iniciar, al recibir un pedido, antes de un comando, después de editar, al terminar.</div>
+    <div><b>Gate</b>Las pruebas y chequeos que deben pasar antes de cada commit.</div>
+    <div><b>Propuesta</b>Un aprendizaje que un carrier devuelve al home, en un archivo que nadie edita después.</div>
+    <div><b>Dueño</b>La persona responsable del repositorio: la que decide lo que no se puede deshacer.</div>
+  </div>
+  <div class="note"><p>Respaldo: no se presenta. Úsalo si preguntan por un término.</p></div>
+</section>
+
+<section class="slide backup" data-backup aria-label="Respaldo: preguntas">
+  <div class="kicker">Respaldo · preguntas frecuentes</div>
+  <h2>Lo que suele preguntar quien llega</h2>
+  <div class="faq">
+    <div><b>Mi agente ya es bueno. ¿Para qué lo necesito?</b>En la mayoría de las tareas medidas, el modelo acertó sin las notas. El bundle apuesta a los pocos casos donde no, y a todo lo demás: hooks, gate, cierre y memoria entre sesiones.</div>
+    <div><b>¿Tengo que adoptarlo entero?</b>No. Cada repositorio adapta o rechaza cualquier parte y lo declara en su archivo; su regla gana sobre la del bundle.</div>
+    <div><b>¿Qué pasa si una tarjeta contradice una regla de mi repositorio?</b>Gana el repositorio. El agente lo dice en su informe, y eso cuenta como evidencia de que el límite de la nota está incompleto.</div>
+    <div><b>¿Qué datos salen de mi repositorio?</b>Solo lo que devuelves como propuesta, escrito sin nombres del proyecto y revisado por un chequeo de privacidad antes de sellarse.</div>
+    <div><b>¿Cómo recibo un release nuevo?</b>La sesión siguiente de cada repositorio ofrece activarlo: hace lo mecánico y te pregunta solo lo tuyo.</div>
+    <div><b>¿Funciona con otros asistentes?</b>Está hecho para Claude Code. Hay copias experimentales para Cursor y Copilot.</div>
+  </div>
+  <div class="note"><p>Respaldo: no se presenta. Salta aquí si preguntan.</p></div>
+</section>
+
+<section class="slide backup" data-backup aria-label="Respaldo: adopción">
+  <div class="kicker">Respaldo · adopción</div>
+  <h2>Un repositorio adopta el bundle en tres pasos</h2>
+  <div class="grow">
+    <div class="chain num">
+      <div class="step"><b>Copia un release</b><span>en la carpeta <code>.agents/</code> del repositorio</span></div>
+      <div class="step"><b>Pega el bloque de arranque</b><span>el agente te pregunta para qué es el repositorio, instala las skills y conecta los hooks</span></div>
+      <div class="step hi"><b>Decide qué adaptar o rechazar</b><span>cada repositorio lo declara en su propio archivo</span></div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><b>El plugin</b><p>Instalas <code>ag-core</code> una vez y sus hooks corren en todos los repositorios de esa máquina.</p></div>
+      <div class="pillar"><b>Una evaluación</b><p><code>method/prompt-evaluate.md</code> revisa las instrucciones que ya tiene el repositorio, sin cambiar nada.</p></div>
+      <div class="pillar"><b>La activación</b><p>Cuando llega un release nuevo, la sesión siguiente lo ofrece.</p></div>
+    </div>
+  </div>
+  <div class="note"><p>Respaldo: no se presenta. Salta aquí si preguntan cómo empezar.</p></div>
+</section>
+
+</div>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+<aside class="notes" id="notes" hidden aria-label="Notas del orador"></aside>
+<nav class="bar" aria-label="Navegación">
+  <span class="hint">Avanza con → o espacio, o toca la derecha · n: notas</span>
+  <button type="button" id="prev" aria-label="Anterior">←</button>
+  <button type="button" id="next" aria-label="Siguiente">→</button>
+  <button type="button" id="ntoggle" aria-pressed="false" aria-controls="notes">Notas</button>
+  <span class="count" id="count" aria-live="polite"></span>
+</nav>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var viewport = document.getElementById('viewport');
+  var stage = document.getElementById('stage');
+  var notesEl = document.getElementById('notes');
+  var countEl = document.getElementById('count');
+  var progressEl = document.getElementById('progress');
+  var ntoggle = document.getElementById('ntoggle');
+  var cur = 0, step = 0, notesOn = false;
+
+  // Each slide: its fragments (data-f groups them; otherwise one step each, in order) and its timed note
+  var talk = [];
+  slides.forEach(function (s) {
+    var n = 0;
+    s._frags = Array.prototype.slice.call(s.querySelectorAll('.f'));
+    s._frags.forEach(function (el) {
+      var g = el.getAttribute('data-f');
+      if (g !== null) { el._f = parseInt(g, 10); n = Math.max(n, el._f); }
+      else { n += 1; el._f = n; }
+    });
+    s._max = n;
+    var note = s.querySelector('.note');
+    s._secs = 0;
+    if (note) {
+      var m = /\[(\d+):(\d\d)\]/.exec(note.textContent);
+      if (m) s._secs = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+    if (!s.hasAttribute('data-cover') && !s.hasAttribute('data-backup')) talk.push(s);
+  });
+  var totalSecs = slides.reduce(function (a, s) { return a + (s.hasAttribute('data-backup') ? 0 : s._secs); }, 0);
+  function mmss(t) { var m = Math.floor(t / 60), s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+
+  function fit() {
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var flow = window.innerWidth < 640;
+    document.body.classList.toggle('flow', flow);
+    if (!flow) {
+      var k = Math.min((w - 16) / 1280, (h - 16) / 720); // privacy-allow: agent: slide width in pixels, not a count
+      stage.style.setProperty('--k', Math.max(k, 0.1));
+    }
+  }
+
+  function renderNotes() {
+    var s = slides[cur];
+    var note = s.querySelector('.note');
+    if (!notesOn || !note) { notesEl.hidden = true; return; }
+    var elapsed = 0;
+    for (var i = 0; i <= cur; i++) if (!slides[i].hasAttribute('data-backup')) elapsed += slides[i]._secs;
+    var head = '<div class="nh"><span><b>' + (s._secs ? mmss(s._secs) : 'sin tiempo') + '</b> este slide</span>' +
+      (s.hasAttribute('data-backup') ? '<span>respaldo, fuera del total</span>' : '<span>al terminar ' + mmss(elapsed) + ' de ' + mmss(totalSecs) + '</span>') +
+      '<span>' + (s._max ? 'clic ' + step + ' de ' + s._max : 'sin clics') + '</span></div>';
+    var body = '';
+    Array.prototype.forEach.call(note.querySelectorAll('p'), function (p) {
+      var html = p.innerHTML.replace(/^\s*\[\d+:\d\d\]\s*/, '').replace(/\(pausa\)/g, '<span class="pausa">(pausa)</span>');
+      var cue = /^\s*OJO:/.test(p.textContent);
+      body += '<p' + (cue ? ' class="cue"' : '') + '>' + html + '</p>';
+    });
+    notesEl.innerHTML = head + body;
+    notesEl.hidden = false;
+  }
+
+  function render() {
+    slides.forEach(function (s, i) {
+      var on = i === cur;
+      s.classList.toggle('active', on);
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if ('inert' in s) s.inert = !on;
+    });
+    var s = slides[cur];
+    s._frags.forEach(function (el) { el.classList.toggle('on', el._f <= step); });
+    var ti = talk.indexOf(s);
+    countEl.textContent = s.hasAttribute('data-cover') ? '' : (s.hasAttribute('data-backup') ? 'Respaldo' : (ti + 1) + ' / ' + talk.length);
+    var pos = s.hasAttribute('data-cover') ? 0 : (ti < 0 ? 1 : (ti + 1) / talk.length);
+    progressEl.style.width = (pos * 100) + '%';
+    renderNotes();
+  }
+
+  function go(i, st) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    var changed = i !== cur;
+    cur = i;
+    step = st === 'end' ? slides[i]._max : Math.max(0, Math.min(slides[i]._max, st || 0));
+    if (changed && document.body.classList.contains('flow')) slides[i].scrollTop = 0;
+    render();
+    var h = '#s' + (i + 1);
+    if (location.hash !== h) {
+      try { history.replaceState(null, '', h); } catch (e) { try { location.hash = h; } catch (e2) {} }
+    }
+  }
+  function next() { if (step < slides[cur]._max) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0); }
+  function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, 'end'); }
+  function fromHash() {
+    var m = /^#s(\d+)$/.exec(location.hash || '');
+    return m ? Math.max(0, Math.min(slides.length - 1, parseInt(m[1], 10) - 1)) : 0;
+  }
+  function toggleNotes() { notesOn = !notesOn; ntoggle.setAttribute('aria-pressed', notesOn ? 'true' : 'false'); renderNotes(); }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar') {
+      if (k === ' ' && e.target && e.target.tagName === 'BUTTON') return;
+      e.preventDefault(); next();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); }
+    else if (k === 'Home') { e.preventDefault(); go(0, 0); }
+    else if (k === 'End') { e.preventDefault(); go(talk.length ? slides.indexOf(talk[talk.length - 1]) : slides.length - 1, 'end'); }
+    else if (k === 'n' || k === 'N') { toggleNotes(); }
+  });
+  viewport.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a, button')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var r = viewport.getBoundingClientRect();
+    if (e.clientX - r.left < r.width / 3) prev(); else next();
+  });
+  var tx = null, ty = null;
+  viewport.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+  viewport.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+    tx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); if (dx < 0) next(); else prev(); }
+  });
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  ntoggle.addEventListener('click', toggleNotes);
+  window.addEventListener('hashchange', function () { var i = fromHash(); if (i !== cur) go(i, 0); });
+  window.addEventListener('resize', fit);
+
+  fit();
+  cur = fromHash();
+  go(cur, 0);
+})();
+</script>

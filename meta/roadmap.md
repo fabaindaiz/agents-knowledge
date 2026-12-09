@@ -19,33 +19,37 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-07 (`s-5ed7e8-e32dbc`): 0.0.43 is cut, tagged, pushed and carried to the ten carriers open on
-this machine, each on a pushed `chore/agent-guides-0.0.43` branch stacked on its unmerged 0.0.42 one; `align`
-reports them aligned. `main` is pushed and holds everything.** 0.0.41, 0.0.42 and 0.0.43 were cut the same day: a
-fresh review found defects in each, and the guard went through twelve review rounds
-(`meta/reviews/2026-12-07-the-branch-reviewed.md`) until a round found only evasions (`d-5ed7e8-062113`).
+**State on 2026-12-09 (`s-5ed7e8-4deb5e`): 0.0.44 is cut, tagged, pushed, its plugin installed from the tag, and
+carried to the thirteen carriers open on this machine.** Every one holds 0.0.44 on a pushed
+`chore/agent-guides-0.0.44` branch; twelve are merged into their `main` and pushed. `main` here is pushed and holds
+everything, including the rewritten introduction (`docs/introduccion.html`), the talk made from it
+(`docs/presentacion.html`) and the two carrier guides taken into `ui-copy`, `talk-slides` and `documentation` for the
+next release. `align` reports the carriers whose checkout sits on another branch as not aligned; that is the
+checkout, not the carry.
 
-**The agent pushes `main`** (`d-5ed7e8-2a5a73`, superseding `d-5ed7e8-0ccf86`): after the gate, the trailers and
-`privacy --commits`, as a command of its own; a forced push, a mirror, a deletion of `main` or a remote's push setting
-is asked of the owner, and a machine whose preferences hold `push_main = "owner"` keeps the push for the owner. The
-owner's user settings no longer deny it. Merging into `main` is the agent's once the gate passes and a review has read
-the change (`d-5ed7e8-2bb865`).
+**Hooks reach a carrier at its next session:** activation wires them (`d-5ed7e8-232dd8`) and offers the older
+"commit only when asked" rules for rewriting; seven carriers still hold such rules, because the host's permission
+classifier refused the carry's edit (`d-5ed7e8-104a17`).
 
 **To continue, on any machine:**
 
 1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
-2. **Each carrier's `chore/agent-guides-0.0.43` branch** (on top of 0.0.42's) waits for its own merge: the owner's
-   word, or the carrier's own review route where its rules keep merging for a person.
-3. **The next release** starts with the four items that need a decision-review first (records out of the
-   repositories `i-5ed7e8-d3be83`, D3's build `d-5ed7e8-37cb0c`, the secret used unseen `i-5ed7e8-c06ecf`, the
-   settings layers' format `i-5ed7e8-41200f`).
+2. **The held merge** (`d-5ed7e8-3d6506`): one carrier whose bootstrap branch holds the owner's uncommitted work and
+   whose `main` deploys; merge when the owner says that work is finished.
+3. **The next release** starts with: `verify` reading the older rules in Spanish and honouring a superseding row;
+   `register` warning of a carrier id the reached paths lack, and `register`/`align` reading a carrier's `main` rather
+   than whichever branch its checkout sits on; the flaky test identified; a proposal built into a release
+   but held back at intake recorded as received, so its carrier prunes it; then the four items that need a decision-review first
+   (records out of the repositories `i-5ed7e8-d3be83`, D3's build `d-5ed7e8-37cb0c`, the secret used unseen
+   `i-5ed7e8-c06ecf`, the settings layers' format `i-5ed7e8-41200f`).
+4. **Group B's measurements** after the carry: questions per session, consult rate, whether the session start fires.
 
-**Waiting on the owner:** those four; the agent-decided rows marked `unconfirmed:` in `meta/decisions.md` (the
-close lists them; `d-5ed7e8-062113` and `d-5ed7e8-98b4ee` are this session's); branch protection on the remotes
-(`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** the held merge; the agent-decided rows marked `unconfirmed:` in `meta/decisions.md` (the
+adopted English names beyond "bundle" and "carrier", `d-5ed7e8-3e0f46`); entering lane E's measurement in a record;
+branch protection on the remotes (`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key.
 
-**On this machine only:** the carry's worktrees and backups in the session scratch folder (removable once the
-carriers merge); the owner's settings backups beside the settings files.
+**On this machine only:** the carry backups in the session scratch folder; the older `carry042` worktrees of two
+carriers, removable now that their branches are merged or carried.
 
 ## Standing rules and facts
 
@@ -740,6 +744,13 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **2026-12-09: 0.0.44 cut and carried to the thirteen carriers open on this machine (`d-5ed7e8-9e13d3`,
+  `d-5ed7e8-104a17`, `d-5ed7e8-3d6506`).** Seven lanes (five planned, two added by the owner from carriers'
+  proposals), one fresh review round, the cut, the plugin from its tag, and a carry by three delegates: every carrier
+  holds 0.0.44 on a pushed branch, twelve merged and pushed (one after its full gate), one held for the owner's
+  unfinished work on it. One carrier's proposal held back at intake was withdrawn at the owner's word. The
+  introduction was rewritten on the owner's observations and an animated talk built from it.
 
 - **2026-12-07: 0.0.43 on the ten carriers open on this machine; the agent pushes `main` (`i-5ed7e8-3c9f71`,
   `d-5ed7e8-2a5a73`, `d-5ed7e8-7ef15e`).** The owner asked for the agent to push `main`, chose a per-machine
