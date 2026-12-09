@@ -98,10 +98,12 @@ class UnionOnAppendOnlyLedgers(Base):
     """`merge=union` keeps both sides' added lines with no conflict: right for a ledger rows are only appended to,
     wrong for one whose rows are edited in place (the cut ledger's verdicts are), where it would keep both versions."""
 
-    UNION = ("meta/tracking/history.md", "meta/tracking/received.md")
+    UNION = ("meta/tracking/received.md",)
 
     def test_the_committed_attributes_mark_only_the_append_only_ledgers(self) -> None:
-        for path in (*self.UNION, "meta/tracking/cut-ledger.md", "meta/roadmap.md", "sources/bundle/CHANGELOG.md"):
+        # history.md is left out: its writers open a new section at the top, and union joined two branches' new
+        # sections with no blank line between them (probed), and would double a heading both branches wrote.
+        for path in (*self.UNION, "meta/tracking/history.md", "meta/tracking/cut-ledger.md", "meta/roadmap.md", "sources/bundle/CHANGELOG.md"):
             with self.subTest(path=path):
                 shown = git(ROOT, "check-attr", "merge", "--", path).strip()
                 self.assertTrue(shown.endswith(": union" if path in self.UNION else ": unspecified"), shown)
