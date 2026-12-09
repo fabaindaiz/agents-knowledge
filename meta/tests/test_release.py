@@ -2502,3 +2502,41 @@ class CutNamesThePush(Base):
         batch = "\n".join(R.cycle_report(home, self.root / "out", [], gather_fn=lambda r, o: {},
                                          check_fn=lambda root: ([], []), cutoff="2026-02-01"))
         self.assertIn("the push is the next step", batch)
+
+
+class CommitTwoTiers(Base):
+    """`d-5ed7e8-1e9727`, the two-tier gate: the full gate runs at integration points (a merge, the cut, a close); a
+    feature's commit runs its own test modules, the release's staleness and privacy over the files named."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+
+    def main(self, *argv: str) -> tuple[int, mock.MagicMock, str]:
+        out = io.StringIO()
+        with mock.patch.object(self.R, "commit_files", return_value=0) as committed, contextlib.redirect_stdout(out):
+            code = self.R.main(["commit", *argv])
+        return code, committed, out.getvalue()
+
+    def test_the_fast_tier_runs_the_named_modules_and_privacy_over_the_named_files(self) -> None:
+        gate = dict(self.R.fast_gate(["meta.tests.test_records_step_a", "meta.tests.test_release"], ["a.md", "b/c.py"]))
+        self.assertEqual(list(gate), ["tests", "privacy"])
+        self.assertEqual(gate["tests"][1:], ["-m", "unittest", "meta.tests.test_records_step_a", "meta.tests.test_release"])
+        self.assertEqual(gate["privacy"][1:], [".agents/tools/bundle.py", "privacy", "--paths", "a.md", "b/c.py"])
+
+    def test_the_command_takes_the_fast_tier_only_when_asked_and_the_full_gate_by_default(self) -> None:
+        code, committed, _ = self.main("--fast", "--tests", "meta.tests.test_release", "-m", "test: x", "meta/tests/test_release.py")
+        self.assertEqual(code, 0)
+        self.assertEqual(committed.call_args.kwargs["gate"], self.R.fast_gate(["meta.tests.test_release"], ["meta/tests/test_release.py"]))
+        code, committed, _ = self.main("-m", "test: x", "meta/tests/test_release.py")
+        self.assertEqual(code, 0)
+        self.assertNotIn("gate", committed.call_args.kwargs)  # the full gate, COMMIT_GATE, by default
+
+    def test_the_fast_tier_names_its_tests_and_takes_no_module_that_is_not_one(self) -> None:
+        for argv in (("--fast", "-m", "x", "a.md"), ("--fast", "--tests", "rm -rf", "-m", "x", "a.md"),
+                     ("--tests", "meta.tests.test_release", "-m", "x", "a.md")):
+            with self.subTest(argv=argv), self.assertRaises((self.R.RefusedError, SystemExit)):
+                code, committed, out = self.main(*argv)
+                if code:
+                    raise SystemExit(code)
+                committed.assert_not_called()

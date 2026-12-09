@@ -250,10 +250,14 @@ The experiments (`evals/`) have their own procedures: [`evals/README.md`](evals/
 Their run directories hold transcripts that carry the logged-in account's identity and are never
 committed.
 
-**The one way to commit here** is `release.py commit -m MSG FILE...`: it runs the tests and `check`, each on
-its own exit status, prints the tail of any failure and then commits only the files named, leaving everything
-else as it was; the gate runs on an export of what would be committed, so a stale `.agents/` or unrelated unfinished work is judged as committed, not as it sits in the tree. A `git commit` chained on the gate
-(`tests && check && git commit`, nothing piped) stays valid.
+**The one way to commit here** is `release.py commit`, in two tiers (`d-5ed7e8-1e9727`). **The full gate**,
+`release.py commit -m MSG FILE...`, the default, runs at the integration points (a merge into an integration branch,
+the cut, a close): the whole suite and `check`, each on its own exit status. **The fast tier**, for a feature's own
+commits, `release.py commit --fast --tests meta.tests.test_NAME... -m MSG FILE...`, runs only the named test modules
+and `bundle.py privacy --paths` over the files named. Both refuse a stale release (`build --check`) first, print the
+tail of any failure and then commit only the files named, leaving everything else as it was; each runs on an export
+of what would be committed, so a stale `.agents/` or unrelated unfinished work is judged as committed, not as it sits
+in the tree. A `git commit` chained on either tier's steps (`tests && check && git commit`, nothing piped) stays valid.
 
 Commands that write, each replacing a hand edit that used to go wrong:
 

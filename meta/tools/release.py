@@ -3112,6 +3112,15 @@ COMMIT_GATE: tuple[tuple[str, list[str]], ...] = (
     ("check", [sys.executable, "meta/tools/release.py", "check"]),
 )
 COMMIT_TAIL = 30  # lines of a failing step's output printed
+TEST_MODULE = re.compile(r"^meta\.tests\.test_\w+(\.\w+)*$")
+
+
+def fast_gate(modules: list[str], files: list[str]) -> tuple[tuple[str, list[str]], ...]:
+    """The fast tier of the commit gate (`d-5ed7e8-1e9727`): the feature's own test modules and privacy over the files
+    named. The release's staleness is checked before any tier (`commit_files`'s `stale`). The full gate stays the
+    default, and runs at the integration points: a merge into an integration branch, the cut, a close."""
+    return (("tests", [sys.executable, "-m", "unittest", *modules]),
+            ("privacy", [sys.executable, ".agents/tools/bundle.py", "privacy", "--paths", *files]))
 
 
 def export_index(root: Path, files: list[str], into: Path) -> Path:
@@ -3286,6 +3295,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="also fail when a budget is crossed")
     p = sub.add_parser("commit", help="the tests and check, each on its own exit status; then only the named files committed")
     p.add_argument("-m", "--message", required=True)
+    p.add_argument("--fast", action="store_true", help="the feature's tier: only --tests, build --check and privacy over FILEs")
+    p.add_argument("--tests", nargs="+", default=[], metavar="MODULE", help="with --fast: the test modules, meta.tests.test_*")
     p.add_argument("files", nargs="*", metavar="FILE")
     p = sub.add_parser("receive", help="proposals intake held back whose content a release shipped, recorded as received")
     p.add_argument("ids", nargs="+", metavar="ID")
@@ -3458,7 +3469,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
         if args.command == "commit":
             if not args.files:
                 raise RefusedError("commit: name the files to commit; nothing is committed by default")
-            return commit_files(args.message, args.files)
+            if args.tests and not args.fast:
+                raise RefusedError("commit: --tests belongs to the fast tier; add --fast, or drop it for the full gate")
+            if not args.fast:
+                return commit_files(args.message, args.files)
+            bad = [m for m in args.tests if not TEST_MODULE.match(m)]
+            if not args.tests or bad:
+                raise RefusedError("commit --fast: name the feature's test modules, `--tests meta.tests.test_NAME...`"
+                                   + (f"; not one: {', '.join(bad)}" if bad else ""))
+            present = [f for f in args.files if (ROOT / f).is_file()]  # a deleted file has nothing to read
+            return commit_files(args.message, args.files, gate=fast_gate(args.tests, present))
         if args.command == "receive":
             for line in receive(args.ids, args.release, args.reason, ROOT):
                 print(line)
