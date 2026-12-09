@@ -3,6 +3,10 @@
 **A portable `.agents/` bundle for AI coding assistants: a working method and a knowledge base
 of engineering judgement, released with a version so it can be copied between repositories and kept in sync.**
 
+**Start here.** It is for anyone running coding agents across several repositories. To try it, install the
+`ag-core` plugin (*Using it* below) or copy a release into `.agents/` and paste the bootstrap block. Why it exists and
+what it has shown: [`docs/introduccion.html`](docs/introduccion.html), in Spanish.
+
 **What it is for, what it will not become, and the limits every release is held to are in
 [`MANIFEST.md`](MANIFEST.md).** Read it first.
 
