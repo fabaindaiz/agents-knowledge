@@ -1596,7 +1596,7 @@ def red_check_problems(root: Path = ROOT) -> tuple[list[str], list[str]]:
     return problems, [*notes, f"  - red-check: {summary}"]
 
 
-QUEUE_ROW = re.compile(r"^(?:(?:extends|overlaps)\s+)?`?[a-z0-9][\w.-]*`?(?:\s*\+\s*`?[a-z0-9][\w.-]*`?)*\s+—\s")
+QUEUE_ROW = re.compile(r"^(?:(?:extends|overlaps)\s+)?`?[a-z0-9][\w./-]*`?(?:\s*\+\s*`?[a-z0-9][\w./-]*`?)*\s+—\s")
 
 
 def queue_problems(root: Path = ROOT) -> list[str]:

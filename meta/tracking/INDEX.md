@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (306)
+## Candidates in the queue (320)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -323,8 +323,22 @@ None.
 - `red-check-reads-one-language` — M, since 0.0.41 · lacks a second carrier; the language-neutral form tried
 - `a-path-limited-commit-refuses-a-new-file-after-the-gate` — M, since 0.0.41 · lacks a second carrier
 - `identify-a-discovered-device-by-model-before-writing` — K, since 0.0.41 · lacks a second carrier
+- `plan/running-unattended` — M, since 0.0.44 · lacks nothing
+- `plan/continue-orchestration` — M, since 0.0.44 · lacks a carrier of another owner
+- `a-style-guide-is-distilled-from-approved-copy` — M, since 0.0.44 · lacks a second occurrence and the literature
+- `plan/actuals-need-a-measure` — M, since 0.0.44 · lacks nothing
+- `a-new-enum-over-a-stored-field-reads-old-documents` — K, since 0.0.44 · lacks a second occurrence
+- `lanes/delegate-limit` — M, since 0.0.44 · lacks that the host's agent-launch tool can be matched by a pre-tool hook
+- `a-shared-quota-stops-every-lane-at-once` — M, since 0.0.44 · lacks a second carrier
+- `replacing-a-layer-lists-the-rules-it-held` — K, since 0.0.44 · lacks a second carrier
+- `where-each-record-lives/tool-flow-rules` — M, since 0.0.44 · lacks a second carrier; the home's records-placement review (its roadmap item) is where it lands
+- `a-computed-look-is-not-the-drawn-look` — K, since 0.0.44 · lacks a second carrier
+- `purge/retire-records-safely` — M, since 0.0.44 · lacks a second carrier; a run on a log of another shape
+- `where-each-record-lives/a-status-for-a-moved-rule` — M, since 0.0.44 · lacks a second carrier
+- `settings-layers-hold-one-kind-each/one-carrier-filled` — M, since 0.0.44 · lacks other carriers' layers; the home's settings-layers item decides the format
+- `bundle-tool/integer-carrier-fields` — M, since 0.0.44 · lacks nothing: a tool defect, seen twice in one carrier
 
-## Offered again, to merge (29)
+## Offered again, to merge (48)
 
 - `cite-or-read-before-asserting` — another occurrence to merge
 - `prompt-context/enforcement-ladder` — another occurrence to merge
@@ -355,9 +369,31 @@ None.
 - `a-scripted-edit-is-validated-by-the-set-it-selected` — another occurrence to merge
 - `a-worktree-check-needs-its-own-environment` — another occurrence to merge
 - `a-guardrail-states-its-real-status` — another occurrence to merge
+- `a-granted-parallelism-is-kept-filled` — another occurrence to merge
+- `a-write-deny-on-tracked-paths-breaks-tree-changing-git` — another occurrence to merge
+- `close/stop-trigger-warns` — another occurrence to merge
+- `a-double-cannot-show-what-it-does-not-model` — another occurrence to merge
+- `prompt-context/after-edit-trigger` — another occurrence to merge
+- `fresh-context-review-before-a-cut` — another occurrence to merge
+- `a-check-must-be-seen-to-fail` — another occurrence to merge
+- `prompt-context/a-fast-check-at-the-front` — another occurrence to merge
+- `a-number-is-only-a-measurement-after-the-last-edit` — another occurrence to merge
+- `close/a-host-refusal-after-the-owners-yes` — another occurrence to merge
+- `prompt-update/an-existing-carry-branch` — another occurrence to merge
+- `privacy-check-over-a-private-history-is-noise` — another occurrence to merge
+- `prompt-harvest/each-proposal-explains-its-gap` — another occurrence to merge
+- `concurrent-build-tool-runs-corrupt-its-lock` — another occurrence to merge
+- `prompt-harvest/apply-locally-what-is-offered` — another occurrence to merge
+- `an-agent-credits-its-call-to-the-person` — another occurrence to merge
+- `a-review-fix-is-a-new-change-and-gets-its-own-pass` — another occurrence to merge
+- `a-path-limited-commit-refuses-a-new-file-after-the-gate` — another occurrence to merge
+- `prompt-update/a-refusal-names-an-existing-enforcer` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (348)
+## Answered: admitted, folded, refused or dropped (351)
 
+- `environment-cache-outside-the-sandbox` — refused: the release already lists the cache folders a carrier lets the sandbox write
+- `batch-questions-before-an-unattended-run` — refused: restates the owner's global instruction file and the plan skill's unattended section
+- `zsh-does-not-split-unquoted-variables` — refused: the bundle's shell check already detects it
 - `delegates-ceiling-check-has-no-window` — **answered at 0.0.41**: the close counts delegates over the session it closes when the host names the session (0.0.41), so a ceiling …
 - `propose-seals-before-privacy-reads` — **applied at 0.0.41**: prompt-harvest.md step 2: proposals written first into a scratch copy of the bundle and privacy-checked there before …
 - `turns-prints-compaction-summaries-as-human-turns` — **fixed at 0.0.41**: bundle.py turns skips the host's compaction summaries, which it had printed as the human's turns

@@ -846,3 +846,40 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-e627948117` | 0.0.41 | another occurrence of `a-scripted-edit-is-validated-by-the-set-it-selected`, to merge |
 | `p-f4f10c5a24` | 0.0.41 | another occurrence of `a-worktree-check-needs-its-own-environment`, to merge |
 | `p-fdbfeeac9a` | 0.0.41 | another occurrence of `a-guardrail-states-its-real-status`, to merge |
+| `p-0363438ef1` | 0.0.44 | queued as `plan/running-unattended` |
+| `p-2787bdee2a` | 0.0.44 | queued as `plan/continue-orchestration` |
+| `p-5139c9e508` | 0.0.44 | queued as `a-style-guide-is-distilled-from-approved-copy` |
+| `p-63978ba363` | 0.0.44 | another occurrence of `a-granted-parallelism-is-kept-filled`, to merge |
+| `p-6787c10fa1` | 0.0.44 | refused by its harvest; recorded in the history |
+| `p-6d39a534e2` | 0.0.44 | queued as `plan/actuals-need-a-measure` |
+| `p-85d333811e` | 0.0.44 | another occurrence of `a-write-deny-on-tracked-paths-breaks-tree-changing-git`, to merge |
+| `p-96c486f136` | 0.0.44 | another occurrence of `close/stop-trigger-warns`, to merge |
+| `p-a682aca4ed` | 0.0.44 | queued as `a-new-enum-over-a-stored-field-reads-old-documents` |
+| `p-c31b7452db` | 0.0.44 | another occurrence of `a-double-cannot-show-what-it-does-not-model`, to merge |
+| `p-d335dc3d59` | 0.0.44 | queued as `lanes/delegate-limit` |
+| `p-d45e623149` | 0.0.44 | refused by its harvest; recorded in the history |
+| `p-dc1df05ff1` | 0.0.44 | another occurrence of `prompt-context/after-edit-trigger`, to merge |
+| `p-dd0609dd41` | 0.0.44 | another occurrence of `fresh-context-review-before-a-cut`, to merge |
+| `p-e0214c7611` | 0.0.44 | another occurrence of `a-check-must-be-seen-to-fail`, to merge |
+| `p-e583ef60da` | 0.0.44 | refused by its harvest; recorded in the history |
+| `p-049737de0c` | 0.0.44 | another occurrence of `prompt-context/a-fast-check-at-the-front`, to merge |
+| `p-21eb6046be` | 0.0.44 | another occurrence of `a-number-is-only-a-measurement-after-the-last-edit`, to merge |
+| `p-2476e9cdcb` | 0.0.44 | queued as `a-shared-quota-stops-every-lane-at-once` |
+| `p-481f1d8ffe` | 0.0.44 | another occurrence of `close/a-host-refusal-after-the-owners-yes`, to merge |
+| `p-664cad3633` | 0.0.44 | another occurrence of `prompt-update/an-existing-carry-branch`, to merge |
+| `p-7919626cb1` | 0.0.44 | another occurrence of `privacy-check-over-a-private-history-is-noise`, to merge |
+| `p-7f2483dc7e` | 0.0.44 | another occurrence of `prompt-harvest/each-proposal-explains-its-gap`, to merge |
+| `p-82c83cc91a` | 0.0.44 | queued as `replacing-a-layer-lists-the-rules-it-held` |
+| `p-85277c476c` | 0.0.44 | another occurrence of `concurrent-build-tool-runs-corrupt-its-lock`, to merge |
+| `p-85d07bb566` | 0.0.44 | another occurrence of `prompt-harvest/apply-locally-what-is-offered`, to merge |
+| `p-8e4e2e6a86` | 0.0.44 | queued as `where-each-record-lives/tool-flow-rules` |
+| `p-9fcd86fef9` | 0.0.44 | queued as `a-computed-look-is-not-the-drawn-look` |
+| `p-b239f4c0d0` | 0.0.44 | another occurrence of `an-agent-credits-its-call-to-the-person`, to merge |
+| `p-b2cb47b37e` | 0.0.44 | queued as `purge/retire-records-safely` |
+| `p-b85e58b328` | 0.0.44 | another occurrence of `a-review-fix-is-a-new-change-and-gets-its-own-pass`, to merge |
+| `p-b9ebe13c82` | 0.0.44 | refused by its harvest; recorded in the history |
+| `p-bbea165076` | 0.0.44 | queued as `where-each-record-lives/a-status-for-a-moved-rule` |
+| `p-cece228498` | 0.0.44 | queued as `settings-layers-hold-one-kind-each/one-carrier-filled` |
+| `p-dedd2c3f08` | 0.0.44 | another occurrence of `a-path-limited-commit-refuses-a-new-file-after-the-gate`, to merge |
+| `p-df1b38d650` | 0.0.44 | another occurrence of `prompt-update/a-refusal-names-an-existing-enforcer`, to merge |
+| `p-f7ea35d0ad` | 0.0.44 | queued as `bundle-tool/integer-carrier-fields` |

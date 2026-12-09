@@ -1135,6 +1135,17 @@ class Queue(Base):
 
         self.assertIn("does not open with its slug", "\n".join(R.queue_problems(home)))
 
+    def test_a_slug_naming_a_method_document_and_its_section_passes(self) -> None:
+        """The intake writes a proposal's slug as it came, and a method change names `document/section` (0.0.44's
+        cut was refused on nine such rows the intake itself had written)."""
+        R = release()
+        home = make_home(self.root)
+        queue = home / "meta/tracking/candidates.md"
+        queue.write_text(queue.read_text()
+                         + "| extends plan/running-unattended — a claim | K | nothing | here | 2026-01-01 | 0.0.1 |\n"
+                         + "| bundle-tool/integer-carrier-fields — a claim | K | nothing | here | 2026-01-01 | 0.0.1 |\n")
+        self.assertEqual(R.queue_problems(home), [])
+
 
 class TrackingSlugs(Base):
     def test_a_slug_claimed_as_a_file_must_name_one_and_a_gone_one_is_not_a_false_positive(self) -> None:

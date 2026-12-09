@@ -6,6 +6,15 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Refused by carriers' harvests, taken in at 0.0.44
+
+| Candidate | Where it went |
+|---|---|
+| `environment-cache-outside-the-sandbox` | refused: the release already lists the cache folders a carrier lets the sandbox write |
+| `batch-questions-before-an-unattended-run` | refused: restates the owner's global instruction file and the plan skill's unattended section |
+| `zsh-does-not-split-unquoted-variables` | refused: the bundle's shell check already detects it |
+| `bundle-tool/home-read-from-a-stale-checkout` | refused: the agent read the version from a checkout on an old branch; the tool was right |
+
 ## Taken out of the queue for the release 0.0.41
 
 | Candidate | Where it went |

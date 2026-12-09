@@ -8,6 +8,8 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+## [0.0.44] - 2026-12-08
+
 ### Added
 
 - A release received is activated on offer, not by hand (`d-5ed7e8-254d5b`): the carrier file's `activated` names the last version whose activation finished, and while it is behind the version held the session start offers it. `bundle.py activate` installs the skills and the subagents, prunes the received proposals, writes the listed surfaces, sets `core.hooksPath`, verifies, and prints the triage left; the new `activate` skill triages each change and asks the owner only what is theirs, in one message; `activate --done` records it. A repository holding the bundle without a carrier file is offered the bootstrap.

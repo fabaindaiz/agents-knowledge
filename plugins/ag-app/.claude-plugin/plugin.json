@@ -1,6 +1,6 @@
 {
   "name": "ag-app",
-  "version": "0.0.43",
+  "version": "0.0.44",
   "description": "Work on what a person uses: observations from use, flows walked as failing tests, and its text, visual design, accessibility and slides.",
   "author": {
     "name": "agent-guides"
