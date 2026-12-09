@@ -103,10 +103,11 @@ This repository is always one of its carriers (`r-5ed7e8`). The order:
    `sources/bundle/CHANGELOG.md`), `release.py build` and `check`, then `release.py release X.Y.Z`,
    commit, and create the tag it prints. The full order is `meta/method/prompt-sync.md`.
 4. **Phase 2:** `release.py splice --write --backup BACKUP` into each carrier; it never removes a proposal. In each
-   carrier, `bundle.py proposals --prune` removes what the release lists as received; then run its own gate there,
-   and write one changelog entry per carrier in that carrier's own format. The triage of the release against each carrier is not done from here: the carrier's next session offers its activation (`d-5ed7e8-254d5b`).
+   carrier, `bundle.py proposals --prune` removes what the release lists as received; `verify`, one changelog entry in that
+   carrier's own format, a commit on its carry branch and a push of that branch only: the carrier's own gate and its
+   merge into `main` wait for its next session (`d-5ed7e8-d8dd95`). The triage of the release against each carrier is not done from here: the carrier's next session offers its activation (`d-5ed7e8-254d5b`).
 5. **Phase 3:** `release.py register`, then `release.py align` must report every reached carrier
-   aligned. Carriers not reached go in `meta/roadmap.md` under *Blocked outside*.
+   aligned, except one whose carry branch waits for its own session to merge it (`d-5ed7e8-d8dd95`), which the roadmap lists. Carriers not reached go in `meta/roadmap.md` under *Blocked outside*.
 6. **Close:** this repository's own learnings become its proposals (`prompt-harvest.md`, `bundle.py propose`); `meta/roadmap.md`
    records the release under *Done* and rewrites *Where we are* within 500 words, after adding the one it
    replaces to `meta/archive/roadmap-states.md`; one commit per carrier, following that

@@ -19,36 +19,32 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-09 (`s-5ed7e8-4deb5e`): 0.0.44 is cut, tagged, pushed, its plugin installed from the tag, and
-carried to the thirteen carriers open on this machine.** Every one holds 0.0.44 on a pushed
-`chore/agent-guides-0.0.44` branch; twelve are merged into their `main` and pushed. `main` here is pushed and holds
-everything, including the rewritten introduction (`docs/introduccion.html`), the talk made from it
-(`docs/presentacion.html`) and the two carrier guides taken into `ui-copy`, `talk-slides` and `documentation` for the
-next release. `align` reports the carriers whose checkout sits on another branch as not aligned; that is the
-checkout, not the carry.
-
-**Hooks reach a carrier at its next session:** activation wires them (`d-5ed7e8-232dd8`) and offers the older
-"commit only when asked" rules for rewriting; seven carriers still hold such rules, because the host's permission
-classifier refused the carry's edit (`d-5ed7e8-104a17`).
+**State on 2026-12-09 (`s-5ed7e8-69d724`, in this machine's log store): 0.0.45 is reviewed twice, cut, tagged,
+pushed, its plugin installed from the tag, and carried to the fourteen own carriers open on this machine.** Each holds
+0.0.45 on a pushed `chore/agent-guides-0.0.45` branch; by the owner's word (`d-5ed7e8-d8dd95`) the carry ran no
+carrier's gate and merged nothing, so each carrier's next session runs its gate, merges, and activates. One carrier
+already did. `register` and `align` read each carrier's `main`, so the rest show the earlier version until then. The
+carriers of the private organisation were not carried this time, by the owner's word.
 
 **To continue, on any machine:**
 
-1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
-2. **The held merge** (`d-5ed7e8-3d6506`): one carrier whose bootstrap branch holds the owner's uncommitted work and
-   whose `main` deploys; merge when the owner says that work is finished.
-3. **The next release** starts with: `verify` reading the older rules in Spanish and honouring a superseding row;
-   `register` warning of a carrier id the reached paths lack, and `register`/`align` reading a carrier's `main` rather
-   than whichever branch its checkout sits on; the flaky test identified; a proposal built into a release
-   but held back at intake recorded as received, so its carrier prunes it; then the two items that need a decision-review first
-   (records out of the repositories `i-5ed7e8-d3be83`, the settings layers' format `i-5ed7e8-41200f`); D3 and the
-   secret used unseen were built in 0.0.44 (`d-5ed7e8-b7b946`, `d-5ed7e8-e377bc`).
-4. **Group B's measurements** after the carry: questions per session, consult rate, whether the session start fires.
+1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list;
+   the `ag-core` plugin from the marketplace at `v0.0.45`, then a restart.
+2. **Per carrier, at its next session:** its gate, the merge of its carry branch, the activation. Points named by the
+   carry: one carrier never bootstrapped (still the 0.0.25 template); one whose bootstrap branch the owner's other
+   session is still moving; one whose audit gained an exemption for a path a skill names, to review; older "commit
+   only when asked" rules in a few, which activation offers to rewrite.
+3. **The private organisation's carriers:** carry 0.0.45 when the owner says.
+4. **The next release** starts with the leftovers of 0.0.45: the parsed "what" phrases still English inside the
+   Spanish guard messages and more (`i-5ed7e8-3eb141`); then the two items that need a decision-review first (records out of the repositories
+   `i-5ed7e8-d3be83`, the settings layers' format `i-5ed7e8-41200f`).
 
-**Waiting on the owner:** the held merge; entering lane E's measurement in a record;
-branch protection on the remotes (`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key.
+**Waiting on the owner:** the private organisation's carry; branch protection on the remotes (`i-5ed7e8-b14c1a`); the
+cost calibration run, which needs the owner's API key. The explainer pages were deleted from the owner's account by
+the owner's choice; their final versions are `docs/introduccion.html` and `docs/presentacion.html`.
 
-**On this machine only:** the carry backups in the session scratch folder; the older `carry042` worktrees of two
-carriers, removable now that their branches are merged or carried.
+**On this machine only:** the carry backups in the session scratch folder; the session's log entry, in the machine's
+log store (`log_store = "machine"`).
 
 ## Standing rules and facts
 
@@ -74,6 +70,7 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-3eb141` · 0.0.45 leftovers, minor.** The second review's minor findings left out of the cut: the parsed "what" phrases stay English inside the Spanish guard messages, and `GUARD_FALLBACK` is English only; a `test_guard` case reading the user's local settings fails when `CLAUDE_CONFIG_DIR` points elsewhere. Also: the close counted five delegates overlapping in one session against a declared three, and the `delegate` hook refused none; find why. *Collision:* the guard's message table and its tests; the delegate hook. *Estimate:* about an hour.
 - **`i-5ed7e8-b14c1a` · Branch protection on the remotes, the firm backstop for `main`.** The guard reads a push of
   `main` in every spelling twelve review rounds found, but each round found a rarer one (a matching push `+:`, a
   `--prune` with globs); the remote's own branch protection, refusing a forced push and a deletion of `main`, holds

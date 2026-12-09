@@ -4,6 +4,40 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-09, after 0.0.45 (s-5ed7e8-69d724)
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-09 (`s-5ed7e8-4deb5e`): 0.0.44 is cut, tagged, pushed, its plugin installed from the tag, and
+carried to the thirteen carriers open on this machine.** Every one holds 0.0.44 on a pushed
+`chore/agent-guides-0.0.44` branch; twelve are merged into their `main` and pushed. `main` here is pushed and holds
+everything, including the rewritten introduction (`docs/introduccion.html`), the talk made from it
+(`docs/presentacion.html`) and the two carrier guides taken into `ui-copy`, `talk-slides` and `documentation` for the
+next release. `align` reports the carriers whose checkout sits on another branch as not aligned; that is the
+checkout, not the carry.
+
+**Hooks reach a carrier at its next session:** activation wires them (`d-5ed7e8-232dd8`) and offers the older
+"commit only when asked" rules for rewriting; seven carriers still hold such rules, because the host's permission
+classifier refused the carry's edit (`d-5ed7e8-104a17`).
+
+**To continue, on any machine:**
+
+1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list.
+2. **The held merge** (`d-5ed7e8-3d6506`): one carrier whose bootstrap branch holds the owner's uncommitted work and
+   whose `main` deploys; merge when the owner says that work is finished.
+3. **The next release** starts with: `verify` reading the older rules in Spanish and honouring a superseding row;
+   `register` warning of a carrier id the reached paths lack, and `register`/`align` reading a carrier's `main` rather
+   than whichever branch its checkout sits on; the flaky test identified; a proposal built into a release
+   but held back at intake recorded as received, so its carrier prunes it; then the two items that need a decision-review first
+   (records out of the repositories `i-5ed7e8-d3be83`, the settings layers' format `i-5ed7e8-41200f`); D3 and the
+   secret used unseen were built in 0.0.44 (`d-5ed7e8-b7b946`, `d-5ed7e8-e377bc`).
+4. **Group B's measurements** after the carry: questions per session, consult rate, whether the session start fires.
+
+**Waiting on the owner:** the held merge; entering lane E's measurement in a record;
+branch protection on the remotes (`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key.
+
+**On this machine only:** the carry backups in the session scratch folder; the older `carry042` worktrees of two
+carriers, removable now that their branches are merged or carried.
+
 ## Replaced 2026-12-09, after 0.0.44 (s-5ed7e8-4deb5e)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
