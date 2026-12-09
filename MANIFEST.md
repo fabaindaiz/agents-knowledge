@@ -26,7 +26,7 @@ enter. Changing it takes a decision row by the owner in `meta/decisions.md`. It 
   and is retired when it stops paying.
 - **Not a project whose records outweigh its export.** Research is written when a decision waits on it, and the
   roadmap's hand-off (*Where we are*) stays within 500 words; each close first adds the hand-off it replaces,
-  whole, to `meta/archive/roadmap-states.md`, the home's session log, so nothing is lost.
+  whole, to `meta/archive/roadmap-states.md`, the archive of hand-offs, so nothing is lost.
 - **Not one person's habits shipped as a general method.** What only this line's owner wants lives in the owner's
   own instructions, not in the export.
 - **Not self-merging.** No finding, proposal or release, from another line, a carrier or an agent, is accepted

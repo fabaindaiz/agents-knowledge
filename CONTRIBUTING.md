@@ -17,7 +17,7 @@ your first change.
 | Work on the bundle itself | `meta/roadmap.md` |
 | A fact about one particular repository | **nowhere here.** It goes in that repository's own `docs/decisions.md` |
 
-**Never edit a generated file**: nothing in `.agents/` but `carrier.toml` and `tracking/` is edited by hand.
+**Never edit a generated file**: nothing in `.agents/` but `carrier.toml`, `proposals/p-*.md` and `incoming/` is edited by hand.
 The rest is written by `python3 meta/tools/release.py build` from `sources/`.
 
 ## Proposing a knowledge note
@@ -78,6 +78,9 @@ python3 meta/tools/release.py check                    # verify, build --check, 
 pip install pyyaml && python3 meta/tools/check_yaml.py # every frontmatter reads the same through PyYAML
 ```
 
+Commit with `python3 meta/tools/release.py commit`: `--fast --tests meta.tests.test_NAME...` for a feature's own
+commits, the full gate (the default) at an integration point.
+
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `chore:`; `!` or `BREAKING CHANGE:` for a
 breaking change). Every commit and tag has the maintainer as its sole author: no `Co-Authored-By:`
@@ -85,7 +88,7 @@ trailer or other attribution line, including from tools that add one by default.
 
 A change under `sources/` changes the bundle, so it reaches carriers only in a
 release. **Releases are cut by a meta-session** (`meta/method/prompt-sync.md`): the version, the dated
-`CHANGELOG.md` section and the tag. A pull request leaves the version alone and adds its entry under
-`## [Unreleased]` in `sources/bundle/CHANGELOG.md`. Nothing in `.agents/` is edited by hand: every file
+`CHANGELOG.md` section and the tag. A pull request leaves the version alone and adds one fragment file in
+`sources/changes/` (its README gives the format); the cut compiles the fragments into `sources/bundle/CHANGELOG.md`. Nothing in `.agents/` is edited by hand: every file
 there says it is generated. A change to the layout of generated files, which a carrier's own audit may
 read, is stated as a **Layout:** line under *Changed* in that entry, naming what moved.

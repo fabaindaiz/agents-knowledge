@@ -80,13 +80,14 @@ writes it.
 
 The bundle follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), one version for the
 whole bundle, in `.agents/README.md`; releases are tagged `vX.Y.Z` here. While the version is `0.0.z`,
-any release may change what a carrier depends on. One release a month carries what accumulated, and a fix for a
+any release may change what a carrier depends on. A release is cut when there is something to carry (`d-5ed7e8-8e6b7a`), and a fix for a
 privacy leak or a data loss ships as a patch at any time. The first minor release, `0.1.0`, is cut only when the
 criteria in [`meta/roadmap.md`](meta/roadmap.md) (`i-5ed7e8-3e6760`) hold, each checked: among them, a cost at most
 twice the base model's. [`.agents/CHANGELOG.md`](.agents/CHANGELOG.md)
 follows Keep a Changelog; `bundle.py changelog --since X.Y.Z` prints what changed since the version you
 hold. To update, put the new release in `.agents/incoming/` and run
-[`method/prompt-update.md`](.agents/method/prompt-update.md).
+[`method/prompt-update.md`](.agents/method/prompt-update.md); the next session there offers its activation
+(`bundle.py activate`), which attempts every change and lets the repository refuse any.
 
 `.agents/SHA256SUMS` proves a copy is intact (not who made it), without this tool:
 
@@ -102,12 +103,12 @@ The tool needs Python 3.11 or newer and nothing outside the standard library.
 [`evals/`](evals/) holds the experiments, outside the bundle; [`REPORT.md`](evals/REPORT.md) reports each as it
 fell. Study 1 ([`PROTOCOL.md`](evals/PROTOCOL.md)) asks whether a note's content reaches a decision where it
 applies: five exploratory pilots found a content effect only where the decisive fact is out of sight, on few
-tasks and without significance. Four cost pilots and a reviewer pilot since then measure the bundle at about
+tasks and without significance. Seven cost pilots and three reviewer runs since then measure the bundle at about
 twice the base model's cost per non-trivial task; the manifest's aim is ×1.5, and no release may raise it.
 
-Every release is tested in three layers: the gate and a cost pilot against the base model, registered before its
-trials, with the tasks that discriminate still passing; the trigger eval of any skill whose description changed
-([`evals/skills/trigger.py`](evals/skills/trigger.py)); and, once, an external benchmark of real issues the model
+Since 0.0.41 every release is tested in two layers, the gate and real use (`d-5ed7e8-346102`); a cost pilot runs when
+a release can raise what a session pays, a skill's trigger eval when its description changes
+([`evals/skills/trigger.py`](evals/skills/trigger.py)), and, once, an external benchmark of real issues the model
 has not seen, at a frozen tag, under its own protocol. Study 2
 ([`PROTOCOL-general.md`](evals/PROTOCOL-general.md)), the earlier plan for external benchmarks, is paused.
 

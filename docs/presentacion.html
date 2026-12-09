@@ -245,7 +245,7 @@ tr.f { transform: none; }
 
 <!-- 1 · Cover: not counted, like any title page -->
 <section class="slide cover" data-cover aria-label="Portada">
-  <div class="kicker">agent-guides · versión 0.0.44</div>
+  <div class="kicker">agent-guides · versión 0.0.45</div>
   <h1>Agent Guides</h1>
   <p class="sub">Un bundle que se copia en cada repositorio para que un agente de código trabaje bien ahí sin que nadie le repita las reglas.</p>
   <div class="pillars">
@@ -423,15 +423,16 @@ tr.f { transform: none; }
       <div class="step"><b>Al iniciar</b><span>dónde quedó el trabajo y si llegó un release</span></div>
       <div class="step"><b>Cada vez que escribes algo</b><span>hasta tres tarjetas, o nada</span></div>
       <div class="step hi f" data-f="1"><b>Antes de cada comando</b><span>el guard lee el comando y frena lo irreversible</span></div>
+      <div class="step f" data-f="1"><b>Antes de lanzar un agente o preguntarte</b><span>frena si pasa el límite</span></div>
       <div class="step f" data-f="1"><b>Después de editar</b><span>los chequeos del archivo tocado</span></div>
       <div class="step f" data-f="2"><b>Al compactar</b><span>guarda lo exacto y lo vuelve a entregar</span></div>
-      <div class="step f" data-f="2"><b>Al terminar</b><span>los chequeos del cierre</span></div>
+      <div class="step f" data-f="2"><b>Al terminar</b><span>los chequeos del cierre; avisa, nunca bloquea</span></div>
     </div>
-    <p class="f" data-f="3">Informan y el trabajo sigue; solo frenan ante algo irreversible o una filtración real de datos privados.</p>
+    <p class="f" data-f="3">Informan y el trabajo sigue; frenan solo ante algo irreversible, una filtración real o un límite contado, como demasiados agentes o preguntas.</p>
   </div>
   <div class="note">
     <p>[1:10] Un hook es un comando que el asistente corre solo en un momento fijo. Al iniciar la sesión dice cómo se trabaja aquí y dónde quedó el trabajo. Cada vez que escribes algo busca en el índice y entrega hasta tres tarjetas.</p>
-    <p>Antes de cada comando corre el guard, que lee lo que hace un comando antes de que corra; lo vemos enseguida. Después de editar corre los chequeos del archivo tocado. Al compactar guarda lo exacto, como el texto del error, y lo vuelve a entregar. Al terminar corre los chequeos del cierre. (pausa)</p>
+    <p>Antes de cada comando corre el guard, que lee lo que hace un comando antes de que corra; lo vemos enseguida. Después de editar corre los chequeos del archivo tocado. Al compactar guarda lo exacto, como el texto del error, y lo vuelve a entregar. Antes de lanzar un agente o de preguntarte, frena si pasa el límite. Al terminar corre los chequeos del cierre; avisa, nunca bloquea. (pausa)</p>
     <p>Cada uno nació de una falla concreta. Una regla que depende de que el agente la recuerde falla justo cuando no la recuerda; un hook la vuelve un hecho del entorno.</p>
   </div>
 </section>
@@ -476,7 +477,7 @@ tr.f { transform: none; }
         <tr class="f"><td>Una sesión se cierra con todo en orden</td><td class="cmd">bundle.py close</td></tr>
       </tbody>
     </table>
-    <p class="small f">El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Un commit en el home corre unas 1.200 pruebas y el chequeo completo sobre exactamente lo que se va a guardar.</p>
+    <p class="small f">El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Por tarea corren sus pruebas y los chequeos rápidos; al integrar, el gate completo: unas 1.200 pruebas y el chequeo entero sobre lo que se va a guardar.</p>
   </div>
   <div class="note">
     <p>[1:00] El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Cada regla importante tiene su comando: la privacidad, porque el bundle viaja por repositorios públicos; lo generado, porque una edición a mano es una bifurcación silenciosa; la prueba que falla antes del arreglo, porque una prueba que nunca falló no prueba nada; y el cierre. (pausa)</p>
@@ -507,21 +508,23 @@ tr.f { transform: none; }
 <!-- 11 · One session, numbered chain -->
 <section class="slide" aria-label="Una sesión">
   <div class="kicker">3 · Una sesión</div>
-  <h2>En una sesión el agente trabaja solo y te pregunta una vez</h2>
+  <h2>En una sesión el agente decide contigo lo tuyo y hace solo el resto</h2>
   <div class="grow">
     <p class="ask">Pides: «el reintento de sincronización duplica registros; arréglalo».</p>
     <div class="chain num tight">
       <div class="step"><b>Sabe dónde quedó el trabajo</b><span>la rama, lo pendiente, tu idioma</span></div>
-      <div class="step f"><b>Recibe dos tarjetas</b><span>no el índice entero</span></div>
-      <div class="step f"><b>Primero una prueba que falla</b><span>la ve fallar y recién arregla</span></div>
-      <div class="step f"><b>Guarda a través del gate</b><span>el guard frena lo irreversible</span></div>
-      <div class="step hi f"><b>Al cerrar, te pregunta lo tuyo</b><span>todo junto, con una recomendación</span></div>
+      <div class="step f"><b>Recibe tarjetas con cada mensaje</b><span>hasta tres, o ninguna</span></div>
+      <div class="step f"><b>Te pregunta tus decisiones antes de planear</b><span>una por turno, con recomendación</span></div>
+      <div class="step f"><b>En cada tarea carga lo que toca</b><span>tarjetas y, si hay, su guía</span></div>
+      <div class="step f"><b>Primero una prueba que falla</b><span>la ve fallar y solo entonces arregla</span></div>
+      <div class="step f"><b>Cada commit pasa por el gate</b><span>rápido por tarea, completo al integrar</span></div>
+      <div class="step hi f"><b>Al cerrar, te pregunta lo tuyo</b><span>todo junto</span></div>
     </div>
     <p class="caveat">Escena ilustrativa: cada paso es un hook o una regla real.</p>
   </div>
   <div class="note">
     <p>[1:10] Tercera parte: una sesión. Pides en el repositorio de una app: «el reintento de sincronización duplica registros; arréglalo».</p>
-    <p>Al abrir, el agente ya sabe dónde quedó el trabajo. Recibe dos tarjetas: la de reintentos sobre efectos irreversibles y la de ordenar escrituras según lo que deja una caída. Reproduce el duplicado con una prueba, la ve fallar y recién entonces arregla. Guarda a través del gate. (pausa)</p>
+    <p>Al abrir, el agente ya sabe dónde quedó el trabajo. Con cada mensaje tuyo recibe hasta tres tarjetas, o ninguna: por ejemplo, la de reintentos sobre efectos irreversibles. Antes de planear te pregunta tus decisiones, una por turno y con su recomendación. En cada tarea carga lo que toca: las tarjetas y, si hay, su guía. Reproduce el duplicado con una prueba, la ve fallar y solo entonces arregla. Cada commit pasa por el gate: el rápido por tarea y el completo al integrar. (pausa)</p>
     <p>Al cerrar te pregunta lo tuyo, todo junto. Deja el registro, lo pendiente y, si aprendió algo útil para otros, una propuesta.</p>
   </div>
 </section>
@@ -548,22 +551,40 @@ tr.f { transform: none; }
 <!-- 13 · Cost, each figure with its caveat -->
 <section class="slide" aria-label="Qué cuesta">
   <div class="kicker">4 · Qué cuesta</div>
-  <h2>El bundle cuesta tokens, contexto y un poco de tu atención</h2>
+  <h2>El bundle suma poco a lo que el agente ya lee; su costo está en lo que consulta</h2>
   <div class="grow">
     <div class="stat">
-      <div class="v">≈⅓</div>
-      <div class="l"><p>de lo que el agente lee antes de tu primer mensaje es el bundle: reglas, lista de skills y lo que dicen los hooks de inicio. Después casi no suma.</p>
-        <p class="caveat">Promedio de 23 sesiones en 11 repositorios de una máquina; no cuenta las instrucciones propias del asistente ni sus herramientas.</p></div>
+      <div class="v">≈5 000 de ≈55 000</div> <!-- privacy-allow: agent: rounded token sizes, nothing private -->
+      <div class="l"><p>tokens que el agente lee antes de tu primer mensaje son del bundle: ≈20 000 son del asistente y ≈30 000 de la máquina y el repositorio.</p> <!-- privacy-allow: agent: rounded token sizes, nothing private -->
+        <p class="caveat">Mediana de 14 sesiones con el bundle en el último mes, en una máquina.</p></div>
     </div>
     <div class="stat f">
       <div class="v">×2,1–2,3</div>
-      <div class="l"><p>Con el bundle, cada tarea cuesta en dinero unas 2 veces lo que cuesta sin él: de 2,1 a 2,3 veces con el modelo grande, 1,6 con uno más chico.</p>
-        <p class="caveat">Costo estimado por tarea en los pilotos del estudio. Los pilotos más recientes dan de 2,2 a 2,8 veces en tareas no triviales y casi lo mismo (×1) en las triviales.</p></div>
+      <div class="l"><p>cuesta en dinero una tarea con una decisión, frente a un archivo de reglas corto (×1,00). Del extra, ≈½ es leer texto nuevo, ≈¼ escribir más y ≈¼ releer.</p>
+        <p class="caveat">Pilotos del estudio, en tareas pequeñas; en las triviales, ≈×1,0.</p></div>
     </div>
   </div>
   <div class="note">
-    <p>[0:50] Cuarta parte: lo que cuesta. Cerca de un tercio del contexto del primer turno lo ocupa lo que se carga al iniciar: la lista de skills, los archivos de reglas y los hooks de inicio. Después casi no suma. (pausa)</p>
-    <p>El estudio mide el costo estimado por tarea, no tokens. Los pilotos antiguos dieron poco más del doble con el modelo grande y 1,6 con uno más chico; los más recientes, entre 2,2 y 2,8 en tareas no triviales y cerca de 1 en las triviales. Lo digo así: son mediciones viejas.</p>
+    <p>[0:50] Cuarta parte: lo que cuesta. Antes de tu primer mensaje el agente lee unos cincuenta y cinco mil tokens, y del bundle son unos cinco mil; el resto es del asistente y de la máquina y el repositorio. Es la mediana de catorce sesiones con el bundle en el último mes, en una máquina. (pausa)</p>
+    <p>Lo que cuesta más es lo que consulta. En los pilotos, una tarea con una decisión cuesta en dinero entre 2,1 y 2,3 veces lo que con un archivo de reglas corto; del extra, la mitad es leer texto nuevo y un cuarto escribir más y otro releer. Fueron tareas pequeñas; en las triviales, cerca de 1. Lo digo así: son mediciones de pilotos.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Uso">
+  <div class="kicker">4 · Qué cuesta · uso</div>
+  <h2>Lo más usado del bundle son sus procedimientos</h2>
+  <div class="grow">
+    <div class="figs" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="fig"><div class="v">≈1.500</div><p class="l">decisiones registradas que ninguna sesión vuelve a preguntar.</p></div>
+      <div class="fig f"><div class="v">≈900</div><p class="l">propuestas devueltas por los repositorios.</p></div>
+      <div class="fig f"><div class="v">≈20</div><p class="l">comandos irreversibles frenados en el mes.</p></div>
+      <div class="fig f"><div class="v">≈30</div><p class="l">sesiones cerradas en el mes, listas para otra máquina.</p></div>
+    </div>
+    <p class="caveat f">Contado en una máquina, sin leer el contenido.</p>
+  </div>
+  <div class="note">
+    <p>[0:40] Lo que más se usa no son las notas sino los procedimientos. Unas mil quinientas decisiones registradas que ninguna sesión vuelve a preguntar; unas novecientas propuestas devueltas por los repositorios; unos veinte comandos irreversibles frenados en el mes; y unas treinta sesiones cerradas, listas para continuar en otra máquina. (pausa)</p>
+    <p>OJO: di que se contó en una sola máquina y sin leer el contenido.</p>
   </div>
 </section>
 
@@ -612,7 +633,7 @@ tr.f { transform: none; }
   <div class="grow">
     <ol class="learned">
       <li class="f">Una regla copiada sigue mandando aunque el original cambie.<span>Siete repositorios conservaban «haz commit solo cuando te lo pidan» después de que la regla cambió, y por eso seguían preguntando de más.</span></li>
-      <li class="f">Una herramienta se prueba haciéndola fallar.<span>El guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre.</span></li>
+      <li class="f">Una herramienta se prueba haciéndola fallar.<span>El hook que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre.</span></li>
       <li class="f">Lo que reporta un asistente auxiliar que el agente lanza se verifica antes de repetirlo.<span>Una afirmación sorprendente de ese asistente resultó falsa y casi entra a un documento.</span></li>
     </ol>
   </div>
@@ -663,7 +684,8 @@ tr.f { transform: none; }
     <div><b>¿Tengo que adoptarlo entero?</b>No. Cada repositorio adapta o rechaza cualquier parte y lo declara en su archivo; su regla gana sobre la del bundle.</div>
     <div><b>¿Qué pasa si una tarjeta contradice una regla de mi repositorio?</b>Gana el repositorio. El agente lo dice en su informe, y eso cuenta como evidencia de que el límite de la nota está incompleto.</div>
     <div><b>¿Qué datos salen de mi repositorio?</b>Solo lo que devuelves como propuesta, escrito sin nombres del proyecto y revisado por un chequeo de privacidad antes de sellarse.</div>
-    <div><b>¿Cómo recibo un release nuevo?</b>La sesión siguiente de cada repositorio ofrece activarlo: hace lo mecánico y te pregunta solo lo tuyo.</div>
+    <div><b>¿Cómo recibo un release nuevo?</b>El plugin puede actualizarse solo una vez al día, y la sesión siguiente ofrece activarlo.</div>
+    <div><b>¿Cuánto contexto ocupa?</b>Unos 5 000 de los cerca de 55 000 tokens que el agente lee antes de tu primer mensaje; después, hasta tres tarjetas por mensaje. <!-- privacy-allow: agent: rounded token sizes, nothing private --></div>
     <div><b>¿Funciona con otros asistentes?</b>Está hecho para Claude Code. Hay copias experimentales para Cursor y Copilot.</div>
   </div>
   <div class="note"><p>Respaldo: no se presenta. Salta aquí si preguntan.</p></div>

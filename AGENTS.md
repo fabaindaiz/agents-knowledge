@@ -189,7 +189,7 @@ in one machine's instruction file, where every other machine silently lacked the
 can read is a habit rather than a limit.
 
 - **At most three delegates run at once.** The number is declared in `.agents/carrier.toml` under
-  `[delegates] at_once`, and `bundle.py close` counts what the session actually launched against it —
+  `[delegates] at_once`; the `delegate` hook refuses a launch beyond it before it starts, and `bundle.py close` counts what the session actually launched against it —
   total, and the most that overlapped. The count comes from the host's own per-subagent transcripts, so
   it needs no cooperation from the controller being counted.
 - **Price a delegation before launching it**, in time and tokens, with the cheapest model the task
@@ -218,7 +218,7 @@ python3 meta/tools/release.py build [--check]          # the whole release and S
 python3 meta/tools/release.py report                   # sizes, budgets and the knowledge funnel
 python3 meta/tools/release.py cycle --out DIR          # the meta-session's phase 1 as one batch; `--cut X.Y.Z` after the owner's yes
 python3 meta/tools/release.py prune                    # the records rules say may leave, listed; nothing is deleted by it
-python3 .agents/tools/bundle.py hook session-start|prompt|after-edit|stop   # the automatic triggers, wired in .claude/settings.json and ag-core
+python3 .agents/tools/bundle.py hook session-start|prompt|guard|question|delegate|after-edit|redact|stop   # the automatic triggers, wired in .claude/settings.json and ag-core
 python3 .agents/tools/bundle.py privacy                # nothing private, direct or reconstructible; over a proposal, a warning no allowance answered fails, as the home's intake does
 python3 .agents/tools/bundle.py privacy --commits @{u}..HEAD   # the same, over what a push sends
 python3 .agents/tools/bundle.py privacy --tracked --baseline meta/tracking/privacy-baseline.txt   # every tracked file: new warnings in full, known ones counted (the ratchet; `--write-baseline` only removes)
@@ -262,7 +262,8 @@ in the tree. A `git commit` chained on either tier's steps (`tests && check && g
 Commands that write, each replacing a hand edit that used to go wrong:
 
 ```bash
-python3 meta/tools/release.py commit -m "MSG" FILE...  # the gate on its own exit status, then only FILEs committed
+python3 meta/tools/release.py commit -m "MSG" FILE...  # the full gate on its own exit status, then only FILEs committed
+python3 meta/tools/release.py commit --fast --tests meta.tests.test_NAME -m "MSG" FILE...  # a feature's commit: its tests, build --check, privacy over FILEs
 python3 meta/tools/release.py dequeue SLUG VERDICT --release X.Y.Z --reason "TEXT"   # a queued candidate into the history, then build
 python3 .agents/tools/bundle.py id d|i|s "<text>"      # a record id: kind, this carrier's id, content hash
 python3 .agents/tools/bundle.py carrier-id --mint      # once per carrier: a random id, in its carrier.toml
