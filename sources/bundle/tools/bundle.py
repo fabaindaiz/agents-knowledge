@@ -3407,6 +3407,9 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
         # because the human narrowed its period. The frontier stays the frontier, and the gaps say what it does not
         # cover; a harvest reads them before fixing its own period, and the home's gather reports them.
         problems += harvest_gap_problems(carrier.get("harvested_gaps"), carrier.get("harvested_through"))
+        if LOG_STORE_FIELD in carrier and carrier[LOG_STORE_FIELD] != LOG_STORE_MACHINE:  # a typo would keep the log in git, silently
+            problems.append(f"{CARRIER_FILE}: `{LOG_STORE_FIELD} = {carrier[LOG_STORE_FIELD]!r}`; the one value is "
+                            f"`\"{LOG_STORE_MACHINE}\"`, or leave the field out to keep the session log in the repository")
         if not str(carrier.get("upstream") or "").strip() and not (tree.parent / "sources/bundle").is_dir():  # a home writes releases from there
             problems.append(f"{CARRIER_FILE}: `upstream` is empty, which marks the home repository; set it to the id of "
                             "the repository this one takes releases from (the release names it as `home` in README.md)")
@@ -12100,10 +12103,17 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             raise RefusedError(f"{log}: no session log there to write into; create it, or name the log this repository "
                                f"keeps in `.agents/{CARRIER_FILE}`'s `log` (or pass --log)")
         title = " ".join(args.parts)
-        template, added, lacking = entry_format(log, release_tree(Path(args.bundle), "method/prompt-context.md"))
+        # The log's own format wins: a store that states none yet takes the repository log's, kept as history.
+        stated = [p for p in ([log] if args.log else carrier_logs(repo))
+                  if p.is_file() and entry_template_text(p.read_text(encoding="utf-8"))]
+        shape = stated[0] if stated else log
+        template, added, lacking = entry_format(shape, release_tree(Path(args.bundle), "method/prompt-context.md"))
         minted = record_id("s", title, repo_carrier_id(repo))
+        written = log.read_text(encoding="utf-8") if log.is_file() else ""
+        heads = written if any(ENTRY_HEADING.match(line) for line in written.split("\n")) \
+            else (shape.read_text(encoding="utf-8") if shape.is_file() else "")  # the level its entries, else its format, use
         entry = new_entry(title, repo_carrier_id(repo), args.date or datetime.date.today().isoformat(), template,
-                          level=entry_level(log.read_text(encoding="utf-8")) if log.is_file() else 2)
+                          level=entry_level(heads) if heads else 2)
         if not args.write:
             print(entry, end="")
         else:

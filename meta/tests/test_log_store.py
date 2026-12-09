@@ -48,6 +48,11 @@ class LogStore(Base):
         self.assertEqual(B.carrier_logs(self.repo), [self.store, self.old])  # the old log stays, read as history
         self.assertNotIn("log_store", "\n".join(B.verify_problems(self.agents)))
 
+    def test_verify_fails_a_log_store_that_is_not_machine(self) -> None:
+        B.write_carrier(self.agents, {**self.own, "log_store": "machines"})
+        self.assertTrue(any("log_store" in p and "machines" in p for p in B.verify_problems(self.agents)))
+        self.assertEqual(B.carrier_log(self.repo), self.old)
+
     def test_a_new_entry_is_written_to_the_store_and_the_repository_log_is_untouched(self) -> None:
         self.opt_in()
         code, out = run("new", "entry", "A", "session", "--repo", str(self.repo), "--bundle", str(ROOT / ".agents"), "--write")
@@ -55,6 +60,19 @@ class LogStore(Base):
         self.assertIn("— A session", self.store.read_text())
         self.assertEqual(self.old.read_text(), LOG)
         self.assertEqual(sorted(p.name for p in self.repo.rglob("*.md") if ".agents" not in p.parts), ["agent-changelog.md"])
+
+    def test_a_new_store_writes_its_first_entry_in_the_repository_log_s_own_format(self) -> None:
+        # "Its own format wins": a store begun with only its header stated none, and the entry came out in the
+        # method's English fields beside a log kept in Spanish.
+        self.old.write_text("# Registro de sesiones\n\n## Formato\n\n```markdown\n### AAAA-MM-DD · s-id — título\n"
+                            "**Qué.** Lo que cambió.\n**Por qué.** La razón.\n**Qué salió mal.** Lo que costó.\n```\n")
+        self.opt_in()
+        code, out = run("new", "entry", "Una", "sesión", "--repo", str(self.repo), "--bundle", str(ROOT / ".agents"), "--write")
+        self.assertEqual(code, 0, out)
+        written = self.store.read_text()
+        self.assertIn("**Qué.**", written)
+        self.assertNotIn("**What.**", written)
+        self.assertRegex(written, r"(?m)^### \d{4}-\d{2}-\d{2} · s-")  # the log's own heading level
 
     def test_count_reads_the_store_and_the_old_log(self) -> None:
         self.opt_in()

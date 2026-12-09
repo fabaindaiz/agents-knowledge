@@ -3164,6 +3164,9 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
         problems += [f"{CARRIER_FILE}: `{k}` must be a list of strings" for k in ("adapted", "declined", "harvested_gaps")
                      if k in carrier and not isinstance(carrier[k], list)]
         problems += harvest_gap_problems(carrier.get("harvested_gaps"), carrier.get("harvested_through"))
+        if LOG_STORE_FIELD in carrier and carrier[LOG_STORE_FIELD] != LOG_STORE_MACHINE:
+            problems.append(f"{CARRIER_FILE}: `{LOG_STORE_FIELD} = {carrier[LOG_STORE_FIELD]!r}`; the one value is "
+                            f"`\"{LOG_STORE_MACHINE}\"`, or leave the field out to keep the session log in the repository")
         if not str(carrier.get("upstream") or "").strip() and not (tree.parent / "sources/bundle").is_dir():
             problems.append(f"{CARRIER_FILE}: `upstream` is empty, which marks the home repository; set it to the id of "
                             "the repository this one takes releases from (the release names it as `home` in README.md)")
@@ -11485,10 +11488,16 @@ def _run(args: argparse.Namespace) -> int:
             raise RefusedError(f"{log}: no session log there to write into; create it, or name the log this repository "
                                f"keeps in `.agents/{CARRIER_FILE}`'s `log` (or pass --log)")
         title = " ".join(args.parts)
-        template, added, lacking = entry_format(log, release_tree(Path(args.bundle), "method/prompt-context.md"))
+        stated = [p for p in ([log] if args.log else carrier_logs(repo))
+                  if p.is_file() and entry_template_text(p.read_text(encoding="utf-8"))]
+        shape = stated[0] if stated else log
+        template, added, lacking = entry_format(shape, release_tree(Path(args.bundle), "method/prompt-context.md"))
         minted = record_id("s", title, repo_carrier_id(repo))
+        written = log.read_text(encoding="utf-8") if log.is_file() else ""
+        heads = written if any(ENTRY_HEADING.match(line) for line in written.split("\n")) \
+            else (shape.read_text(encoding="utf-8") if shape.is_file() else "")
         entry = new_entry(title, repo_carrier_id(repo), args.date or datetime.date.today().isoformat(), template,
-                          level=entry_level(log.read_text(encoding="utf-8")) if log.is_file() else 2)
+                          level=entry_level(heads) if heads else 2)
         if not args.write:
             print(entry, end="")
         else:
