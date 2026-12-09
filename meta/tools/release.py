@@ -802,6 +802,105 @@ def trim_changelog(text: str, oldest: str | None) -> str:
             f"Versions before {oldest}, which no registered carrier holds, are in the home repository's "
             "`sources/bundle/CHANGELOG.md`, at any release tag.\n")
 
+# --- the changelog as fragments (records step a, `meta/reviews/2026-12-09-records-per-kind.md`) ----------------
+# Every branch that described its change under `[Unreleased]` touched the same lines of one file, and parallel
+# branches met there. A change is one file of its own in `sources/changes/` (outside `sources/bundle/`, so it never
+# ships as a file): a first line naming its Keep a Changelog section, then the entry. `build` shows the fragments
+# under `[Unreleased]` beside any entry written there by hand; the cut compiles both into the dated section and
+# removes the fragments. A file named so parallel branches never collide is the writer's: a record id or a slug.
+CHANGES = "sources/changes"
+CHANGE_SECTIONS = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")  # Keep a Changelog 1.1.0's order
+CHANGE_NAME = re.compile(r"^[a-z0-9][a-z0-9.-]*\.md$")
+
+
+def read_changes(root: Path = ROOT) -> list[tuple[Path, str, str]]:
+    """(file, section, entry) for every fragment, by file name; `README.md` is the folder's own and is skipped.
+
+    Raises:
+        RefusedError: naming every malformed fragment — a name that is not lowercase `<slug>.md`, a first line that
+            is not one of Keep a Changelog's sections, or no entry under it.
+    """
+    folder = root / CHANGES
+    found, problems = [], []
+    for path in sorted(folder.iterdir(), key=lambda p: p.name.encode()) if folder.is_dir() else []:
+        if path.name == "README.md" or path.name.startswith(".") or path.is_dir():
+            continue
+        where = f"{CHANGES}/{path.name}"
+        if not CHANGE_NAME.match(path.name):
+            problems.append(f"{where}: name it `<record id or slug>.md`, lowercase, so parallel branches never collide")
+            continue
+        lines = path.read_text(encoding="utf-8").strip().split("\n")
+        section = lines[0].strip().removeprefix("###").strip()
+        entry = " ".join(" ".join(lines[1:]).split()).removeprefix("- ").strip()
+        if section not in CHANGE_SECTIONS:
+            problems.append(f"{where}: its first line is {lines[0].strip()!r}, not one of {', '.join(CHANGE_SECTIONS)}")
+        elif not entry:
+            problems.append(f"{where}: no entry under its section line")
+        else:
+            found.append((path, section, entry))
+    if problems:
+        raise RefusedError("malformed changelog fragments:\n" + "\n".join(problems))
+    return found
+
+
+def _version_sections(text: str) -> list[tuple[str, int, int]]:
+    """(name, start of its heading, end of its body) for every `## [...]` section of a changelog."""
+    heads = list(B.CHANGELOG_SECTION.finditer(text))
+    return [(m.group(1), m.start(), heads[i + 1].start() if i + 1 < len(heads) else len(text)) for i, m in enumerate(heads)]
+
+
+def _subsections(body: str) -> tuple[str, dict[str, list[str]]]:
+    """(what precedes the first `### ` heading, {section: its entries' lines, blank lines dropped})."""
+    parts = re.split(r"^### +(.+?)\s*$", body, flags=re.MULTILINE)
+    found: dict[str, list[str]] = {}
+    for name, chunk in zip(parts[1::2], parts[2::2]):
+        found.setdefault(name, []).extend(line for line in chunk.strip("\n").split("\n") if line.strip())
+    return parts[0].strip("\n"), found
+
+
+def _render_subsections(lead: str, found: dict[str, list[str]]) -> str:
+    order = [s for s in CHANGE_SECTIONS if s in found] + [s for s in found if s not in CHANGE_SECTIONS]
+    blocks = ([lead] if lead else []) + [f"### {s}\n\n" + "\n".join(found[s]) for s in order if found[s]]
+    return "\n\n".join(blocks)
+
+
+def compile_changes(text: str, changes: list[tuple[Path, str, str]], version: str | None = None,
+                    date: str | None = None) -> str:
+    """The changelog with the fragments placed: under `[Unreleased]` (no `version`), or, at a cut, `[Unreleased]`'s
+    entries and the fragments moved into `## [version] - date`, joining that section when it was written by hand
+    (its own date kept) and creating it otherwise. Unchanged when there is nothing to place."""
+    sections = _version_sections(text)
+    unreleased = next((s for s in sections if s[0] == "Unreleased"), None)
+    if unreleased is None:
+        raise RefusedError(f"{B.CHANGELOG}: no `## [Unreleased]` section to place the changes under")
+    _, start, end = unreleased
+    heading_end = text.index("\n", start) + 1
+    lead, found = _subsections(text[heading_end:end])
+    for _, section, entry in changes:
+        found.setdefault(section, []).append(f"- {entry}")
+    if version is None:
+        if not changes:
+            return text
+        body = _render_subsections(lead, found)
+        return text[:heading_end] + ("\n" + body + "\n\n" if body else "\n") + text[end:].lstrip("\n")
+    if not any(found.values()):
+        return text
+    target = next((s for s in sections if s[0] == version), None)
+    rest = text[end:]
+    if target is not None:
+        _, t_start, t_end = target
+        t_start, t_end = t_start - end, t_end - end
+        t_heading_end = rest.index("\n", t_start) + 1
+        t_lead, t_found = _subsections(rest[t_heading_end:t_end])
+        for section, lines in found.items():
+            t_found.setdefault(section, []).extend(lines)
+        merged = _render_subsections("\n\n".join(x for x in (t_lead, lead) if x), t_found)
+        rest = rest[:t_heading_end] + "\n" + merged + "\n\n" + rest[t_end:].lstrip("\n")
+    else:
+        rest = f"## [{version}] - {date}\n\n" + _render_subsections(lead, found) + "\n\n" + rest.lstrip("\n")
+    return text[:heading_end] + "\n" + rest
+
+
 # The table readers live in the carrier tool, which needs them to convert the outbox of 0.0.23.
 split_row = B.split_row
 read_table = B.read_table
@@ -881,6 +980,10 @@ def build_outputs(root: Path, order: Order | None = None, cards: bool = True, ba
                 raise BuildError(f"{ORIGINALS}/{rel}: an original for a file the build also generates")
             text = path.read_text(encoding="utf-8")
             if rel == B.CHANGELOG:
+                try:
+                    text = compile_changes(text, read_changes(root))
+                except RefusedError as e:
+                    raise BuildError(str(e)) from None
                 text = trim_changelog(text, oldest_carrier_version(root / "meta"))
             elif rel == "tools/bundle.py":
                 text = strip_comments(text)
@@ -1345,13 +1448,20 @@ def release(version: str, root: Path = ROOT) -> str:
     existing = tags(root)
     if existing and B.semver_key(version) <= B.semver_key(existing[-1][1:]):
         raise RefusedError(f"{version} is not newer than the last release, {existing[-1]}")
-    text = (root / ORIGINALS / B.CHANGELOG).read_text(encoding="utf-8")
+    original = root / ORIGINALS / B.CHANGELOG
+    changes = read_changes(root)
+    # The fragments and the hand-written `[Unreleased]` entries become the dated section (`compile_changes`).
+    text = compile_changes(original.read_text(encoding="utf-8"), changes, version, datetime.date.today().isoformat())
     section = next((m for m in B.CHANGELOG_SECTION.finditer(text) if m.group(1) == version), None)
     if section is None or not section.group(2):
-        raise RefusedError(f"{B.CHANGELOG} has no `## [{version}] - YYYY-MM-DD` section; describe the release first")
+        raise RefusedError(f"{B.CHANGELOG} has no `## [{version}] - YYYY-MM-DD` section and no change under "
+                           f"`[Unreleased]` or in {CHANGES}/; describe the release first")
     over = export_over_cap(root, EXPORT_CAP)
     if over:
         raise RefusedError(over)
+    original.write_text(text, encoding="utf-8")
+    for path, _, _ in changes:
+        path.unlink()
     set_version(root, version, section.group(2), existing[-1] if existing else None)
     build(root)
     B.record_lineage(root / ".agents", section.group(2))
@@ -2612,6 +2722,15 @@ def register(repos: list[Path], date: str | None = None, root: Path = ROOT, mani
 # manifest, outside every repository, and never written anywhere that travels.
 
 
+def machine_manifest() -> Path:
+    """This machine's carriers manifest, found at each call in the configuration folder of that moment.
+
+    `B.MANIFEST` is fixed when the tool is imported, before a test points `XDG_CONFIG_HOME` at its own folder, so a
+    command reading it wrote the real manifest from a test. The home's commands use this instead.
+    """
+    return B._config_dir() / "carriers.toml"
+
+
 def main_repository(repo: Path) -> Path:
     """The repository a linked worktree belongs to, or the repository itself: a scratch worktree is deleted after
     the session, so the manifest must never remember its path (proposal `register-resolves-a-worktree-…`)."""
@@ -3203,7 +3322,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             else:
                 if not args.out:
                     raise RefusedError("cycle: --out DIR, outside the repository, for the gather")
-                scope = B.workspace(args.repos)
+                scope = B.workspace(args.repos, machine_manifest())
                 lines = cycle_report(ROOT, Path(args.out), list(scope.repos),
                                      gather_fn=lambda r, o: gather(r, o, missing=scope.missing))
             for line in lines:
@@ -3242,7 +3361,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"home skills: {len(written)} installed")
             return 0
         if args.command == "gather":
-            scope = B.workspace(args.repos)
+            scope = B.workspace(args.repos, machine_manifest())
             for line in B._scope_report(scope, "gathered"):
                 print(line)
             gather(scope.repos, Path(args.out), packs=[Path(f) for f in args.packs], missing=scope.missing)
@@ -3274,7 +3393,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"{len(missing)} lines lost")
             return 1 if missing else 0
         if args.command == "splice":
-            scope = B.workspace(args.repos, writing=args.write)
+            scope = B.workspace(args.repos, machine_manifest(), writing=args.write)
             _names(scope.repos)
             backup = (Path(args.backup) if args.backup else Path(tempfile.mkdtemp(prefix="bundle-backup-"))) if args.write else None
             for line in B._scope_report(scope, "written"):
@@ -3288,19 +3407,21 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                     print(line)
             return 0
         if args.command == "register":
-            scope = B.workspace(args.repos, writing=True)
-            for line in register(scope.repos, manifest=B.MANIFEST):
+            manifest = machine_manifest()
+            scope = B.workspace(args.repos, manifest, writing=True)
+            for line in register(scope.repos, manifest=manifest):
                 print("  " + line)
-            print(f"registered {len(scope)} carriers in meta/tracking/carriers.md; names and paths in {B.MANIFEST} only")
+            print(f"registered {len(scope)} carriers in meta/tracking/carriers.md; names and paths in {manifest} only")
             return 0
         if args.command == "carriers":
             # Reads each carrier, writes nothing in any repository: only this machine's manifest.
-            if not B.MANIFEST.is_file():
-                print(f"no manifest at {B.MANIFEST}")
+            manifest = machine_manifest()
+            if not manifest.is_file():
+                print(f"no manifest at {manifest}")
                 return 1
-            paths = [Path(p).expanduser().resolve() for p in B.manifest_carriers(B.MANIFEST)]
+            paths = [Path(p).expanduser().resolve() for p in B.manifest_carriers(manifest)]
             records = [local_record(p) for p in paths if (p / ".agents").is_dir()]
-            remember(records, B.MANIFEST)
+            remember(records, manifest)
             for r in records:
                 if r["carrier"]:
                     print(f"{r['carrier']:10} {r['version'] or '?':26} {r['name']}  {r['path']}")
@@ -3316,10 +3437,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 branches = bundle_branches(path) if (path / ".git").exists() else []
                 if branches:
                     print(f"  {path.name}: a bundle on " + ", ".join(f"{b} ({v})" for b, v in branches))
-            print(f"remembered in {B.MANIFEST}, outside every repository")
+            print(f"remembered in {manifest}, outside every repository")
             return 0
         if args.command == "align":
-            scope = B.workspace(args.repos)
+            scope = B.workspace(args.repos, machine_manifest())
             for line in B._scope_report(scope, "aligned"):
                 print(line)
             notes: list[str] = []

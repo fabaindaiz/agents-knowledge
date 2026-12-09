@@ -1,5 +1,5 @@
 ---
-# Installed by release.py install-home-skills from meta/method/skills/cut/SKILL.md; edit that file, never this one. A skill only the home runs: it never ships; sha256 57e9f9aa1f48f7b4
+# Installed by release.py install-home-skills from meta/method/skills/cut/SKILL.md; edit that file, never this one. A skill only the home runs: it never ships; sha256 478e6c0f4308a29e
 name: cut
 description: "Use in this repository when a release of the bundle is to be cut, tagged or carried to the carriers, or when asked what the next version would contain. Walks the cut: the scope against the commits, the owner's word, build, check, release, tag. Not for shipping a carrier's own work, which is `ship`, and not for closing a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -49,9 +49,14 @@ name the version proposed, and ask. Wait. Nothing below runs before the answer.
 
 ## 5. The changelog
 
-A `## [X.Y.Z] - YYYY-MM-DD` section in `sources/bundle/CHANGELOG.md`, Keep a Changelog, saying
-what a reader does differently — not what was edited. A layout change a carrier's audit reads gets
-its `Layout:` line under *Changed*.
+Each change of the release is a fragment in `sources/changes/` (one file per change, its Keep a
+Changelog section on the first line, its entry after; `sources/changes/README.md`), written by the
+branch that made it, saying what a reader does differently — not what was edited. `release.py
+release X.Y.Z` compiles the fragments and any entry written by hand under `[Unreleased]` into the
+`## [X.Y.Z] - YYYY-MM-DD` section of `sources/bundle/CHANGELOG.md` and removes the fragments; a
+section written there by hand still works, and the fragments join it. A malformed fragment fails
+the build and the cut. A layout change a carrier's audit reads gets its `Layout:` line under
+*Changed*.
 
 ## 6. Build, check, test
 

@@ -2,3 +2,10 @@
 # change them. Every text file is checked out with LF.
 .agents/** text eol=lf
 sources/** text eol=lf
+
+# Ledgers whose rows are only appended merge with git's built-in `union` driver: both sides' new rows are kept, with
+# no conflict markers (records step a, `meta/reviews/2026-12-09-records-per-kind.md`). Read the merged table once:
+# union may order the added rows either way. `meta/tracking/cut-ledger.md` is left out on purpose: its verdicts are
+# edited in place, and union would keep both the old and the new row.
+meta/tracking/history.md merge=union
+meta/tracking/received.md merge=union
