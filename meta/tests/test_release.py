@@ -2355,3 +2355,150 @@ class OneCycleOneStop(Base):
         self.assertIn("by an agent", text)
         self.assertIn("one problem", text)
         self.assertIn("--cut", text)
+
+
+class RegisterAndAlignAtMain(Base):
+    """2026-12-09, the 0.0.44 carry: `register` with explicit paths left two carriers out and said nothing, and a
+    carrier whose checkout sat on a work branch was reported not aligned although its `main` held the release."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        self.home = make_home(self.root)
+
+    def carrier(self, name: str) -> Path:
+        repo = make_carrier(self.root, name)
+        B.mint_carrier_id(repo, upstream="r-aaaaaa")
+        self.R.splice(repo, True, self.root / "backup", root=self.home)
+        commit(repo, "bundle")
+        return repo
+
+    def test_register_warns_of_a_listed_carrier_none_of_the_paths_holds(self) -> None:
+        one = self.carrier("one")
+        manifest = self.root / "config/agent-guides/carriers.toml"
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text('carriers = ["/elsewhere/two"]\n\n[[carrier]]\ncarrier = "r-222222"\nname = "two"\n'
+                            'path = "/elsewhere/two"\nversion = "0.0.1"\nseen = "2026-01-01"\n')
+        (self.home / "meta/tracking/carriers.md").write_text(CARRIERS + "| r-333333 | 0.0.1 | 2026-01-01 |\n")
+
+        notes = self.R.register([one], "2026-01-10", self.home, manifest=manifest)
+
+        self.assertTrue(any("r-222222" in n and "two" in n and "not registered" in n for n in notes), notes)
+        self.assertTrue(any("r-333333" in n and "not registered" in n for n in notes), notes)
+        self.assertFalse(any(B.stored_carrier_id(one) in n for n in notes), notes)
+        self.assertIn(f"| {B.stored_carrier_id(one)} | 0.0.1 | 2026-01-10 |", (self.home / "meta/tracking/carriers.md").read_text())
+
+    def test_the_register_command_prints_the_warnings_and_still_succeeds(self) -> None:
+        one = self.carrier("one")
+        out = io.StringIO()
+        with mock.patch.object(self.R, "register", return_value=["! r-222222: listed in meta/tracking/carriers.md; not registered"]), \
+                mock.patch.object(B, "MANIFEST", self.root / "config/agent-guides/carriers.toml"), contextlib.redirect_stdout(out):
+            code = self.R.main(["register", str(one)])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("r-222222", out.getvalue())
+
+    def on_a_work_branch(self, repo: Path) -> str:
+        """The checkout moved to a branch whose bundle differs from main's: an older version, other checksums."""
+        main = git(repo, "branch", "--show-current").strip()
+        git(repo, "switch", "-q", "-c", "work")
+        readme = repo / ".agents/README.md"
+        text = readme.read_text()
+        self.assertIn("0.0.1", text)
+        readme.write_text(text.replace("0.0.1", "0.0.0", 1))
+        commit(repo, "an older bundle on a work branch")
+        return main
+
+    def test_register_reads_the_carriers_main_branch_and_says_the_checkout_is_elsewhere(self) -> None:
+        one = self.carrier("one")
+        main = self.on_a_work_branch(one)
+        self.assertEqual(B.bundle_version(one / ".agents"), "0.0.0")
+
+        notes = self.R.register([one], "2026-01-10", self.home)
+
+        self.assertIn(f"| {B.stored_carrier_id(one)} | 0.0.1 | 2026-01-10 |", (self.home / "meta/tracking/carriers.md").read_text())
+        self.assertTrue(any("work" in n and main in n for n in notes), notes)
+
+    def test_align_reads_the_carriers_main_branch_and_notes_the_checkout(self) -> None:
+        one = self.carrier("one")
+        self.R.register([one], "2026-01-10", self.home)
+        main = self.on_a_work_branch(one)
+        notes: list[str] = []
+
+        problems = self.R.align([one], self.home, notes=notes)
+
+        self.assertEqual(problems, [])
+        self.assertTrue(any("work" in n and main in n for n in notes), notes)
+        self.assertEqual(B.bundle_version(one / ".agents"), "0.0.0")  # the checkout is left as it was
+        self.assertEqual(git(one, "branch", "--show-current").strip(), "work")
+
+    def test_align_on_main_reads_the_checkout_and_notes_nothing(self) -> None:
+        one = self.carrier("one")
+        self.R.register([one], "2026-01-10", self.home)
+        notes: list[str] = []
+        self.assertEqual(self.R.align([one], self.home, notes=notes), [])
+        self.assertEqual(notes, [])
+
+
+class HeldBackButShipped(Base):
+    """A proposal intake held back (privacy, a malformed field) whose content the owner then generalised into a
+    release was never written to `received.md`, so no carrier was ever told to prune it and every gather offered
+    it again. `receive` records it, with why, as intake would have."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        (self.root / "meta/tracking").mkdir(parents=True)
+        self.ledger = self.root / "meta/tracking/received.md"
+        self.ledger.write_text("# Proposals received\n\n" + B.RECEIVED_HEADER
+                               + "\n|---|---|---|\n| `p-aaaaaaaaaa` | 0.0.1 | queued as `x` |\n")
+
+    def test_a_held_back_proposal_is_recorded_as_received_with_its_reason(self) -> None:
+        lines = self.R.receive(["p-bbbbbbbbbb"], "0.0.2", "generalised into the note y", self.root)
+
+        text = self.ledger.read_text()
+        self.assertIn("| `p-bbbbbbbbbb` | 0.0.2 | held back at intake; shipped: generalised into the note y |", text)
+        self.assertIn("p-bbbbbbbbbb", "\n".join(lines))
+        self.assertIn("| `p-bbbbbbbbbb` | 0.0.2 |", self.R.render_received(self.root / "meta"))
+
+    def test_an_id_already_received_a_bad_id_or_an_empty_reason_writes_nothing(self) -> None:
+        before = self.ledger.read_text()
+        for ids, version, reason in ((["p-aaaaaaaaaa"], "0.0.2", "r"), (["p-xyz"], "0.0.2", "r"),
+                                     (["p-bbbbbbbbbb"], "0.0.2", " "), (["p-bbbbbbbbbb"], "next", "r"),
+                                     (["p-bbbbbbbbbb", "p-bbbbbbbbbb"], "0.0.2", "r")):
+            with self.assertRaises(self.R.RefusedError):
+                self.R.receive(ids, version, reason, self.root)
+        self.assertEqual(self.ledger.read_text(), before)
+
+    def test_intake_names_the_way_to_record_a_held_back_proposal(self) -> None:
+        out = io.StringIO()
+        result = {"duplicates": [], "moved": [], "malformed": ["one: p-cccccccccc: a field"], "privacy_listed": [],
+                  "privacy": ["one: p-dddddddddd: a term"], "received": [], "queued": [], "runs": 0, "skipped": 0}
+        with mock.patch.object(self.R, "intake", return_value=result), contextlib.redirect_stdout(out):
+            self.assertEqual(self.R.main(["intake", str(self.root / "out"), "--version", "0.0.2"]), 0)
+        self.assertIn("release.py receive", out.getvalue())
+
+
+class CutNamesThePush(Base):
+    """`i-5ed7e8-b4d81b`: since `d-5ed7e8-2a5a73` the agent pushes, so the cut names the push as the next step."""
+
+    def test_the_cut_names_the_push_as_the_next_step(self) -> None:
+        R = release()
+        home = init_repo(self.root / "cut")
+        (home / "a.txt").write_text("a\n")
+        commit(home, "chore: a")
+
+        def commit_them(message: str, files: list[str], root: Path) -> int:
+            git(root, "add", *files)
+            git(root, "commit", "-q", "-m", message)
+            return 0
+
+        with mock.patch.object(R, "release", side_effect=lambda v, r: (r / "VERSION").write_text(v) or "git tag"), \
+                mock.patch.object(R, "commit_files", side_effect=commit_them):
+            lines = R.cycle_cut("0.0.9", home)
+        text = "\n".join(lines)
+        self.assertNotIn("when the owner says", text)
+        self.assertIn("next: push", text)
+        self.assertIn("v0.0.9", text)
+        batch = "\n".join(R.cycle_report(home, self.root / "out", [], gather_fn=lambda r, o: {},
+                                         check_fn=lambda root: ([], []), cutoff="2026-02-01"))
+        self.assertIn("the push is the next step", batch)

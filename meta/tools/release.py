@@ -35,6 +35,7 @@ if sys.version_info < (3, 11):
 
 import argparse
 import collections
+import contextlib
 import datetime
 import importlib.util
 import io
@@ -1250,7 +1251,8 @@ def cycle_report(root: Path, out: Path, repos: list[Path], gather_fn=None, check
     lines += [f"- allowed by an agent: {where}: {reason}" for where, reason in allowed]
     problems, _ = (check_fn or check)(root)
     lines += [f"- gate: {p}" for p in problems] or ["- gate: passes"]
-    lines += ["", "On the owner's yes: `release.py cycle --cut X.Y.Z` (release, commit, tag; nothing pushed)."]
+    lines += ["", "On the owner's yes: `release.py cycle --cut X.Y.Z` (release, commit, tag; it pushes nothing: "
+              "the push is the next step, the agent's since `d-5ed7e8-2a5a73`)."]
     return lines
 
 
@@ -1280,7 +1282,11 @@ def cycle_cut(version: str, root: Path = ROOT) -> list[str]:
                              "are the release's own: fix what the gate found, commit them with `release.py commit`, "
                              f"then `git tag -a v{version}`")
     git("tag", "-a", f"v{version}", "-m", f"v{version}", repo=root)
-    return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); push when the owner says"]
+    # Since `d-5ed7e8-2a5a73` the agent pushes `main` and the tag, after the gate, the trailers and `privacy --commits`
+    # print; a machine whose preferences hold `push_main = "owner"` hands the owner the command (`i-5ed7e8-b4d81b`).
+    return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); next: push the branch "
+            f"and `v{version}`, each as a command of its own, once `bundle.py trailers` and `privacy --commits` print "
+            "clean (where `push_main = \"owner\"`, hand the owner the command)"]
 
 
 # --- versions, tags and the release ------------------------------------------------------------------
@@ -2191,7 +2197,8 @@ RECEIVED_INTRO = (
     "Every proposal a carrier offered that `release.py intake` took in, by its id, the release it was taken in at, "
     "and where it went. `release.py build` publishes this table as `.agents/proposals/RECEIVED.md`, and each carrier "
     "removes the proposals listed there with `bundle.py proposals --prune`. Ids only: which carrier offered a "
-    "proposal is never written here or anywhere in the home. Rows are appended by `intake`, never edited.\n\n"
+    "proposal is never written here or anywhere in the home. Rows are appended by `intake`, and by `receive` for one "
+    "intake held back whose content a release shipped, never edited.\n\n"
     + B.RECEIVED_HEADER + "\n|---|---|---|\n")
 
 
@@ -2305,13 +2312,48 @@ def _intake(out: Path, version: str, root: Path, report: dict, wrote: list[bool]
                    + "\n".join(refused) + "\n\n")
         history_path.write_text(head + "\n" + section + ("## " + rest if rest else ""), encoding="utf-8")
     _insert_rows(runs_path, EXPERIMENTS_RUN_HEADER, new_runs, at_top=True)
-    if ledger:
-        path = root / RECEIVED_LEDGER
-        text = path.read_text(encoding="utf-8") if path.is_file() else RECEIVED_INTRO
-        path.write_text(text.rstrip("\n") + "\n" + "\n".join(ledger) + "\n", encoding="utf-8")
+    _append_received(root, ledger)
     result["runs"] = len(new_runs)
     (out / "intake.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
+
+
+def _append_received(root: Path, rows: list[str]) -> None:
+    """Rows appended to the home's ledger of received proposals, written with its introduction when it is new."""
+    if not rows:
+        return
+    path = root / RECEIVED_LEDGER
+    text = path.read_text(encoding="utf-8") if path.is_file() else RECEIVED_INTRO
+    path.write_text(text.rstrip("\n") + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+def receive(ids: list[str], version: str, reason: str, root: Path = ROOT) -> list[str]:
+    """Proposals intake held back whose content a release shipped anyway, written to `received.md` as received.
+
+    Intake records only what it takes in; a proposal it holds back (a privacy finding, a malformed field) stays
+    out of the ledger, which is right while it waits. When the release then carries its content, generalised by
+    hand, nothing recorded it, so `RECEIVED.md` never listed it and its carrier never pruned it. This appends the
+    row intake would have, with why, and is refused for an id already there: rows are appended, never edited.
+
+    Raises:
+        RefusedError: an id that is not `p-` and ten hex, one given twice or already received, a version that is
+            not X.Y.Z, or an empty reason. Nothing is written then.
+    """
+    if not B.SEMVER.match(version):
+        raise RefusedError(f"receive: --release {version!r} is not a release version (X.Y.Z)")
+    if not reason.strip():
+        raise RefusedError("receive: --reason is empty; say where its content went")
+    if bad := [i for i in ids if not B.PROPOSAL_NAME.match(i)]:
+        raise RefusedError(f"receive: {', '.join(bad)} is not a proposal id (`p-` and ten hex)")
+    if len(set(ids)) != len(ids):
+        raise RefusedError("receive: an id is given twice")
+    heard = {r[0].strip("`") for r in received_rows(root / "meta")}
+    if known := [i for i in ids if i in heard]:
+        raise RefusedError(f"receive: {', '.join(known)} already received; {RECEIVED_LEDGER} rows are never edited")
+    verdict = f"held back at intake; shipped: {' '.join(reason.split())}"
+    _append_received(root, [_row([f"`{i}`", version, verdict]) for i in ids])
+    return [f"received {i} at {version}: {verdict}" for i in ids] + \
+        ["the carriers prune them once `release.py build` publishes RECEIVED.md"]
 
 
 AGAIN_HEADING = "## Offered again, to merge"
@@ -2476,21 +2518,83 @@ def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, a
     return actions
 
 
-def register(repos: list[Path], date: str | None = None, root: Path = ROOT, manifest: Path | None = None) -> None:
-    """One row per carrier in `meta/tracking/carriers.md`, at the version it holds, by its stored id.
+def main_branch(repo: Path) -> tuple[str | None, str | None]:
+    """(the carrier's main line, the branch its checkout is on), or (None, None) outside git.
+
+    The main line is the local branch `origin/HEAD` names, else `main`, else `master`; None when there is none.
+    A detached checkout is on `a detached HEAD`.
+    """
+    def run(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+
+    if not repo.is_dir() or run("rev-parse", "--git-dir").returncode:
+        return None, None
+    current = run("branch", "--show-current").stdout.strip() or "a detached HEAD"
+    named = run("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    for branch in ([named.split("/", 1)[1]] if "/" in named else []) + ["main", "master"]:
+        if run("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0:
+            return branch, current
+    return None, current
+
+
+@contextlib.contextmanager
+def main_tree(repo: Path):  # noqa: ANN201 -- a context manager yielding (Path, str | None)
+    """The carrier's `.agents/` as its main branch holds it, and a note when the checkout is on another branch.
+
+    `register` and `align` read the carrier's main line, not whatever branch its checkout sits on: at the 0.0.44
+    carry a checkout left on a work branch was reported not aligned although its `main` held the release. When
+    the checkout is on main (or the repository has no main line, or is not git), the checkout is read as before.
+    Otherwise main's `.agents/` is extracted into a temporary folder and read there; the checkout is never touched.
+    """
+    main, current = main_branch(repo)
+    if main is None or current == main:
+        yield repo / ".agents", None
+        return
+    archive = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", main, ".agents"], capture_output=True)
+    if archive.returncode:
+        yield repo / ".agents", f"the checkout is on {current} and {main} holds no bundle: read the checkout"
+        return
+    with tempfile.TemporaryDirectory(prefix="carrier-main-") as tmp:
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+            tar.extractall(tmp, filter="data")
+        yield Path(tmp) / ".agents", f"the checkout is on {current}: read {main}"
+
+
+def register(repos: list[Path], date: str | None = None, root: Path = ROOT, manifest: Path | None = None) -> list[str]:
+    """One row per carrier in `meta/tracking/carriers.md`, at the version its main branch holds, by its stored id.
 
     With `manifest`, the same carriers are also remembered there by name and path (`remember`): the
     registry in the repository names them only by id, and this machine's manifest is where an id meets
     the repository it belongs to.
+
+    Returns notes, never failures: a carrier read on its main branch while the checkout is elsewhere, and every
+    carrier id the manifest or the registry lists that none of `repos` holds (at the 0.0.44 carry two carriers
+    were left out of an explicit list and nothing said so).
     """
     date = date or datetime.date.today().isoformat()
     ids = carrier_ids(repos)
-    if manifest is not None:
-        remember([local_record(repo, date) for repo in repos], manifest)
     path = root / "meta/tracking/carriers.md"
     text = path.read_text(encoding="utf-8")
+    listed: dict[str, str] = {}  # id -> where it is listed
+    if manifest is not None and manifest.is_file():
+        for record in tomllib.loads(manifest.read_text(encoding="utf-8")).get("carrier", []):
+            if record.get("carrier"):
+                listed[record["carrier"]] = f"this machine's manifest as {record.get('name') or '?'}"
+    for match in re.finditer(r"^\| (r-[0-9a-f]{6}) \|", text, re.MULTILINE):
+        listed.setdefault(match.group(1), "meta/tracking/carriers.md")
+    given = set(ids.values())
+    notes = [f"! {cid}: listed in {where}, and none of the paths given holds it: not registered by this run"
+             for cid, where in sorted(listed.items()) if cid not in given]
+    versions: dict[Path, str | None] = {}
+    for repo, name in zip(repos, _names(repos)):
+        with main_tree(repo) as (tree, note):
+            versions[repo] = B.bundle_version(tree)
+        if note:
+            notes.append(f". {name}: {note}")
+    if manifest is not None:
+        remember([local_record(repo, date, versions[repo]) for repo in repos], manifest)
     for repo in repos:
-        row = f"| {ids[repo]} | {B.bundle_version(repo / '.agents')} | {date} |"
+        row = f"| {ids[repo]} | {versions[repo]} | {date} |"
         pattern = rf"^\| {re.escape(ids[repo])} \|.*$"
         if re.search(pattern, text, re.MULTILINE):
             text = re.sub(pattern, row, text, count=1, flags=re.MULTILINE)
@@ -2499,6 +2603,7 @@ def register(repos: list[Path], date: str | None = None, root: Path = ROOT, mani
             at = text.index(separator) + len(separator)
             text = text[:at] + row + "\n" + text[at:]
     path.write_text(text, encoding="utf-8")
+    return notes
 
 
 # --- this machine's record of its carriers -------------------------------------------------------------
@@ -2516,8 +2621,11 @@ def main_repository(repo: Path) -> Path:
     return common.parent.resolve() if common is not None and common.name == ".git" else repo.resolve()
 
 
-def local_record(repo: Path, date: str | None = None) -> dict:
-    """What this machine knows of one carrier: its id, name, path, version and when it was last seen."""
+def local_record(repo: Path, date: str | None = None, version: str | None = None) -> dict:
+    """What this machine knows of one carrier: its id, name, path, version and when it was last seen.
+
+    `version`, when given, is the one read on the carrier's main branch (`register`); otherwise the checkout's.
+    """
     tree = repo / ".agents"
     main = main_repository(repo)
     carrier = B.stored_carrier_id(repo)
@@ -2528,7 +2636,7 @@ def local_record(repo: Path, date: str | None = None) -> dict:
         except RefusedError:
             carrier = None
     return {"carrier": carrier or "", "name": main.name, "path": str(main),
-            "version": B.bundle_version(tree) or ("the layout before 0.0.22" if legacy else ""),
+            "version": version or B.bundle_version(tree) or ("the layout before 0.0.22" if legacy else ""),
             "seen": date or datetime.date.today().isoformat()}
 
 
@@ -2645,8 +2753,12 @@ def splice_report(name: str, actions: list[str], write: bool, backup: Path | Non
     return [head, *(f"  - {rel}" for rel in removed)]
 
 
-def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = ()) -> list[str]:
-    """Phase 3: every carrier verifies, holds the home's release byte for byte, and is registered at it."""
+def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = (), notes: list[str] | None = None) -> list[str]:
+    """Phase 3: every carrier verifies, holds the home's release byte for byte, and is registered at it.
+
+    Each carrier is read on its main branch (`main_tree`); a checkout on another branch is a note, appended to
+    `notes` when given, and never a problem.
+    """
     problems = []
     unnamed = [repo for repo in repos if B.stored_carrier_id(repo) is None]
     problems += [f"{repo.name}: no carrier id in carrier.toml" for repo in unnamed]
@@ -2661,10 +2773,12 @@ def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = ()) 
     reference = shown.stdout
     table = (root / "meta/tracking/carriers.md").read_text(encoding="utf-8")
     for repo, name in zip(repos, _names(repos)):
-        tree = repo / ".agents"
-        problems += [f"{name}: {p}" for p in B.verify_problems(tree)]
-        if (tree / B.CHECKSUMS).is_file() and (tree / B.CHECKSUMS).read_text(encoding="utf-8") != reference:
-            problems.append(f"{name}: its SHA256SUMS is not the home's {version}")
+        with main_tree(repo) as (tree, note):
+            problems += [f"{name}: {p}" for p in B.verify_problems(tree)]
+            if (tree / B.CHECKSUMS).is_file() and (tree / B.CHECKSUMS).read_text(encoding="utf-8") != reference:
+                problems.append(f"{name}: its SHA256SUMS is not the home's {version}")
+        if note and notes is not None:
+            notes.append(f"{name}: {note}")
         row = re.search(rf"^\| {re.escape(ids[repo])} \| ([^|]+) \|", table, re.MULTILINE)
         if not row:
             problems.append(f"{name}: {ids[repo]} is not in meta/tracking/carriers.md")
@@ -3054,6 +3168,10 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("commit", help="the tests and check, each on its own exit status; then only the named files committed")
     p.add_argument("-m", "--message", required=True)
     p.add_argument("files", nargs="*", metavar="FILE")
+    p = sub.add_parser("receive", help="proposals intake held back whose content a release shipped, recorded as received")
+    p.add_argument("ids", nargs="+", metavar="ID")
+    p.add_argument("--release", required=True, metavar="X.Y.Z", help="the release that ships their content")
+    p.add_argument("--reason", required=True, help="where their content went")
     p = sub.add_parser("dequeue", help="a queued candidate into the history with its verdict and reason, then build")
     p.add_argument("slug")
     p.add_argument("verdict", choices=DEQUEUE_VERDICTS)
@@ -3142,6 +3260,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print(f"  ! taken in, privacy listed only (read it; it holds nothing back): {line}")
             for line in result["privacy"]:
                 print(f"  x not taken in, privacy (generalise it, or the carrier's owner answers with privacy-allow): {line}")
+            if result["malformed"] or result["privacy"]:
+                print("  a proposal held back here whose content the release ships anyway is recorded with "
+                      "`release.py receive ID... --release X.Y.Z --reason TEXT`, so its carrier prunes it")
             print(f"intake: {len(result['received'])} proposals received ({len(result['queued'])} candidates queued, "
                   f"{result['runs']} experiment runs logged), {result['skipped']} already received before")
             return 0
@@ -3168,7 +3289,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             return 0
         if args.command == "register":
             scope = B.workspace(args.repos, writing=True)
-            register(scope.repos, manifest=B.MANIFEST)
+            for line in register(scope.repos, manifest=B.MANIFEST):
+                print("  " + line)
             print(f"registered {len(scope)} carriers in meta/tracking/carriers.md; names and paths in {B.MANIFEST} only")
             return 0
         if args.command == "carriers":
@@ -3200,7 +3322,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             scope = B.workspace(args.repos)
             for line in B._scope_report(scope, "aligned"):
                 print(line)
-            problems = align(scope.repos, missing=scope.missing)
+            notes: list[str] = []
+            problems = align(scope.repos, missing=scope.missing, notes=notes)
+            for note in notes:
+                print("  . " + note)
             for problem in problems:
                 print("  x " + problem)
             print(f"{len(scope) + len(scope.missing)} carriers " + ("aligned" if not problems else f"NOT aligned: {len(problems)} problems"))
@@ -3213,6 +3338,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             if not args.files:
                 raise RefusedError("commit: name the files to commit; nothing is committed by default")
             return commit_files(args.message, args.files)
+        if args.command == "receive":
+            for line in receive(args.ids, args.release, args.reason, ROOT):
+                print(line)
+            return 0
         if args.command == "dequeue":
             for line in dequeue(args.slug, args.verdict, args.release, args.reason, ROOT):
                 print(line)
