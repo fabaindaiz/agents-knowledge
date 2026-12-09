@@ -472,12 +472,14 @@ commit: … with N files; nothing else staged or committed</div>
 <section class="part" id="sesion">
   <div class="rail">Una sesión</div>
   <div class="body">
-    <h2>En una sesión el agente trabaja solo y te pregunta una vez</h2>
-    <span class="illus">Escena ilustrativa · cada paso es un hook o una regla real</span>
+    <h2>En una sesión el agente decide contigo lo tuyo y hace solo el resto</h2>
+    <span class="illus">Escena ilustrativa · cada paso es un hook, una skill o una regla real</span>
     <p class="lede">Pides en el repositorio de una app: «el reintento de sincronización duplica registros; arréglalo».</p>
     <ol class="steps">
       <li><div class="s"><h3>Al abrir, ya sabe dónde quedó el trabajo</h3><p>La rama, lo pendiente y en qué idioma hablarte.</p></div></li>
       <li><div class="s"><h3>Recibe dos tarjetas, no el índice entero</h3><p>La de reintentos sobre efectos irreversibles y la de ordenar escrituras según lo que deja una caída.</p></div></li>
+      <li><div class="s"><h3>Antes de planear, te pregunta las decisiones que son tuyas</h3><p>Con la skill <code>decision-review</code>: por ejemplo, si un registro duplicado ya guardado se borra o se marca. Una decisión por turno, con su recomendación primero, un ejemplo de cada opción y lo que cuesta. Cada respuesta queda en el registro de decisiones en el momento, con tus palabras, para que ninguna sesión futura la vuelva a preguntar ni la contradiga.</p></div></li>
+      <li><div class="s"><h3>Hace un plan con precio, si el trabajo no cabe en una sentada</h3><p>Con la skill <code>plan</code>: tareas con su costo estimado, comparado con lo que costaron planes anteriores, y los puntos donde debe detenerse. Un arreglo chico se salta este paso.</p></div></li>
       <li><div class="s"><h3>Primero una prueba que falla</h3><p>Reproduce el duplicado, lo ve fallar y recién entonces arregla. Los chequeos de cada archivo corren solos.</p></div></li>
       <li><div class="s"><h3>Guarda a través del gate</h3><p>Si intenta algo irreversible, como un push forzado, el guard lo frena.</p></div></li>
       <li><div class="s"><h3>Al cerrar, te pregunta lo tuyo y deja todo listo</h3><p>Todo junto y con una recomendación. Deja el registro, lo pendiente y, si aprendió algo útil para otros, una propuesta.</p></div></li>
@@ -581,24 +583,35 @@ commit: … with N files; nothing else staged or committed</div>
 <section class="part" id="costo">
   <div class="rail">Qué cuesta</div>
   <div class="body">
-    <h2>El bundle cuesta tokens, contexto y un poco de tu atención</h2>
+    <h2>El bundle suma poco a lo que el agente ya lee, y su costo está en lo que consulta</h2>
+    <h3>Lo que el agente lee antes de tu primer mensaje</h3>
+    <p>Antes de responderte, el agente ya tiene cargado un contexto inicial. Medido en las sesiones del último mes en los repositorios que llevan el bundle, en esta máquina (mediana):</p>
+    <div class="tablewrap">
+      <table class="wide">
+        <thead><tr><th>Parte</th><th>Tokens</th><th>Qué es</th></tr></thead>
+        <tbody>
+          <tr><td class="when">Todo el contexto inicial</td><td>≈ 55 000</td><td>Lo que el modelo recibe en la primera llamada</td></tr> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
+          <tr><td class="when">Del asistente</td><td>≈ 40 000</td><td>Sus propias instrucciones y la definición de sus herramientas; está con o sin bundle</td></tr>
+          <tr><td class="when">Del repositorio y la máquina</td><td>≈ 15 000</td><td>Archivos de reglas, memoria, skills y plugins instalados</td></tr> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
+          <tr><td class="when">De eso, el bundle</td><td>≈ 5 000</td><td>Lo que dicen los hooks de inicio (≈ 3 000), la lista de sus skills (≈ 1 000, con tope) y sus reglas en el archivo raíz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">El bundle es cerca de un tercio de lo que aporta el repositorio y cerca de un décimo del contexto inicial. Durante la sesión el contexto crece mucho más: su punto más alto fue, en mediana, del orden de 350 000 tokens, y de todo lo que el agente leyó en archivos, el bundle fue cerca de un décimo. Cualquier añadido general suma igual: cada skill instalada carga su descripción y cada servidor MCP sus herramientas en todas las sesiones.</p> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
+    <h3>Lo que cuesta una tarea</h3>
     <div class="evidence">
       <div class="claim">
-        <span class="v">≈⅓</span>
-        <p>de lo que el agente lee antes de tu primer mensaje es el bundle: la lista de skills, los archivos de reglas y lo que dicen los hooks de inicio. Después, los hooks de cada turno casi no suman.</p>
+        <span class="v">×2,1–2,3</span>
+        <p>es lo que costó en dinero cada tarea del estudio con el bundle, frente a la misma tarea con un archivo de reglas corto. No viene de lo que se carga siempre: viene de lo que el agente consulta mientras trabaja.</p>
       </div>
       <div class="caveat">
-        <span class="k">Cuánto pesa esta cifra</span>
-        <p>Promedio de 23 sesiones en 11 repositorios de una máquina, medido el 8 de diciembre de 2026 convirtiendo caracteres a tokens. No cuenta las instrucciones propias del asistente ni sus herramientas, así que la parte real del bundle es algo menor.</p>
+        <span class="k">De dónde sale cada parte</span>
+        <p><b>Lo que se carga siempre casi no pesa:</b> un archivo de reglas corto costó lo mismo que nada (×0,99), y cargar siempre una nota completa, un cuarto más (×1,28).</p>
+        <p><b>El extra es la consulta:</b> el agente abrió el índice, un índice de área y unas dos notas por tarea, y por eso hizo más turnos (×1,4) y escribió más (×1,6).</p>
+        <p><b>Donde no hay nada que consultar, no cuesta:</b> en tareas triviales, ×1,0.</p>
       </div>
     </div>
-    <div class="evidence solo">
-      <div class="claim">
-        <span class="v">×2,1–2,3</span>
-        <p>Con el bundle, cada tarea cuesta en dinero unas 2 veces lo que cuesta sin él: de 2,1 a 2,3 veces con el modelo grande, cerca de 1,6 con uno más chico. Es el costo estimado por tarea en los pilotos del estudio, sobre tareas escritas para él.</p>
-        <p class="cav">Medido en releases anteriores. Pilotos más recientes dan de 2,2 a 2,8 veces en tareas no triviales y casi lo mismo (×1) en las triviales.</p>
-      </div>
-    </div>
+    <p class="caption">Ponerlo en contexto: las tareas del estudio son chicas (repositorios de unas pocas decenas de archivos), así que unas pocas lecturas fijas pesan mucho en proporción. Un estudio publicado midió +20 a 23 % de costo por un solo archivo de instrucciones siempre cargado, sin ganancia de éxito; aquí el extra compra el acierto en los casos donde la respuesta habitual falla. En una sesión real, donde el bundle es cerca de un décimo de lo leído, la proporción es mucho menor; eso es una inferencia, no una medición del estudio.</p>
   </div>
 </section>
 
@@ -621,16 +634,31 @@ commit: … with N files; nothing else staged or committed</div>
         </tbody>
       </table>
     </div>
-    <h3>Cómo ayudó</h3>
-    <span class="debt">Estudio con tareas escritas por nosotros; por actualizar con la próxima medición</span>
-    <p>El estudio dio las mismas tareas a seis variantes del agente: sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo y otras. Cada vez que una variante resuelve una tarea es un <b>intento</b>, y un test oculto decide si acertó.</p>
+    <h3>Cómo ayudó: tres resultados</h3>
+    <p>El estudio dio las mismas tareas a seis variantes del agente: sin nada, con un archivo de reglas corto, con el bundle, con la nota sola, con una nota irrelevante del mismo largo, y con el bundle sin la nota de esa tarea. Cada vez que una variante resuelve una tarea es un <b>intento</b>, y un test oculto, que el agente no ve, decide si acertó. Las tareas esconden el dato que evita el error lejos del código que se edita.</p>
     <div class="evidence solo">
       <div class="claim">
-        <span class="v">3 de 16 tareas</span>
-        <p>En 16 tareas, el dato que evita el error estaba lejos del código que se editaba. En 13, todas las variantes acertaron: las notas no hicieron falta. En 3, las notas decidieron: con el bundle o la nota, 17 de 18 intentos acertados; sin ellos, 1 de 18. Una nota irrelevante del mismo largo no cambió nada.</p>
-        <p class="cav">El agente no encontró el dato: aplicó el principio de la nota. Esas 3 tareas son 2 casos distintos (uno a dos distancias), y con tan pocas, ninguna diferencia es estadísticamente significativa. El estudio sobre tareas externas está diseñado.</p>
+        <span class="label">1 · Ayuda donde la respuesta habitual falla</span>
+        <div style="display:grid;grid-template-columns:11rem minmax(0,1fr) 4rem;gap:8px 12px;align-items:center;max-width:60ch">
+          <span>Con el bundle o la nota</span><span style="display:block;height:14px;background:var(--ok);width:94%;border-radius:2px"></span><b>17 de 18</b>
+          <span>Sin ellos</span><span style="display:block;height:14px;background:var(--ask);width:6%;border-radius:2px"></span><b>1 de 18</b>
+        </div>
+        <p>En las 3 tareas donde el agente, solo, toma la decisión de manual equivocada. No encontró el dato escondido: aplicó el principio que la nota le dio.</p>
       </div>
     </div>
+    <div class="evidence solo">
+      <div class="claim">
+        <span class="label">2 · No estorba donde no hace falta</span>
+        <p>En las otras 13 tareas, todas las variantes acertaron igual: con o sin notas, el agente resolvió bien. Las notas no lo desviaron.</p>
+      </div>
+    </div>
+    <div class="evidence solo">
+      <div class="claim">
+        <span class="label">3 · Lo que ayuda es el contenido, no el largo</span>
+        <p>Una nota irrelevante del mismo largo no mejoró nada: el efecto viene de lo que la nota dice, no de darle más texto al agente.</p>
+      </div>
+    </div>
+    <p class="caption">Cuánto pesa: son 16 tareas escritas por nosotros a partir de las notas, y las 3 que separan son 2 casos distintos (uno a dos distancias). Con tan pocas, ninguna diferencia es estadísticamente significativa todavía; el estudio con tareas externas está diseñado.</p>
     <h3>En uso</h3>
     <div class="figures">
       <div class="fig"><span class="v">≈20</span><span class="l">repositorios lo llevan, en una sola máquina</span></div>
