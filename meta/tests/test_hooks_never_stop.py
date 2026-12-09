@@ -319,3 +319,66 @@ class TheWiringKeepsACarriersOwnHook(Base):
         self.settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo done"}]}]}}))
         self.assertIn("Stop", B.wire_hooks(self.repo))
         self.assertEqual(len(self.stop_commands()), 2)
+
+
+class TheWiringRefreshesWhatAnEarlierReleaseWrote(Base):
+    """A hook entry exactly as an earlier release's `activate --wire` wrote it (its command and its limit) takes the
+    current command and limit; any other limit or command is the carrier's choice and stays (`p-81358017b5`)."""
+
+    OLD = 'python3 "$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py" hook {} --repo "$CLAUDE_PROJECT_DIR"'
+
+    def setUp(self) -> None:
+        super().setUp()
+        config = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.root / "claude")})
+        config.start()
+        self.addCleanup(config.stop)
+        self.repo = init_repo(self.root / "carrier")
+        from meta.tests.support import make_bundle
+        make_bundle(self.repo, "0.0.1")
+        self.settings = self.repo / ".claude/settings.json"
+        self.settings.parent.mkdir(parents=True, exist_ok=True)
+
+    def wire(self, hooks: dict) -> dict:
+        self.settings.write_text(json.dumps({"hooks": hooks}))
+        B.wire_hooks(self.repo)
+        return json.loads(self.settings.read_text())["hooks"]
+
+    @staticmethod
+    def find(hooks: dict, event: str, name: str) -> list[dict]:
+        return [h for e in hooks.get(event, []) for h in e["hooks"] if f" hook {name} " in h.get("command", "")]
+
+    def test_an_earlier_releases_entry_takes_the_current_limit_and_command(self) -> None:
+        hooks = self.wire({
+            "Stop": [{"hooks": [{"type": "command", "command": self.OLD.format("stop"), "timeout": 60,
+                                 "statusMessage": "The close's checks"}]}],
+            "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [
+                {"type": "command", "command": self.OLD.format("after-edit"), "timeout": 120}]}],
+            "SessionStart": [{"hooks": [{"type": "command", "command": self.OLD.format("session-start"), "timeout": 20}]}],
+            "UserPromptSubmit": [{"hooks": [{"type": "command", "command": self.OLD.format("prompt") + " --from-plugin",
+                                             "timeout": 20}]}]})
+        for event, name in (("Stop", "stop"), ("PostToolUse", "after-edit"), ("SessionStart", "session-start"),
+                            ("UserPromptSubmit", "prompt")):
+            with self.subTest(name=name):
+                found = self.find(hooks, event, name)
+                self.assertEqual(len(found), 1)  # refreshed in place, not added beside
+                limit = B.HOOK_LIMITS[name][0]
+                self.assertEqual(found[0].get("timeout"), limit)
+                self.assertEqual(found[0]["command"], self.OLD.format(name) + B.hook_fallback(name))
+        self.assertEqual(self.find(hooks, "Stop", "stop")[0]["statusMessage"], "The close's checks")
+
+    def test_a_limit_no_release_wrote_is_the_carriers_and_stays(self) -> None:
+        hooks = self.wire({"Stop": [{"hooks": [{"type": "command", "command": self.OLD.format("stop"), "timeout": 300}]}]})
+        found = self.find(hooks, "Stop", "stop")
+        self.assertEqual([(h["command"], h.get("timeout")) for h in found], [(self.OLD.format("stop"), 300)])
+
+    def test_a_command_that_differs_is_the_carriers_and_stays(self) -> None:
+        own = self.OLD.format("stop") + " || true"
+        hooks = self.wire({"Stop": [{"hooks": [{"type": "command", "command": own, "timeout": 60}]}]})
+        self.assertEqual([(h["command"], h.get("timeout")) for h in self.find(hooks, "Stop", "stop")], [(own, 60)])
+
+    def test_a_refreshed_entry_is_left_alone_the_next_time(self) -> None:
+        first = self.wire({"Stop": [{"hooks": [{"type": "command", "command": self.OLD.format("stop"), "timeout": 60}]}]})
+        before = self.settings.read_text()
+        B.wire_hooks(self.repo)
+        self.assertEqual(self.settings.read_text(), before)
+        self.assertNotIn("timeout", self.find(first, "Stop", "stop")[0])

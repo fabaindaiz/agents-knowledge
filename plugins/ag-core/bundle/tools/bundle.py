@@ -5773,6 +5773,46 @@ def _wraps_hook(repo: Path, command: str, name: str) -> bool:
     return False
 
 
+EARLIER_LIMITS = {"session-start": {20}, "prompt": {20}, "guard": {10}, "question": {10}, "delegate": {10},
+                  "redact": {20}, "after-edit": {120}, "stop": {60}}
+EARLIER_GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", "
+                          "\"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: it could not run here "
+                          "(an interpreter older than 3.11, or no python3); the owner decides\"}}'")
+
+
+def _refresh_wired_hooks(hooks: dict) -> list[str]:
+    """Brings each entry exactly as a release wrote it, its command and its limit, to the current command and limit
+    (`HOOK_LIMITS`), in place; any other command or limit is the carrier's choice and stays (`p-81358017b5`).
+    Returns `EVENT (NAME refreshed)` for each entry it changed."""
+    generated = {re.search(r" hook ([a-z-]+) ", h["command"]).group(1): h for es in bundle_hooks(WIRED_TOOL).values()
+                 for e in es for h in e["hooks"] if "command" in h}
+    changed = []
+    for event, entries in hooks.items():
+        for entry in _as_list(entries):
+            for hook in _as_list(_as_dict(entry).get("hooks")):
+                if not isinstance(hook, dict) or not isinstance(hook.get("command"), str):
+                    continue
+                name = next((n for n, h in generated.items() if hook["command"].startswith(h["command"].split(" || ")[0])), "")
+                if not name:
+                    continue
+                current, limit = generated[name]["command"], generated[name].get("timeout")
+                base = current.split(" || ")[0]
+                ending = hook["command"][len(base):].removeprefix(" --from-plugin")
+                endings = {"", current[len(base):]} | ({EARLIER_GUARD_FALLBACK, GUARD_SPARE_RUN + EARLIER_GUARD_FALLBACK}
+                                                       if name == "guard" else set())
+                if ending not in endings or hook.get("timeout") not in EARLIER_LIMITS[name] | {limit}:
+                    continue
+                if hook["command"] == current and hook.get("timeout") == limit:
+                    continue
+                hook["command"] = current
+                if limit:
+                    hook["timeout"] = limit
+                else:
+                    hook.pop("timeout", None)
+                changed.append(f"{event} ({name} refreshed)")
+    return changed
+
+
 def wire_hooks(repo: Path) -> list[str]:
     """Writes into `.claude/settings.json` each of the bundle's hooks the repository's settings do not already run,
     beside its own hooks and never over them; returns what it added (`d-5ed7e8-232dd8`). A judge prompt is added only
@@ -5797,7 +5837,7 @@ def wire_hooks(repo: Path) -> list[str]:
         return any(test(_as_dict(h)) for d in present for e in _as_list(_as_dict(d.get("hooks")).get(event))
                    for h in _as_list(_as_dict(e).get("hooks")))
 
-    added = []
+    added = _refresh_wired_hooks(hooks)
     for event, entries in bundle_hooks(WIRED_TOOL).items():
         if not isinstance(hooks.get(event, []), list):
             continue
