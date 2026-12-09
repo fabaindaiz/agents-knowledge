@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,6 +49,9 @@ REMINDER = (
 # or a path. Broad on purpose: a line that is not a commit costs one privacy run, and blocks nothing unless
 # the check fails.
 GIT_WRITE = re.compile(r"\bgit\b.*\b(commit|push)\b", re.DOTALL)
+# The scan's own budget, under the host's default 600 s limit (no limit is set in the wiring): past that limit the host cancels the hook and the git command
+# runs with no agent-side check, so the guard stops first and asks (`d-5ed7e8-b681d2`).
+PRIVACY_BUDGET_S = float(os.environ.get("AGENT_GUIDES_PRIVACY_BUDGET_S", "570"))
 
 
 def modern_python() -> str | None:
@@ -59,6 +63,40 @@ def modern_python() -> str | None:
         if name and os.path.isfile(name) and subprocess.run([name, "-c", probe], capture_output=True).returncode == 0:
             return name
     return None
+
+
+def questions_language() -> str:
+    """The owner's questions language from this machine's agent-guides preferences, else the conversation's, else en."""
+    path = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "agent-guides/preferences.toml"
+    try:
+        import tomllib
+        prefs = tomllib.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return "en"
+    return str(prefs.get("questions") or prefs.get("conversation") or "en")
+
+
+def budget_reason(command: str) -> str:
+    """Why the guard asks after its budget ran out, and what approving or refusing the git command implies."""
+    action = "push" if re.search(r"\bpush\b", command) else "commit"
+    try:
+        load = f"{os.getloadavg()[0]:.0f}"
+    except OSError:
+        load = "?"
+    if questions_language().startswith("es"):
+        what = ("sube commits al remoto, donde otros los ven" if action == "push"
+                else "crea un commit local con los archivos que nombra; se puede deshacer antes de subirlo")
+        return (f"Por qué pregunto: la revisión de privacidad (`bundle.py privacy`) no terminó en "
+                f"{PRIVACY_BUDGET_S:.0f} s porque la máquina está cargada (carga {load}), así que este {action} "
+                f"no fue revisado por el agente. Qué implica: el comando {what}. Si lo apruebas, igual lo revisan "
+                f"los hooks de git (pre-commit y pre-push), que bloquean cualquier fuga. Si lo rechazas, el agente "
+                f"corre `python3 .agents/tools/bundle.py privacy --tracked` primero y lo vuelve a intentar.")
+    what = ("sends commits to the remote, where others see them" if action == "push"
+            else "makes a local commit of the files it names; it can be undone before it is pushed")
+    return (f"Why I ask: the privacy check (`bundle.py privacy`) did not finish within {PRIVACY_BUDGET_S:.0f} s on a "
+            f"loaded machine (load {load}), so the agent has not checked this {action}. What it implies: the command "
+            f"{what}. Approved, git's own pre-commit and pre-push hooks still check it and refuse any leak. Refused, "
+            f"the agent runs `python3 .agents/tools/bundle.py privacy --tracked` first and tries again.")
 
 
 def remind() -> int:
@@ -106,8 +144,21 @@ def privacy_gate(command: str) -> int:
               "refusing the commit rather than letting it through unchecked.", file=sys.stderr)
         return 2
     runs = [[str(ROOT / ".agents")], ["--tracked", "--repo", str(ROOT)]]
-    results = [subprocess.run([python, str(TOOL), "privacy", *args], capture_output=True, text=True)
-               for args in runs]
+    procs = [subprocess.Popen([python, str(TOOL), "privacy", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True) for args in runs]
+    results = []
+    deadline = time.monotonic() + PRIVACY_BUDGET_S
+    try:
+        for proc in procs:
+            out, err = proc.communicate(timeout=max(0.1, deadline - time.monotonic()))
+            results.append(subprocess.CompletedProcess(proc.args, proc.returncode, out, err))
+    except subprocess.TimeoutExpired:
+        for proc in procs:
+            proc.kill()
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": "ask",
+            "permissionDecisionReason": budget_reason(command)}}))
+        return 0
     if all(r.returncode == 0 for r in results):
         return 0
     # The failures first, from every run: a long list of warnings used to push them out of the message.

@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 e382abaa879cc5d2
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 0be1cdc6219f340f
 name: activate
 description: Use when the session start says this repository holds a release of agent-guides it has not activated, when a newer release has just arrived in `.agents/`, or when the user asks, in any language, to activate, initialize or bring up to date the bundle here ("inicializa lo pendiente de la nueva versión"). Runs `bundle.py activate`, triages each change against this repository, and asks the owner only what is theirs.
 allowed-tools: Bash, Read, Edit, AskUserQuestion
@@ -29,6 +29,12 @@ left. A line marked
 `.agents/method/prompt-update.md` §*The triage* defines them. Read `adapted` and `declined` in the carrier file
 first: a refusal stays refused unless the release changed its reason. Where this repository's log already records
 the triage of these versions, cite it and go on.
+
+**Every change is attempted, without exception.** Each change the release brings for this repository (its hook
+wiring and limits, the settings it writes, the rules it rewrites, each changelog entry) is applied or put to the
+owner; none is skipped because it looks small, risky or already handled. The repository may refuse one: the refusal
+goes in `declined` or `adapted` with its reason, and the report names it. A change neither applied nor refused is a
+defect of the activation, not a choice.
 
 ## 3. Ask only what is the owner's
 

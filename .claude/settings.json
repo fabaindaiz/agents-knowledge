@@ -14,7 +14,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook session-start --repo \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 20
+            "timeout": 60
           }
         ]
       }
@@ -25,7 +25,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook prompt --repo \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 20
+            "timeout": 60
           }
         ]
       }
@@ -37,13 +37,12 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook after-edit --repo \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 120,
             "statusMessage": "Checks on the edited file"
           },
           {
             "type": "prompt",
             "model": "claude-haiku-5-5",
-            "timeout": 30,
+            "timeout": 60,
             "continueOnBlock": true,
             "prompt": "You review one edit an agent just made. The hook input is: $ARGUMENTS. If the edited file is not source code (Markdown, JSON, TOML, YAML, plain text, a lock file), return {\"ok\": true}. Otherwise judge only the changed lines against these principles, which no linter covers: one decision kept in one place; no wrapper, adapter or option that serves a single caller; a state that should never exist is fixed at its cause, not hidden by a guard, retry or default; a state change is safe to run twice; names say what a thing is. Return {\"ok\": true} unless a principle is clearly broken. When one is, return {\"ok\": false, \"reason\": \"<the principle>, <file>:<line>: <one sentence on the fix>\"}. Never report style, taste or anything a test or linter would catch."
           }
@@ -54,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 20,
+            "timeout": 60,
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook redact --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
@@ -66,7 +65,6 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook stop --repo \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 60,
             "statusMessage": "The close's checks"
           }
         ]
@@ -79,13 +77,12 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/privacy_guard.py\" gate",
-            "timeout": 120,
             "statusMessage": "Privacy check before git commit/push"
           },
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" || python3 \"${XDG_CACHE_HOME:-$HOME/.cache}/agent-guides/guard/bundle.py\" hook guard --spare --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'",
-            "timeout": 10
+            "timeout": 60
           }
         ]
       },
@@ -95,7 +92,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/question_guard.py\" ask",
-            "timeout": 20,
+            "timeout": 60,
             "statusMessage": "The question rules, before the question is shown"
           }
         ]
@@ -105,7 +102,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 10,
+            "timeout": 60,
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
@@ -117,7 +114,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/state_guard.py\" keep",
-            "timeout": 30
+            "timeout": 60
           }
         ]
       }
@@ -127,7 +124,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 10,
+            "timeout": 60,
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
@@ -138,7 +135,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 10,
+            "timeout": 60,
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
           }
         ]
