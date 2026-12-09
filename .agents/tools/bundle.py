@@ -6814,6 +6814,101 @@ GUARD_MESSAGES: dict[str, dict[str, str]] = {
               "runs again. If you approve, this command runs unchecked. If you refuse, it does not run.",
         "es": "Por qué: la guardia no pudo ejecutarse ({error}) (`d-5ed7e8-ca4f26`). Implica: ningún comando se revisa "
               "hasta que vuelva a correr. Si apruebas, este comando corre sin revisar. Si rechazas, no corre."},
+    "hooks_skipped": {
+        "en": "Why: the gate always runs (`d-5ed7e8-5cedf9`). It implies: {what} skips the repository's git hooks, so "
+              "the privacy check, the trailers and the gate would not see what it commits or pushes. Next: run it "
+              "without that, and fix what the hook finds.",
+        "es": "Por qué: el gate siempre corre (`d-5ed7e8-5cedf9`). Implica: {what} salta los hooks de git del "
+              "repositorio, así que la revisión de privacidad, los trailers y el gate no verían lo que se commitea o "
+              "sube. Después: ejecútalo sin eso y corrige lo que encuentre el hook."},
+    "hooks_path_set": {
+        "en": "Why: the gate always runs (`d-5ed7e8-5cedf9`). It implies: {what} points git at other hooks than "
+              "`.githooks`, or none, for every later commit and push in this clone. Next: leave `core.hooksPath` at "
+              "`.githooks`; a change to the hooks is the owner's.",
+        "es": "Por qué: el gate siempre corre (`d-5ed7e8-5cedf9`). Implica: {what} apunta git a otros hooks que "
+              "`.githooks`, o a ninguno, para cada commit y push posterior de este clon. Después: deja `core.hooksPath` "
+              "en `.githooks`; cambiar los hooks lo decide el dueño."},
+    "push_main_owner": {
+        "en": "Why: on this machine the push of `main` is the owner's (`push_main = \"owner\"`, `d-5ed7e8-2a5a73`). It "
+              "implies: the command would send `main` to `{remote}`. Next: after the gate, the trailers and "
+              "`privacy --commits` have printed, hand the owner `git push {remote} main`.",
+        "es": "Por qué: en esta máquina el push de `main` lo hace el dueño (`push_main = \"owner\"`, "
+              "`d-5ed7e8-2a5a73`). Implica: el comando enviaría `main` a `{remote}`. Después: cuando el gate, los "
+              "trailers y `privacy --commits` hayan impreso, entrega al dueño `git push {remote} main`."},
+    "discard": {
+        "en": "Why: uncommitted work is never discarded by the agent (`d-5ed7e8-5cedf9`). It implies: `git {sub}` would "
+              "discard {what} ({count} path(s)), which git cannot bring back. Next: `git stash` or commit first, or "
+              "ask the owner.",
+        "es": "Por qué: el agente nunca descarta trabajo sin commitear (`d-5ed7e8-5cedf9`). Implica: `git {sub}` "
+              "descartaría {what} ({count} ruta(s)), que git no puede recuperar. Después: haz `git stash` o un commit "
+              "antes, o pregunta al dueño."},
+    "rm_unknown": {
+        "en": "Why: a recursive removal names its path (`d-5ed7e8-5cedf9`). It implies: in `rm -r {target}` a value "
+              "known only when the command runs could make the path anything, the home folder included. Next: name "
+              "the path.",
+        "es": "Por qué: un borrado recursivo nombra su ruta (`d-5ed7e8-5cedf9`). Implica: en `rm -r {target}` un valor "
+              "que solo se conoce al ejecutar podría convertir la ruta en cualquiera, la carpeta personal incluida. "
+              "Después: nombra la ruta."},
+    "rm_outside": {
+        "en": "Why: a recursive removal stays inside the repository (`d-5ed7e8-5cedf9`). It implies: `rm -r {target}` "
+              "removes {path}, outside it, which no git can bring back. Next: remove inside the repository, or ask "
+              "the owner.",
+        "es": "Por qué: un borrado recursivo se queda dentro del repositorio (`d-5ed7e8-5cedf9`). Implica: "
+              "`rm -r {target}` borra {path}, fuera de él, y ningún git puede recuperarlo. Después: borra dentro del "
+              "repositorio, o pregunta al dueño."},
+    "rm_history": {
+        "en": "Why: a recursive removal never takes the repository's history (`d-5ed7e8-5cedf9`). It implies: "
+              "`rm -r {target}` removes `.git`, every commit and branch not pushed, which no git can bring back. "
+              "Next: ask the owner.",
+        "es": "Por qué: un borrado recursivo nunca toca la historia del repositorio (`d-5ed7e8-5cedf9`). Implica: "
+              "`rm -r {target}` borra `.git`, con cada commit y rama sin subir, sin vuelta atrás. Después: pregunta al "
+              "dueño."},
+    "upload": {
+        "en": "Why: no outbound channel for a file from the disk (`d-5ed7e8-d58e6a`). It implies: `{name}` would send a "
+              "file's contents off this machine, a secret's included, which cannot be called back. Next: ask the owner.",
+        "es": "Por qué: no hay canal de salida para un archivo del disco (`d-5ed7e8-d58e6a`). Implica: `{name}` enviaría "
+              "el contenido de un archivo fuera de esta máquina, el de un secreto incluido, sin poder recuperarlo. "
+              "Después: pregunta al dueño."},
+    "download_run": {
+        "en": "Why: a download run as a program runs code nobody read (`d-5ed7e8-d58e6a`). It implies: what the server "
+              "sends would run here, as `{runner}`, with this session's access. Next: download it, read it, then run it.",
+        "es": "Por qué: una descarga ejecutada como programa corre código que nadie leyó (`d-5ed7e8-d58e6a`). Implica: lo "
+              "que envíe el servidor correría aquí, como `{runner}`, con los permisos de esta sesión. Después: "
+              "descárgalo, léelo y luego ejecútalo."},
+    "home_search": {
+        "en": "Why: a secret is never read by the agent (`d-5ed7e8-ed03e4`). It implies: `{name}` searching the home "
+              "folder or the root recursively reads every secret on the machine into the transcript. Next: search the "
+              "repository.",
+        "es": "Por qué: el agente nunca lee un secreto (`d-5ed7e8-ed03e4`). Implica: `{name}` buscando recursivamente en "
+              "la carpeta personal o la raíz lee cada secreto de la máquina hacia la transcripción. Después: busca en el "
+              "repositorio."},
+    "secret_source": {
+        "en": "Why: a secret source is `keychain:SERVICE` or a file named like a dotenv file (`.env`, `.env.*`, `*.env`, "
+              "`.envrc`) (`d-5ed7e8-89b299`). It implies: `{spec}` is neither, so its values could be any file's. "
+              "Next: name a keychain service or a dotenv file.",
+        "es": "Por qué: una fuente de secretos es `keychain:SERVICE` o un archivo con nombre de dotenv (`.env`, `.env.*`, "
+              "`*.env`, `.envrc`) (`d-5ed7e8-89b299`). Implica: `{spec}` no es ninguno, así que sus valores podrían ser "
+              "los de cualquier archivo. Después: nombra un servicio del llavero o un archivo dotenv."},
+    "secret_run_shape": {
+        "en": "Why: the guard admits only the known forms of `secret run` (`d-5ed7e8-737376`). It implies: {what}, so "
+              "the guard cannot read which program would get the values. Next: write `secret run SOURCE... -- CMD...`.",
+        "es": "Por qué: la guardia solo admite las formas conocidas de `secret run` (`d-5ed7e8-737376`). Implica: {what}, "
+              "así que la guardia no puede leer qué programa recibiría los valores. Después: escribe "
+              "`secret run FUENTE... -- CMD...`."},
+    "secret_run_leaks": {
+        "en": "Why: a secret's values never reach the output (`d-5ed7e8-737376`). It implies: `secret run` would hand "
+              "them to {why}, which prints or exposes them into the transcript. Next: run the program, or a script file, "
+              "that uses them.",
+        "es": "Por qué: los valores de un secreto nunca llegan a la salida (`d-5ed7e8-737376`). Implica: `secret run` se "
+              "los daría a {why}, que los imprime o expone hacia la transcripción. Después: ejecuta el programa, o un "
+              "archivo de script, que los use."},
+    "bundle_literal": {
+        "en": "Why: the bundle's tool runs a literal subcommand, and a `secret` call holds no `$`, backtick or "
+              "substitution (`d-5ed7e8-737376`). It implies: a value known only when the shell runs it could be any "
+              "act, which the guard cannot read. Next: spell it out.",
+        "es": "Por qué: la herramienta del bundle corre un subcomando literal, y una llamada `secret` no lleva `$`, "
+              "comillas invertidas ni sustituciones (`d-5ed7e8-737376`). Implica: un valor que solo se conoce al "
+              "ejecutar podría ser cualquier acto, que la guardia no puede leer. Después: escríbelo literal."},
     "secret_read": {
         "en": "Why: {what} holds a secret, and a secret is never read by the agent (`d-5ed7e8-ed03e4`). It implies: "
               "reading it would put its values "
@@ -7151,12 +7246,12 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
             configs.append(flag[2:])
         i += 1
     if any(c.lower().startswith("core.hookspath") for c in configs):
-        found.append(("deny", "a `core.hooksPath` override skips the repository's git hooks; the gate always runs"))
+        found.append(("deny", guard_text("hooks_skipped", what="a `core.hooksPath` override")))
     if i >= len(args):
         return found
     sub, rest = args[i], args[i + 1:]
     if _guard_opt(rest, "--no-verify"):
-        found.append(("deny", f"`git {sub} --no-verify` skips the git hooks; fix what the hook found instead"))
+        found.append(("deny", guard_text("hooks_skipped", what=f"`git {sub} --no-verify`")))
     if sub == "commit":
         for word in rest:
             if word == "--":
@@ -7164,7 +7259,7 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
             if word.startswith("-") and not word.startswith("--"):
                 for letter in word[1:]:
                     if letter == "n":
-                        found.append(("deny", "`git commit -n` skips the git hooks; fix what the hook found instead"))
+                        found.append(("deny", guard_text("hooks_skipped", what="`git commit -n`")))
                     if letter in "mFcCtSu":
                         break
     remote = re.compile(r"remote\.[^.]+\.(mirror|push)\b", re.I)
@@ -7182,7 +7277,7 @@ def _guard_git(args: list[str], cwd: Path, raw: str) -> list[tuple[str, str]]:
             value = rest[at + 1] if at + 1 < len(rest) else None
             if any(w in ("--unset", "--unset-all", "unset") for w in rest) or (
                     value is not None and "--get" not in rest and value != ".githooks"):
-                found.append(("deny", "`core.hooksPath` points git at the repository's hooks; only `.githooks` is set"))
+                found.append(("deny", guard_text("hooks_path_set", what=f"`git config core.hooksPath{' ' + value if value else ''}`")))
     elif sub in ("reset", "checkout", "restore", "switch", "clean", "rm"):
         found += _guard_discard(sub, rest, cwd)
     return found
@@ -7222,9 +7317,8 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     if not main:
         return []
     if push_main_pref() == "owner":
-        return [("deny", "a push to `main` is the owner's on this machine (`push_main = \"owner\"`, "
-                         "`d-5ed7e8-2a5a73`): hand the owner `git push origin main` after the gate, the trailers and "
-                         "`privacy --commits` have printed")]
+        return [("deny", guard_text("push_main_owner",
+                                    remote=named_remote or (positional[0] if positional else "origin")))]
     if forced:
         remote = named_remote or (positional[0] if positional else "origin")
         branch = next((b for b in GUARD_PROTECTED if any(b in spec for spec in specs)), GUARD_PROTECTED[0])
@@ -7234,8 +7328,7 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
 
 def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]]:
     def lose(count: int, what: str) -> list[tuple[str, str]]:
-        return [("deny", f"`git {sub}` would discard {what} ({count} path(s)), which git cannot bring back; "
-                         "`git stash` or commit first, or ask the owner")] if count else []
+        return [("deny", guard_text("discard", sub=sub, what=what, count=count))] if count else []
 
     shorts = "".join(w[1:] for w in rest if w.startswith("-") and not w.startswith("--"))
     forced = _guard_opt(rest, "--force") or "f" in shorts
@@ -7565,21 +7658,18 @@ def _guard_secret(rest: list[str], cwd: Path, repo: Path, raw: str, local: dict[
     named = rest[1:rest.index("--")] if rest[:1] == ["run"] and "--" in rest else rest[1:2]
     for spec in named:
         if not (spec.startswith("keychain:") or DOTENV_NAME.match(Path(spec).name)):
-            return [("deny", f"`{spec}` is not a secret source: a source is `keychain:SERVICE` or a file named like a "
-                             "dotenv file (`.env`, `.env.*`, `*.env`, `.envrc`) (`d-5ed7e8-89b299`)")]
+            return [("deny", guard_text("secret_source", spec=spec))]
     if rest[:1] != ["run"]:
         return []
     if "--" not in rest:
-        return [("deny", "`secret run` names its command after `--` (`secret run SOURCE... -- CMD...`), so the "
-                         "guard can read it")]
+        return [("deny", guard_text("secret_run_shape", what="no `--` separates the sources from the command"))]
     at = rest.index("--")
     cmd = rest[at + 1:]
     if not cmd or at < 2:
-        return [("deny", "`secret run` takes a source before `--` and a command after it")]
+        return [("deny", guard_text("secret_run_shape", what="a source before `--` or a command after it is missing"))]
     why = _guard_secret_command(cmd)
     if why:
-        return [("deny", f"`secret run` would hand the values to {why}, and they would reach the output "
-                         "(`d-5ed7e8-737376`); run the program or a script file that uses them")]
+        return [("deny", guard_text("secret_run_leaks", why=why))]
     return _guard_simple(cmd, cwd, repo, raw, local, stdin_file)
 
 
@@ -7593,14 +7683,11 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
     found: list[tuple[str, str]] = []
     named = next((a for a in args if SECRET_TEXT.search(a)), "")
     secret = ("deny", guard_text("secret_read", what=f"`{named}`" if named else f"what `{name}` reads"))
-    fetched = ("deny", "a download run as a program runs code nobody read (`d-5ed7e8-d58e6a`); download it, read it, "
-                       "then run it")
+    fetched = ("deny", guard_text("download_run", runner=name))
     tool = _guard_bundle_call(name, args)
     if tool is not None and ((tool[:1] and _guard_expands(tool[0]))
                              or (tool[:1] == ["secret"] and any(_guard_expands(w) for w in tool))):
-        return [("deny", "the bundle's tool runs a literal subcommand, and a `secret` call holds no `$`, backtick or "
-                         "substitution: the guard reads the act, and a value known only when the shell runs it "
-                         "could be any act (`d-5ed7e8-737376`); spell it out")]
+        return [("deny", guard_text("bundle_literal"))]
     if tool is not None and tool[:1] == ["secret"]:
         return _guard_secret(tool[1:], cwd, repo, raw, local, stdin_file)
     if (_guard_names_secret(name, args, cwd, local) or _guard_keychain_dump(name, args)
@@ -7635,8 +7722,7 @@ def _guard_simple(words: list[str], cwd: Path, repo: Path, raw: str,
         searched = [p for p in (_guard_path(w, cwd) for w in args if not w.startswith("-")) if p is not None]
         if recursive and any(p in (home, root) or any(d.is_relative_to(p) for d in _guard_secret_dirs())
                              for p in searched):
-            found.append(("deny", "a recursive search over the home folder or the root reads every secret on the "
-                                  "machine (`d-5ed7e8-ed03e4`); search the repository"))
+            found.append(("deny", guard_text("home_search", name=name)))
     elif name in ("curl", "wget"):
         found += _guard_upload(name, args, stdin_file)
     writers = {"tee", "cp", "mv", "rm", "chmod", "chown", "truncate", "ln", "install", "touch", "sponge"}
@@ -7665,21 +7751,18 @@ def _guard_rm(args: list[str], cwd: Path, repo: Path, local: dict[str, str] | No
     for target in expanded:
         path = _guard_path(target, cwd, local)
         if path is None:
-            return [("deny", f"`rm -r {target}`: a value not known before the command runs would make the path "
-                             "anything; name the path")]
+            return [("deny", guard_text("rm_unknown", target=target))]
         if not _guard_inside(path, repo):
-            return [("deny", f"`rm -r {target}` removes {path}, outside the repository, which no git can bring "
-                             "back; remove inside the repository, or ask the owner")]
+            return [("deny", guard_text("rm_outside", target=target, path=path))]
         if path.is_relative_to(Path(os.path.realpath(repo)) / ".git"):
-            return [("deny", f"`rm -r {target}` removes the repository's own history, which no git can bring back; "
-                             "ask the owner")]
+            return [("deny", guard_text("rm_history", target=target))]
     return []
 
 
 def _guard_upload(name: str, args: list[str], stdin_file: bool = False) -> list[tuple[str, str]]:
     """Whether `curl` or `wget` sends a file from the disk: `@file`, `name@file`, `<file`, an upload flag, or
     standard input when the command reads it from a file."""
-    upload = [("deny", f"`{name}` would send a file from the disk (`d-5ed7e8-d58e6a`); ask the owner")]
+    upload = [("deny", guard_text("upload", name=name))]
 
     def from_disk(flag: str, value: str) -> bool:
         if flag in ("-T", "--upload-file", "--post-file", "--body-file"):
@@ -7783,7 +7866,7 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     an interpreter."""
     found: list[tuple[str, str]] = []
     if _GIT_ENV_HOOKS.search(text):
-        found.append(("deny", "a `core.hooksPath` override skips the repository's git hooks; the gate always runs"))
+        found.append(("deny", guard_text("hooks_skipped", what="a `core.hooksPath` override in the environment")))
     text, bodies = _guard_heredocs(_MKTEMP.sub(GUARD_TEMP, text))
     for owner, body in bodies:
         if owner in _SHELLS:
@@ -7859,8 +7942,9 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
                 if fetch is not None and any(
                         _guard_reads_program(n, a) or ("xargs" in through and (n in _SHELLS or _INTERPRETERS.match(n)))
                         for n, a, through in pipeline[fetch + 1:]):
-                    found.append(("deny", "a download piped into a shell or an interpreter runs code nobody read "
-                                          "(`d-5ed7e8-d58e6a`); download it, read it, then run it"))
+                    runner = next((n for n, a, t in pipeline[fetch + 1:] if _guard_reads_program(n, a)
+                                   or ("xargs" in t and (n in _SHELLS or _INTERPRETERS.match(n)))), "a shell")
+                    found.append(("deny", guard_text("download_run", runner=runner)))
                 pipeline.clear()
         else:
             stage.append(token)
