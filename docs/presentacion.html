@@ -273,15 +273,15 @@ tr.f { transform: none; }
     <div class="card f">
       <div class="ct">Tarjeta · reintento sobre un efecto irreversible</div>
       <dl>
-        <dt>Afirmación</dt><dd>Todo transporte que reintenta terminará repitiendo un efecto irreversible; la idempotencia se construye, no se configura.</dd>
-        <dt>Chequeo</dt><dd>Una prueba que repite la llamada devuelve el primer resultado.</dd>
+        <dt>La regla que queda escrita</dt><dd>Todo transporte que reintenta terminará repitiendo un efecto irreversible; la idempotencia se construye, no se configura.</dd>
+        <dt>La prueba que la comprueba</dt><dd>Una prueba que repite la llamada devuelve el primer resultado.</dd>
       </dl>
     </div>
   </div>
   <div class="note">
     <p>[1:30] Empiezo con un caso. Le pides a un agente: «cuando llegue el webhook del pago, cobra el pedido». Escribe un manejador limpio y las pruebas pasan.</p>
     <p>Pero el proveedor reenvía el webhook si no recibe respuesta a tiempo, y la llamada de cobro también se reintenta. Un día la respuesta se pierde después de que el cobro se aplicó, y el cliente paga dos veces. (pausa)</p>
-    <p>El agente sabe qué es la idempotencia. Lo que no sabe es que en este caso la respuesta de manual, reintentar, es la equivocada. Este proyecto junta ese conocimiento en fichas cortas, las tarjetas, y se las muestra al agente justo cuando va a hacer eso. Esta es la de este caso.</p>
+    <p>El agente sabe qué es la idempotencia. Lo que no sabe es que en este caso la respuesta de manual, reintentar, es la equivocada. Este proyecto junta ese conocimiento en fichas cortas, las tarjetas (la versión de una línea de una nota), y se las muestra al agente justo cuando va a hacer eso. Esta es la de este caso.</p>
     <p>OJO: un clic por cada paso de la cadena; la tarjeta entra al final, traducida y algo recortada.</p>
   </div>
 </section>
@@ -294,8 +294,8 @@ tr.f { transform: none; }
     <div class="two">
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="v" style="font-size:96px">≈1 %</div>
-        <p>de los textos exactos de error sobrevive a una compactación del contexto.</p>
-        <p class="caveat">Medido el 8 de diciembre de 2026 sobre cientos de compactaciones en una sola máquina; una paráfrasis cuenta como pérdida.</p>
+        <p>de los textos exactos de error sobrevive a una compactación del contexto: cuando la conversación se llena, el asistente la resume; eso es compactar.</p>
+        <p class="caveat">Medido en una sola máquina el 8 de diciembre de 2026; una paráfrasis cuenta como pérdida.</p>
       </div>
       <ul class="list">
         <li class="f">Una regla escrita se cumple solo si el agente la lee, y no siempre la lee.</li>
@@ -305,9 +305,9 @@ tr.f { transform: none; }
     </div>
   </div>
   <div class="note">
-    <p>[1:00] El caso no es raro. El agente empieza cada sesión sin memoria, y cuando el contexto se llena, el asistente lo compacta: conserva nombres y pierde lo exacto. Recuerda que hubo un error, no su texto. De los textos exactos de error sobrevive cerca del uno por ciento; de los identificadores, cerca de un cuarto; de las rutas, cerca de un sexto. (pausa)</p>
+    <p>[1:00] El caso no es raro. El agente empieza cada sesión sin memoria, y cuando el contexto se llena, el asistente lo compacta: conserva nombres y pierde lo exacto. Recuerda que hubo un error, no su texto. De los textos exactos de error sobrevive cerca del uno por ciento; de los identificadores, cerca de un cuarto (aprox.); de las rutas, cerca de un sexto (aprox.). (pausa)</p>
     <p>Por eso el sistema guarda lo literal antes de compactar y cita todo por identificador. A eso se suman tres problemas: las reglas que no se leen, lo que cada repositorio aprende solo y el manual que a veces se equivoca.</p>
-    <p>OJO: di la advertencia de la cifra: una sola máquina.</p>
+    <p>OJO: di la advertencia de la cifra: medido en una sola máquina.</p>
   </div>
 </section>
 
@@ -361,8 +361,8 @@ tr.f { transform: none; }
           <line class="arrow" x1="830" y1="73" x2="882" y2="73" marker-end="url(#ah5)"/>
           <rect class="box hi" x="890" y="10" width="236" height="126" rx="6"/>
           <text class="nm" x="910" y="52">Sesiones</text>
-          <text class="mo" x="910" y="84" style="font-size:15px">hooks, tarjetas, gate</text>
-          <text class="dm" x="910" y="112">donde el agente trabaja</text>
+          <text class="mo" x="910" y="84">con el agente</text>
+          <text class="dm" x="910" y="112">donde se hace el trabajo</text>
         </g>
         <g class="f" data-f="3">
           <rect class="box" x="450" y="214" width="236" height="96" rx="6"/>
@@ -379,14 +379,14 @@ tr.f { transform: none; }
       <div class="step"><b>Home</b><span>un solo repositorio, se edita a mano</span></div>
       <div class="step"><b>Release</b><span>con sumas SHA-256, generado</span></div>
       <div class="step f" data-f="1"><b>Carriers</b><span>una copia cada uno; adaptan o rechazan partes</span></div>
-      <div class="step hi f" data-f="2"><b>Sesiones</b><span>hooks, tarjetas y gate: donde el agente trabaja</span></div>
+      <div class="step hi f" data-f="2"><b>Sesiones</b><span>donde el agente hace el trabajo</span></div>
       <div class="step f" data-f="3"><b>Propuestas</b><span>selladas por hash, vuelven al home y se revisan antes de entrar</span></div>
     </div>
     <p class="small muted f" data-f="4">Las sumas convierten «tengo la versión correcta» en algo que se comprueba.</p>
   </div>
   <div class="note">
     <p>[1:00] Primera parte: cómo circula. El bundle se escribe en un solo repositorio, el home. Cada versión, un release, se genera ahí con una lista de sumas SHA-256.</p>
-    <p>Cada carrier, un repositorio que lleva una copia, puede adaptar o rechazar cualquier parte y lo declara en su propio archivo. En sus sesiones trabaja el agente. (pausa)</p>
+    <p>Cada carrier, es decir, cualquier repositorio que usa una copia del bundle, puede adaptar o rechazar cualquier parte y lo declara en su propio archivo. En sus sesiones trabaja el agente. (pausa)</p>
     <p>Lo que aprende vuelve como propuesta, sellada por un hash. Un solo lugar donde se escribe evita copias que divergen, y con el sello nadie edita el bundle de otro.</p>
   </div>
 </section>
@@ -397,7 +397,7 @@ tr.f { transform: none; }
   <h2>El contexto llega en el momento de uso, y nada más</h2>
   <div class="grow">
     <div class="figs">
-      <div class="fig"><div class="v">53</div><p class="l">notas, cada una con su tarjeta; llegan como máximo tres por pedido.</p></div>
+      <div class="fig"><div class="v">53</div><p class="l">notas, cada una con su tarjeta; llegan como máximo tres cada vez que escribes algo.</p></div>
       <div class="fig f"><div class="v">9</div><p class="l">guías temáticas, que carga la skill que hace la tarea.</p></div>
       <div class="fig f"><div class="v">11</div><p class="l">skills: tu pedido activa la que corresponde.</p></div>
     </div>
@@ -408,7 +408,7 @@ tr.f { transform: none; }
     </div>
   </div>
   <div class="note">
-    <p>[1:00] Segunda parte: las piezas. La primera es el contexto. Hay cincuenta y tres notas. Una nota dice cuándo la respuesta habitual falla y cuándo la nota misma deja de aplicar; su tarjeta es la forma corta. En cada pedido, un hook entrega como máximo tres tarjetas, o ninguna.</p>
+    <p>[1:00] Segunda parte: las piezas. La primera es el contexto. Hay cincuenta y tres notas. Una nota dice cuándo la respuesta habitual falla y cuándo la nota misma deja de aplicar; su tarjeta es la forma corta. Cada vez que escribes algo, un hook (un comando que se dispara solo en un momento fijo) entrega como máximo tres tarjetas, o ninguna.</p>
     <p>Lo que no cabe en una tarjeta va en nueve guías más largas, que se cargan solo cuando una skill las nombra. (pausa)</p>
     <p>Y las skills son once procedimientos: el agente elige uno por lo que pides. Sus descripciones se cargan en cada turno, por eso su largo total tiene un tope de 3.200 caracteres.</p>
   </div>
@@ -421,8 +421,8 @@ tr.f { transform: none; }
   <div class="grow">
     <div class="chain tight">
       <div class="step"><b>Al iniciar</b><span>dónde quedó el trabajo y si llegó un release</span></div>
-      <div class="step"><b>En cada pedido</b><span>hasta tres tarjetas, o nada</span></div>
-      <div class="step hi f" data-f="1"><b>Antes de cada comando</b><span>el guard frena lo irreversible</span></div>
+      <div class="step"><b>Cada vez que escribes algo</b><span>hasta tres tarjetas, o nada</span></div>
+      <div class="step hi f" data-f="1"><b>Antes de cada comando</b><span>el guard lee el comando y frena lo irreversible</span></div>
       <div class="step f" data-f="1"><b>Después de editar</b><span>los chequeos del archivo tocado</span></div>
       <div class="step f" data-f="2"><b>Al compactar</b><span>guarda lo exacto y lo vuelve a entregar</span></div>
       <div class="step f" data-f="2"><b>Al terminar</b><span>los chequeos del cierre</span></div>
@@ -430,8 +430,8 @@ tr.f { transform: none; }
     <p class="f" data-f="3">Informan y el trabajo sigue; solo frenan ante algo irreversible o una filtración real de datos privados.</p>
   </div>
   <div class="note">
-    <p>[1:10] Un hook es un comando que el asistente corre solo en un momento fijo. Al iniciar la sesión dice cómo se trabaja aquí y dónde quedó el trabajo. En cada pedido busca en el índice y entrega hasta tres tarjetas.</p>
-    <p>Antes de cada comando corre el guard, que vemos enseguida. Después de editar corre los chequeos del archivo tocado. Al compactar guarda lo exacto, como el texto del error, y lo vuelve a entregar. Al terminar corre los chequeos del cierre. (pausa)</p>
+    <p>[1:10] Un hook es un comando que el asistente corre solo en un momento fijo. Al iniciar la sesión dice cómo se trabaja aquí y dónde quedó el trabajo. Cada vez que escribes algo busca en el índice y entrega hasta tres tarjetas.</p>
+    <p>Antes de cada comando corre el guard, que lee lo que hace un comando antes de que corra; lo vemos enseguida. Después de editar corre los chequeos del archivo tocado. Al compactar guarda lo exacto, como el texto del error, y lo vuelve a entregar. Al terminar corre los chequeos del cierre. (pausa)</p>
     <p>Cada uno nació de una falla concreta. Una regla que depende de que el agente la recuerde falla justo cuando no la recuerda; un hook la vuelve un hecho del entorno.</p>
   </div>
 </section>
@@ -476,10 +476,10 @@ tr.f { transform: none; }
         <tr class="f"><td>Una sesión se cierra con todo en orden</td><td class="cmd">bundle.py close</td></tr>
       </tbody>
     </table>
-    <p class="small f">Un commit en el home corre 1.132 pruebas y el chequeo completo sobre exactamente lo que se va a guardar.</p>
+    <p class="small f">El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Un commit en el home corre 1.132 pruebas <!-- verify: test count --> y el chequeo completo sobre exactamente lo que se va a guardar.</p>
   </div>
   <div class="note">
-    <p>[1:00] El gate son las pruebas y chequeos que deben pasar antes de cada commit. Cada regla importante tiene su comando: la privacidad, porque el bundle viaja por repositorios públicos; lo generado, porque una edición a mano es una bifurcación silenciosa; la prueba que falla antes del arreglo, porque una prueba que nunca falló no prueba nada; y el cierre. (pausa)</p>
+    <p>[1:00] El gate son las pruebas y chequeos que deben pasar antes de guardar cambios. Cada regla importante tiene su comando: la privacidad, porque el bundle viaja por repositorios públicos; lo generado, porque una edición a mano es una bifurcación silenciosa; la prueba que falla antes del arreglo, porque una prueba que nunca falló no prueba nada; y el cierre. (pausa)</p>
     <p>Todo eso vive en una herramienta de terminal, bundle.py: Python 3.11, solo la biblioteca estándar. Un comando no ocupa contexto hasta que el agente lo llama.</p>
     <p>OJO: un clic por fila.</p>
   </div>
@@ -493,14 +493,14 @@ tr.f { transform: none; }
     <div class="chain">
       <div class="step"><b>Un carrier aprende</b><span>el agente lo escribe como propuesta, sellada por un hash</span></div>
       <div class="step f"><b>El home la junta</b><span>en el release siguiente</span></div>
-      <div class="step f"><b>Y decide</b><span>la suma a una nota, la deja en cola o la rechaza</span></div>
+      <div class="step f"><b>Y decide</b><span>la hace nota, la deja en espera o la rechaza</span></div>
       <div class="step hi f"><b>Llega a todos</b><span>con la razón escrita</span></div>
     </div>
-    <p class="ask f">Una lección esperaba en cola: solo la había visto un repositorio. Otro carrier trajo el segundo caso, y entró como nota.</p>
+    <p class="ask f">Una lección vista en un solo repositorio espera; cuando otro repositorio trae un caso igual, pasa a ser nota.</p>
   </div>
   <div class="note">
     <p>[0:50] Cuando un carrier aprende algo, el agente lo escribe como propuesta: un archivo sellado por un hash de su contenido, sin nombres del proyecto. El home lo junta en el release siguiente y decide. (pausa)</p>
-    <p>Un ejemplo: subir la versión de un formato hace que los lectores viejos rechacen el registro entero. Esperaba en cola porque solo un repositorio lo había visto; otro trajo una app que no pudo leer ninguno de sus eventos, y la lección entró como nota.</p>
+    <p>Un ejemplo: subir la versión de un formato hace que los lectores viejos rechacen el registro entero. Esperaba porque solo un repositorio lo había visto; otro trajo una app que no pudo leer ninguno de sus eventos, y la lección entró como nota.</p>
   </div>
 </section>
 
@@ -537,7 +537,7 @@ tr.f { transform: none; }
       <div class="col stop f"><span class="tag">Se detiene y te pregunta</span>
         <ul><li>Un push forzado, o borrar la rama principal del servidor</li><li>Una filtración real de datos privados</li><li>Borrar algo fuera de git, o publicar fuera de la máquina</li></ul></div>
     </div>
-    <p class="small muted f">Las preguntas se juntan en un punto con nombre: el fin de una tarea o el cierre.</p>
+    <p class="small muted f">Las preguntas se juntan y se hacen al final de una tarea o al cerrar la sesión.</p>
   </div>
   <div class="note">
     <p>[0:55] La regla de autonomía es simple. Lo que se puede deshacer en diez minutos, el agente lo decide solo y anota cómo deshacerlo. Lo irreversible se detiene y te pregunta. (pausa)</p>
@@ -557,13 +557,13 @@ tr.f { transform: none; }
     </div>
     <div class="stat f">
       <div class="v">×2,1–2,3</div>
-      <div class="l"><p>tokens por tarea con el bundle, en pilotos sobre tareas sintéticas con el modelo grande; cerca de ×1,6 con uno más chico.</p>
-        <p class="caveat">Medido en releases anteriores; por actualizar con la próxima medición.</p></div>
+      <div class="l"><p>Con el bundle, cada tarea cuesta unas 2 veces más: 2,1 a 2,3 con el modelo grande, 1,6 con uno más chico.</p>
+        <p class="caveat">Medición de pilotos antiguos; los más recientes dan 2,2 a 2,8 en tareas no triviales y cerca de 1 en las triviales.</p></div>
     </div>
   </div>
   <div class="note">
     <p>[0:50] Cuarta parte: lo que cuesta. Cerca de un tercio del contexto del primer turno lo ocupa lo que se carga al iniciar: la lista de skills, los archivos de reglas y los hooks de inicio. Después casi no suma. (pausa)</p>
-    <p>En tokens, los pilotos dieron poco más del doble por tarea con el modelo grande. Es una medición vieja y lo digo así.</p>
+    <p>El estudio mide el costo estimado por tarea, no tokens. Los pilotos antiguos dieron poco más del doble con el modelo grande y 1,6 con uno más chico; los más recientes, entre 2,2 y 2,8 en tareas no triviales y cerca de 1 en las triviales. Lo digo así: son mediciones viejas.</p>
   </div>
 </section>
 
@@ -572,15 +572,17 @@ tr.f { transform: none; }
   <div class="kicker">4 · Qué cuesta · resultados</div>
   <h2>Las notas ayudan cuando nada más apunta a la acción segura</h2>
   <div class="grow">
-    <div class="figs" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
-      <div class="fig"><div class="v">216 de 216</div><p class="l">tareas resueltas en todos los grupos con el dato junto al código: ahí las notas no aportan.</p></div>
-      <div class="fig f"><div class="v">17 de 18 · 1 de 18</div><p class="l">En 3 de 16 tareas, con el dato en otro lugar: con el bundle o la nota, frente a sin ellos.</p></div>
+    <p class="small">El estudio corrió 6 variantes del agente (sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo, y otras); cada corrida de una tarea en una variante es un intento.</p>
+    <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="fig"><div class="v">216 de 216</div><p class="l">intentos con el dato junto al código: todas las variantes acertaron, las notas no hicieron falta.</p></div>
+      <div class="fig f"><div class="v">13 de 16</div><p class="l">tareas con el dato movido donde todas las variantes acertaron igual: las notas tampoco cambiaron nada.</p></div>
+      <div class="fig f"><div class="v">3 de 16</div><p class="l">tareas donde las variantes con bundle o nota acertaron 17 de 18 intentos y las que no tenían ninguno, 1 de 18.</p></div>
     </div>
-    <p class="caveat f">Pocas tareas, escritas a partir de las notas. Cifras por actualizar con la próxima medición.</p>
+    <p class="caveat f">Pocas tareas, escritas a partir de las notas; ninguna diferencia es estadísticamente significativa todavía.</p>
   </div>
   <div class="note">
-    <p>[1:00] ¿Sirven? Cuando el dato decisivo estaba junto al código que se editaba, todos los grupos resolvieron todo, con o sin notas. (pausa)</p>
-    <p>Cuando el dato estaba en otro lugar, en tres de dieciséis tareas, los grupos se separaron: diecisiete de dieciocho aciertos con el bundle o la nota, uno de dieciocho sin ellos. Y una nota irrelevante del mismo largo no cambió nada. El estudio sobre tareas externas está diseñado.</p>
+    <p>[1:00] ¿Sirven? El estudio corrió seis variantes del agente: sin nada, con el bundle, con la nota sola, con una nota irrelevante del mismo largo y otras; cada corrida de una tarea en una variante es un intento. Primero, lo que no mostró nada: cuando el dato decisivo estaba junto al código que se editaba, los 216 intentos acertaron en todas las variantes. El agente lee el archivo que edita. (pausa)</p>
+    <p>Luego movimos el dato a otro lugar del repositorio, en dieciséis tareas. En trece, todas las variantes siguieron acertando: las notas no se usaron porque no hacían falta. En tres, las notas decidieron: diecisiete de dieciocho intentos acertados con el bundle o la nota, uno de dieciocho sin ninguno. Las tres tareas son dos casos distintos, uno de ellos a dos distancias, y los diecisiete de dieciocho incluyen una variante a la que se le había quitado la nota objetivo: las notas vecinas llevaban el mismo principio. El agente no encontró el dato; aplicó el principio de la nota. Y una nota irrelevante del mismo largo no cambió nada. El estudio sobre tareas externas está diseñado.</p>
     <p>OJO: di la limitación en voz alta: pocas tareas, escritas a partir de las notas.</p>
   </div>
 </section>
@@ -610,13 +612,13 @@ tr.f { transform: none; }
   <div class="grow">
     <ol class="learned">
       <li class="f">Una regla copiada sigue mandando aunque el original cambie.<span>Varios repositorios conservaban «haz commit solo cuando te lo pidan», y por eso preguntaban de más.</span></li>
-      <li class="f">Una herramienta se prueba haciéndola fallar.<span>Un guard de preguntas pasaba todas sus pruebas y no bloqueaba nada.</span></li>
-      <li class="f">Lo que reporta un agente delegado se verifica antes de repetirlo.<span>Una afirmación sorprendente de un subagente resultó falsa y casi entra a un documento.</span></li>
+      <li class="f">Una herramienta se prueba haciéndola fallar.<span>Un guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada.</span></li>
+      <li class="f">Lo que reporta un asistente auxiliar que el agente lanza se verifica antes de repetirlo.<span>Una afirmación sorprendente de ese asistente resultó falsa y casi entra a un documento.</span></li>
     </ol>
   </div>
   <div class="note">
     <p>[0:50] Lo que aprendimos al construirlo cabe en el título: lo que se chequea se cumple. Por eso cada regla importante tiene un comando y cada proceso corre en un hook. (pausa)</p>
-    <p>Y tres más: una regla copiada sigue mandando aunque el original cambie; una herramienta se prueba haciéndola fallar, porque se descubrió forzando el error y no leyendo el código; y lo que reporta un agente delegado se verifica antes de repetirlo.</p>
+    <p>Y tres más: una regla copiada sigue mandando aunque el original cambie; una herramienta se prueba haciéndola fallar, porque se descubrió forzando el error y no leyendo el código; y lo que reporta un asistente auxiliar que el agente lanza (un subagente, o delegado) se verifica antes de repetirlo.</p>
   </div>
 </section>
 
@@ -639,7 +641,7 @@ tr.f { transform: none; }
 <!-- Backup: out of the count -->
 <section class="slide backup" data-backup aria-label="Respaldo: glosario">
   <div class="kicker">Respaldo · glosario</div>
-  <h2>Ocho términos bastan para seguir la charla</h2>
+  <h2>Diez términos bastan para seguir la charla</h2>
   <div class="gloss">
     <div><b>Contexto</b>Todo lo que el agente tiene a la vista en un turno. Lo que no está ahí, para él no existe.</div>
     <div><b>Bundle</b>Lo que se distribuye, en versiones numeradas llamadas releases: notas, tarjetas, guías, skills, hooks y una herramienta de terminal.</div>
