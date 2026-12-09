@@ -1023,7 +1023,7 @@ def _json_bytes(value: object) -> bytes:
 
 def _core_hooks() -> dict:
     """The core plugin's hooks: the bundle's one table (`bundle_hooks`), run by the plugin's own copy of the tool."""
-    return {"hooks": B.bundle_hooks('"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py"')}
+    return {"hooks": B.bundle_hooks('"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py"', from_plugin=True)}
 
 
 def plugin_outputs(root: Path = ROOT) -> dict[str, bytes]:

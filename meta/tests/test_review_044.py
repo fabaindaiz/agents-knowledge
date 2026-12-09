@@ -67,13 +67,5 @@ class TheSpareIsNeverReplacedByAnOlderRelease(Base):
             self.assertEqual(spare.read_bytes(), Path(B.__file__).read_bytes())
 
 
-class TheStopBlocksOnlyOnARealLeak(Base):
-    def test_a_warning_in_a_proposal_does_not_block(self) -> None:
-        step = B.CloseStep("privacy", False, ["privacy: p.md n-of-m: a shape — a warning in a proposal, which the "
-                                               "home's intake holds"]) if hasattr(B, "CloseStep") else None
-        self.assertIsNotNone(step)
-        self.assertFalse(B.stop_blocks([step]))
-
-    def test_a_real_leak_blocks(self) -> None:
-        step = B.CloseStep("privacy", False, ["privacy: x.md private-term: FAIL"])
-        self.assertTrue(B.stop_blocks([step]))
+# The stop's block on a real leak (`stop_blocks`) was removed by the owner's word of 2026-12-09: the stop never
+# blocks; `meta/tests/test_hooks_never_stop.py` holds it.

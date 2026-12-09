@@ -76,6 +76,14 @@ class SettingsLayers(Base):
         self.assertEqual(len(found), 1, found)
         self.assertIn("session-start", found[0])
 
+    def test_hooks_a_plugin_runs_as_its_own_copy_are_not_warned(self) -> None:
+        # with `--from-plugin` the project's copy yields at run time (`plugin_runs_hook`): the hook runs once
+        self.install_plugin()
+        flagged = json.loads(json.dumps(PLUGIN_HOOKS).replace("hook session-start", "hook session-start --from-plugin"))
+        self.write(self.root / "plugin-install/hooks/hooks.json", flagged)
+        self.write(self.repo / ".claude/settings.json", {"hooks": PROJECT_HOOK})
+        self.assertEqual(self.warned(), [])
+
     def test_hooks_with_the_plugin_disabled_or_absent_are_not_warned(self) -> None:
         self.write(self.repo / ".claude/settings.json", {"hooks": PROJECT_HOOK})
         self.assertEqual(self.warned(), [])

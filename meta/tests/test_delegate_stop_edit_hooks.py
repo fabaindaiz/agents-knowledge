@@ -140,12 +140,12 @@ class TheStopWarns(Base):
         self.assertNotIn("decision", data)
         self.assertIn("trailers", data["systemMessage"])
 
-    def test_a_real_leak_still_blocks(self) -> None:
+    def test_a_real_leak_warns_too(self) -> None:  # the owner, 2026-12-09: the stop never blocks
         out = B.hook_output("stop", B.hook_stop(self.repo, {"session_id": "s"},
                                                 lambda: [B.CloseStep("verify", True, ("privacy: a.md email: x",))]))
         data = json.loads(out)
-        self.assertEqual(data["decision"], "block")
-        self.assertIn("privacy", data["reason"])
+        self.assertNotIn("decision", data)
+        self.assertIn("privacy", data["systemMessage"])
 
 
 class TheAfterEditPrivacyScope(Base):
