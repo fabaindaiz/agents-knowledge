@@ -13,6 +13,10 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 - Two carriers' guides enter the knowledge base whole (`d-5ed7e8-427559` extended): `ui-copy` gains the neutral Spanish profile (address, imperatives, adopted English technical names kept as written, a register per surface with examples), `talk-slides` gains the limits and the talk's shape (one idea, limitations first, outline after the motivation, a closing slide that stays up, the night-before checklist), and `documentation` an explainer page's rules (claim titles, examples apart from the main text, one repeated motif).
 
+### Fixed
+
+- The older-release rule warning of `verify` and `check-local` (`d-5ed7e8-d0c281`) reads the Spanish phrasings carriers write ("no hagas commit sin que te lo pida", "solo commitear cuando el usuario lo pida", "pregunta antes de commitear", "no hagas push"), and keeps quiet on `no hagas push --force`, which stays the owner's. In a decisions log it no longer warns of a row that is history: superseded, deprecated or declined by its status, superseded in part by its own Why, or superseded or narrowed by another row; nor of the rule a superseding row quotes as `(removed: ...)`.
+
 ## [0.0.44] - 2026-12-08
 
 ### Added

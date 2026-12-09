@@ -3450,10 +3450,19 @@ def attribution_warnings(repo: Path) -> list[str]:
 
 STALE_RULES = (
     (re.compile(r"nothing is committed unless|commit only when|commits? (?:only )?when the user asks|"
-                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida|"
+                r"\bno (?:hagas|hacer|haga|hagan) (?:un |ningún |ningun |el )?commits?\b[^.\n]{0,40}\bsin\b|"
+                r"\bno commite(?:es|ar|e|en)\b[^.\n]{0,40}\bsin\b|"
+                r"\b(?:solo|sólo|únicamente) (?:haz |hacer |hagas )?(?:commits?|commite(?:a|ar|as))\b[^.\n]{0,40}"
+                r"\bcuando\b[^.\n]{0,40}\b(?:pida|diga|indique|solicite|autorice)|"
+                r"\b(?:pregunta|preguntar|pide permiso|pedir permiso|consulta) antes de (?:hacer (?:un |el |cada |cualquier )?)?"
+                r"(?:commits?|commitear)\b", re.IGNORECASE),
      "commits wait for the owner's word; the bundle commits on a branch without asking"),
     (re.compile(r"(?:merge|push)\b[^.\n]{0,60}\bonly when (?:the (?:user|owner) asks|asked)|"
-                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida|"
+                r"\bno (?:hagas|hacer|haga|hagan) (?:un |ningún |ningun |el )?(?:push|merge)\b(?![^.\n]{0,20}(?:--force|-f\b|forzad))|"
+                r"\b(?:pregunta|preguntar|pide permiso|pedir permiso|consulta) antes de (?:hacer (?:un |el |cada |cualquier )?)?"
+                r"(?:push|merge|pushear|mergear)\b", re.IGNORECASE),
      "the merge or the push of main waits for the owner's word; the bundle merges after the gate and a review, and "
      "pushes (`push_main = \"owner\"` keeps the push per machine)"),
     (re.compile(r"only (?:through|by|via) [`']?prompt-update\.md|solo (?:con|por|mediante) [`']?prompt-update\.md",
@@ -3574,6 +3583,24 @@ def main_protection(repo: Path, branch: str = "main") -> str:
         w for w, on in (("a forced push", force), ("a deletion", delete)) if on is not False)
 
 
+_NARROWS = re.compile(rf"\b(?:supersedes|supersedes in part|narrows|narrowing|narrowed)\s+`?({_DECISION_ID})", re.IGNORECASE)
+
+
+def _replaced_decisions(lines: list[str]) -> set[str]:
+    """The ids of decision rows that are history: superseded, deprecated or declined by their Status, superseded in
+    part by their own Why, or superseded or narrowed by another row of the same log."""
+    out: set[str] = set()
+    for line in lines:
+        cells = table_cells(line) if line.lstrip().startswith("|") else []
+        if len(cells) < 2 or not re.fullmatch(_DECISION_ID, cells[0]):
+            continue
+        status = re.sub(r"[`*]", "", cells[1]).strip().lower()
+        if status.startswith(("superseded", "deprecated", "declined")) or "superseded in part" in line.lower():
+            out.add(cells[0])
+        out.update(i for i in _NARROWS.findall(" ".join(cells[2:])) if i != cells[0])
+    return out
+
+
 def stale_rule_warnings(repo: Path) -> list[str]:
     """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
     with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
@@ -3584,9 +3611,14 @@ def stale_rule_warnings(repo: Path) -> list[str]:
             lines = path.read_text(encoding="utf-8").splitlines()
         except OSError:
             continue
+        replaced = _replaced_decisions(lines)
         for number, line in enumerate(lines, 1):
             if "stale-allow:" in line:
                 continue
+            cells = table_cells(line) if line.lstrip().startswith("|") else []
+            if cells and re.fullmatch(_DECISION_ID, cells[0]) and cells[0] in replaced:
+                continue
+            line = re.sub(r"\(removed:[^)]*\)", "", line)
             for pattern, now in STALE_RULES:
                 if pattern.search(line):
                     rel = path.relative_to(repo).as_posix()
