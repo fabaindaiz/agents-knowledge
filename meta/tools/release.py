@@ -2654,20 +2654,26 @@ def main_tree(repo: Path):  # noqa: ANN201 -- a context manager yielding (Path, 
     `register` and `align` read the carrier's main line, not whatever branch its checkout sits on: at the 0.0.44
     carry a checkout left on a work branch was reported not aligned although its `main` held the release. When
     the checkout is on main (or the repository has no main line, or is not git), the checkout is read as before.
-    Otherwise main's `.agents/` is extracted into a temporary folder and read there; the checkout is never touched.
+    Otherwise main is checked out whole, detached, in a temporary worktree outside the repository and read there,
+    since `verify` reads the repository around `.agents/` too (the home's `sources/bundle`, installed skills, tracked
+    files); the worktree is removed on every way out, and the checkout is never touched.
     """
     main, current = main_branch(repo)
     if main is None or current == main:
         yield repo / ".agents", None
         return
-    archive = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", main, ".agents"], capture_output=True)
-    if archive.returncode:
-        yield repo / ".agents", f"the checkout is on {current} and {main} holds no bundle: read the checkout"
-        return
     with tempfile.TemporaryDirectory(prefix="carrier-main-") as tmp:
-        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
-            tar.extractall(tmp, filter="data")
-        yield Path(tmp) / ".agents", f"the checkout is on {current}: read {main}"
+        copy = Path(tmp) / repo.name
+        added = subprocess.run(["git", "-C", str(repo), "worktree", "add", "--quiet", "--detach", str(copy), main],
+                               capture_output=True, text=True)
+        try:
+            if added.returncode or not (copy / ".agents").is_dir():
+                yield repo / ".agents", f"the checkout is on {current} and {main} holds no bundle: read the checkout"
+            else:
+                yield copy / ".agents", f"the checkout is on {current}: read {main}"
+        finally:
+            if not added.returncode:  # its own worktree only: another one's stale entry is not this tool's to prune
+                subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(copy)], capture_output=True)
 
 
 def register(repos: list[Path], date: str | None = None, root: Path = ROOT, manifest: Path | None = None) -> list[str]:

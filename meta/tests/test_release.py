@@ -2431,6 +2431,29 @@ class RegisterAndAlignAtMain(Base):
         self.assertEqual(B.bundle_version(one / ".agents"), "0.0.0")  # the checkout is left as it was
         self.assertEqual(git(one, "branch", "--show-current").strip(), "work")
 
+    def test_the_home_off_its_main_branch_is_aligned_read_as_the_whole_repository_at_main(self) -> None:
+        # Only `.agents/` extracted, the checks that read the repository around it saw no `sources/bundle`, and an
+        # empty `upstream` read as a carrier pretending to be the home.
+        self.R.register([self.home], "2026-01-10", self.home)
+        commit(self.home, "registered")
+        git(self.home, "switch", "-q", "-c", "work")
+        notes: list[str] = []
+        self.assertEqual(self.R.align([self.home], self.home, notes=notes), [])
+        self.assertTrue(any("work" in n for n in notes), notes)
+
+    def test_a_carrier_off_main_with_installed_skills_is_aligned(self) -> None:
+        one = self.carrier("one")
+        skill = one / ".claude/skills/mine/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\nname: mine\ndescription: x\n---\n\nMine.\n")
+        own = B.read_carrier(one / ".agents")
+        B.write_carrier(one / ".agents", {**own, "skills": {"review": "mine"}})
+        commit(one, "a skill of its own")
+        self.R.register([one], "2026-01-10", self.home)
+        self.on_a_work_branch(one)
+        self.assertEqual(self.R.align([one], self.home), [])
+        self.assertEqual(len(git(one, "worktree", "list").splitlines()), 1)  # its temporary copy of main is gone
+
     def test_align_on_main_reads_the_checkout_and_notes_nothing(self) -> None:
         one = self.carrier("one")
         self.R.register([one], "2026-01-10", self.home)
