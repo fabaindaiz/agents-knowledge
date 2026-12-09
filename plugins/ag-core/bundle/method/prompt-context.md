@@ -1157,8 +1157,17 @@ first line of the report and goes into a batch with a named owner, because it
 fails almost entirely on its first real run and always for the same handful of
 reasons. Two written rules of one repository can contradict each other and the
 agent will obey one of them without saying which: when a prohibition is added,
-reconcile the rule it collides with in the same change. **Check:** the gate
-passes from a clean copy of the index, not only from the working tree.
+reconcile the rule it collides with in the same change. A commit, a push or a
+merge is reported done only after reading back the state it claims (the new
+commit's hash, the remote's ref), never from the command having returned: a step
+that depends on a check is chained with `&&` and nothing after it with `;`, which
+prints the old state after a failed check and reads as success. The fast checks
+of the files touched (their type check, their tests) run before the full gate,
+so minutes of gate are not spent finding what seconds would have; and a gate
+whose duration varies with the machine runs in the background from the start
+with no fixed limit and is waited for, never cut halfway and reported stuck
+(`p-7421594805`). **Check:** the gate passes from a clean copy of the index, not
+only from the working tree, and the report quotes the hash it read back.
 
 #### 21.4 Review
 

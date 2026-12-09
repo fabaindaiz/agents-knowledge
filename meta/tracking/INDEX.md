@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (324)
+## Candidates in the queue (328)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -341,8 +341,12 @@ None.
 - `bootstrap-phase-4-agents-install/nested-host-sessions` — M, since 0.0.45 · lacks a second carrier whose host runs sessions inside its own repository
 - `red-check/carrier-formats` — M, since 0.0.45 · lacks a configurable fix pattern and a non-Python test runner
 - `carrier-declined-field/pending-is-not-declined` — M, since 0.0.45 · lacks a second occurrence
+- `hooks/hook-time-limits` — M, since 0.0.45 · lacks nothing
+- `shared-error-responses-for-agent-schemas` — K, since 0.0.45 · lacks nothing
+- `hooks/carrier-hook-choices-kept` — M, since 0.0.45 · lacks nothing
+- `hooks/stop-hook-never-stops` — M, since 0.0.45 · lacks nothing
 
-## Offered again, to merge (48)
+## Offered again, to merge (49)
 
 - `cite-or-read-before-asserting` — another occurrence to merge
 - `prompt-context/enforcement-ladder` — another occurrence to merge
@@ -392,6 +396,7 @@ None.
 - `a-review-fix-is-a-new-change-and-gets-its-own-pass` — another occurrence to merge
 - `a-path-limited-commit-refuses-a-new-file-after-the-gate` — another occurrence to merge
 - `prompt-update/a-refusal-names-an-existing-enforcer` — another occurrence to merge
+- `close/machine-register-placement` — another occurrence to merge
 
 ## Answered: admitted, folded, refused or dropped (354)
 

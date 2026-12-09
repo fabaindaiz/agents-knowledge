@@ -894,3 +894,9 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-a81bdee37a` | 0.0.45 | queued as `hook-after-edit/privacy-scope` |
 | `p-af91897242` | 0.0.45 | another occurrence of `documented-defaults-drift-from-code`, to merge |
 | `p-e0fb8048be` | 0.0.45 | another occurrence of `derived-copy-goes-stale-silently`, to merge |
+| `p-300182f0c9` | 0.0.45 | queued as `hooks/hook-time-limits` |
+| `p-6332200fb8` | 0.0.45 | queued as `shared-error-responses-for-agent-schemas` |
+| `p-7421594805` | 0.0.45 | another occurrence of `prompt-context/verify-before-report`, to merge |
+| `p-81358017b5` | 0.0.45 | queued as `hooks/carrier-hook-choices-kept` |
+| `p-cfe2a21895` | 0.0.45 | queued as `hooks/stop-hook-never-stops` |
+| `p-efe051e0a5` | 0.0.45 | another occurrence of `close/machine-register-placement`, to merge |

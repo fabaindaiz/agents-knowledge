@@ -163,6 +163,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-2e9c084d80` | 0.0.41 | — |
 | `p-2f8a0dc1d5` | 0.0.33 | — |
 | `p-2fa5a68b2e` | 0.0.29 | — |
+| `p-300182f0c9` | 0.0.45 | queued as `hooks/hook-time-limits` |
 | `p-303423ae22` | 0.0.27 | — |
 | `p-31f61957e3` | 0.0.34 | — |
 | `p-32823aaa63` | 0.0.33 | — |
@@ -329,6 +330,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-61ec6b0a14` | 0.0.32 | — |
 | `p-61ff345fef` | 0.0.34 | — |
 | `p-6233578da7` | 0.0.33 | — |
+| `p-6332200fb8` | 0.0.45 | queued as `shared-error-responses-for-agent-schemas` |
 | `p-635164963a` | 0.0.33 | — |
 | `p-63978ba363` | 0.0.44 | another occurrence of `a-granted-parallelism-is-kept-filled`, to merge |
 | `p-63e0444f85` | 0.0.27 | — |
@@ -382,6 +384,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-7361d45428` | 0.0.27 | — |
 | `p-73ebc3ab8f` | 0.0.34 | — |
 | `p-73f12ca39b` | 0.0.41 | — |
+| `p-7421594805` | 0.0.45 | another occurrence of `prompt-context/verify-before-report`, to merge |
 | `p-744dd70511` | 0.0.24 | — |
 | `p-7496f3b8ae` | 0.0.41 | — |
 | `p-74aa2517d1` | 0.0.32 | — |
@@ -424,6 +427,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-80486d03e9` | 0.0.30 | — |
 | `p-804b98e40c` | 0.0.38 | — |
 | `p-80e0071ad9` | 0.0.38 | — |
+| `p-81358017b5` | 0.0.45 | queued as `hooks/carrier-hook-choices-kept` |
 | `p-819ad83bdf` | 0.0.38 | — |
 | `p-81f946fe00` | 0.0.27 | — |
 | `p-821dc17801` | 0.0.33 | — |
@@ -717,6 +721,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-cf09c3b3a2` | 0.0.27 | — |
 | `p-cf5480c8e6` | 0.0.33 | — |
 | `p-cfd936a994` | 0.0.33 | — |
+| `p-cfe2a21895` | 0.0.45 | queued as `hooks/stop-hook-never-stops` |
 | `p-d188740407` | 0.0.33 | — |
 | `p-d1dd80e03f` | 0.0.27 | — |
 | `p-d22d72f3fa` | 0.0.27 | — |
@@ -831,6 +836,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-ef63f3ce60` | 0.0.26 | — |
 | `p-ef88f61248` | 0.0.27 | — |
 | `p-efa810ad3e` | 0.0.34 | — |
+| `p-efe051e0a5` | 0.0.45 | another occurrence of `close/machine-register-placement`, to merge |
 | `p-f026b1bc9e` | 0.0.33 | — |
 | `p-f0576912a0` | 0.0.26 | — |
 | `p-f069b1157f` | 0.0.27 | — |

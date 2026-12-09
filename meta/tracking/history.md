@@ -12,6 +12,7 @@ row here is a release's decision, with its reason.
 |---|---|
 | `hook-after-edit/privacy-scope` | **applied at 0.0.45**: already in 0.0.44: the after-edit privacy check narrows to .agents/ in a private carrier (p-dc1df05ff1) |
 | `commit-chained-on-the-gate` | **applied at 0.0.45**: the brief skill: a pre-commit hook running the same gate satisfies the chain, never both (prompt-context §21.3) |
+| `prompt-context/verify-before-report` | **applied at 0.0.45**: `prompt-context.md` §21.3: a commit, push or merge reported only after reading back its state, `&&` never `;` after a check, fast checks before the gate, a variable gate in the background with no fixed limit (p-7421594805) |
 
 ## Refused by carriers' harvests, taken in at 0.0.45
 

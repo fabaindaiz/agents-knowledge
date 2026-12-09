@@ -403,6 +403,10 @@ By slug and kind; the claim and what each lacks stay in the home's queue.
 | `bootstrap-phase-4-agents-install/nested-host-sessions` | M |
 | `red-check/carrier-formats` | M |
 | `carrier-declined-field/pending-is-not-declined` | M |
+| `hooks/hook-time-limits` | M |
+| `shared-error-responses-for-agent-schemas` | K |
+| `hooks/carrier-hook-choices-kept` | M |
+| `hooks/stop-hook-never-stops` | M |
 
 ## Answered: admitted, folded, refused or discarded, not to offer again
 

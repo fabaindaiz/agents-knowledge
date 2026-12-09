@@ -57,3 +57,13 @@ not researched).
 4. The records repository for the cross-repository ledgers.
 
 Delegate: about 6 minutes, about 60k tokens, against an estimate of 30 minutes and 100k.
+
+## Measured after the owner's answer (2026-12-09)
+
+Merges resolved by hand (a merge whose combined diff is not empty, `git show --cc --name-only`), in two carriers:
+one carrier, tens of such merges, about three in four touching records (the roadmap in about half of them, the
+decisions log in about four in ten, the agent changelog in about a third); another, about a quarter of its fewer such
+merges touching records (mostly the decisions log).
+Two more carriers had no or one merge. The conflicts are real and mostly in records, as assumed; the roadmap and the
+decisions log, which step a leaves in place, conflict more than the changelog it moves. Steps b and c come first in
+their review.
