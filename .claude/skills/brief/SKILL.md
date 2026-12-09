@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 505ecc28ff14bbbc
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 b4e1777f80d203f8
 name: brief
 description: "Use when work is to leave this session, in any direction: a prompt or context for another agent, another machine or another repository to continue it; a hand-off of work that is not finished; or shipping, deploying, releasing or packaging work that is. One question first - is it finished, and what proves it - then the exit the answer names. Not for ending a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
@@ -73,8 +73,9 @@ it — and `bundle.py now --write --delegates` keeps that row where a compaction
 
 1. **Run the repository's gate** and show its output unfiltered. A red gate is handed off red and
    named as red; it is never hidden, filtered or explained away.
-2. **Commit** under the repository's own commit rule, chained on the gate
-   (`<gate> && git commit …`, or a pre-commit hook that runs the same gate, never both), on a branch and never on the main one. Uncommitted work that is not
+2. **Commit** under the repository's own commit rule, chained on the gate's
+   tier for the moment (`<gate> && git commit …`, or a pre-commit hook that runs it, never both; the full gate
+   at an integration point such as this hand-off, `prompt-context.md` §21.3), on a branch and never on the main one. Uncommitted work that is not
    this session's goes in only if the user says so, in a commit of its own, as they left it.
 3. **Push the branch** as a command of its own, after the gate has printed. Never chained to a
    check, a commit or an edit: a host may refuse a command whole for one part of it, and then

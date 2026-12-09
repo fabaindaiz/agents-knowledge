@@ -151,6 +151,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-29d3876651` | 0.0.33 | — |
 | `p-29faca9473` | 0.0.33 | — |
 | `p-2a495db2eb` | 0.0.33 | — |
+| `p-2b06d2f661` | 0.0.45 | queued as `test-timeouts-tuned-on-an-idle-machine` |
 | `p-2b25ab65ae` | 0.0.30 | — |
 | `p-2c077e6a56` | 0.0.45 | refused by its harvest; recorded in the history |
 | `p-2ca970c511` | 0.0.33 | — |
@@ -261,7 +262,9 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-4a4ed1d71d` | 0.0.38 | — |
 | `p-4cab5bbc94` | 0.0.34 | — |
 | `p-4cbe922a45` | 0.0.29 | — |
+| `p-4ccee94c0e` | 0.0.45 | queued as `answer-matched-by-position` |
 | `p-4ce378d8b4` | 0.0.27 | — |
+| `p-4ce3ff2d97` | 0.0.45 | queued as `removed-code-strands-accepted-records` |
 | `p-4d00f226a1` | 0.0.32 | — |
 | `p-4d07bc8699` | 0.0.27 | — |
 | `p-4d2a536034` | 0.0.33 | — |
@@ -323,6 +326,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-5ed6279a27` | 0.0.32 | — |
 | `p-5f1cf514aa` | 0.0.33 | — |
 | `p-5fd3ec7890` | 0.0.27 | — |
+| `p-5fef1124e1` | 0.0.45 | run logged against `decision-review` |
 | `p-60eed07a99` | 0.0.33 | — |
 | `p-6191393e7c` | 0.0.33 | — |
 | `p-61c0386538` | 0.0.32 | — |
@@ -463,6 +467,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-881a079866` | 0.0.34 | — |
 | `p-888bb155cc` | 0.0.27 | — |
 | `p-88cc26de4e` | 0.0.34 | — |
+| `p-897baff065` | 0.0.45 | queued as `background-log-in-shared-tmp` |
 | `p-89be736558` | 0.0.27 | — |
 | `p-89f5d9f330` | 0.0.33 | — |
 | `p-8a31b505c4` | 0.0.32 | — |
@@ -726,6 +731,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-d1dd80e03f` | 0.0.27 | — |
 | `p-d22d72f3fa` | 0.0.27 | — |
 | `p-d281eed90b` | 0.0.27 | — |
+| `p-d2bd2de9fb` | 0.0.45 | queued as `guard-matches-substrings` |
 | `p-d2d951b71e` | 0.0.24 | — |
 | `p-d2fa16b1fd` | 0.0.31 | — |
 | `p-d335dc3d59` | 0.0.44 | queued as `lanes/delegate-limit` |
@@ -755,6 +761,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-d998d3e447` | 0.0.33 | — |
 | `p-d9a96d5862` | 0.0.31 | — |
 | `p-d9d4ea8c83` | 0.0.32 | — |
+| `p-da0fe5a469` | 0.0.45 | queued as `guide/gate-cadence` |
 | `p-da5c6378f7` | 0.0.33 | — |
 | `p-dac316fe6f` | 0.0.27 | — |
 | `p-daf706915e` | 0.0.33 | — |
@@ -849,6 +856,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-f1d4188f8a` | 0.0.27 | — |
 | `p-f23391f5cc` | 0.0.31 | — |
 | `p-f293147191` | 0.0.33 | — |
+| `p-f2b77bde59` | 0.0.45 | another occurrence of `refusal-must-not-read-like-an-answer`, to merge |
 | `p-f312ccbcd2` | 0.0.27 | — |
 | `p-f37ce3e959` | 0.0.32 | — |
 | `p-f3a7857093` | 0.0.34 | — |

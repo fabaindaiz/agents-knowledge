@@ -1166,8 +1166,17 @@ of the files touched (their type check, their tests) run before the full gate,
 so minutes of gate are not spent finding what seconds would have; and a gate
 whose duration varies with the machine runs in the background from the start
 with no fixed limit and is waited for, never cut halfway and reported stuck
-(`p-7421594805`). **Check:** the gate passes from a clean copy of the index, not
-only from the working tree, and the report quotes the hash it read back.
+(`p-7421594805`). **The gate runs in two tiers** (`p-da0fe5a469`, `p-7e2137df82`):
+per task, the fast tier — the task's own tests, the type check and the fast static
+checks, seconds in all; the full gate — every test and slow check — only at an
+integration point: the end of a milestone or a batch, a merge, a release, a push of
+the default branch, the close of a session. A pre-commit hook carries the fast tier
+and pre-push and pre-merge-commit the full one, so a commit is chained on the fast
+tier, or the pre-commit hook runs it, never both; where a repository keeps its full
+gate in pre-commit, commits follow integration points rather than tasks. A full
+gate that fails at an integration point stops the run, as before. **Check:** the
+gate passes from a clean copy of the index, not only from the working tree, and the
+report quotes the hash it read back.
 
 #### 21.4 Review
 

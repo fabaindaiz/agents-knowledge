@@ -900,3 +900,11 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-81358017b5` | 0.0.45 | queued as `hooks/carrier-hook-choices-kept` |
 | `p-cfe2a21895` | 0.0.45 | queued as `hooks/stop-hook-never-stops` |
 | `p-efe051e0a5` | 0.0.45 | another occurrence of `close/machine-register-placement`, to merge |
+| `p-2b06d2f661` | 0.0.45 | queued as `test-timeouts-tuned-on-an-idle-machine` |
+| `p-4ccee94c0e` | 0.0.45 | queued as `answer-matched-by-position` |
+| `p-4ce3ff2d97` | 0.0.45 | queued as `removed-code-strands-accepted-records` |
+| `p-5fef1124e1` | 0.0.45 | run logged against `decision-review` |
+| `p-897baff065` | 0.0.45 | queued as `background-log-in-shared-tmp` |
+| `p-d2bd2de9fb` | 0.0.45 | queued as `guard-matches-substrings` |
+| `p-da0fe5a469` | 0.0.45 | queued as `guide/gate-cadence` |
+| `p-f2b77bde59` | 0.0.45 | another occurrence of `refusal-must-not-read-like-an-answer`, to merge |

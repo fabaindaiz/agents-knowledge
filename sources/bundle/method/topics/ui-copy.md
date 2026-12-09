@@ -52,7 +52,9 @@ repository's, recorded with an example. One profile is common enough to ship:
 Applies where the repository writes its product text or its documents in Spanish for readers in more
 than one country, unless its own copy guide says otherwise.
 
-- **«Tú», with imperatives**: «Agrega una actividad», «Vuelve y ábrela otra vez». Never an infinitive
+- **«Tú», with imperatives, by default**: «Agrega una actividad», «Vuelve y ábrela otra vez», in a consumer
+  product; «usted» where the product's register is formal (an enterprise product, for example), one register per
+  product: a choice of register, not a rule of neutral Spanish (the neutral-Spanish style guide in *Sources*). Never an infinitive
   beside an imperative on the same surface («Agregar» on one button, «Guarda» on the next); a form label
   stays a noun («Duración»).
 - **Neutral words**: no regional forms («vos», «vosotros»), no local slang, and the word most readers

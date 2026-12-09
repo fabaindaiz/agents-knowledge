@@ -407,6 +407,11 @@ By slug and kind; the claim and what each lacks stay in the home's queue.
 | `shared-error-responses-for-agent-schemas` | K |
 | `hooks/carrier-hook-choices-kept` | M |
 | `hooks/stop-hook-never-stops` | M |
+| `test-timeouts-tuned-on-an-idle-machine` | K |
+| `answer-matched-by-position` | K |
+| `removed-code-strands-accepted-records` | K |
+| `background-log-in-shared-tmp` | M |
+| `guard-matches-substrings` | M |
 
 ## Answered: admitted, folded, refused or discarded, not to offer again
 

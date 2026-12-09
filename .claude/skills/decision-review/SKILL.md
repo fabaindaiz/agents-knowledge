@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 96cb471368fbcfdb
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 dca3c9a5d5c367e6
 name: decision-review
 description: "Walks the human through the decisions of an existing spec, design or plan before anything is built: lists every decision, decides the minor ones, asks the human's one per turn with a recommendation, examples and prices, and records the answers. Use it first, before reading the material, when asked to review a spec or design, go through its decisions, proposals or open questions again, reconsider one and its implications, say what is left to decide, or decide before planning. **Where the turn asks for a plan outright, `plan` takes it and calls this round from inside**; this fires on its own when the review is what is being asked for. Not for a new idea with nothing written (brainstorm first), executing a plan, or a run's opening questions (the pre-flight)."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
@@ -79,7 +79,11 @@ assistant's question tool when there is one, with previews for visual options.
 - After a long run of accepted recommendations, name the riskiest of them for a second look. **Expect that
   run.** Counted over five rounds in one owner's repositories, the human took the recommended option in
   all but about two of some fifty decisions, and every correction arrived through their free text or
-  through a fact a later clean-context pass brought back — never by choosing another option. A high
+  through a fact a later clean-context pass brought back — never by choosing another option. **The rate depends
+  on the kind of decision** (`p-5fef1124e1`): in another carrier's five rounds on the owner's own product model
+  (permissions, groups, login), the owner chose another option about one time in seven and answered several
+  without an option, several times the rate on conventions and technical defaults; expect more rejections there,
+  and give those decisions the fuller case. A high
   acceptance rate is **not** evidence that each row was examined, and it is **not** evidence that it was
   not: accepting a correct recommendation is what appropriate reliance looks like. So the remedy is not
   to ask less. It is to make the recommendation cheap to check — the concrete case at the same fidelity,

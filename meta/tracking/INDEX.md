@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (328)
+## Candidates in the queue (333)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -345,8 +345,13 @@ None.
 - `shared-error-responses-for-agent-schemas` — K, since 0.0.45 · lacks nothing
 - `hooks/carrier-hook-choices-kept` — M, since 0.0.45 · lacks nothing
 - `hooks/stop-hook-never-stops` — M, since 0.0.45 · lacks nothing
+- `test-timeouts-tuned-on-an-idle-machine` — K, since 0.0.45 · lacks the note written through admission (seen in three carriers by 2026-12-09)
+- `answer-matched-by-position` — K, since 0.0.45 · lacks seen once
+- `removed-code-strands-accepted-records` — K, since 0.0.45 · lacks seen once
+- `background-log-in-shared-tmp` — M, since 0.0.45 · lacks seen once
+- `guard-matches-substrings` — M, since 0.0.45 · lacks seen twice in one carrier
 
-## Offered again, to merge (49)
+## Offered again, to merge (48)
 
 - `cite-or-read-before-asserting` — another occurrence to merge
 - `prompt-context/enforcement-ladder` — another occurrence to merge
@@ -370,7 +375,6 @@ None.
 - `two-contradicting-answers-need-a-third-question` — another occurrence to merge
 - `order-writes-by-failure-residue` — another occurrence to merge
 - `a-review-fix-is-a-new-change-and-gets-its-own-pass` — another occurrence to merge
-- `refusal-must-not-read-like-an-answer` — another occurrence to merge
 - `sweep-the-rendered-extremes` — another occurrence to merge
 - `researcher-returns-its-report-in-the-reply` — another occurrence to merge
 - `test-double-fidelity` — another occurrence to merge
@@ -398,9 +402,10 @@ None.
 - `prompt-update/a-refusal-names-an-existing-enforcer` — another occurrence to merge
 - `close/machine-register-placement` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (354)
+## Answered: admitted, folded, refused or dropped (355)
 
 - `commit-chained-on-the-gate` — **applied at 0.0.45**: the brief skill: a pre-commit hook running the same gate satisfies the chain, never both (prompt-context §21.3)
+- `refusal-must-not-read-like-an-answer` — **merged at 0.0.45**: a background command's completion read as the work's, in two carriers, into the note's Evidence (p-f2b77bde59 …
 - `copied-instruction-claims-its-origin` — refused: the owner did not pick it; the root file here was hand-written, so the census does not test the note's claim
 - `unanswered-question-in-a-batch` — refused: seen once, and the owner did not pick it
 - `environment-cache-outside-the-sandbox` — refused: the release already lists the cache folders a carrier lets the sandbox write

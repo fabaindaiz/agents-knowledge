@@ -65,3 +65,12 @@ The consensus form, in a real-time signal-processing repository, 2026-09-28: in 
 **A second mechanism, 2026-10-15, counted in one repository over a week:** three checks were piped into a `tail`-style filter inside an `&&` chain ending in a commit, and a pipeline returns its *last* command's status, so a failing documentation check read as success and the commit landed. The drop here is made by the agent's own convenience filter, not by glue code. Write the output to a file and read it afterwards, or set the shell's pipeline-failure option for the whole chain.
 
 **2026-11-20 — a numeric field whose zero is both a failure and an absence, in one repository; another repository of the same owner as the ones above, so not a second independent carrier.** A unit probe reported a monotonic timestamp of zero both when the probe ran and failed and when it never ran, so the reader could not tell a failure from an absence. The repair was a second field saying which of the two had happened, not a sentinel value in the first. One more surface for the rule: a field where zero is legal in one reading and an absence in the other.
+
+**2026-12-09, offered at 0.0.45 — a background command's completion read as the work's, in two carriers.** In one
+carrier a commit chained on the gate inside `( … ) &` within a command the harness already ran in the background
+was killed when the outer command returned: the harness reported exit 0, the log stopped after the gate's first
+line, and nothing was committed; a retry that found the first attempt had committed printed `exit 1` and read as a
+failure. In another carrier a commit chained with `&&` but followed by a log printed with `;` showed the previous
+commit after a failed gate, and the agent reported it committed. Both read correctly only by the intended effect
+(the new hash, HEAD moved) beside an explicit exit marker; a background command runs its chain in its own shell's
+foreground (`p-f2b77bde59`, `p-7421594805`).
