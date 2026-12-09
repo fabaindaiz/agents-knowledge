@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 20,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook session-start --repo \"$CLAUDE_PROJECT_DIR\""
+            "timeout": 10,
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook session-start --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook session-start could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -16,8 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 20,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook prompt --repo \"$CLAUDE_PROJECT_DIR\""
+            "timeout": 10,
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook prompt --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook prompt could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -29,7 +29,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" || python3 \"${XDG_CACHE_HOME:-$HOME/.cache}/agent-guides/guard/bundle.py\" hook guard --spare --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook guard --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || python3 \"${XDG_CACHE_HOME:-$HOME/.cache}/agent-guides/guard/bundle.py\" hook guard --spare --repo \"$CLAUDE_PROJECT_DIR\" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'"
           }
         ]
       },
@@ -39,7 +39,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook question --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook question --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook question could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       },
@@ -49,7 +49,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook delegate could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -60,7 +60,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook delegate could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -71,7 +71,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook delegate --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook delegate could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -82,8 +82,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 120,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook after-edit --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook after-edit --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook after-edit could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           },
           {
             "type": "prompt",
@@ -100,7 +99,7 @@
           {
             "type": "command",
             "timeout": 20,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook redact --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook redact --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook redact could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py verify\"}'"
           }
         ]
       }
@@ -110,8 +109,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 60,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook stop --repo \"$CLAUDE_PROJECT_DIR\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py\" hook stop --repo \"$CLAUDE_PROJECT_DIR\" --from-plugin || printf '%s\\n' '{\"systemMessage\": \"bundle.py hook stop could not start (no python3 of 3.11 or newer, or a tool that does not parse); the full checks: python3 .agents/tools/bundle.py close\"}'"
           }
         ]
       }

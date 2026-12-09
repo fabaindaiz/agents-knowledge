@@ -2443,9 +2443,10 @@ whole limit asleep. Keep the machine awake for a long run (on mains power, lid
 open, a keep-awake held), or attend it.
 
 - **A gate under the foreground ceiling** runs in the foreground, with a timeout
-  above its usual time. **A longer one**, *for the main session*, runs in the
-  background with a timeout of about three times its usual time, ending the turn
-  until notified; never a sleep loop, and printing progress resets nothing.
+  above its usual time. **A longer one, or one whose duration varies**, *for the
+  main session*, runs in the background with no fixed limit and is waited for,
+  ending the turn until notified: a limit would cut a check that was still
+  answering. Never a sleep loop, and printing progress resets nothing.
   **For a delegate this is the wrong default**: its report is its final message, so
   ending its turn ends the task, and a wait on a watcher is what a stall watchdog
   cuts. A delegate splits the run into pieces that each fit under the foreground

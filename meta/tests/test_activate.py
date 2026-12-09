@@ -117,15 +117,8 @@ class Activation(Base):
         self.assertFalse(any("next release will not be offered" in line for line in lines))
 
 
-class PluginBesideTheRepositorysOwnHooks(Base):
-    def test_the_plugins_copy_stays_silent_where_the_repository_wires_the_same_hook(self) -> None:
-        repo = init_repo(self.root / "r")
-        (repo / ".claude").mkdir()
-        (repo / ".claude/settings.json").write_text(json.dumps({"hooks": {"SessionStart": [{"hooks": [
-            {"type": "command", "command": "python3 .agents/tools/bundle.py hook session-start --repo ."}]}]}}))
-        self.assertTrue(B.repo_wires_hook(repo, "session-start"))
-        self.assertFalse(B.repo_wires_hook(repo, "guard"))
-        self.assertFalse(B.repo_wires_hook(Path(B.OWN_REPO), "session-start"))
+# The plugin's copy no longer yields to the project's (`repo_wires_hook`, removed): the owner's word of 2026-12-09
+# turned it round, the project's copy yields to the enabled plugin; `meta/tests/test_hooks_never_stop.py` holds it.
 
 
 class Lineage(Base):
