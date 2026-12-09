@@ -6,6 +6,20 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Taken out of the queue for the release 0.0.45
+
+| Candidate | Where it went |
+|---|---|
+| `hook-after-edit/privacy-scope` | **applied at 0.0.45**: already in 0.0.44: the after-edit privacy check narrows to .agents/ in a private carrier (p-dc1df05ff1) |
+| `commit-chained-on-the-gate` | **applied at 0.0.45**: the brief skill: a pre-commit hook running the same gate satisfies the chain, never both (prompt-context §21.3) |
+
+## Refused by carriers' harvests, taken in at 0.0.45
+
+| Candidate | Where it went |
+|---|---|
+| `copied-instruction-claims-its-origin` | refused: the owner did not pick it; the root file here was hand-written, so the census does not test the note's claim |
+| `unanswered-question-in-a-batch` | refused: seen once, and the owner did not pick it |
+
 ## Refused by carriers' harvests, taken in at 0.0.44
 
 | Candidate | Where it went |

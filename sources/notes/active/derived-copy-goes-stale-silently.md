@@ -72,3 +72,9 @@ The source-wins form is the repository's design elsewhere: when a content descri
 **2026-09-24, offered at 0.0.29 — a restated procedure is a derived copy too.** A carrier skill that restated how the method is changed (edit its documents directly, raise the version) went on being followed as written after the method made releases the only writer: in two carriers' state-review skills, read in place of the method they copied.
 
 **2026-10-08, offered at 0.0.31 — a lookup key is a derived copy of the heading it finds, in the bundle's home.** A tool read a format block from a shipped document by that section's exact heading; a method change renamed the heading, the lookup found nothing and the tool fell back without a warning, and the suite stayed green because both tests built their fixture from the old heading, a third copy of the same fact. A test that reads the shipped document now fails on such a rename.
+
+**2026-12-08, offered at 0.0.45 — a generated index of decision records, in a carrier.** The index every session read
+first, written by a record-creation tool, labelled about two rows in five with another record's identifier, kept a
+supersession the superseded record did not state, and listed a deleted file; the gate checked code only. A rule
+comparing each row with its record's fields (identifier, title, status, date, paths, supersession on both records)
+failed on all of them on its first run and now passes in the gate. The home's `bundle.py decisions` is the same remedy.

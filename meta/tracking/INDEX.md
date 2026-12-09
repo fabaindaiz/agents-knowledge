@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (320)
+## Candidates in the queue (324)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -337,6 +337,10 @@ None.
 - `where-each-record-lives/a-status-for-a-moved-rule` — M, since 0.0.44 · lacks a second carrier
 - `settings-layers-hold-one-kind-each/one-carrier-filled` — M, since 0.0.44 · lacks other carriers' layers; the home's settings-layers item decides the format
 - `bundle-tool/integer-carrier-fields` — M, since 0.0.44 · lacks nothing: a tool defect, seen twice in one carrier
+- `api-text-for-a-reader-who-cannot-ask` — K, since 0.0.45 · lacks a second project applying it, and the home's review of its countable checks
+- `bootstrap-phase-4-agents-install/nested-host-sessions` — M, since 0.0.45 · lacks a second carrier whose host runs sessions inside its own repository
+- `red-check/carrier-formats` — M, since 0.0.45 · lacks a configurable fix pattern and a non-Python test runner
+- `carrier-declined-field/pending-is-not-declined` — M, since 0.0.45 · lacks a second occurrence
 
 ## Offered again, to merge (48)
 
@@ -389,8 +393,11 @@ None.
 - `a-path-limited-commit-refuses-a-new-file-after-the-gate` — another occurrence to merge
 - `prompt-update/a-refusal-names-an-existing-enforcer` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (351)
+## Answered: admitted, folded, refused or dropped (354)
 
+- `commit-chained-on-the-gate` — **applied at 0.0.45**: the brief skill: a pre-commit hook running the same gate satisfies the chain, never both (prompt-context §21.3)
+- `copied-instruction-claims-its-origin` — refused: the owner did not pick it; the root file here was hand-written, so the census does not test the note's claim
+- `unanswered-question-in-a-batch` — refused: seen once, and the owner did not pick it
 - `environment-cache-outside-the-sandbox` — refused: the release already lists the cache folders a carrier lets the sandbox write
 - `batch-questions-before-an-unattended-run` — refused: restates the owner's global instruction file and the plan skill's unattended section
 - `zsh-does-not-split-unquoted-variables` — refused: the bundle's shell check already detects it

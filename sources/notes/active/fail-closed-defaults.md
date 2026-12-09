@@ -70,3 +70,10 @@ The owned-value boundary came from two more. The same web service, 2026-10-01, r
 **2026-10 — the shape check and the owned-value boundary, from occurrences in two repositories each** (see *Where it came from*); none measured as a rate.
 
 What *would* settle it: instrument how often a service starts with a required variable unset, in any fleet. If the answer is never, the cost of this principle is real and its benefit is theoretical, and the honest move is to write that number here and downgrade the note.
+
+**2026-12-08, offered at 0.0.45 — a guard hook fails open unless declared otherwise (documented, not probed).** A carrier
+fences each assistant session it hosts with a pre-tool hook that catches no exceptions and declares no failure policy.
+The host's hook documentation states that an exit other than the blocking one, a failure to start, invalid output or a
+timeout is a non-blocking error and the call proceeds, unless the hook sets its failure field to block. So a fence built
+from a hook is fail-closed only with that declaration and a test showing a crashing guard blocking. ASSUMPTION until a
+probe makes a guard throw and records whether the guarded call ran.

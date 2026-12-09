@@ -883,3 +883,14 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-dedd2c3f08` | 0.0.44 | another occurrence of `a-path-limited-commit-refuses-a-new-file-after-the-gate`, to merge |
 | `p-df1b38d650` | 0.0.44 | another occurrence of `prompt-update/a-refusal-names-an-existing-enforcer`, to merge |
 | `p-f7ea35d0ad` | 0.0.44 | queued as `bundle-tool/integer-carrier-fields` |
+| `p-b64eeeafad` | 0.0.45 | queued as `api-text-for-a-reader-who-cannot-ask` |
+| `p-2c077e6a56` | 0.0.45 | refused by its harvest; recorded in the history |
+| `p-4a1ef52e0d` | 0.0.45 | queued as `bootstrap-phase-4-agents-install/nested-host-sessions` |
+| `p-7e2137df82` | 0.0.45 | queued as `commit-chained-on-the-gate` |
+| `p-875e49fb9c` | 0.0.45 | queued as `red-check/carrier-formats` |
+| `p-99ebd75c8d` | 0.0.45 | queued as `carrier-declined-field/pending-is-not-declined` |
+| `p-9e873e5ccb` | 0.0.45 | refused by its harvest; recorded in the history |
+| `p-a68e42e5b1` | 0.0.45 | another occurrence of `fail-closed-defaults`, to merge |
+| `p-a81bdee37a` | 0.0.45 | queued as `hook-after-edit/privacy-scope` |
+| `p-af91897242` | 0.0.45 | another occurrence of `documented-defaults-drift-from-code`, to merge |
+| `p-e0fb8048be` | 0.0.45 | another occurrence of `derived-copy-goes-stale-silently`, to merge |

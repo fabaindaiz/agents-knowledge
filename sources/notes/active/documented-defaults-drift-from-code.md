@@ -56,3 +56,9 @@ Siblings in this base: `copied-instruction-claims-its-origin` (a copy starts fal
 ## Evidence
 
 **Measured in three repositories:** about a dozen drifted defaults in one audit; tens of contradictions in a reference rewritten from its reader, and a check seen red in both directions on a renamed key; about a third of the settings the code reads missing from a template a required-keys check kept green. **One occurrence in a fourth:** a sample value read as the default, and a feature documented on that did nothing. Not measured: whether the check, once in the gate, keeps the drift at zero. The experiment: in a repository with the check, count the drift found by a full rewrite from the reader a release or more later.
+
+**2026-12-08, offered at 0.0.45 — one constant does not protect the prose that quotes it.** In a carrier, one commit
+doubled an idle timeout through a single constant shared by two features; the read-me and an accepted decision record
+still stated the old value, and no check compared them. A census of documents against code found both. Boundary: naming
+the value once in code keeps the code consistent, not the documents; a document that names the constant instead of its
+value would have stayed true.
