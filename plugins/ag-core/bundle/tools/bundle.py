@@ -7640,6 +7640,64 @@ def _guard_wired(files: list[tuple[str, dict]]) -> bool:
         return False
 
 
+def _empty_setting(value: object) -> bool:
+    """No keys, or only empty containers all the way down (`{"permissions": {"allow": []}}`)."""
+    if isinstance(value, dict):
+        return all(_empty_setting(v) for v in value.values())
+    return isinstance(value, list) and not value
+
+
+_BUNDLE_HOOK = re.compile(r"bundle\.py\"?\s+hook\s+([\w-]+)")
+
+
+def _bundle_hooks(data: dict) -> set[tuple[str, str]]:
+    """The (host event, `bundle.py hook` subcommand) pairs a settings or hooks file wires."""
+    return {(str(event), m.group(1)) for event, entries in _as_dict(data.get("hooks")).items()
+            for entry in _as_list(entries) for h in _as_list(_as_dict(entry).get("hooks"))
+            for m in _BUNDLE_HOOK.finditer(str(_as_dict(h).get("command") or ""))}
+
+
+def _plugin_hooks(files: list[tuple[str, dict]]) -> set[tuple[str, str]]:
+    """What the installed and enabled core plugin wires, read from its `hooks/hooks.json` under the install path the
+    host's `plugins/installed_plugins.json` records; empty when either cannot be read, so nothing is guessed."""
+    enabled = [_as_dict(d.get("enabledPlugins")).get(PLUGIN_ID) for _, d in files]
+    if next((e for e in reversed(enabled) if e is not None), True) is False:
+        return set()
+    registry = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    out: set[tuple[str, str]] = set()
+    try:
+        entries = _as_list(_as_dict(_as_dict(json.loads(registry.read_text(encoding="utf-8"))).get("plugins")).get(PLUGIN_ID))
+    except (OSError, ValueError):
+        return out
+    for entry in entries:
+        path = _as_dict(entry).get("installPath")
+        try:
+            out |= _bundle_hooks(_as_dict(json.loads((Path(str(path)) / "hooks/hooks.json").read_text(encoding="utf-8"))))
+        except (OSError, ValueError, TypeError):
+            continue
+    return out
+
+
+def settings_layer_warnings(repo: Path) -> list[str]:
+    """What sits in the wrong settings layer (`d-5ed7e8-ce1ea5`, the table in `method/templates/blocks.md`): an empty
+    local file, a project key repeating the user layer's with the same value, and a `bundle.py hook` the project wires
+    for an event the enabled core plugin wires too, so it runs twice."""
+    files = _settings_files(repo)
+    user, project = files[0][1], files[1][1]
+    out = []
+    local = repo / ".claude/settings.local.json"
+    if local.is_file() and _empty_setting(files[2][1]):
+        out.append(".claude/settings.local.json holds nothing: the local layer keeps this machine's and temporary "
+                   "entries only, and is deleted when empty")
+    for key in sorted(k for k in project if k in user and project[k] == user[k]):
+        out.append(f".claude/settings.json: `{key}` repeats the user settings with the same value: the owner's "
+                   "preference across repositories lives in the user layer only")
+    for event, hook in sorted(_bundle_hooks(project) & _plugin_hooks(files)):
+        out.append(f".claude/settings.json: `bundle.py hook {hook}` on {event} is wired by the enabled ag-core plugin "
+                   "too, so it runs twice: remove it from the project")
+    return out
+
+
 def settings_warnings(repo: Path) -> list[str]:
     """What the blocks table says holds and the host's settings do not, and what the settings open that it does not name."""
     table = next((repo / t for t in BLOCKS_TABLES if (repo / t).is_file()), None)
@@ -8251,6 +8309,22 @@ def declined_skills(tree: Path) -> set[str]:
             out.add("*")
         elif (m := re.match(r"skill(?:\s+|:\s*)`?([^\s:,`]+)", text)):
             out.add(m.group(1))
+    return out
+
+
+_PENDING_REASON = re.compile(r"\b(?:pending|deferred|defer|undecided|not (?:yet )?decided|to be decided|tbd|later|"
+                             r"pendientes?|por decidir|sin decidir|diferid[oa]s?|postergad[oa]s?)\b|m[aá]s adelante",
+                             re.IGNORECASE)
+
+
+def declined_pending_warnings(tree: Path) -> list[str]:
+    """`declined` entries of the carrier file whose reason reads as pending, deferred or undecided."""
+    out = []
+    for entry in (read_carrier(tree) or {}).get("declined", []):
+        if isinstance(entry, str) and _PENDING_REASON.search(entry):
+            whole = " (`skills` declines every skill)" if re.match(r"skills(?:[\s:]|$)", entry.strip().casefold()) else ""
+            out.append(f"{CARRIER_FILE}: declined \"{entry}\" reads as not decided yet, but a declined entry declines "
+                       f"now{whole}: remove it until the owner decides, or say why it is declined")
     return out
 
 
@@ -11202,7 +11276,8 @@ def _run(args: argparse.Namespace) -> int:
             print(note)
         home = tree.resolve().parent
         for warning in [] if args.release else (user_deny_warnings(home) + hook_wiring_warnings(home)
-                                                + stale_rule_warnings(home)):
+                                                + stale_rule_warnings(home) + settings_layer_warnings(home)
+                                                + declined_pending_warnings(tree)):
             print("  ! " + warning)
         for problem in problems:
             print("  x " + problem)
