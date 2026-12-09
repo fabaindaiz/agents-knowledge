@@ -6228,7 +6228,8 @@ def _wraps_hook(repo: Path, command: str, name: str) -> bool:
         try:
             if path.suffix and path.is_file() and path.resolve().is_relative_to(repo.resolve()) \
                     and path.name != "bundle.py" and path.stat().st_size < 1_000_000 \
-                    and re.search(rf"\bhook\W{{1,6}}{re.escape(name)}\b", path.read_text(encoding="utf-8", errors="replace")):
+                    and re.search(rf"bundle\.py['\"]?(?:\s*,\s*|\s+)['\"]?hook['\"]?(?:\s*,\s*|\s+)['\"]?"
+                                  rf"{re.escape(name)}\b", path.read_text(encoding="utf-8", errors="replace")):
                 return True
         except OSError:
             continue
@@ -6482,6 +6483,7 @@ def _after_edit_privacy_applies(repo: Path, path: Path) -> bool:
 
 
 AFTER_EDIT_BUDGET_S = 120  # seconds for each check a carrier declares; one past it is named, and the work goes on
+AFTER_EDIT_DEADLINE_S = 300  # seconds for all of them together, well under the host's 600 s default; the rest are named
 
 
 def hook_after_edit(repo: Path, event: dict) -> str:
@@ -6498,12 +6500,18 @@ def hook_after_edit(repo: Path, event: dict) -> str:
     if path.suffix == ".md":
         problems, _ = docs_lint(path)
         found += [f"docs: {p}" for p in problems]
+    deadline = time.monotonic() + AFTER_EDIT_DEADLINE_S
     for command in _after_edit_commands(repo):
+        left = deadline - time.monotonic()
+        if left <= 0:  # the review of 2026-12-09: one deadline for all, so the host never cancels the hook
+            found.append(f"`{command}` not run: the checks used their {AFTER_EDIT_DEADLINE_S:g} s here; run it yourself")
+            continue
+        limit = min(AFTER_EDIT_BUDGET_S, left)
         try:
             done = subprocess.run(command.replace("{file}", shlex.quote(str(path))), shell=True, cwd=repo,
-                                  capture_output=True, text=True, timeout=AFTER_EDIT_BUDGET_S)
+                                  capture_output=True, text=True, timeout=limit)
         except subprocess.TimeoutExpired:  # a check cut is named, never lost: the agent runs it whole
-            found.append(f"`{command}` did not finish within {AFTER_EDIT_BUDGET_S:g} s here; run it yourself")
+            found.append(f"`{command}` did not finish within {limit:g} s here; run it yourself")
             continue
         if done.returncode != 0:
             tail = (done.stdout + done.stderr).strip().splitlines()[-6:]
@@ -7397,13 +7405,15 @@ GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.loca
 GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")  # appended to the wired command: a guard that cannot start asks (`d-5ed7e8-ca4f26`), after its spare copy failed too
 GUARD_BUDGET = 50.0  # seconds: under the hook's 60 s limit, so a read that slow asks instead of letting the host run it
 # A secret's name counts only as a path token (`p-d2bd2de9fb`, a guard edit the owner approved): after the start, a
-# space, `/`, `=`, `:`, a quote or a redirection, and before the end, a space, `/`, a quote or a shell operator, so
-# `cat ./x/.env` and `< .env` are a file while `{...env}`, `process.env` and `os.environ` are code.
+# space, `/`, `=`, `:`, a quote, a redirection or a brace list's `{` or `,`, and before the end, a space, `/`, a quote,
+# a shell operator, a brace list's `,` or `}`, a glob (`*`, `?`, `[`) or a backup's `~`, so `cat ./x/.env`, `< .env`,
+# `cat {x,.env}` and `head .aws/credentials*` are a file while `{...env}`, `process.env` and `os.environ` are code
+# (the review of 2026-12-09 found the brace and glob forms let through).
 SECRET_TEXT = re.compile(
-    r"(?<![^\s/=:'\"`<>(|&;])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
+    r"(?<![^\s/=:'\"`<>(|&;{,])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
     r"|\.docker/config\.json|\.config/containers/auth\.json|\.config/agent-guides/secrets(?![\w.-])"
     r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))"
-    r"(?=$|[\s/'\"`;|&)<>])")
+    r"(?=$|[\s/'\"`;|&)<>,{}*?\[~])")
 SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")  # a word with spaces: only a path's end
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
@@ -8751,6 +8761,10 @@ def plugin_runs_hook(repo: Path, host_event: str, name: str) -> bool:
     the project's copy itself."""
     files = _settings_files(repo)
     if _plugin_enabled(files) is not True:
+        return False
+    # the review of 2026-12-09: a plugin older than the project's own tool would run an older hook in its place
+    plugin, own = _plugin_version() or "", _tool_version() or ""
+    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) < semver_key(own):
         return False
     return any(hook == name and flagged and (event == host_event or not host_event)
                for event, hook, flagged in _plugin_hooks(repo, files))
@@ -12657,6 +12671,8 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
         except ValueError:
             event = {}
         event = event if isinstance(event, dict) else {}
+        if args.event == "guard":
+            _GUARD_LANGUAGE[0] = guard_language(Path(args.repo))  # a failure before `hook_guard` reads speaks it too
         try:
             if not args.spare and not args.from_plugin and plugin_runs_hook(
                     Path(args.repo), str(event.get("hook_event_name") or ""), args.event):

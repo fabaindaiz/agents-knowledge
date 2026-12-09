@@ -203,6 +203,23 @@ class TheAfterEditCapsItsChecks(Base):
         self.assertIn("`sleep 5`", out)
         self.assertIn("run it yourself", out)
 
+    def test_one_deadline_bounds_every_check_and_names_those_it_skipped(self) -> None:
+        # the review of 2026-12-09: 120 s per check and no total let the host's 600 s default cancel the hook
+        repo = init_repo(self.root / "repo")
+        carrier(repo, '[hooks]\nafter_edit = ["sleep 3", "echo second", "echo third"]\n')
+        edited = repo / "notes.txt"
+        edited.write_text("plain\n")
+        with mock.patch.object(B, "AFTER_EDIT_DEADLINE_S", 0.5):
+            started = time.monotonic()
+            out = B.hook_after_edit(repo, {"tool_input": {"file_path": str(edited)}})
+            spent = time.monotonic() - started
+        self.assertLess(spent, 2.5)
+        self.assertIn("`sleep 3`", out)
+        self.assertIn("`echo second`", out)
+        self.assertIn("`echo third`", out)
+        self.assertIn("not run", out)
+        self.assertGreaterEqual(B.AFTER_EDIT_DEADLINE_S, 300)
+
 
 class TheProjectCopyYieldsToThePlugin(Base):
     """`activate --wire` and the enabled core plugin both wire the bundle's hooks; at run time the project's copy
@@ -224,9 +241,22 @@ class TheProjectCopyYieldsToThePlugin(Base):
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop(B.USER_SETTINGS_ENV, None)
+        own = mock.patch.object(B, "_tool_version", return_value="0.0.45")
+        own.start()
+        self.addCleanup(own.stop)
 
     def registry(self, *entries: dict) -> None:
+        entries = tuple({"version": "0.0.45", **e} for e in entries)
         (self.config / "plugins/installed_plugins.json").write_text(json.dumps({"plugins": {B.PLUGIN_ID: list(entries)}}))
+
+    def test_an_older_plugin_than_the_project_is_not_deferred_to(self) -> None:
+        # the review of 2026-12-09: the project's copy yields only to a plugin at least as new as itself
+        self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.44"})
+        self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
+        self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.46"})
+        self.assertTrue(B.plugin_runs_hook(self.repo, "Stop", "stop"))
+        self.registry({"scope": "user", "installPath": str(self.install), "version": "not-a-version"})
+        self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
 
     def test_the_plugin_runs_each_hook_it_wires_on_its_event(self) -> None:
         for host_event, name in (("Stop", "stop"), ("PreToolUse", "guard"), ("SubagentStart", "delegate"),
@@ -326,6 +356,16 @@ class TheWiringKeepsACarriersOwnHook(Base):
                 self.assertNotIn("Stop", added)
                 self.assertIn("SessionStart", added)
                 self.assertEqual(self.stop_commands(), [])
+
+    def test_a_script_that_only_mentions_the_hook_is_not_a_wrapper(self) -> None:
+        # the review of 2026-12-09: a comment naming the hook made the bundle's stop hook never be added
+        script = self.repo / ".claude/hooks/notify.py"
+        script.parent.mkdir(parents=True)
+        script.write_text("# notify when the claude hook: stop fires\nprint('done')\n")
+        own = 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/notify.py"'
+        self.settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": own}]}]}}))
+        self.assertIn("Stop", B.wire_hooks(self.repo))
+        self.assertEqual(len(self.stop_commands()), 2)
 
     def test_an_unrelated_stop_command_still_gets_the_bundles_beside_it(self) -> None:
         self.settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo done"}]}]}}))

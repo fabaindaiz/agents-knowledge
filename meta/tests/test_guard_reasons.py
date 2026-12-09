@@ -41,6 +41,19 @@ class SecretNamesArePathTokens(GuardBase):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command)[0], "deny")
 
+    def test_a_secret_named_through_a_brace_glob_or_suffix_is_denied(self) -> None:
+        # the review of 2026-12-09: the path-token rule let these through, denied before it
+        for name in (".env", ".env.local", "x"):
+            (self.repo / name).write_text("A=1\n")
+        ssh = self.root / "home/.ssh"
+        ssh.mkdir(parents=True)
+        (ssh / "id_rsa").write_text("k\n")
+        for command in ("cat {.env,}", "cat .env{,}", "cat {x,.env}", "cat .env.local{,}", 'cat "$PWD"/.env{,}',
+                        "cat ~/{.ssh,x}/id_rsa", "cat ~/{.ssh/id_rsa,}", "cd ~/{.ssh,}", "source {.env,}",
+                        "less .env~", "base64 .env,x", "head .aws/credentials*", "cat .env[l]"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+
     def test_env_as_code_passes(self) -> None:
         for command in ('node -e "const x = {...env}; console.log(x)"', 'node -e "console.log(process.env.HOME)"',
                         "python3 -c 'import os; print(os.environ)'", "python3 dotenv_loader.py",
@@ -102,6 +115,22 @@ class EveryAskSaysWhyAndWhatItImplies(GuardBase):
         out = self.hook("cat .env")
         self.assertEqual(out["permissionDecision"], "deny")
         self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-ed03e4", ".env", "transcripción")
+
+    def test_a_guard_that_fails_before_it_reads_asks_in_the_owners_language(self) -> None:
+        # the review of 2026-12-09: the failure in `_run` answered in English whatever the owner reads
+        import contextlib
+        import io
+        import sys
+        self.set_language("es")
+        out = io.StringIO()
+        with mock.patch.object(B, "plugin_runs_hook", side_effect=RuntimeError("boom")), \
+                mock.patch.object(sys, "stdin", io.StringIO(json.dumps({"tool_name": "Bash",
+                                                                        "tool_input": {"command": "ls"}}))), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            B.main(["hook", "guard", "--repo", str(self.repo)])
+        decision = json.loads(out.getvalue())["hookSpecificOutput"]
+        self.assertEqual(decision["permissionDecision"], "ask")
+        self.assert_explained(decision["permissionDecisionReason"], "Por qué:", "Si apruebas", "RuntimeError")
 
     def test_the_table_holds_every_message_in_english_and_spanish(self) -> None:
         for key, texts in B.GUARD_MESSAGES.items():

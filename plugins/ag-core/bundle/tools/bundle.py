@@ -5807,7 +5807,8 @@ def _wraps_hook(repo: Path, command: str, name: str) -> bool:
         try:
             if path.suffix and path.is_file() and path.resolve().is_relative_to(repo.resolve()) \
                     and path.name != "bundle.py" and path.stat().st_size < 1_000_000 \
-                    and re.search(rf"\bhook\W{{1,6}}{re.escape(name)}\b", path.read_text(encoding="utf-8", errors="replace")):
+                    and re.search(rf"bundle\.py['\"]?(?:\s*,\s*|\s+)['\"]?hook['\"]?(?:\s*,\s*|\s+)['\"]?"
+                                  rf"{re.escape(name)}\b", path.read_text(encoding="utf-8", errors="replace")):
                 return True
         except OSError:
             continue
@@ -6054,6 +6055,7 @@ def _after_edit_privacy_applies(repo: Path, path: Path) -> bool:
 
 
 AFTER_EDIT_BUDGET_S = 120
+AFTER_EDIT_DEADLINE_S = 300
 
 
 def hook_after_edit(repo: Path, event: dict) -> str:
@@ -6070,12 +6072,18 @@ def hook_after_edit(repo: Path, event: dict) -> str:
     if path.suffix == ".md":
         problems, _ = docs_lint(path)
         found += [f"docs: {p}" for p in problems]
+    deadline = time.monotonic() + AFTER_EDIT_DEADLINE_S
     for command in _after_edit_commands(repo):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            found.append(f"`{command}` not run: the checks used their {AFTER_EDIT_DEADLINE_S:g} s here; run it yourself")
+            continue
+        limit = min(AFTER_EDIT_BUDGET_S, left)
         try:
             done = subprocess.run(command.replace("{file}", shlex.quote(str(path))), shell=True, cwd=repo,
-                                  capture_output=True, text=True, timeout=AFTER_EDIT_BUDGET_S)
+                                  capture_output=True, text=True, timeout=limit)
         except subprocess.TimeoutExpired:
-            found.append(f"`{command}` did not finish within {AFTER_EDIT_BUDGET_S:g} s here; run it yourself")
+            found.append(f"`{command}` did not finish within {limit:g} s here; run it yourself")
             continue
         if done.returncode != 0:
             tail = (done.stdout + done.stderr).strip().splitlines()[-6:]
@@ -6948,10 +6956,10 @@ GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.loca
 GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")
 GUARD_BUDGET = 50.0
 SECRET_TEXT = re.compile(
-    r"(?<![^\s/=:'\"`<>(|&;])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
+    r"(?<![^\s/=:'\"`<>(|&;{,])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
     r"|\.docker/config\.json|\.config/containers/auth\.json|\.config/agent-guides/secrets(?![\w.-])"
     r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))"
-    r"(?=$|[\s/'\"`;|&)<>])")
+    r"(?=$|[\s/'\"`;|&)<>,{}*?\[~])")
 SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
@@ -8290,6 +8298,9 @@ def plugin_runs_hook(repo: Path, host_event: str, name: str) -> bool:
     the project's copy itself."""
     files = _settings_files(repo)
     if _plugin_enabled(files) is not True:
+        return False
+    plugin, own = _plugin_version() or "", _tool_version() or ""
+    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) < semver_key(own):
         return False
     return any(hook == name and flagged and (event == host_event or not host_event)
                for event, hook, flagged in _plugin_hooks(repo, files))
@@ -12019,6 +12030,8 @@ def _run(args: argparse.Namespace) -> int:
         except ValueError:
             event = {}
         event = event if isinstance(event, dict) else {}
+        if args.event == "guard":
+            _GUARD_LANGUAGE[0] = guard_language(Path(args.repo))
         try:
             if not args.spare and not args.from_plugin and plugin_runs_hook(
                     Path(args.repo), str(event.get("hook_event_name") or ""), args.event):
