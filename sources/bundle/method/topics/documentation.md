@@ -82,3 +82,15 @@ the editor's reading of their own work.
 
 The section on checked examples restates, in its own words, rules a repository wrote for itself after a
 newcomer test of its manual; no third-party text is reproduced.
+
+## Sources
+
+Researched 2026-12-09 (`meta/reviews/2026-12-09-topic-sources-design.md`, `-practice.md` in the home);
+each rule is sourced, a carriers' practice, or marked to verify.
+
+- *Diátaxis* (diataxis.fr): documentation organised by the reader's need. **Partly sourced:** naming the readers.
+- Write the Docs, *Docs as code*: documentation reviewed and tested like code. **Partly sourced:** every claim
+  carries its check.
+- Python documentation, `doctest`: examples run and their output compared. **Sourced:** every example executed.
+- **Carriers' practice, no source found:** entry points and critical places, no value the code states, the drift
+  steps, reproducible quoted numbers, the newcomer test, the meaning fingerprint.

@@ -59,3 +59,16 @@ unreadable from the back of the room, and only rendering it shows that.
 Restates, in its own words, the slide rules a repository wrote for itself (integrated whole at the owner's
 request of 2026-12-08) and public advice on talks: the assertion-evidence approach (Alley), how to give a
 research talk (Peyton Jones) and how to speak (Winston); no third-party text is reproduced.
+
+## Sources
+
+Researched 2026-12-09 (`meta/reviews/2026-12-09-topic-sources-design.md`, `-practice.md` in the home);
+each rule is sourced, a carriers' practice, or marked to verify.
+
+- Alley, the assertion-evidence approach (assertion-evidence.com). **Sourced:** the title as a claim, evidence
+  before bullets.
+- Alley, *The Craft of Scientific Presentations*; Peyton Jones, "How to give a great research talk"; Winston, "How
+  to Speak" (MIT OpenCourseWare): cited by a carrier's guide for few words, opening on the problem, one idea,
+  prepared cuts and closing on the contribution; **to verify** against the texts.
+- **Carriers' practice, no source found:** notes as the script, time as a budget, numbers traced, rendering at
+  projection size, backups, one motif, the night-before checklist.

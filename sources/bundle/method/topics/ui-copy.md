@@ -89,3 +89,19 @@ The register per surface, in this profile:
 Restates, in its own words, the copy rules several repositories wrote for themselves (the neutral Spanish
 profile from one carrier's copy guide, at the owner's request of 2026-12-08) and ideas from public writing
 and accessibility guidance; no third-party text is reproduced.
+
+## Sources
+
+Researched 2026-12-09 (`meta/reviews/2026-12-09-topic-sources-design.md`, `-practice.md` in the home);
+each rule is sourced, a carriers' practice, or marked to verify.
+
+- Microsoft, *Spanish (Neutral) Style Guide*: what neutral Spanish is, *tú* and *usted* by product, error messages
+  in two parts, sentence fragments for short text. **Sourced:** the neutral profile, the register by product, errors.
+- Nielsen Norman Group: "Error-Message Guidelines", "Confirmation Dialogs Can Prevent User Errors — If Not
+  Overused", "Designing Empty States in Complex Applications". **Sourced:** errors, undo over confirmation, empty
+  states.
+- To verify before relying on: GOV.UK Design System, *Error message* (a field error naming the valid values); Apple
+  Human Interface Guidelines, *Writing* (buttons named by their action).
+- **Carriers' practice, no source found:** one term per idea, the three questions, the register per surface, one
+  helper for zero, plurals and dates, translating another system's message, copy as the owner's, no infinitive
+  beside an imperative.

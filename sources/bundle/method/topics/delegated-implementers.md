@@ -24,7 +24,8 @@ environment's, so they belong in rules that do not change from task to task.
    brief names the tree to work in, the scratch directory, the report file and the task.
 2. **Test first, and keep the red output** for the report: a delegate's green is worth only the red it
    was seen to turn from.
-3. **A delegate does not delegate**, and says when the brief is unclear or wrong instead of guessing.
+3. **A delegate does not delegate** (this method's policy: the host can nest delegates, and turns it off by a
+   setting), and says when the brief is unclear or wrong instead of guessing.
 4. **One tree per delegate.** It writes only in the worktree or branch it was given, never in the main
    checkout or another lane's; text meant for another branch goes in its report.
 5. **Never the stash** where worktrees share one: to gate exactly one commit, check it out in a
@@ -50,3 +51,17 @@ environment's, so they belong in rules that do not change from task to task.
 
 Restates, in its own words, the implementer rules several repositories wrote for themselves after
 these accidents; no third-party text is reproduced.
+
+## Sources
+
+Researched 2026-12-09 (`meta/reviews/2026-12-09-topic-sources-design.md`, `-practice.md` in the home);
+each rule is sourced, a carriers' practice, or marked to verify.
+
+- Anthropic, "How we built our multi-agent research system": a delegate's brief names its objective, output, tools
+  and boundaries; vague tasks duplicate work; multi-agent runs spend several times a chat's tokens. **Sourced:**
+  the brief, watching cost.
+- The host's sub-agent documentation: worktree isolation and nested delegation exist as settings. **Sourced:** one
+  tree per delegate as a choice; rule 3 as this method's policy, not the platform's.
+- Git documentation, `git-worktree`: refs are shared across worktrees but for a listed few, the stash among the
+  shared. **Sourced by inference:** never the stash.
+- **Carriers' practice, no source found:** the other rules.
