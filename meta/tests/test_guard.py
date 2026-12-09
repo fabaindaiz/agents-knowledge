@@ -601,8 +601,11 @@ class TheBranchReview(Guard):
 
     def test_a_guard_that_runs_out_of_time_asks(self) -> None:
         import time
+        # The read would take a minute; the budget's alarm ends it long before, however loaded the machine is. Only a
+        # budget that never fires lets the sleep finish, and then the verdict below fails: no ratio of two short
+        # durations is left for the load to invert.
         with mock.patch.object(B, "GUARD_BUDGET", 0.2), \
-                mock.patch.object(B, "guard_findings", side_effect=lambda *a: time.sleep(2) or []):
+                mock.patch.object(B, "guard_findings", side_effect=lambda *a: time.sleep(60) or []):
             out = json.loads(B.hook_guard(self.repo, {"tool_name": "Bash", "cwd": str(self.repo), "session_id": "s",
                                                       "tool_input": {"command": "ls"}}))
         self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "ask")

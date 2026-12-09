@@ -963,7 +963,6 @@ class TriggerEval(Base):
         return path
 
     def test_a_session_that_writes_much_to_standard_error_is_read_whole(self) -> None:
-        import time
         init = json.dumps({"type": "system", "subtype": "init", "model": "m"})
         call = json.dumps({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "name": "Skill", "input": {"skill": "close"}}]}})
@@ -971,9 +970,10 @@ class TriggerEval(Base):
                                   f"print({init!r})\nprint({call!r})\nsys.stdout.flush()")
         skill = self.root / "SKILL.md"
         skill.write_text("---\nname: close\n---\n", encoding="utf-8")
-        start = time.monotonic()
-        ran = self.T.run_case(str(claude), skill, "close", "close it", 5, session_timeout=8)
-        self.assertLess(time.monotonic() - start, 6)  # not ended by the watchdog
+        # No wall-clock bound, which a loaded machine can break without any fault: a session blocked on a full standard-error pipe
+        # prints nothing to standard output, so the watchdog ends it with no call read and an error. The watchdog is
+        # far beyond any load; reading the call is what proves the pipe was drained.
+        ran = self.T.run_case(str(claude), skill, "close", "close it", 5, session_timeout=120)
         self.assertEqual(ran["calls"], [("Skill", "close")])
         self.assertIsNone(ran["error"])
 
