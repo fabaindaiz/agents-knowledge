@@ -64,7 +64,8 @@ Researched 2026-12-09 (`meta/reviews/2026-12-09-topic-sources-design.md`, `-prac
 each rule is sourced, a carriers' practice, or marked to verify.
 
 - W3C, *Web Content Accessibility Guidelines 2.2*, success criteria *Use of Color*, *Contrast (Minimum)*, *Non-text
-  Contrast*, *Reflow*. **Sourced:** colour never the only cue, computed contrast, inactive controls exempt.
-- To verify before relying on: Material 3 colour roles, elevation, buttons and type scale.
+  Contrast*. **Sourced:** colour never the only cue, computed contrast, inactive controls exempt.
+- To verify before relying on: *Reflow* for a value kept beside its label; Material 3 colour roles, elevation,
+  buttons and type scale.
 - **Carriers' practice, no source found:** one hue per meaning, meanings in tokens, surfaces in levels, nothing
   jumps, a value never wrapping under its label, one or two prominent actions, one type scale.

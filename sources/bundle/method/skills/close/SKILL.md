@@ -227,7 +227,8 @@ is a gate the owner holds*; `d-5ed7e8-066a00`).
 - `python3 .agents/tools/bundle.py close --base <the session's base>` runs every check of this close that needs
   no judgement (verify, trailers, record ids, decisions, findings, docs-drift, local memory) in one command, and fails on
   any; it passes before the commit.
-- The repository's gate, chained to the commit (`<gate> && git commit …`), split by dependency. The
+- The repository's full gate, since a close is an integration point (`prompt-context.md` §21.3), chained to the
+  commit (`<gate> && git commit …`) or run by the pre-commit hook, never both, split by dependency. The
   commit runs on the gate's own exit status: never through a filter (`<gate> | tail`), or only under
   `set -o pipefail`.
 - A delegate's change to a check (a filter on its output, a red run skipped, an exemption, a baseline

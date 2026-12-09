@@ -1495,7 +1495,7 @@ CLAUDE.md                        the bridge: `@AGENTS.md`      one line, for Cla
 <area>/CLAUDE.md                 local depth                   on demand, when reading there
 .claude/skills/<name>/SKILL.md   procedures                    on demand, by description
 .claude/settings.json            permissions, env, hooks       always active
-.claude/logs/agent-changelog.md  what changed and why          written every session (`log` may name another)
+.claude/logs/agent-changelog.md  what changed and why          written every session (`log` may name another; `log_store` keeps it on the machine)
 docs/decisions.md                every decision + enforcer     read when a rule is questioned
 docs/references.md               external research, annotated  read before touching that area
 docs/roadmap.md                  collisions and progress       read before starting something new

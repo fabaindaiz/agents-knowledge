@@ -39,7 +39,8 @@ environment's, so they belong in rules that do not change from task to task.
    A run left in the background and waited on with a sleep loop stalls the agent or is cut off unread.
 9. **One heavy resource at a time** — one emulator, one full suite, one build per tree — and keep the
    machine awake through a long run where it would otherwise sleep and cut it.
-10. **The commit is chained on the gate's exit status**, never through a pipe that hides it; the staged
+10. **The commit is chained on the gate's exit status**, the tier of the moment (per task the fast tier, the full gate
+    at an integration point, `prompt-context.md` §21.3), never through a pipe that hides it; the staged
     file list is read before committing, and no attribution line is added.
 11. **A guarded file is changed only through the editing tool that asks**, never by a shell command or
     a regenerating script that skips the question.

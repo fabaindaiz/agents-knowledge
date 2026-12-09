@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 ad48482cc1c5649d
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 f91af7f9b85ddc68
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -227,7 +227,8 @@ is a gate the owner holds*; `d-5ed7e8-066a00`).
 - `python3 .agents/tools/bundle.py close --base <the session's base>` runs every check of this close that needs
   no judgement (verify, trailers, record ids, decisions, findings, docs-drift, local memory) in one command, and fails on
   any; it passes before the commit.
-- The repository's gate, chained to the commit (`<gate> && git commit …`), split by dependency. The
+- The repository's full gate, since a close is an integration point (`prompt-context.md` §21.3), chained to the
+  commit (`<gate> && git commit …`) or run by the pre-commit hook, never both, split by dependency. The
   commit runs on the gate's own exit status: never through a filter (`<gate> | tail`), or only under
   `set -o pipefail`.
 - A delegate's change to a check (a filter on its output, a red run skipped, an exemption, a baseline

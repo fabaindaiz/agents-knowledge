@@ -24,7 +24,7 @@ say what each one does when started.
 | 6. The plan's fresh read | a fresh-context agent given the plan and the code | the plan | findings on order, gaps, collisions and estimates | each finding fixed or answered, before the first task |
 | 7. Execution | "test first" | one task at a time | a commit per task on the fast tier (the task's tests, the type check, the fast checks), its actual beside its estimate; the full gate at each integration point (§21.3 of `prompt-context.md`) | each test's red named (§18 of `prompt-context.md`), the fast tier green per task, the full gate green at each integration point |
 | 8. Review, when asked or accepted | "review it in a fresh context" | each task's diff, then the whole branch | findings by severity, fixed, re-reviewed | a round finds only low findings, or five ran and the human decided |
-| 9. Close | `/close` | the session | every part of the request accounted for, the log entry, the hand-off, the push when asked | `bundle.py close` passes, the close's judgement steps are done, and the hand-off works from another machine |
+| 9. Close | `/close` | the session | every part of the request accounted for, the log entry, the hand-off, the push (unless `push_main = "owner"`) | `bundle.py close` passes, the close's judgement steps are done, and the hand-off works from another machine |
 
 ## Decide and design
 
