@@ -5420,14 +5420,18 @@ def _machine_text_problems(text: str, name: str) -> list[str]:
 
 
 def machine_write(path: Path, waits: str | None, today: str | None = None) -> str:
-    """Writes or replaces this machine's row; `waits` None keeps the row's last words."""
+    """Writes or replaces this machine's row in a register that already exists; `waits` None keeps the row's last words.
+
+    Never creates the register (`p-efe051e0a5`): written into a carrier that keeps none, it made a new top-level folder
+    and listed every carrier id the machine holds. Whether a repository keeps one is the owner's to decide."""
     own = machine_id()
     if not own:
         raise RefusedError("this machine has no id: run `bundle.py machine --mint` once")
-    text = path.read_text(encoding="utf-8") if path.is_file() else (
-        "# Machines\n\nWritten by `bundle.py machine --write`, one row per machine, by random id only: which carriers "
-        "it holds and at which version, and what waits there. Which id is which machine lives only on that machine.\n\n"
-        f"{MACHINE_HEADER}\n|---|---|---|---|\n")
+    if not path.is_file():
+        raise RefusedError(f"no register at {path}: this repository keeps none, so nothing was written. A register "
+                           "lists the ids of every carrier this machine holds; whether to keep one here is the owner's "
+                           f"to decide, and the owner creates it (a title, then `{MACHINE_HEADER}` and its separator)")
+    text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     old = next((i for i, line in enumerate(lines) if line.startswith("|") and split_row(line)[:1] == [own]), None)
     if waits is None:
@@ -5446,7 +5450,6 @@ def machine_write(path: Path, waits: str | None, today: str | None = None) -> st
     problems = _machine_text_problems(new, path.name)
     if problems:
         raise RefusedError("not written, the row would fail the register's check: " + "; ".join(problems))
-    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(new, encoding="utf-8")
     return row
 
@@ -5546,7 +5549,8 @@ def delegates_step(repo: Path) -> "CloseStep":
 def machine_step(repo: Path) -> "CloseStep":
     path = repo / MACHINE_REGISTER
     if not path.is_file():
-        return CloseStep("machines", False, (f"no {MACHINE_REGISTER}",))
+        return CloseStep("machines", False, (f"no {MACHINE_REGISTER}: this repository keeps no register, so "
+                                             "`machine --write` is not called here",))
     problems = machine_problems(path)
     if problems:
         return CloseStep("machines", True, tuple(problems))

@@ -3683,6 +3683,8 @@ class MachineRegister(Base):
         self.repo = self.root / "repo"
         (self.repo / "meta/tracking").mkdir(parents=True)
         self.register = self.repo / "meta/tracking/machines.md"
+        # the register exists before a row is written: the tool writes only where a repository keeps one
+        self.register.write_text(f"# Machines\n\n{B.MACHINE_HEADER}\n|---|---|---|---|\n")
         config = self.root / "config/agent-guides"
         config.mkdir(parents=True)
         (config / "carriers.toml").write_text(
@@ -3714,6 +3716,20 @@ class MachineRegister(Base):
         for leak in ("secret-name", "other-name", "/somewhere"):
             self.assertNotIn(leak, text)
         self.assertEqual(self.m("--check")[0], 0)
+
+    def test_write_in_a_repository_that_keeps_no_register_refuses_and_creates_nothing(self) -> None:
+        # `p-efe051e0a5`: a carrier with no register got a new top-level folder listing every carrier the machine holds
+        self.m("--mint")
+        bare = self.root / "bare"
+        bare.mkdir()
+        code, out = run("machine", "--write", "--waits", "nothing", "--repo", str(bare))
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("meta/tracking/machines.md", out)
+        self.assertIn("owner", out)
+        self.assertEqual(list(bare.iterdir()), [])
+        self.register.unlink()
+        self.assertNotEqual(self.m("--write", "--waits", "nothing")[0], 0)
+        self.assertFalse(self.register.exists())
 
     def test_a_lone_carrier_table_in_the_manifest_is_refused_not_read_as_none(self) -> None:
         (self.root / "config/agent-guides/carriers.toml").write_text('[carrier]\ncarrier = "r-aaaaaa"\nversion = "0.0.35"\n')
