@@ -21,6 +21,7 @@ from meta.tests.support import ROOT, Base, bundle, init_repo
 B = bundle
 TOOL = ROOT / "sources/bundle/tools/bundle.py"
 HOST_DEFAULT_S = 600  # the host's limit for a command hook that states none
+PLUGIN_TOOL = '"${CLAUDE_PLUGIN_ROOT}/bundle/tools/bundle.py"'
 
 
 def carrier(repo: Path, extra: str = "") -> None:
@@ -204,7 +205,7 @@ class TheProjectCopyYieldsToThePlugin(Base):
         self.config = self.root / "config"
         self.install = self.root / "plugin"
         (self.install / "hooks").mkdir(parents=True)
-        (self.install / "hooks/hooks.json").write_text(json.dumps({"hooks": B.bundle_hooks("T", from_plugin=True)}))
+        (self.install / "hooks/hooks.json").write_text(json.dumps({"hooks": B.bundle_hooks(PLUGIN_TOOL, from_plugin=True)}))
         (self.config / "plugins").mkdir(parents=True)
         self.registry({"scope": "user", "installPath": str(self.install)})
         (self.config / "settings.json").write_text(json.dumps({"enabledPlugins": {B.PLUGIN_ID: True}}))
@@ -240,7 +241,7 @@ class TheProjectCopyYieldsToThePlugin(Base):
         self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
 
     def test_an_older_plugin_that_would_yield_back_is_not_trusted(self) -> None:
-        old = {"hooks": B.bundle_hooks("T")}  # no --from-plugin: an older copy, which itself yields to the project
+        old = {"hooks": B.bundle_hooks(PLUGIN_TOOL)}  # no --from-plugin: an older copy, which itself yields to the project
         (self.install / "hooks/hooks.json").write_text(json.dumps(old))
         self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
 

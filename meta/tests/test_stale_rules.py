@@ -45,6 +45,51 @@ class StaleRules(Base):
     def test_the_current_rule_is_not_warned(self) -> None:
         self.assertEqual(self.warned("Commit on a branch without asking; merge after the gate and a review.\n"), [])
 
+    def test_spanish_phrasings_are_warned_too(self) -> None:
+        for text in ("No hagas commit sin que te lo pida.",
+                     "Solo commitear cuando el usuario lo pida.",
+                     "No commitees nada sin permiso del dueño.",
+                     "Pregunta antes de commitear.",
+                     "Pide permiso antes de hacer un commit.",
+                     "No hagas push.",
+                     "No hagas merge a main sin preguntar.",
+                     "Pregunta antes de hacer push a main."):
+            with self.subTest(text=text):
+                found = self.warned("# Reglas\n\n" + text + "\n")
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("CLAUDE.md:3", found[0])
+
+    def test_a_spanish_line_that_only_mentions_commits_is_not_warned(self) -> None:
+        for text in ("Los commits siguen Conventional Commits y van en una rama; corre el gate antes de cada commit.",
+                     "Haz commit y push de la rama cuando el gate pase.",
+                     "No hagas push --force a main: es del dueño."):
+            with self.subTest(text=text):
+                self.assertEqual(self.warned(text + "\n"), [])
+
+    def test_a_row_another_row_supersedes_is_not_warned(self) -> None:
+        log = ("| Id | Status | Decision | Why | Enforced in |\n|---|---|---|---|---|\n"
+               "| d-aaaaaa-000001 | superseded by d-aaaaaa-000002 2026-10-01 · h1 | Commit only when the user asks | x | - |\n"
+               "| d-aaaaaa-000002 | accepted 2026-12-01 · h1 | Commit on a branch without asking | supersedes d-aaaaaa-000001 (removed: commit only when the user asks) | - |\n")
+        self.assertEqual(self.warned(log, "docs/decisions.md"), [])
+
+    def test_a_row_superseded_in_part_or_narrowed_is_not_warned(self) -> None:
+        for older_why, newer_why in (("superseded in part by d-aaaaaa-000002: the commits", "commits on a branch"),
+                                     ("x", "narrowing d-aaaaaa-000001: commits on a branch without asking"),
+                                     ("x", "narrows `d-aaaaaa-000001` to the push of main")):
+            with self.subTest(older=older_why, newer=newer_why):
+                log = ("| Id | Status | Decision | Why | Enforced in |\n|---|---|---|---|---|\n"
+                       f"| d-aaaaaa-000001 | accepted 2026-10-01 · h1 | Commit only when the user asks | {older_why} | - |\n"
+                       f"| d-aaaaaa-000002 | accepted 2026-12-01 · h1 | Commit on a branch without asking | {newer_why} | - |\n")
+                self.assertEqual(self.warned(log, "docs/decisions.md"), [])
+
+    def test_a_live_row_no_other_row_replaces_is_still_warned(self) -> None:
+        log = ("| Id | Status | Decision | Why | Enforced in |\n|---|---|---|---|---|\n"
+               "| d-aaaaaa-000001 | accepted 2026-10-01 · h1 | Commit only when the user asks | x | - |\n"
+               "| d-aaaaaa-000002 | accepted 2026-12-01 · h1 | Tests assert behaviour | mentions d-aaaaaa-000001 only | - |\n")
+        found = self.warned(log, "docs/decisions.md")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("docs/decisions.md:3", found[0])
+
 
 class SessionStartNotWired(Base):
     def setUp(self) -> None:
