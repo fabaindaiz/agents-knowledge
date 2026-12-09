@@ -201,7 +201,7 @@ class WiringTheHooks(Base):
         with mock.patch.object(B, "verify_problems", return_value=[]):
             lines, _ = B.activate(self.repo)
         text = "\n".join(lines)
-        self.assertIn("+ .claude/settings.json: SessionStart", text)
+        self.assertIn("+ .claude/settings.json: hook session-start on SessionStart: written", text)
         self.assertNotIn("no session here starts with the bundle's hook", text)
 
     def test_the_plugin_and_the_wiring_run_the_same_hooks(self) -> None:

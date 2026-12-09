@@ -162,7 +162,18 @@ class TheWiringLimits(Base):
         for event, hook in self.commands():
             if self.name(hook) in ("stop", "after-edit"):
                 self.assertNotIn("timeout", hook)
-        self.assertLess(B.STOP_BUDGET_S, 10)
+
+    def test_every_limit_and_budget_is_generous(self) -> None:
+        # the owner, 2026-12-09: no command fails on a timeout; a limit only bounds a hang, far above the cost under load
+        for event, hook in self.commands():
+            if "timeout" in hook:
+                self.assertGreaterEqual(hook["timeout"], 60, self.name(hook))
+        judge = [h for es in B.bundle_hooks("T").values() for e in es for h in e["hooks"] if h.get("type") == "prompt"]
+        self.assertTrue(judge and all(h["timeout"] >= 60 for h in judge))
+        self.assertGreaterEqual(B.GUARD_BUDGET, 45)
+        self.assertLess(B.GUARD_BUDGET, B.HOOK_LIMITS["guard"][0])
+        self.assertGreaterEqual(B.STOP_BUDGET_S, 30)
+        self.assertGreaterEqual(B.AFTER_EDIT_BUDGET_S, 120)
 
     def test_a_hook_that_cannot_start_exits_cleanly_with_one_line(self) -> None:
         for event, hook in self.commands():
@@ -376,6 +387,52 @@ class TheWiringRefreshesWhatAnEarlierReleaseWrote(Base):
         own = self.OLD.format("stop") + " || true"
         hooks = self.wire({"Stop": [{"hooks": [{"type": "command", "command": own, "timeout": 60}]}]})
         self.assertEqual([(h["command"], h.get("timeout")) for h in self.find(hooks, "Stop", "stop")], [(own, 60)])
+
+    def test_the_judge_written_with_an_earlier_limit_takes_the_current_one(self) -> None:
+        judge = {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
+                 "prompt": B.JUDGE_PROMPT}
+        hooks = self.wire({"PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [judge]}]})
+        judges = [h for e in hooks["PostToolUse"] for h in e["hooks"] if h.get("type") == "prompt"]
+        self.assertEqual([h["timeout"] for h in judges], [B.JUDGE_LIMIT])
+
+    def activate(self) -> str:
+        with mock.patch.object(B, "verify_problems", return_value=[]):
+            lines, _ = B.activate(self.repo)
+        return "\n".join(lines)
+
+    def test_a_plain_activation_refreshes_an_old_stop_entry(self) -> None:
+        # the owner, 2026-12-09: a release's changes are always attempted at the activation, never only on request
+        self.settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
+            {"type": "command", "command": self.OLD.format("stop"), "timeout": 60}]}]}}))
+        out = self.activate()
+        hooks = json.loads(self.settings.read_text())["hooks"]
+        self.assertNotIn("timeout", self.find(hooks, "Stop", "stop")[0])
+        self.assertIn("hook stop on Stop: refreshed", out)
+
+    def test_the_activation_says_what_it_did_with_each_hook(self) -> None:
+        from meta.tests.support import bundle as _
+        B.write_carrier(self.repo / ".agents", {**B.read_carrier(self.repo / ".agents"),
+                                                "declined": ["hook prompt: this repository routes its own requests"]})
+        own = 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/stop_warn.py"'
+        wrapper = self.repo / ".claude/hooks/stop_warn.py"
+        wrapper.parent.mkdir(parents=True)
+        wrapper.write_text("run(['bundle.py', 'hook', 'stop'])\n")
+        self.settings.write_text(json.dumps({"hooks": {
+            "Stop": [{"hooks": [{"type": "command", "command": own}]}],
+            "SessionStart": [{"hooks": [{"type": "command", "command": self.OLD.format("session-start") + " || true",
+                                         "timeout": 20}]}]}}))
+        out = self.activate()
+        self.assertIn("hook prompt on UserPromptSubmit: kept, the carrier file's declined "
+                      "\"hook prompt: this repository routes its own requests\"", out)
+        self.assertIn("hook stop on Stop: kept, the repository's own command runs it", out)
+        self.assertIn("hook session-start on SessionStart: kept, the repository's own command or limit", out)
+        self.assertIn("hook guard on PreToolUse: written", out)
+
+    def test_a_carrier_declining_every_hook_is_told_so(self) -> None:
+        B.write_carrier(self.repo / ".agents", {**B.read_carrier(self.repo / ".agents"),
+                                                "declined": ["hooks: wired by hand here"]})
+        self.assertIn("the bundle's hooks: kept, the carrier file's declined \"hooks: wired by hand here\"",
+                      self.activate())
 
     def test_a_refreshed_entry_is_left_alone_the_next_time(self) -> None:
         first = self.wire({"Stop": [{"hooks": [{"type": "command", "command": self.OLD.format("stop"), "timeout": 60}]}]})

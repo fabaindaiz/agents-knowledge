@@ -1,0 +1,109 @@
+"""The guard's secret names are path tokens (`p-d2bd2de9fb`, approved by the owner as a guard edit): `.env` inside a
+spread or a property is code, not a file. And every `ask` and secret `deny` says why and what the command implies
+(the owner, 2026-12-09), in the owner's language for questions, from one table of messages."""
+
+from __future__ import annotations
+
+import json
+import os
+from unittest import mock
+
+from meta.tests.support import Base, bundle, git, init_repo
+
+B = bundle
+
+
+class GuardBase(Base):
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = init_repo(self.root / "repo")
+        (self.repo / "a.txt").write_text("one\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "--no-verify", "-m", "chore: a file")
+        env = mock.patch.dict(os.environ, {"HOME": str(self.root / "home"), "XDG_CONFIG_HOME": str(self.root / "cfg"),
+                                           "CLAUDE_CONFIG_DIR": str(self.root / "claude")})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def verdict(self, command: str) -> tuple[str, str]:
+        return B.guard_verdict(self.repo, command, cwd=self.repo)
+
+    def hook(self, command: str) -> dict:
+        out = B.hook_guard(self.repo, {"tool_name": "Bash", "cwd": str(self.repo), "session_id": "s",
+                                       "tool_input": {"command": command}})
+        return json.loads(out)["hookSpecificOutput"] if out else {}
+
+
+class SecretNamesArePathTokens(GuardBase):
+    def test_a_secret_file_named_as_a_path_is_still_denied(self) -> None:
+        for command in ("cat .env", "cat ./x/.env", "source .env.local", 'cat "$HOME/.aws/credentials"', "wc -l < .env",
+                        "cat ~/.ssh/id_ed25519", "grep KEY .envrc"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "deny")
+
+    def test_env_as_code_passes(self) -> None:
+        for command in ('node -e "const x = {...env}; console.log(x)"', 'node -e "console.log(process.env.HOME)"',
+                        "python3 -c 'import os; print(os.environ)'", "python3 dotenv_loader.py",
+                        'node -e "f(...env)"'):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
+
+
+class EveryAskSaysWhyAndWhatItImplies(GuardBase):
+    def set_language(self, tag: str | None) -> None:
+        prefs = {"questions": tag} if tag else {}
+        mock.patch.object(B, "effective_prefs", return_value={"conversation": None, "questions": None,
+                                                             "documentation": None, **prefs}).start()
+        self.addCleanup(mock.patch.stopall)
+
+    def assert_explained(self, reason: str, *words: str) -> None:
+        for word in words:
+            self.assertIn(word, reason)
+
+    def test_a_forced_push_to_main_names_the_remote_branch_and_what_is_lost(self) -> None:
+        self.set_language("es")
+        out = self.hook("git push --force origin main")
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-2a5a73", "origin", "main", "reescribe",
+                              "Si apruebas", "Si rechazas")
+
+    def test_the_same_ask_in_english_when_the_owner_reads_english(self) -> None:
+        self.set_language("en")
+        reason = self.hook("git push --force origin main")["permissionDecisionReason"]
+        self.assert_explained(reason, "d-5ed7e8-2a5a73", "origin", "main", "rewrites", "If you approve", "If you refuse")
+
+    def test_a_guard_edit_names_the_file_and_what_it_holds(self) -> None:
+        self.set_language("es")
+        out = self.hook("echo '{}' > .claude/settings.json")
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-c343b6", ".claude/settings.json",
+                              "Si apruebas", "Si rechazas")
+
+    def test_a_budget_expiry_says_the_machine_is_loaded(self) -> None:
+        import time
+        self.set_language("es")
+        with mock.patch.object(B, "GUARD_BUDGET", 0.2), \
+                mock.patch.object(B, "guard_findings", side_effect=lambda *a: time.sleep(2) or []):
+            out = self.hook("ls")
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assert_explained(out["permissionDecisionReason"], "no pude leer el comando en 0.2 s", "carga",
+                              "Si apruebas", "Si rechazas")
+
+    def test_an_unreadable_command_says_why_in_the_owners_language(self) -> None:
+        self.set_language("es")
+        with mock.patch.object(B, "guard_findings", side_effect=ValueError("bad quote")):
+            out = self.hook("ls")
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-ca4f26", "ValueError", "Si apruebas",
+                              "Si rechazas")
+
+    def test_a_secret_deny_says_why_and_what_reading_it_implies(self) -> None:
+        self.set_language("es")
+        out = self.hook("cat .env")
+        self.assertEqual(out["permissionDecision"], "deny")
+        self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-ed03e4", ".env", "transcripción")
+
+    def test_the_table_holds_every_message_in_english_and_spanish(self) -> None:
+        for key, texts in B.GUARD_MESSAGES.items():
+            with self.subTest(key=key):
+                self.assertEqual(set(texts), {"en", "es"})
