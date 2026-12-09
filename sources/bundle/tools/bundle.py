@@ -3722,10 +3722,22 @@ def attribution_warnings(repo: Path) -> list[str]:
 # that review found, in English and in Spanish; a rule the repository keeps on purpose says so on its line.
 STALE_RULES = (
     (re.compile(r"nothing is committed unless|commit only when|commits? (?:only )?when the user asks|"
-                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+                r"commitea(?:r)? solo cuando|solo cuando (?:el usuario|el dueño) lo pida|"
+                # Spanish, as carriers write it: "no hagas commit sin...", "no commitees sin...", "solo commitear
+                # cuando lo pida", "pregunta antes de commitear" (the review of 2026-12-09)
+                r"\bno (?:hagas|hacer|haga|hagan) (?:un |ningún |ningun |el )?commits?\b[^.\n]{0,40}\bsin\b|"
+                r"\bno commite(?:es|ar|e|en)\b[^.\n]{0,40}\bsin\b|"
+                r"\b(?:solo|sólo|únicamente) (?:haz |hacer |hagas )?(?:commits?|commite(?:a|ar|as))\b[^.\n]{0,40}"
+                r"\bcuando\b[^.\n]{0,40}\b(?:pida|diga|indique|solicite|autorice)|"
+                r"\b(?:pregunta|preguntar|pide permiso|pedir permiso|consulta) antes de (?:hacer (?:un |el |cada |cualquier )?)?"
+                r"(?:commits?|commitear)\b", re.IGNORECASE),
      "commits wait for the owner's word; the bundle commits on a branch without asking"),
     (re.compile(r"(?:merge|push)\b[^.\n]{0,60}\bonly when (?:the (?:user|owner) asks|asked)|"
-                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida", re.IGNORECASE),
+                r"(?:merge|push)\b[^.\n]{0,60}solo cuando (?:el usuario|el dueño) lo pida|"
+                # a forced push stays the owner's, so "no hagas push --force" is a current rule, not a stale one
+                r"\bno (?:hagas|hacer|haga|hagan) (?:un |ningún |ningun |el )?(?:push|merge)\b(?![^.\n]{0,20}(?:--force|-f\b|forzad))|"
+                r"\b(?:pregunta|preguntar|pide permiso|pedir permiso|consulta) antes de (?:hacer (?:un |el |cada |cualquier )?)?"
+                r"(?:push|merge|pushear|mergear)\b", re.IGNORECASE),
      "the merge or the push of main waits for the owner's word; the bundle merges after the gate and a review, and "
      "pushes (`push_main = \"owner\"` keeps the push per machine)"),
     (re.compile(r"only (?:through|by|via) [`']?prompt-update\.md|solo (?:con|por|mediante) [`']?prompt-update\.md",
@@ -3850,6 +3862,26 @@ def main_protection(repo: Path, branch: str = "main") -> str:
         w for w, on in (("a forced push", force), ("a deletion", delete)) if on is not False)
 
 
+# Words by which a newer decision row takes over all or part of an older one, beside the `supersedes` the
+# decisions check reads both ways: a row a newer one narrows keeps its words as history, not as a live rule.
+_NARROWS = re.compile(rf"\b(?:supersedes|supersedes in part|narrows|narrowing|narrowed)\s+`?({_DECISION_ID})", re.IGNORECASE)
+
+
+def _replaced_decisions(lines: list[str]) -> set[str]:
+    """The ids of decision rows that are history: superseded, deprecated or declined by their Status, superseded in
+    part by their own Why, or superseded or narrowed by another row of the same log."""
+    out: set[str] = set()
+    for line in lines:
+        cells = table_cells(line) if line.lstrip().startswith("|") else []
+        if len(cells) < 2 or not re.fullmatch(_DECISION_ID, cells[0]):
+            continue
+        status = re.sub(r"[`*]", "", cells[1]).strip().lower()
+        if status.startswith(("superseded", "deprecated", "declined")) or "superseded in part" in line.lower():
+            out.add(cells[0])
+        out.update(i for i in _NARROWS.findall(" ".join(cells[2:])) if i != cells[0])
+    return out
+
+
 def stale_rule_warnings(repo: Path) -> list[str]:
     """Lines of the repository's instruction files and decision log that keep a rule from an older release, each
     with what the bundle says now; a line holding `stale-allow:` is a rule kept on purpose."""
@@ -3860,9 +3892,15 @@ def stale_rule_warnings(repo: Path) -> list[str]:
             lines = path.read_text(encoding="utf-8").splitlines()
         except OSError:
             continue
+        replaced = _replaced_decisions(lines)
         for number, line in enumerate(lines, 1):
             if "stale-allow:" in line:
                 continue
+            cells = table_cells(line) if line.lstrip().startswith("|") else []
+            if cells and re.fullmatch(_DECISION_ID, cells[0]) and cells[0] in replaced:
+                continue
+            # a superseding row quotes the rule it removed; the quote is history, not a rule
+            line = re.sub(r"\(removed:[^)]*\)", "", line)
             for pattern, now in STALE_RULES:
                 if pattern.search(line):
                     rel = path.relative_to(repo).as_posix()
@@ -5382,14 +5420,18 @@ def _machine_text_problems(text: str, name: str) -> list[str]:
 
 
 def machine_write(path: Path, waits: str | None, today: str | None = None) -> str:
-    """Writes or replaces this machine's row; `waits` None keeps the row's last words."""
+    """Writes or replaces this machine's row in a register that already exists; `waits` None keeps the row's last words.
+
+    Never creates the register (`p-efe051e0a5`): written into a carrier that keeps none, it made a new top-level folder
+    and listed every carrier id the machine holds. Whether a repository keeps one is the owner's to decide."""
     own = machine_id()
     if not own:
         raise RefusedError("this machine has no id: run `bundle.py machine --mint` once")
-    text = path.read_text(encoding="utf-8") if path.is_file() else (
-        "# Machines\n\nWritten by `bundle.py machine --write`, one row per machine, by random id only: which carriers "
-        "it holds and at which version, and what waits there. Which id is which machine lives only on that machine.\n\n"
-        f"{MACHINE_HEADER}\n|---|---|---|---|\n")
+    if not path.is_file():
+        raise RefusedError(f"no register at {path}: this repository keeps none, so nothing was written. A register "
+                           "lists the ids of every carrier this machine holds; whether to keep one here is the owner's "
+                           f"to decide, and the owner creates it (a title, then `{MACHINE_HEADER}` and its separator)")
+    text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     old = next((i for i, line in enumerate(lines) if line.startswith("|") and split_row(line)[:1] == [own]), None)
     if waits is None:
@@ -5408,7 +5450,6 @@ def machine_write(path: Path, waits: str | None, today: str | None = None) -> st
     problems = _machine_text_problems(new, path.name)
     if problems:
         raise RefusedError("not written, the row would fail the register's check: " + "; ".join(problems))
-    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(new, encoding="utf-8")
     return row
 
@@ -5508,7 +5549,8 @@ def delegates_step(repo: Path) -> "CloseStep":
 def machine_step(repo: Path) -> "CloseStep":
     path = repo / MACHINE_REGISTER
     if not path.is_file():
-        return CloseStep("machines", False, (f"no {MACHINE_REGISTER}",))
+        return CloseStep("machines", False, (f"no {MACHINE_REGISTER}: this repository keeps no register, so "
+                                             "`machine --write` is not called here",))
     problems = machine_problems(path)
     if problems:
         return CloseStep("machines", True, tuple(problems))
@@ -8044,6 +8086,64 @@ def _guard_wired(files: list[tuple[str, dict]]) -> bool:
         return False
 
 
+def _empty_setting(value: object) -> bool:
+    """No keys, or only empty containers all the way down (`{"permissions": {"allow": []}}`)."""
+    if isinstance(value, dict):
+        return all(_empty_setting(v) for v in value.values())
+    return isinstance(value, list) and not value
+
+
+_BUNDLE_HOOK = re.compile(r"bundle\.py\"?\s+hook\s+([\w-]+)")
+
+
+def _bundle_hooks(data: dict) -> set[tuple[str, str]]:
+    """The (host event, `bundle.py hook` subcommand) pairs a settings or hooks file wires."""
+    return {(str(event), m.group(1)) for event, entries in _as_dict(data.get("hooks")).items()
+            for entry in _as_list(entries) for h in _as_list(_as_dict(entry).get("hooks"))
+            for m in _BUNDLE_HOOK.finditer(str(_as_dict(h).get("command") or ""))}
+
+
+def _plugin_hooks(files: list[tuple[str, dict]]) -> set[tuple[str, str]]:
+    """What the installed and enabled core plugin wires, read from its `hooks/hooks.json` under the install path the
+    host's `plugins/installed_plugins.json` records; empty when either cannot be read, so nothing is guessed."""
+    enabled = [_as_dict(d.get("enabledPlugins")).get(PLUGIN_ID) for _, d in files]
+    if next((e for e in reversed(enabled) if e is not None), True) is False:
+        return set()
+    registry = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins/installed_plugins.json"
+    out: set[tuple[str, str]] = set()
+    try:
+        entries = _as_list(_as_dict(_as_dict(json.loads(registry.read_text(encoding="utf-8"))).get("plugins")).get(PLUGIN_ID))
+    except (OSError, ValueError):
+        return out
+    for entry in entries:
+        path = _as_dict(entry).get("installPath")
+        try:
+            out |= _bundle_hooks(_as_dict(json.loads((Path(str(path)) / "hooks/hooks.json").read_text(encoding="utf-8"))))
+        except (OSError, ValueError, TypeError):
+            continue
+    return out
+
+
+def settings_layer_warnings(repo: Path) -> list[str]:
+    """What sits in the wrong settings layer (`d-5ed7e8-ce1ea5`, the table in `method/templates/blocks.md`): an empty
+    local file, a project key repeating the user layer's with the same value, and a `bundle.py hook` the project wires
+    for an event the enabled core plugin wires too, so it runs twice."""
+    files = _settings_files(repo)
+    user, project = files[0][1], files[1][1]
+    out = []
+    local = repo / ".claude/settings.local.json"
+    if local.is_file() and _empty_setting(files[2][1]):
+        out.append(".claude/settings.local.json holds nothing: the local layer keeps this machine's and temporary "
+                   "entries only, and is deleted when empty")
+    for key in sorted(k for k in project if k in user and project[k] == user[k]):
+        out.append(f".claude/settings.json: `{key}` repeats the user settings with the same value: the owner's "
+                   "preference across repositories lives in the user layer only")
+    for event, hook in sorted(_bundle_hooks(project) & _plugin_hooks(files)):
+        out.append(f".claude/settings.json: `bundle.py hook {hook}` on {event} is wired by the enabled ag-core plugin "
+                   "too, so it runs twice: remove it from the project")
+    return out
+
+
 def settings_warnings(repo: Path) -> list[str]:
     """What the blocks table says holds and the host's settings do not, and what the settings open that it does not name."""
     table = next((repo / t for t in BLOCKS_TABLES if (repo / t).is_file()), None)
@@ -8685,6 +8785,25 @@ def declined_skills(tree: Path) -> set[str]:
             out.add("*")
         elif (m := re.match(r"skill(?:\s+|:\s*)`?([^\s:,`]+)", text)):
             out.add(m.group(1))
+    return out
+
+
+# A `declined` entry declines now, whatever its reason says: `skills: pending a decision` stopped every skill's
+# install in one carrier while it meant "not decided yet" (`d-5ed7e8-46d08d`, from `p-99ebd75c8d`). The format gains
+# no `pending` field; a reason that reads as one is warned instead, in English and in Spanish.
+_PENDING_REASON = re.compile(r"\b(?:pending|deferred|defer|undecided|not (?:yet )?decided|to be decided|tbd|later|"
+                             r"pendientes?|por decidir|sin decidir|diferid[oa]s?|postergad[oa]s?)\b|m[aá]s adelante",
+                             re.IGNORECASE)
+
+
+def declined_pending_warnings(tree: Path) -> list[str]:
+    """`declined` entries of the carrier file whose reason reads as pending, deferred or undecided."""
+    out = []
+    for entry in (read_carrier(tree) or {}).get("declined", []):
+        if isinstance(entry, str) and _PENDING_REASON.search(entry):
+            whole = " (`skills` declines every skill)" if re.match(r"skills(?:[\s:]|$)", entry.strip().casefold()) else ""
+            out.append(f"{CARRIER_FILE}: declined \"{entry}\" reads as not decided yet, but a declined entry declines "
+                       f"now{whole}: remove it until the owner decides, or say why it is declined")
     return out
 
 
@@ -11774,7 +11893,8 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(note)
         home = tree.resolve().parent
         for warning in [] if args.release else (user_deny_warnings(home) + hook_wiring_warnings(home)
-                                                + stale_rule_warnings(home)):
+                                                + stale_rule_warnings(home) + settings_layer_warnings(home)
+                                                + declined_pending_warnings(tree)):
             print("  ! " + warning)
         for problem in problems:
             print("  x " + problem)

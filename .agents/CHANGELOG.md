@@ -13,6 +13,13 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 - Two carriers' guides enter the knowledge base whole (`d-5ed7e8-427559` extended): `ui-copy` gains the neutral Spanish profile (address, imperatives, adopted English technical names kept as written, a register per surface with examples), `talk-slides` gains the limits and the talk's shape (one idea, limitations first, outline after the motivation, a closing slide that stays up, the night-before checklist), and `documentation` an explainer page's rules (claim titles, examples apart from the main text, one repeated motif).
 
+### Fixed
+
+- The older-release rule warning of `verify` and `check-local` (`d-5ed7e8-d0c281`) reads the Spanish phrasings carriers write ("no hagas commit sin que te lo pida", "solo commitear cuando el usuario lo pida", "pregunta antes de commitear", "no hagas push"), and keeps quiet on `no hagas push --force`, which stays the owner's. In a decisions log it no longer warns of a row that is history: superseded, deprecated or declined by its status, superseded in part by its own Why, or superseded or narrowed by another row; nor of the rule a superseding row quotes as `(removed: ...)`.
+- `verify` warns of a `declined` entry in the carrier file whose reason reads as pending, deferred or undecided, in English or Spanish (`d-5ed7e8-46d08d`, from `p-99ebd75c8d`): a declined entry declines now, and `skills: pending a decision` had stopped every skill's install. The carrier format gains no `pending` field, and `install-skills` is unchanged.
+- What each settings layer holds is one table in `method/templates/blocks.md` (`d-5ed7e8-ce1ea5`): the user layer the owner's preferences across repositories, the project layer what every clone needs, the local layer this machine's and temporary entries only. `verify` warns on an empty `.claude/settings.local.json` (no keys, or only empty containers), a project key repeating the user layer's with the same value, and a `bundle.py hook` the project wires for an event the enabled `ag-core` plugin's `hooks/hooks.json` wires too (read from the install path in `plugins/installed_plugins.json`; nothing is warned when either cannot be read).
+- `bundle.py machine --write` writes only into a register that already exists, and otherwise refuses, naming where one would go and that the owner creates it (`p-efe051e0a5`): run in a carrier that kept none, it had made a new top-level folder listing every carrier id the machine holds. The close skill calls it only where `meta/tracking/machines.md` exists, and `close` says when a repository keeps no register.
+
 ## [0.0.44] - 2026-12-08
 
 ### Added

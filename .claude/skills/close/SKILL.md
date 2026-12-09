@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 a33261119518e4fa
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 b0b8a9a7668e783f
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -164,9 +164,11 @@ erase with `usage forget`, change with `usage set`. Declining changes nothing el
 `python3 .agents/tools/bundle.py memory-diff` lists the assistant's local memories for this
 repository, and which of them the repository holds nowhere. Compare those, and any scratch file, with
 the repository. Anything another machine would need goes into the document that owns it; what must stay here (a
-worktree, a branch not pushed, a gate to re-run) is listed as waiting on this machine in the register, where the
-repository keeps one: `bundle.py machine --write --waits "<what waits, naming no carrier and no path>"` (once per
-machine before it, `machine --mint`). `bundle.py close` says when this machine's row is behind.
+worktree, a branch not pushed, a gate to re-run) is listed as waiting on this machine in the register, only where
+`meta/tracking/machines.md` already exists: `bundle.py machine --write --waits "<what waits, naming no carrier and no
+path>"` (once per machine before it, `machine --mint`). Where it does not, the command refuses and the close does not
+call it: the item goes in the hand-off, and whether to keep a register, which lists every carrier id the machine holds,
+is the owner's. `bundle.py close` says when this machine's row is behind.
 
 **A rule that lives only in one machine's memory or user-level file** (the assistant's global
 instructions) is silently reverted on every other machine, and loses to the host's defaults even on

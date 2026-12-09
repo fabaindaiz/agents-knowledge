@@ -164,9 +164,11 @@ erase with `usage forget`, change with `usage set`. Declining changes nothing el
 `python3 .agents/tools/bundle.py memory-diff` lists the assistant's local memories for this
 repository, and which of them the repository holds nowhere. Compare those, and any scratch file, with
 the repository. Anything another machine would need goes into the document that owns it; what must stay here (a
-worktree, a branch not pushed, a gate to re-run) is listed as waiting on this machine in the register, where the
-repository keeps one: `bundle.py machine --write --waits "<what waits, naming no carrier and no path>"` (once per
-machine before it, `machine --mint`). `bundle.py close` says when this machine's row is behind.
+worktree, a branch not pushed, a gate to re-run) is listed as waiting on this machine in the register, only where
+`meta/tracking/machines.md` already exists: `bundle.py machine --write --waits "<what waits, naming no carrier and no
+path>"` (once per machine before it, `machine --mint`). Where it does not, the command refuses and the close does not
+call it: the item goes in the hand-off, and whether to keep a register, which lists every carrier id the machine holds,
+is the owner's. `bundle.py close` says when this machine's row is behind.
 
 **A rule that lives only in one machine's memory or user-level file** (the assistant's global
 instructions) is silently reverted on every other machine, and loses to the host's defaults even on
