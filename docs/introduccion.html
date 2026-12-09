@@ -204,6 +204,7 @@ dl.gloss dd { margin: 0; font-size: 15.5px; color: var(--muted); }
 
 table.wide { min-width: 640px; }
 td.when { font-weight: 600; white-space: nowrap; }
+td.tok { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .faq { display: flex; flex-direction: column; border-top: 1px solid var(--rule); max-width: 72ch; }
 .faq details { border-bottom: 1px solid var(--rule); padding: 12px 0; }
@@ -228,6 +229,22 @@ td.when { font-weight: 600; white-space: nowrap; }
 .learn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .learn .item b { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.3; }
 @media (max-width: 680px) { .learn { grid-template-columns: minmax(0, 1fr); } }
+/* bars drawn in HTML so long labels wrap instead of being cut */
+.bars { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; max-width: 80ch; }
+.bars .lab { font-size: 15px; line-height: 1.35; }
+.bars .lab small { display: block; color: var(--muted); font-size: 13px; }
+.bars .track { height: 18px; background: var(--bg); border-radius: 3px; position: relative; }
+.bars .fill { height: 100%; border-radius: 3px; background: var(--rule); }
+.bars .fill.b { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.bars .fill.hi { background: var(--accent); }
+.bars .track::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 40%; border-left: 1px dashed var(--muted); }
+.bars .val { font-family: var(--font-mono); font-size: 14px; white-space: nowrap; font-weight: 500; }
+.stack { display: flex; height: 46px; border-radius: 4px; overflow: hidden; max-width: 80ch; }
+.stack span { display: flex; align-items: center; padding: 0 10px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.total { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.total .v { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; white-space: nowrap; }
+@media (max-width: 680px) { .bars { grid-template-columns: minmax(0, 1fr) auto; } .bars .track { grid-column: 1 / -1; order: 3; } .stack { height: auto; min-height: 46px; } .stack span { font-size: 12px; padding: 4px 6px; white-space: normal; line-height: 1.15; } }
+
 </style>
 </head>
 <body>
@@ -245,7 +262,7 @@ td.when { font-weight: 600; white-space: nowrap; }
     <div class="pillar"><span class="w">Verificación<span>.</span></span><p>Cada regla importante tiene un chequeo que corre solo. Lo escrito se olvida; lo chequeado se mantiene.</p></div>
   </div>
   <div class="meta">
-    <span>Versión <b>0.0.44</b></span>
+    <span>Versión <b>0.0.45</b></span>
     <span>Actualizado <b>9 dic 2026</b></span>
   </div>
 </header>
@@ -273,15 +290,18 @@ td.when { font-weight: 600; white-space: nowrap; }
 <section class="part" id="glosario">
   <div class="rail">Glosario</div>
   <div class="body">
-    <h2>Diez términos bastan para leer esta página</h2>
-    <p>Los nombres técnicos se usan en inglés, tal como aparecen en los archivos y en los comandos. Cada término lleva a la sección que lo explica.</p>
+    <h2>Con estos términos se lee toda la página</h2>
+    <p>Los nombres técnicos sin traducción común se usan en inglés, tal como aparecen en los archivos y en los comandos. Cada término lleva a la sección que lo explica.</p>
     <dl class="gloss">
       <dt><a href="#problema">Contexto</a></dt><dd>Todo lo que el agente tiene a la vista en un turno. Lo que no está ahí, para él no existe.</dd>
       <dt><a href="#problema">Compactación</a></dt><dd>Cuando la conversación se llena, el asistente la reemplaza por un resumen y sigue desde ahí. Lo que el resumen no conserva, se pierde.</dd>
       <dt><a href="#ciclo">Bundle</a></dt><dd>Lo que se distribuye, en versiones numeradas llamadas <em>releases</em>: notas, tarjetas, guías, skills, hooks y una herramienta de terminal.</dd>
       <dt><a href="#ciclo">Home y carrier</a></dt><dd>El home es el único repositorio donde se escribe el bundle. Un carrier es un repositorio que lleva una copia y puede adaptar o rechazar cualquier parte.</dd>
       <dt><a href="#notas">Nota y tarjeta</a></dt><dd>Una nota es una heurística de ingeniería escrita completa, con cuándo no aplica y su evidencia; la tarjeta es su forma corta, la que el agente lee en el momento.</dd>
+      <dt><a href="#guias">Guía</a></dt><dd>Las reglas de un tipo de tarea, en orden; se carga solo cuando la tarea lo pide.</dd>
+      <dt><a href="#skills">Skill</a></dt><dd>Un procedimiento que el agente elige por lo que pides.</dd>
       <dt><a href="#hooks">Hook</a></dt><dd>Un comando que el asistente corre solo en un momento fijo: al iniciar la sesión, al recibir un pedido, antes de un comando, después de editar, al terminar.</dd>
+      <dt><a href="#guardia">Guard</a></dt><dd>El hook que lee cada comando antes de que corra y frena lo irreversible.</dd>
       <dt><a href="#gate">Gate</a></dt><dd>Las pruebas y chequeos que deben pasar antes de cada commit.</dd>
       <dt><a href="#propuestas">Propuesta</a></dt><dd>Un aprendizaje que un carrier devuelve al home, en un archivo que nadie edita después.</dd>
       <dt><a href="#autonomia">Dueño</a></dt><dd>La persona responsable del repositorio: la que decide lo que no se puede deshacer.</dd>
@@ -323,7 +343,7 @@ td.when { font-weight: 600; white-space: nowrap; }
       <p>Cada nota nació de un incidente en un repositorio real. Cuando un agente aprende algo trabajando, lo devuelve al home como <a href="#propuestas">propuesta</a>, y la lección entra como nota solo cuando un segundo repositorio trae el mismo caso. De unas 900 propuestas recibidas, cerca de 4 de cada 10 sumaron otro caso a una nota existente, otras 4 esperan su segundo caso y cerca de 1 de cada 7 se rechazó.</p>
     </div>
     <div class="piece"><span class="label">Cómo llegan al agente</span>
-      <p>Cada vez que escribes algo, un hook busca en el índice y entrega hasta tres tarjetas, o ninguna si nada calza. El agente abre la nota completa solo si duda, y antes de terminar corre el chequeo de cada tarjeta que usó.</p>
+      <p>Cada vez que escribes algo, un hook busca en el índice y entrega hasta tres tarjetas, o ninguna si nada aplica. El agente abre la nota completa solo si duda, y antes de terminar corre el chequeo de cada tarjeta que usó.</p>
     </div>
     <div class="examples"><span class="label">Ejemplos: de dónde salieron</span>
       <ul>
@@ -373,7 +393,7 @@ td.when { font-weight: 600; white-space: nowrap; }
       </table>
     </div>
     <p class="caption">Las otras seis: <code>activate</code>, <code>brief</code>, <code>design</code>, <code>edit-docs</code>, <code>lanes</code> y <code>prefs</code>.</p>
-    <div class="why"><span class="k">Por qué existe</span><p>Un procedimiento escrito en un documento se olvida; una skill llega sola cuando el pedido calza. Sus descripciones se cargan en cada turno, por eso su largo total tiene un tope de 3.200 caracteres.</p></div>
+    <div class="why"><span class="k">Por qué existe</span><p>Un procedimiento escrito en un documento se olvida; una skill llega sola cuando el pedido aplica. Sus descripciones se cargan en cada turno, por eso su largo total tiene un tope de 3.200 caracteres.</p></div>
   </div>
 </section>
 
@@ -382,7 +402,7 @@ td.when { font-weight: 600; white-space: nowrap; }
   <div class="body">
     <h2>Los hooks hacen cumplir las reglas aunque nadie las recuerde</h2>
     <div class="piece"><span class="label">Qué es</span>
-      <p>Comandos que el asistente corre solo en momentos fijos. Informan y el trabajo sigue; solo frenan ante algo irreversible o una filtración real de datos privados. Cada uno nació de una falla concreta.</p>
+      <p>Comandos que el asistente corre solo en momentos fijos. Informan y el trabajo sigue; frenan solo ante algo irreversible, una filtración real o un paso que pasa un límite contado, como demasiados agentes o preguntas. Cada uno nació de una falla concreta.</p>
     </div>
     <div class="tablewrap">
       <table class="wide">
@@ -395,7 +415,7 @@ td.when { font-weight: 600; white-space: nowrap; }
           <tr><td class="when">Antes de preguntarte</td><td>Rechaza más de cuatro preguntas juntas, o una decisión sin la opción «revisar más»</td><td>La sesión que escribió esa regla la rompió en la pregunta siguiente</td></tr>
           <tr><td class="when">Después de editar</td><td>Corre los chequeos del archivo tocado; oculta los valores secretos en lo que muestra un comando</td><td>Revisar después en vez de preguntar antes: el agente sigue y el aviso le llega en el acto</td></tr>
           <tr><td class="when">Al compactar</td><td>Guarda lo exacto (el paso en curso, el texto del error) y lo vuelve a entregar</td><td>Casi ningún texto exacto de error sobrevive a una compactación</td></tr>
-          <tr><td class="when">Al terminar</td><td>Los chequeos del cierre; avisa una vez y solo bloquea ante una filtración real</td><td>La próxima sesión puede ser en otra máquina, sin memoria de esta</td></tr>
+          <tr><td class="when">Al terminar</td><td>Los chequeos del cierre; avisa y nunca bloquea: una filtración real la frenan el commit y el push</td><td>La próxima sesión puede ser en otra máquina, sin memoria de esta</td></tr>
         </tbody>
       </table>
     </div>
@@ -476,12 +496,13 @@ commit: … with N files; nothing else staged or committed</div>
     <span class="illus">Escena ilustrativa · cada paso es un hook, una skill o una regla real</span>
     <p class="lede">Pides en el repositorio de una app: «el reintento de sincronización duplica registros; arréglalo».</p>
     <ol class="steps">
-      <li><div class="s"><h3>Al abrir, ya sabe dónde quedó el trabajo</h3><p>La rama, lo pendiente y en qué idioma hablarte.</p></div></li>
-      <li><div class="s"><h3>Recibe dos tarjetas, no el índice entero</h3><p>La de reintentos sobre efectos irreversibles y la de ordenar escrituras según lo que deja una caída.</p></div></li>
-      <li><div class="s"><h3>Antes de planear, te pregunta las decisiones que son tuyas</h3><p>Con la skill <code>decision-review</code>: por ejemplo, si un registro duplicado ya guardado se borra o se marca. Una decisión por turno, con su recomendación primero, un ejemplo de cada opción y lo que cuesta. Cada respuesta queda en el registro de decisiones en el momento, con tus palabras, para que ninguna sesión futura la vuelva a preguntar ni la contradiga.</p></div></li>
-      <li><div class="s"><h3>Hace un plan con precio, si el trabajo no cabe en una sentada</h3><p>Con la skill <code>plan</code>: tareas con su costo estimado, comparado con lo que costaron planes anteriores, y los puntos donde debe detenerse. Un arreglo chico se salta este paso.</p></div></li>
-      <li><div class="s"><h3>Primero una prueba que falla</h3><p>Reproduce el duplicado, lo ve fallar y recién entonces arregla. Los chequeos de cada archivo corren solos.</p></div></li>
-      <li><div class="s"><h3>Guarda a través del gate</h3><p>Si intenta algo irreversible, como un push forzado, el guard lo frena.</p></div></li>
+      <li><div class="s"><h3>Al abrir, ya sabe dónde quedó el trabajo</h3><p>La rama, lo pendiente y en qué idioma hablarte, dichos por el hook de inicio.</p></div></li>
+      <li><div class="s"><h3>Cada vez que escribes, recibe las tarjetas de ese mensaje</h3><p>No es una carga única al principio: con cada mensaje tuyo, el hook busca de nuevo y entrega hasta tres tarjetas, o ninguna. Aquí, la de reintentos sobre efectos irreversibles y la de ordenar escrituras según lo que deja una caída. Antes de cada cambio, el agente también puede buscar él mismo con <code>bundle.py lookup</code>.</p></div></li>
+      <li><div class="s"><h3>Si hay decisiones tuyas, te las pregunta antes de planear</h3><p>Con la skill <code>decision-review</code>: por ejemplo, si un registro duplicado ya guardado se borra o se marca. Una decisión por turno, con su recomendación primero, un ejemplo de cada opción y lo que cuesta. Cada respuesta queda en el registro de decisiones en el momento, con tus palabras, para que ninguna sesión futura la vuelva a preguntar ni la contradiga.</p></div></li>
+      <li><div class="s"><h3>Si el trabajo no cabe en una sentada, hace un plan con precio</h3><p>Con la skill <code>plan</code>: tareas con su costo estimado, comparado con lo que costaron planes anteriores, y los puntos donde debe detenerse. Un arreglo pequeño se salta este paso y el anterior.</p></div></li>
+      <li><div class="s"><h3>En cada tarea, consulta lo que esa tarea toca</h3><p>Las tarjetas siguen llegando con cada mensaje y cada cambio. Si la tarea es de un tipo con guía, como texto de interfaz o documentación, la skill que la hace carga esa guía. Antes de dar la tarea por terminada, corre el chequeo de cada tarjeta que usó.</p></div></li>
+      <li><div class="s"><h3>Primero una prueba que falla</h3><p>Reproduce el duplicado, lo ve fallar y solo entonces arregla. Después de cada edición, un hook corre los chequeos del archivo tocado.</p></div></li>
+      <li><div class="s"><h3>Cada commit pasa por el gate</h3><p>Por tarea, las pruebas de esa tarea y los chequeos rápidos; al integrar, el gate completo. Si intenta algo irreversible, como un push forzado, el guard lo frena y te pregunta.</p></div></li>
       <li><div class="s"><h3>Al cerrar, te pregunta lo tuyo y deja todo listo</h3><p>Todo junto y con una recomendación. Deja el registro, lo pendiente y, si aprendió algo útil para otros, una propuesta.</p></div></li>
     </ol>
   </div>
@@ -493,9 +514,9 @@ commit: … with N files; nothing else staged or committed</div>
     <h2>Lo reversible se hace solo; lo irreversible se detiene</h2>
     <p>Las preguntas no interrumpen el trabajo: se juntan y se hacen en un punto con nombre, como el fin de una tarea o el cierre. Si no estás, lo que depende de tu respuesta queda como borrador y el trabajo sigue con lo demás.</p>
     <ol class="steps">
-      <li><div class="s"><h3>Lee antes de tocar</h3><p>El estado que dejó la sesión anterior, las reglas del repositorio y las tarjetas que calzan.</p></div></li>
+      <li><div class="s"><h3>El agente lee antes de tocar</h3><p>El estado que dejó la sesión anterior, las reglas del repositorio y las tarjetas que aplican.</p></div></li>
       <li><div class="s"><h3>Planifica si el trabajo es largo</h3><p>Primero las decisiones abiertas, después tareas con precio y los puntos donde debe detenerse, declarados de antemano.</p></div></li>
-      <li><div class="s"><h3>Trabaja en una rama y guarda a través del gate</h3><p>Lo que se puede deshacer en diez minutos lo decide solo y anota cómo deshacerlo.</p></div></li>
+      <li><div class="s"><h3>Trabaja en una rama y cada commit pasa por el gate</h3><p>Lo que se puede deshacer en diez minutos lo decide solo y anota cómo deshacerlo.</p></div></li>
       <li><div class="s"><h3>Integra, sube y cierra</h3><p>Con el gate en verde y el cambio revisado, lleva la rama a la principal sin reescribir historia y deja todo listo para la próxima sesión.</p></div></li>
     </ol>
     <div class="split">
@@ -580,45 +601,10 @@ commit: … with N files; nothing else staged or committed</div>
   </div>
 </section>
 
-<section class="part" id="costo">
-  <div class="rail">Qué cuesta</div>
-  <div class="body">
-    <h2>El bundle suma poco a lo que el agente ya lee, y su costo está en lo que consulta</h2>
-    <h3>Lo que el agente lee antes de tu primer mensaje</h3>
-    <p>Antes de responderte, el agente ya tiene cargado un contexto inicial. Medido en las sesiones del último mes en los repositorios que llevan el bundle, en esta máquina (mediana):</p>
-    <div class="tablewrap">
-      <table class="wide">
-        <thead><tr><th>Parte</th><th>Tokens</th><th>Qué es</th></tr></thead>
-        <tbody>
-          <tr><td class="when">Todo el contexto inicial</td><td>≈ 55 000</td><td>Lo que el modelo recibe en la primera llamada</td></tr> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
-          <tr><td class="when">Del asistente</td><td>≈ 40 000</td><td>Sus propias instrucciones y la definición de sus herramientas; está con o sin bundle</td></tr>
-          <tr><td class="when">Del repositorio y la máquina</td><td>≈ 15 000</td><td>Archivos de reglas, memoria, skills y plugins instalados</td></tr> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
-          <tr><td class="when">De eso, el bundle</td><td>≈ 5 000</td><td>Lo que dicen los hooks de inicio (≈ 3 000), la lista de sus skills (≈ 1 000, con tope) y sus reglas en el archivo raíz</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="caption">El bundle es cerca de un tercio de lo que aporta el repositorio y cerca de un décimo del contexto inicial. Durante la sesión el contexto crece mucho más: su punto más alto fue, en mediana, del orden de 350 000 tokens, y de todo lo que el agente leyó en archivos, el bundle fue cerca de un décimo. Cualquier añadido general suma igual: cada skill instalada carga su descripción y cada servidor MCP sus herramientas en todas las sesiones.</p> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
-    <h3>Lo que cuesta una tarea</h3>
-    <div class="evidence">
-      <div class="claim">
-        <span class="v">×2,1–2,3</span>
-        <p>es lo que costó en dinero cada tarea del estudio con el bundle, frente a la misma tarea con un archivo de reglas corto. No viene de lo que se carga siempre: viene de lo que el agente consulta mientras trabaja.</p>
-      </div>
-      <div class="caveat">
-        <span class="k">De dónde sale cada parte</span>
-        <p><b>Lo que se carga siempre casi no pesa:</b> un archivo de reglas corto costó lo mismo que nada (×0,99), y cargar siempre una nota completa, un cuarto más (×1,28).</p>
-        <p><b>El extra es la consulta:</b> el agente abrió el índice, un índice de área y unas dos notas por tarea, y por eso hizo más turnos (×1,4) y escribió más (×1,6).</p>
-        <p><b>Donde no hay nada que consultar, no cuesta:</b> en tareas triviales, ×1,0.</p>
-      </div>
-    </div>
-    <p class="caption">Ponerlo en contexto: las tareas del estudio son chicas (repositorios de unas pocas decenas de archivos), así que unas pocas lecturas fijas pesan mucho en proporción. Un estudio publicado midió +20 a 23 % de costo por un solo archivo de instrucciones siempre cargado, sin ganancia de éxito; aquí el extra compra el acierto en los casos donde la respuesta habitual falla. En una sesión real, donde el bundle es cerca de un décimo de lo leído, la proporción es mucho menor; eso es una inferencia, no una medición del estudio.</p>
-  </div>
-</section>
-
 <section class="part" id="resultados">
   <div class="rail">Resultados</div>
   <div class="body">
-    <h2>Las notas ayudan cuando nada más apunta a la acción segura</h2>
+    <h2>Lo más usado del bundle son sus procedimientos</h2>
     <h3>Cuánto se usa cada parte</h3>
     <p>Medido en las transcripciones de esta máquina: las sesiones del último mes en los repositorios que llevan el bundle, sin contar el home. Solo se cuentan acciones, nunca se lee el contenido.</p>
     <div class="tablewrap">
@@ -629,46 +615,99 @@ commit: … with N files; nothing else staged or committed</div>
           <tr><td class="when">Hook de cada pedido</td><td>Conectado desde la 0.0.44; en las primeras sesiones con él entregó tarjetas en cerca de cien pedidos</td><td>Aún sin un mes de uso: se medirá cuántas de esas tarjetas el agente aplicó</td></tr>
           <tr><td class="when">Guías</td><td>Abiertas en una de cada siete sesiones, varias veces cada una</td><td>Son recientes; las abren las sesiones de diseño, documentación y charlas</td></tr>
           <tr><td class="when">Skills</td><td><code>close</code> y <code>decision-review</code>, unas 30 veces cada una; <code>user-walk</code>, unas 20; <code>plan</code>, unas 7</td><td>Lo más usado del bundle son sus procedimientos</td></tr>
-          <tr><td class="when">Guard</td><td>Frenó cerca de 20 comandos irreversibles en el mes</td><td>Cada uno era un push forzado, un borrado o una lectura de secreto que no pasó</td></tr>
+          <tr><td class="when">Guard</td><td>Frenó cerca de 20 comandos irreversibles en el mes</td><td>Cada uno era un push forzado, un borrado o una lectura de secreto que no corrió sin preguntarte</td></tr>
           <tr><td class="when">Propuestas</td><td>Una de cada tres sesiones devolvió al menos una lección</td><td>El canal de vuelta se usa solo, sin que nadie lo pida</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>Cómo ayudó: tres resultados</h3>
-    <p>El estudio dio las mismas tareas a seis variantes del agente: sin nada, con un archivo de reglas corto, con el bundle, con la nota sola, con una nota irrelevante del mismo largo, y con el bundle sin la nota de esa tarea. Cada vez que una variante resuelve una tarea es un <b>intento</b>, y un test oculto, que el agente no ve, decide si acertó. Las tareas esconden el dato que evita el error lejos del código que se edita.</p>
-    <div class="evidence solo">
-      <div class="claim">
-        <span class="label">1 · Ayuda donde la respuesta habitual falla</span>
-        <div style="display:grid;grid-template-columns:11rem minmax(0,1fr) 4rem;gap:8px 12px;align-items:center;max-width:60ch">
-          <span>Con el bundle o la nota</span><span style="display:block;height:14px;background:var(--ok);width:94%;border-radius:2px"></span><b>17 de 18</b>
-          <span>Sin ellos</span><span style="display:block;height:14px;background:var(--ask);width:6%;border-radius:2px"></span><b>1 de 18</b>
-        </div>
-        <p>En las 3 tareas donde el agente, solo, toma la decisión de manual equivocada. No encontró el dato escondido: aplicó el principio que la nota le dio.</p>
-      </div>
+    <h3>Cómo ayuda en el uso real</h3>
+    <p>Contado en los repositorios que llevan el bundle en esta máquina; las cifras del último mes salen de las transcripciones, contando acciones sin leer su contenido.</p>
+    <div class="figures">
+      <div class="fig"><span class="v">≈1.500</span><span class="l">decisiones registradas en 17 de esos repositorios, cada una con quién la tomó y por qué: ninguna sesión vuelve a preguntarlas ni las contradice</span></div>
+      <div class="fig"><span class="v">≈900</span><span class="l">propuestas devueltas por los repositorios; cerca de 4 de cada 10 sumaron un caso nuevo a una nota que ya existía</span></div>
+      <div class="fig"><span class="v">≈20</span><span class="l">comandos irreversibles frenados por el guard en el último mes: push forzados, borrados, lecturas de secretos</span></div>
+      <div class="fig"><span class="v">≈30</span><span class="l">sesiones cerradas en el mes con todo listo para seguir en otra máquina, sin memoria de esta</span></div>
     </div>
-    <div class="evidence solo">
-      <div class="claim">
-        <span class="label">2 · No estorba donde no hace falta</span>
-        <p>En las otras 13 tareas, todas las variantes acertaron igual: con o sin notas, el agente resolvió bien. Las notas no lo desviaron.</p>
-      </div>
-    </div>
-    <div class="evidence solo">
-      <div class="claim">
-        <span class="label">3 · Lo que ayuda es el contenido, no el largo</span>
-        <p>Una nota irrelevante del mismo largo no mejoró nada: el efecto viene de lo que la nota dice, no de darle más texto al agente.</p>
-      </div>
-    </div>
-    <p class="caption">Cuánto pesa: son 16 tareas escritas por nosotros a partir de las notas, y las 3 que separan son 2 casos distintos (uno a dos distancias). Con tan pocas, ninguna diferencia es estadísticamente significativa todavía; el estudio con tareas externas está diseñado.</p>
-    <h3>En uso</h3>
+    <h3>Las notas ayudan cuando nada más apunta a la acción segura</h3>
+    <p class="caption">El estudio controlado mide otra cosa: si una nota cambia una decisión puntual. En las pocas tareas donde la respuesta habitual falla, el agente acertó casi siempre con la nota y casi nunca sin ella, y una nota irrelevante del mismo largo no cambió nada; son tareas escritas por nosotros y todavía pocas para ser concluyentes.</p>
+    <h3>Unos veinte repositorios lo llevan</h3>
     <div class="figures">
       <div class="fig"><span class="v">≈20</span><span class="l">repositorios lo llevan, en una sola máquina</span></div>
-      <div class="fig"><span class="v">25</span><span class="l">releases publicados</span></div>
+      <div class="fig"><span class="v">26</span><span class="l">releases publicados</span></div>
       <div class="fig"><span class="v">53</span><span class="l">notas activas, cada una con su tarjeta</span></div>
       <div class="fig"><span class="v">11</span><span class="l">skills</span></div>
     </div>
     <p class="caption">Contado en el home el 9 de diciembre de 2026, que además lleva unas 1.200 pruebas de sus herramientas y más de 200 decisiones registradas, cada una con su identificador, su estado y quién la tomó.</p>
   </div>
 </section>
+<section class="part" id="costo">
+  <div class="rail">Qué cuesta</div>
+  <div class="body">
+    <h2>El bundle suma poco a lo que el agente ya lee, y su costo está en lo que consulta</h2>
+    <h3>Lo que el agente lee antes de tu primer mensaje</h3>
+    <div class="total"><span class="v">≈ 55 000 tokens</span><span>es todo lo que el modelo recibe antes de tu primer mensaje en una sesión con el bundle. Se compone así:</span></div> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+    <div class="stack" role="img" aria-label="De unos 55 000 tokens: unos 20 000 del asistente, unos 30 000 de lo instalado en la máquina y el repositorio, unos 5 000 del bundle"> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+      <span style="flex:20;background:var(--rule)">Asistente ≈ 20 000</span> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+      <span style="flex:30;background:var(--bg);border-left:2px solid var(--surface)">Máquina y repositorio ≈ 30 000</span> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+      <span style="flex:5;background:var(--accent);color:var(--surface);border-left:2px solid var(--surface)">Bundle</span>
+    </div>
+    <div class="tablewrap">
+      <table class="wide">
+        <thead><tr><th>Parte</th><th>Tokens</th><th>Qué es y de dónde sale la cifra</th></tr></thead>
+        <tbody>
+          <tr><td class="when">Del asistente</td><td class="tok">≈ 20 000</td><td>Sus propias instrucciones y sus herramientas básicas. Es la sesión más liviana medida en esta máquina: lo que está siempre, con o sin nada instalado.</td></tr> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+          <tr><td class="when">De la máquina y el repositorio</td><td class="tok">≈ 30 000</td><td>Plugins, servidores MCP, skills de otros paquetes, tus archivos de reglas y la memoria. Es lo que más varía: en carpetas sin el bundle, la mediana fue de unos 52 000 en total, porque lo instalado varía más que lo que suma el bundle.</td></tr> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+          <tr><td class="when">Del bundle</td><td class="tok">≈ 5 000</td><td>Lo que dicen sus hooks de inicio (≈ 3 000, medido), la lista de sus skills (≈ 1 000, con tope) y sus reglas en el archivo raíz. Cerca de un décimo del total.</td></tr> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Medido en el tamaño de la primera llamada al modelo, que cada transcripción registra: mediana de 14 sesiones con el bundle en el último mes. Durante la sesión el contexto crece mucho más (su punto más alto fue, en mediana, del orden de 350 000 tokens), y de todo lo que el agente leyó en archivos, el bundle fue cerca de un décimo.</p> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+    <h3>Lo que cuesta una tarea</h3>
+    <p>Costo en dinero de una misma tarea, frente a hacerla con un archivo de reglas corto, que cuesta lo mismo que sin nada. La línea punteada marca ×1: lo mismo que sin nada.</p>
+    <div class="bars" role="img" aria-label="Archivo corto ×1,00; archivo general ×1,2; nota completa ×1,28; bundle en tarea trivial ×1,0; bundle en tarea con una decisión ×2,15 a 2,34"> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+      <span class="lab">Sin nada<small>la base con la que se compara todo</small></span><span class="track"><span class="fill " style="display:block;width:40%"></span></span><span class="val">×1,00</span>
+      <span class="lab">Un archivo de reglas corto<small>siempre cargado</small></span><span class="track"><span class="fill " style="display:block;width:40%"></span></span><span class="val">×1,00</span>
+      <span class="lab">Un archivo de instrucciones general<small>siempre cargado; estudio publicado</small></span><span class="track"><span class="fill " style="display:block;width:48%"></span></span><span class="val">≈ ×1,2</span>
+      <span class="lab">Una nota completa<small>siempre cargada</small></span><span class="track"><span class="fill b" style="display:block;width:51%"></span></span><span class="val">×1,28</span>
+      <span class="lab">Bundle, tarea trivial<small>no hay nada que consultar</small></span><span class="track"><span class="fill b" style="display:block;width:40%"></span></span><span class="val">≈ ×1,0</span>
+      <span class="lab">Bundle, tarea con una decisión<small>consulta el índice, tarjetas y notas</small></span><span class="track"><span class="fill hi" style="display:block;width:90%"></span></span><span class="val">×2,15–2,34</span>
+    </div>
+    <p class="caption">De los pilotos del estudio, salvo la fila del estudio publicado (+20 a 23 % por un archivo de instrucciones siempre cargado). Las skills no se midieron por separado: su lista es una parte fija de unos 1 000 tokens por sesión, y el procedimiento de una skill se lee solo cuando se usa. Lo que se carga siempre cuesta poco; lo que cuesta es consultar, y solo cuando la tarea lo pide.</p> <!-- privacy-allow: agent: rounded token sizes and study ratios, nothing private -->
+    <div class="evidence">
+      <div class="claim">
+        <span class="v">×2,1–2,3</span>
+        <p>es lo que costó en dinero cada tarea del estudio con el bundle, frente a la misma tarea con un archivo de reglas corto. No viene de lo que se carga siempre: viene de lo que el agente consulta mientras trabaja.</p>
+      </div>
+      <div class="caveat">
+        <span class="k">De dónde sale cada parte</span>
+        <p><b>Lo que se carga siempre casi no pesa:</b> un archivo de reglas corto costó lo mismo que nada (×1,00), y cargar siempre una nota completa, un cuarto más (×1,28).</p>
+        <p><b>El extra es la consulta:</b> el agente abrió el índice, un índice de área y unas dos notas por tarea, y por eso hizo más turnos y escribió más (el desglose está abajo).</p>
+        <p><b>Donde no hay nada que consultar, no cuesta:</b> en tareas triviales, ×1,0.</p>
+      </div>
+    </div>
+    <h3>En qué se va el extra</h3>
+    <p>Una tarea con el bundle cuesta lo de la tarea sola (×1) más un extra que vale entre 1,1 y 1,3 veces la tarea sola. Ese extra se reparte así:</p>
+    <div class="stack" role="img" aria-label="Costo de una tarea con el bundle: la tarea sola, ×1; leer texto nuevo, cerca de la mitad del extra; escribir y pensar más, cerca de un cuarto; releer la conversación en turnos extra, cerca de un cuarto"> <!-- privacy-allow: agent: rounded study ratios and token sizes, nothing private -->
+      <span style="flex:100;background:var(--rule)">La tarea sola · ×1</span>
+      <span style="flex:65;background:var(--accent);color:var(--surface);border-left:2px solid var(--surface)">Leer texto nuevo</span>
+      <span style="flex:35;background:var(--accent-soft);border-left:2px solid var(--surface)">Escribir más</span>
+      <span style="flex:30;background:var(--ask-soft);border-left:2px solid var(--surface)">Releer</span>
+    </div>
+    <div class="tablewrap">
+      <table class="wide">
+        <thead><tr><th>Parte del extra</th><th>Cuánto</th><th>En qué se usó</th></tr></thead>
+        <tbody>
+          <tr><td class="when">Leer texto nuevo</td><td class="tok">≈ ½</td><td>El índice, las tarjetas y alguna nota que el agente abre para decidir. El texto nuevo que entra al contexto sube de unos 7 000 a unos 21 000 tokens por tarea.</td></tr> <!-- privacy-allow: agent: rounded study ratios and token sizes, nothing private -->
+          <tr><td class="when">Escribir y pensar más</td><td class="tok">≈ ¼</td><td>Correr el chequeo de cada tarjeta y nombrarlo en su informe: lo que escribe sube de unos 2 000 a unos 5 000 tokens.</td></tr> <!-- privacy-allow: agent: rounded study ratios and token sizes, nothing private -->
+          <tr><td class="when">Releer en turnos extra</td><td class="tok">≈ ¼</td><td>Cada turno vuelve a leer la conversación, aunque a precio reducido; la tarea pasa de unos 9 a unos 14 turnos.</td></tr> <!-- privacy-allow: agent: rounded study ratios and token sizes, nothing private -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Desglose del piloto más cercano a la versión actual (8 tareas por variante, sin contar las triviales), con los precios de lista de cada tipo de token; otro piloto da el mismo reparto. Es por tarea y en tareas pequeñas: el texto que el bundle hace leer es casi fijo, así que en una tarea más grande pesa menos.</p> <!-- privacy-allow: agent: rounded study ratios and token sizes, nothing private -->
+    <p class="caption">Ponerlo en contexto: las tareas del estudio son pequeñas (repositorios de unas pocas decenas de archivos), así que unas pocas lecturas fijas pesan mucho en proporción. Un estudio publicado midió +20 a 23 % de costo por un solo archivo de instrucciones siempre cargado, sin ganancia de éxito; aquí el extra compra el acierto en los casos donde la respuesta habitual falla. En una sesión real, donde el bundle es cerca de un décimo de lo leído, la proporción es mucho menor; eso es una inferencia, no una medición del estudio.</p>
+  </div>
+</section>
+
 
 <section class="part" id="faq">
   <div class="rail">Preguntas</div>
@@ -678,7 +717,7 @@ commit: … with N files; nothing else staged or committed</div>
       <details><summary>Mi agente ya es bueno. ¿Para qué lo necesito?</summary><p>En la mayoría de las tareas medidas, el modelo acertó sin las notas. El bundle apuesta a los pocos casos donde no, y a todo lo demás: hooks, gate, cierre y memoria entre sesiones.</p></details>
       <details><summary>¿Tengo que adoptarlo entero?</summary><p>No. Cada repositorio adapta o rechaza cualquier parte y lo declara en su archivo; su regla gana sobre la del bundle.</p></details>
       <details><summary>¿Qué hace el agente sin preguntarme?</summary><p>Todo lo que se puede deshacer en diez minutos: editar, hacer commit, integrar en la rama principal cuando el gate pasa. Se detiene ante lo irreversible. El detalle está en <a href="#autonomia">Autonomía</a>.</p></details>
-      <details><summary>¿Cuánto contexto ocupa?</summary><p>Cerca de un tercio del primer turno, sobre todo la lista de skills y las reglas. Después, como máximo tres tarjetas por pedido. Las cifras están en <a href="#costo">Qué cuesta</a>.</p></details>
+      <details><summary>¿Cuánto contexto ocupa?</summary><p>Unos 5 000 de los cerca de 55 000 tokens que el agente lee antes de tu primer mensaje, sobre todo lo que dicen sus hooks al iniciar. Después, como máximo tres tarjetas por pedido. Lo que más cuesta es lo que consulta: una tarea con una decisión cuesta cerca del doble. Las cifras están en <a href="#costo">Qué cuesta</a>.</p></details> <!-- privacy-allow: agent: rounded token sizes of a context window, nothing private -->
       <details><summary>¿Qué pasa si una tarjeta contradice una regla de mi repositorio?</summary><p>Gana el repositorio. El agente lo dice en su informe, y eso cuenta como evidencia de que el límite de la nota está incompleto.</p></details>
       <details><summary>¿Cómo recibo un release nuevo?</summary><p>El plugin puede actualizarse solo una vez al día (<code>bundle.py schedule</code>), y la sesión siguiente de cada repositorio ofrece activar el release: hace lo mecánico y te pregunta solo lo tuyo.</p></details>
       <details><summary>¿Qué datos salen de mi repositorio?</summary><p>Solo lo que devuelves como propuesta, escrito sin nombres del proyecto y revisado por un chequeo de privacidad antes de sellarse.</p></details>
@@ -690,11 +729,11 @@ commit: … with N files; nothing else staged or committed</div>
 <section class="part" id="aprendizajes">
   <div class="rail">Aprendizajes</div>
   <div class="body">
-    <h2>Lo que aprendimos al construirlo</h2>
+    <h2>Lo que se chequea se cumple; lo que solo se escribe, se olvida</h2>
     <div class="learn">
       <div class="item"><b>Lo que se chequea se cumple; lo que solo se escribe, se olvida.</b><p>Por eso cada regla importante tiene un comando, y cada proceso corre en un hook en vez de esperar a que alguien lo inicie.</p></div>
       <div class="item"><b>Una regla copiada sigue mandando aunque el original cambie.</b><p>Siete repositorios conservaban «haz commit solo cuando te lo pidan» después de que la regla cambió, y por eso seguían preguntando de más.</p></div>
-      <div class="item"><b>Una herramienta se prueba haciéndola fallar.</b><p>El guard que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre. Se descubrió forzando el error, no leyendo el código.</p></div>
+      <div class="item"><b>Una herramienta se prueba haciéndola fallar.</b><p>El hook que revisa las preguntas del agente pasaba todas sus pruebas y no bloqueaba nada: un error tragado lo dejaba pasar siempre. Se descubrió forzando el error, no leyendo el código.</p></div>
       <div class="item"><b>Lo que reporta un agente delegado se verifica antes de repetirlo.</b><p>Un agente delegado es un asistente auxiliar que el agente lanza para una parte del trabajo. Una afirmación sorprendente de uno resultó falsa y casi entra a un documento.</p></div>
     </div>
   </div>
@@ -703,9 +742,9 @@ commit: … with N files; nothing else staged or committed</div>
 <section class="part" id="limites">
   <div class="rail">Qué no es</div>
   <div class="body">
-    <h2>Lo que el bundle no es</h2>
+    <h2>El bundle no es un framework, ni un archivo de todo, ni un sandbox</h2>
     <ul class="plain">
-      <li><b>Ni un framework de agentes ni una biblioteca de prompts.</b> El método corre solo donde rinde.</li>
+      <li><b>Ni un framework de agentes ni una biblioteca de prompts.</b> El método se aplica solo donde compensa.</li>
       <li><b>Ni un archivo de todo lo aprendido.</b> Una nota se gana su lugar con un caso donde la respuesta habitual falla, y sale cuando deja de servir.</li>
       <li><b>Ni algo que se impone o se integra solo.</b> Cada repositorio adapta lo que quiere, y nada entra sin revisión.</li>
       <li><b>Ni un reemplazo de tu revisión, ni un sandbox.</b> El guard frena errores, no a quien quiera evadirlo.</li>
@@ -716,10 +755,12 @@ commit: … with N files; nothing else staged or committed</div>
 <section class="part" id="estado">
   <div class="rail">Estado</div>
   <div class="body">
-    <h2>La 0.0.44 conecta los hooks en cada repositorio</h2>
+    <h2>La 0.0.45 hace que ningún hook detenga una sesión autónoma</h2>
     <ul class="plain">
-      <li>Publicada el 8 de diciembre de 2026: los hooks llegan a cada carrier y el plugin los corre mientras tanto; las reglas viejas que hacían preguntar de más se reescriben.</li>
-      <li>El hook de cada pedido ahora entiende pedidos en español.</li>
+      <li>Ningún hook detiene una sesión por un falso positivo o por tiempo, y el hook de cierre ya no bloquea; una filtración real la frenan los hooks de commit y de push.</li>
+      <li>El guard explica en tu idioma por qué pregunta, qué implica aprobar y qué pasa si rechazas.</li>
+      <li>Cada repositorio que recibe la versión intenta activar todos sus cambios, y puede rechazar cualquiera.</li>
+      <li>Desde la 0.0.44, los hooks llegan a cada repositorio y el de cada pedido entiende pedidos en español.</li>
       <li>Pendiente del dueño: la protección de ramas en los servidores remotos.</li>
     </ul>
   </div>
