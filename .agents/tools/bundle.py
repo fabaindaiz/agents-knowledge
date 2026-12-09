@@ -5923,6 +5923,9 @@ def wire_hooks(repo: Path, report: list[str] | None = None) -> list[str]:
             hooks.setdefault(event, []).append({**entry, "hooks": keep})
             added.append(event)
             say(f"hook {name} on {event}: written")
+    for (event, name), what in refreshed.items():
+        if name == "judge":
+            say(f"judge prompt on {event}: {what}, its limit to {JUDGE_LIMIT} s")
     if added:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -6960,7 +6963,7 @@ GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.loca
 GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")
 GUARD_BUDGET = 50.0
 SECRET_TEXT = re.compile(
-    r"(?<![^\s/=:'\"`<>(|&;{,])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
+    r"(?<![^\s/=:'\"`<>(|&;{,})])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
     r"|\.docker/config\.json|\.config/containers/auth\.json|\.config/agent-guides/secrets(?![\w.-])"
     r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))"
     r"(?=$|[\s/'\"`;|&)<>,{}*?\[~])")
@@ -8206,15 +8209,16 @@ def hook_guard(repo: Path, event: dict) -> str:
         return ""
     command = str((event.get("tool_input") or {}).get("command") or "")
     _GUARD_LANGUAGE[0] = guard_language(repo)
+    budget = guard_budget(repo)
     try:
-        decision, reason = _guard_timed(repo, command, Path(event.get("cwd") or repo))
+        decision, reason = _guard_timed(repo, command, Path(event.get("cwd") or repo), budget)
     except GuardTimeout as exc:
         _guard_failed(repo, str(event.get("session_id") or ""), command, exc)
         try:
             load = f"{os.getloadavg()[0]:.0f}"
         except OSError:
             load = "?"
-        decision, reason = "ask", guard_text("budget", seconds=GUARD_BUDGET, load=load)
+        decision, reason = "ask", guard_text("budget", seconds=budget, load=load)
     except Exception as exc:
         _guard_failed(repo, str(event.get("session_id") or ""), command, exc)
         decision, reason = "ask", guard_text("unreadable", error=f"{type(exc).__name__}: {exc}")
@@ -8230,19 +8234,34 @@ class GuardTimeout(Exception):
     """The guard ran past its budget."""
 
 
-def _guard_timed(repo: Path, command: str, cwd: Path) -> tuple[str, str]:
-    """The verdict within `GUARD_BUDGET` seconds, or `GuardTimeout`: a slow read asks, never lets the host run it."""
+def guard_budget(repo: Path) -> float:
+    """The guard's budget under the limit its wiring gives it (the second review of 2026-12-09): a release's settings
+    may wire the guard with less than `GUARD_BUDGET` needs (0.0.44 wrote 10 s), and a guard the host kills lets the
+    command run unchecked. The smallest `timeout` on a wired `hook guard` less 2 s, never under 3 s; `GUARD_BUDGET`
+    when none can be read."""
+    limits = [h["timeout"] for _, data in _settings_files(repo)
+              for entry in _as_list(_as_dict(data.get("hooks")).get("PreToolUse"))
+              for h in map(_as_dict, _as_list(_as_dict(entry).get("hooks")))
+              if " hook guard " in str(h.get("command") or "").split(" || ")[0] + " "
+              and isinstance(h.get("timeout"), (int, float)) and not isinstance(h.get("timeout"), bool)]
+    return min(GUARD_BUDGET, max(3, min(limits) - 2)) if limits else GUARD_BUDGET
+
+
+def _guard_timed(repo: Path, command: str, cwd: Path, budget: float | None = None) -> tuple[str, str]:
+    """The verdict within `budget` seconds (`guard_budget`), or `GuardTimeout`: a slow read asks, never lets the host
+    run it."""
     import signal
     import threading
     if threading.current_thread() is not threading.main_thread() or not hasattr(signal, "setitimer"):
         return guard_verdict(repo, command, cwd)
+    budget = GUARD_BUDGET if budget is None else budget
 
     def expire(signum: int, frame: object) -> None:
-        raise GuardTimeout(f"no verdict within {GUARD_BUDGET:g} s")
+        raise GuardTimeout(f"no verdict within {budget:g} s")
 
     previous = signal.signal(signal.SIGALRM, expire)
     started = time.monotonic()
-    delay, interval = signal.setitimer(signal.ITIMER_REAL, GUARD_BUDGET)
+    delay, interval = signal.setitimer(signal.ITIMER_REAL, budget)
     try:
         return guard_verdict(repo, command, cwd)
     finally:

@@ -435,6 +435,16 @@ class TheWiringRefreshesWhatAnEarlierReleaseWrote(Base):
         judges = [h for e in hooks["PostToolUse"] for h in e["hooks"] if h.get("type") == "prompt"]
         self.assertEqual([h["timeout"] for h in judges], [B.JUDGE_LIMIT])
 
+    def test_the_judge_refreshed_is_reported(self) -> None:
+        # the second review of 2026-12-09: the refresh happened and the report said nothing of it
+        judge = {"type": "prompt", "model": "claude-haiku-5-5", "timeout": 30, "continueOnBlock": True,
+                 "prompt": B.JUDGE_PROMPT}
+        self.settings.write_text(json.dumps({"hooks": {"PostToolUse": [
+            {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [judge]}]}}))
+        report: list[str] = []
+        B.wire_hooks(self.repo, report)
+        self.assertIn(f"judge prompt on PostToolUse: refreshed, its limit to {B.JUDGE_LIMIT} s", report)
+
     def activate(self) -> str:
         with mock.patch.object(B, "verify_problems", return_value=[]):
             lines, _ = B.activate(self.repo)
