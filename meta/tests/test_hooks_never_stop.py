@@ -206,15 +206,15 @@ class TheAfterEditCapsItsChecks(Base):
     def test_one_deadline_bounds_every_check_and_names_those_it_skipped(self) -> None:
         # the review of 2026-12-09: 120 s per check and no total let the host's 600 s default cancel the hook
         repo = init_repo(self.root / "repo")
-        carrier(repo, '[hooks]\nafter_edit = ["sleep 3", "echo second", "echo third"]\n')
+        carrier(repo, '[hooks]\nafter_edit = ["sleep 60", "echo second", "echo third"]\n')
         edited = repo / "notes.txt"
         edited.write_text("plain\n")
         with mock.patch.object(B, "AFTER_EDIT_DEADLINE_S", 0.5):
             started = time.monotonic()
             out = B.hook_after_edit(repo, {"tool_input": {"file_path": str(edited)}})
             spent = time.monotonic() - started
-        self.assertLess(spent, 2.5)
-        self.assertIn("`sleep 3`", out)
+        self.assertLess(spent, 30)  # the 60 s check was cut: a bound far from the sleep, so machine load cannot fail it
+        self.assertIn("`sleep 60`", out)
         self.assertIn("`echo second`", out)
         self.assertIn("`echo third`", out)
         self.assertIn("not run", out)

@@ -48,9 +48,14 @@ name the version proposed, and ask. Wait. Nothing below runs before the answer.
 
 ## 5. The changelog
 
-A `## [X.Y.Z] - YYYY-MM-DD` section in `sources/bundle/CHANGELOG.md`, Keep a Changelog, saying
-what a reader does differently — not what was edited. A layout change a carrier's audit reads gets
-its `Layout:` line under *Changed*.
+Each change of the release is a fragment in `sources/changes/` (one file per change, its Keep a
+Changelog section on the first line, its entry after; `sources/changes/README.md`), written by the
+branch that made it, saying what a reader does differently — not what was edited. `release.py
+release X.Y.Z` compiles the fragments and any entry written by hand under `[Unreleased]` into the
+`## [X.Y.Z] - YYYY-MM-DD` section of `sources/bundle/CHANGELOG.md` and removes the fragments; a
+section written there by hand still works, and the fragments join it. A malformed fragment fails
+the build and the cut. A layout change a carrier's audit reads gets its `Layout:` line under
+*Changed*.
 
 ## 6. Build, check, test
 

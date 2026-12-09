@@ -35,6 +35,7 @@ if sys.version_info < (3, 11):
 
 import argparse
 import collections
+import contextlib
 import datetime
 import importlib.util
 import io
@@ -801,6 +802,105 @@ def trim_changelog(text: str, oldest: str | None) -> str:
             f"Versions before {oldest}, which no registered carrier holds, are in the home repository's "
             "`sources/bundle/CHANGELOG.md`, at any release tag.\n")
 
+# --- the changelog as fragments (records step a, `meta/reviews/2026-12-09-records-per-kind.md`) ----------------
+# Every branch that described its change under `[Unreleased]` touched the same lines of one file, and parallel
+# branches met there. A change is one file of its own in `sources/changes/` (outside `sources/bundle/`, so it never
+# ships as a file): a first line naming its Keep a Changelog section, then the entry. `build` shows the fragments
+# under `[Unreleased]` beside any entry written there by hand; the cut compiles both into the dated section and
+# removes the fragments. A file named so parallel branches never collide is the writer's: a record id or a slug.
+CHANGES = "sources/changes"
+CHANGE_SECTIONS = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")  # Keep a Changelog 1.1.0's order
+CHANGE_NAME = re.compile(r"^[a-z0-9][a-z0-9.-]*\.md$")
+
+
+def read_changes(root: Path = ROOT) -> list[tuple[Path, str, str]]:
+    """(file, section, entry) for every fragment, by file name; `README.md` is the folder's own and is skipped.
+
+    Raises:
+        RefusedError: naming every malformed fragment — a name that is not lowercase `<slug>.md`, a first line that
+            is not one of Keep a Changelog's sections, or no entry under it.
+    """
+    folder = root / CHANGES
+    found, problems = [], []
+    for path in sorted(folder.iterdir(), key=lambda p: p.name.encode()) if folder.is_dir() else []:
+        if path.name == "README.md" or path.name.startswith(".") or path.is_dir():
+            continue
+        where = f"{CHANGES}/{path.name}"
+        if not CHANGE_NAME.match(path.name):
+            problems.append(f"{where}: name it `<record id or slug>.md`, lowercase, so parallel branches never collide")
+            continue
+        lines = path.read_text(encoding="utf-8").strip().split("\n")
+        section = lines[0].strip().removeprefix("###").strip()
+        entry = " ".join(" ".join(lines[1:]).split()).removeprefix("- ").strip()
+        if section not in CHANGE_SECTIONS:
+            problems.append(f"{where}: its first line is {lines[0].strip()!r}, not one of {', '.join(CHANGE_SECTIONS)}")
+        elif not entry:
+            problems.append(f"{where}: no entry under its section line")
+        else:
+            found.append((path, section, entry))
+    if problems:
+        raise RefusedError("malformed changelog fragments:\n" + "\n".join(problems))
+    return found
+
+
+def _version_sections(text: str) -> list[tuple[str, int, int]]:
+    """(name, start of its heading, end of its body) for every `## [...]` section of a changelog."""
+    heads = list(B.CHANGELOG_SECTION.finditer(text))
+    return [(m.group(1), m.start(), heads[i + 1].start() if i + 1 < len(heads) else len(text)) for i, m in enumerate(heads)]
+
+
+def _subsections(body: str) -> tuple[str, dict[str, list[str]]]:
+    """(what precedes the first `### ` heading, {section: its entries' lines, blank lines dropped})."""
+    parts = re.split(r"^### +(.+?)\s*$", body, flags=re.MULTILINE)
+    found: dict[str, list[str]] = {}
+    for name, chunk in zip(parts[1::2], parts[2::2]):
+        found.setdefault(name, []).extend(line for line in chunk.strip("\n").split("\n") if line.strip())
+    return parts[0].strip("\n"), found
+
+
+def _render_subsections(lead: str, found: dict[str, list[str]]) -> str:
+    order = [s for s in CHANGE_SECTIONS if s in found] + [s for s in found if s not in CHANGE_SECTIONS]
+    blocks = ([lead] if lead else []) + [f"### {s}\n\n" + "\n".join(found[s]) for s in order if found[s]]
+    return "\n\n".join(blocks)
+
+
+def compile_changes(text: str, changes: list[tuple[Path, str, str]], version: str | None = None,
+                    date: str | None = None) -> str:
+    """The changelog with the fragments placed: under `[Unreleased]` (no `version`), or, at a cut, `[Unreleased]`'s
+    entries and the fragments moved into `## [version] - date`, joining that section when it was written by hand
+    (its own date kept) and creating it otherwise. Unchanged when there is nothing to place."""
+    sections = _version_sections(text)
+    unreleased = next((s for s in sections if s[0] == "Unreleased"), None)
+    if unreleased is None:
+        raise RefusedError(f"{B.CHANGELOG}: no `## [Unreleased]` section to place the changes under")
+    _, start, end = unreleased
+    heading_end = text.index("\n", start) + 1
+    lead, found = _subsections(text[heading_end:end])
+    for _, section, entry in changes:
+        found.setdefault(section, []).append(f"- {entry}")
+    if version is None:
+        if not changes:
+            return text
+        body = _render_subsections(lead, found)
+        return text[:heading_end] + ("\n" + body + "\n\n" if body else "\n") + text[end:].lstrip("\n")
+    if not any(found.values()):
+        return text
+    target = next((s for s in sections if s[0] == version), None)
+    rest = text[end:]
+    if target is not None:
+        _, t_start, t_end = target
+        t_start, t_end = t_start - end, t_end - end
+        t_heading_end = rest.index("\n", t_start) + 1
+        t_lead, t_found = _subsections(rest[t_heading_end:t_end])
+        for section, lines in found.items():
+            t_found.setdefault(section, []).extend(lines)
+        merged = _render_subsections("\n\n".join(x for x in (t_lead, lead) if x), t_found)
+        rest = rest[:t_heading_end] + "\n" + merged + "\n\n" + rest[t_end:].lstrip("\n")
+    else:
+        rest = f"## [{version}] - {date}\n\n" + _render_subsections(lead, found) + "\n\n" + rest.lstrip("\n")
+    return text[:heading_end] + "\n" + rest
+
+
 # The table readers live in the carrier tool, which needs them to convert the outbox of 0.0.23.
 split_row = B.split_row
 read_table = B.read_table
@@ -880,6 +980,10 @@ def build_outputs(root: Path, order: Order | None = None, cards: bool = True, ba
                 raise BuildError(f"{ORIGINALS}/{rel}: an original for a file the build also generates")
             text = path.read_text(encoding="utf-8")
             if rel == B.CHANGELOG:
+                try:
+                    text = compile_changes(text, read_changes(root))
+                except RefusedError as e:
+                    raise BuildError(str(e)) from None
                 text = trim_changelog(text, oldest_carrier_version(root / "meta"))
             elif rel == "tools/bundle.py":
                 text = strip_comments(text)
@@ -1250,7 +1354,8 @@ def cycle_report(root: Path, out: Path, repos: list[Path], gather_fn=None, check
     lines += [f"- allowed by an agent: {where}: {reason}" for where, reason in allowed]
     problems, _ = (check_fn or check)(root)
     lines += [f"- gate: {p}" for p in problems] or ["- gate: passes"]
-    lines += ["", "On the owner's yes: `release.py cycle --cut X.Y.Z` (release, commit, tag; nothing pushed)."]
+    lines += ["", "On the owner's yes: `release.py cycle --cut X.Y.Z` (release, commit, tag; it pushes nothing: "
+              "the push is the next step, the agent's since `d-5ed7e8-2a5a73`)."]
     return lines
 
 
@@ -1280,7 +1385,11 @@ def cycle_cut(version: str, root: Path = ROOT) -> list[str]:
                              "are the release's own: fix what the gate found, commit them with `release.py commit`, "
                              f"then `git tag -a v{version}`")
     git("tag", "-a", f"v{version}", "-m", f"v{version}", repo=root)
-    return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); push when the owner says"]
+    # Since `d-5ed7e8-2a5a73` the agent pushes `main` and the tag, after the gate, the trailers and `privacy --commits`
+    # print; a machine whose preferences hold `push_main = "owner"` hands the owner the command (`i-5ed7e8-b4d81b`).
+    return [f"cut {version}: committed and tagged v{version} (the release printed: {tag_command}); next: push the branch "
+            f"and `v{version}`, each as a command of its own, once `bundle.py trailers` and `privacy --commits` print "
+            "clean (where `push_main = \"owner\"`, hand the owner the command)"]
 
 
 # --- versions, tags and the release ------------------------------------------------------------------
@@ -1339,13 +1448,20 @@ def release(version: str, root: Path = ROOT) -> str:
     existing = tags(root)
     if existing and B.semver_key(version) <= B.semver_key(existing[-1][1:]):
         raise RefusedError(f"{version} is not newer than the last release, {existing[-1]}")
-    text = (root / ORIGINALS / B.CHANGELOG).read_text(encoding="utf-8")
+    original = root / ORIGINALS / B.CHANGELOG
+    changes = read_changes(root)
+    # The fragments and the hand-written `[Unreleased]` entries become the dated section (`compile_changes`).
+    text = compile_changes(original.read_text(encoding="utf-8"), changes, version, datetime.date.today().isoformat())
     section = next((m for m in B.CHANGELOG_SECTION.finditer(text) if m.group(1) == version), None)
     if section is None or not section.group(2):
-        raise RefusedError(f"{B.CHANGELOG} has no `## [{version}] - YYYY-MM-DD` section; describe the release first")
+        raise RefusedError(f"{B.CHANGELOG} has no `## [{version}] - YYYY-MM-DD` section and no change under "
+                           f"`[Unreleased]` or in {CHANGES}/; describe the release first")
     over = export_over_cap(root, EXPORT_CAP)
     if over:
         raise RefusedError(over)
+    original.write_text(text, encoding="utf-8")
+    for path, _, _ in changes:
+        path.unlink()
     set_version(root, version, section.group(2), existing[-1] if existing else None)
     build(root)
     B.record_lineage(root / ".agents", section.group(2))
@@ -2191,7 +2307,8 @@ RECEIVED_INTRO = (
     "Every proposal a carrier offered that `release.py intake` took in, by its id, the release it was taken in at, "
     "and where it went. `release.py build` publishes this table as `.agents/proposals/RECEIVED.md`, and each carrier "
     "removes the proposals listed there with `bundle.py proposals --prune`. Ids only: which carrier offered a "
-    "proposal is never written here or anywhere in the home. Rows are appended by `intake`, never edited.\n\n"
+    "proposal is never written here or anywhere in the home. Rows are appended by `intake`, and by `receive` for one "
+    "intake held back whose content a release shipped, never edited.\n\n"
     + B.RECEIVED_HEADER + "\n|---|---|---|\n")
 
 
@@ -2305,13 +2422,48 @@ def _intake(out: Path, version: str, root: Path, report: dict, wrote: list[bool]
                    + "\n".join(refused) + "\n\n")
         history_path.write_text(head + "\n" + section + ("## " + rest if rest else ""), encoding="utf-8")
     _insert_rows(runs_path, EXPERIMENTS_RUN_HEADER, new_runs, at_top=True)
-    if ledger:
-        path = root / RECEIVED_LEDGER
-        text = path.read_text(encoding="utf-8") if path.is_file() else RECEIVED_INTRO
-        path.write_text(text.rstrip("\n") + "\n" + "\n".join(ledger) + "\n", encoding="utf-8")
+    _append_received(root, ledger)
     result["runs"] = len(new_runs)
     (out / "intake.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
+
+
+def _append_received(root: Path, rows: list[str]) -> None:
+    """Rows appended to the home's ledger of received proposals, written with its introduction when it is new."""
+    if not rows:
+        return
+    path = root / RECEIVED_LEDGER
+    text = path.read_text(encoding="utf-8") if path.is_file() else RECEIVED_INTRO
+    path.write_text(text.rstrip("\n") + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+def receive(ids: list[str], version: str, reason: str, root: Path = ROOT) -> list[str]:
+    """Proposals intake held back whose content a release shipped anyway, written to `received.md` as received.
+
+    Intake records only what it takes in; a proposal it holds back (a privacy finding, a malformed field) stays
+    out of the ledger, which is right while it waits. When the release then carries its content, generalised by
+    hand, nothing recorded it, so `RECEIVED.md` never listed it and its carrier never pruned it. This appends the
+    row intake would have, with why, and is refused for an id already there: rows are appended, never edited.
+
+    Raises:
+        RefusedError: an id that is not `p-` and ten hex, one given twice or already received, a version that is
+            not X.Y.Z, or an empty reason. Nothing is written then.
+    """
+    if not B.SEMVER.match(version):
+        raise RefusedError(f"receive: --release {version!r} is not a release version (X.Y.Z)")
+    if not reason.strip():
+        raise RefusedError("receive: --reason is empty; say where its content went")
+    if bad := [i for i in ids if not B.PROPOSAL_NAME.match(i)]:
+        raise RefusedError(f"receive: {', '.join(bad)} is not a proposal id (`p-` and ten hex)")
+    if len(set(ids)) != len(ids):
+        raise RefusedError("receive: an id is given twice")
+    heard = {r[0].strip("`") for r in received_rows(root / "meta")}
+    if known := [i for i in ids if i in heard]:
+        raise RefusedError(f"receive: {', '.join(known)} already received; {RECEIVED_LEDGER} rows are never edited")
+    verdict = f"held back at intake; shipped: {' '.join(reason.split())}"
+    _append_received(root, [_row([f"`{i}`", version, verdict]) for i in ids])
+    return [f"received {i} at {version}: {verdict}" for i in ids] + \
+        ["the carriers prune them once `release.py build` publishes RECEIVED.md"]
 
 
 AGAIN_HEADING = "## Offered again, to merge"
@@ -2476,21 +2628,89 @@ def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, a
     return actions
 
 
-def register(repos: list[Path], date: str | None = None, root: Path = ROOT, manifest: Path | None = None) -> None:
-    """One row per carrier in `meta/tracking/carriers.md`, at the version it holds, by its stored id.
+def main_branch(repo: Path) -> tuple[str | None, str | None]:
+    """(the carrier's main line, the branch its checkout is on), or (None, None) outside git.
+
+    The main line is the local branch `origin/HEAD` names, else `main`, else `master`; None when there is none.
+    A detached checkout is on `a detached HEAD`.
+    """
+    def run(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+
+    if not repo.is_dir() or run("rev-parse", "--git-dir").returncode:
+        return None, None
+    current = run("branch", "--show-current").stdout.strip() or "a detached HEAD"
+    named = run("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    for branch in ([named.split("/", 1)[1]] if "/" in named else []) + ["main", "master"]:
+        if run("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0:
+            return branch, current
+    return None, current
+
+
+@contextlib.contextmanager
+def main_tree(repo: Path):  # noqa: ANN201 -- a context manager yielding (Path, str | None)
+    """The carrier's `.agents/` as its main branch holds it, and a note when the checkout is on another branch.
+
+    `register` and `align` read the carrier's main line, not whatever branch its checkout sits on: at the 0.0.44
+    carry a checkout left on a work branch was reported not aligned although its `main` held the release. When
+    the checkout is on main (or the repository has no main line, or is not git), the checkout is read as before.
+    Otherwise main is checked out whole, detached, in a temporary worktree outside the repository and read there,
+    since `verify` reads the repository around `.agents/` too (the home's `sources/bundle`, installed skills, tracked
+    files); the worktree is removed on every way out, and the checkout is never touched.
+    """
+    main, current = main_branch(repo)
+    if main is None or current == main:
+        yield repo / ".agents", None
+        return
+    with tempfile.TemporaryDirectory(prefix="carrier-main-") as tmp:
+        copy = Path(tmp) / repo.name
+        added = subprocess.run(["git", "-C", str(repo), "worktree", "add", "--quiet", "--detach", str(copy), main],
+                               capture_output=True, text=True)
+        try:
+            if added.returncode or not (copy / ".agents").is_dir():
+                yield repo / ".agents", f"the checkout is on {current} and {main} holds no bundle: read the checkout"
+            else:
+                yield copy / ".agents", f"the checkout is on {current}: read {main}"
+        finally:
+            if not added.returncode:  # its own worktree only: another one's stale entry is not this tool's to prune
+                subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(copy)], capture_output=True)
+
+
+def register(repos: list[Path], date: str | None = None, root: Path = ROOT, manifest: Path | None = None) -> list[str]:
+    """One row per carrier in `meta/tracking/carriers.md`, at the version its main branch holds, by its stored id.
 
     With `manifest`, the same carriers are also remembered there by name and path (`remember`): the
     registry in the repository names them only by id, and this machine's manifest is where an id meets
     the repository it belongs to.
+
+    Returns notes, never failures: a carrier read on its main branch while the checkout is elsewhere, and every
+    carrier id the manifest or the registry lists that none of `repos` holds (at the 0.0.44 carry two carriers
+    were left out of an explicit list and nothing said so).
     """
     date = date or datetime.date.today().isoformat()
     ids = carrier_ids(repos)
-    if manifest is not None:
-        remember([local_record(repo, date) for repo in repos], manifest)
     path = root / "meta/tracking/carriers.md"
     text = path.read_text(encoding="utf-8")
+    listed: dict[str, str] = {}  # id -> where it is listed
+    if manifest is not None and manifest.is_file():
+        for record in tomllib.loads(manifest.read_text(encoding="utf-8")).get("carrier", []):
+            if record.get("carrier"):
+                listed[record["carrier"]] = f"this machine's manifest as {record.get('name') or '?'}"
+    for match in re.finditer(r"^\| (r-[0-9a-f]{6}) \|", text, re.MULTILINE):
+        listed.setdefault(match.group(1), "meta/tracking/carriers.md")
+    given = set(ids.values())
+    notes = [f"! {cid}: listed in {where}, and none of the paths given holds it: not registered by this run"
+             for cid, where in sorted(listed.items()) if cid not in given]
+    versions: dict[Path, str | None] = {}
+    for repo, name in zip(repos, _names(repos)):
+        with main_tree(repo) as (tree, note):
+            versions[repo] = B.bundle_version(tree)
+        if note:
+            notes.append(f". {name}: {note}")
+    if manifest is not None:
+        remember([local_record(repo, date, versions[repo]) for repo in repos], manifest)
     for repo in repos:
-        row = f"| {ids[repo]} | {B.bundle_version(repo / '.agents')} | {date} |"
+        row = f"| {ids[repo]} | {versions[repo]} | {date} |"
         pattern = rf"^\| {re.escape(ids[repo])} \|.*$"
         if re.search(pattern, text, re.MULTILINE):
             text = re.sub(pattern, row, text, count=1, flags=re.MULTILINE)
@@ -2499,12 +2719,22 @@ def register(repos: list[Path], date: str | None = None, root: Path = ROOT, mani
             at = text.index(separator) + len(separator)
             text = text[:at] + row + "\n" + text[at:]
     path.write_text(text, encoding="utf-8")
+    return notes
 
 
 # --- this machine's record of its carriers -------------------------------------------------------------
 # The repository's registry names a carrier only by a random id, so nothing in it identifies a repository.
 # Which id is which repository, and where it lives, is this machine's knowledge: it is kept in the local
 # manifest, outside every repository, and never written anywhere that travels.
+
+
+def machine_manifest() -> Path:
+    """This machine's carriers manifest, found at each call in the configuration folder of that moment.
+
+    `B.MANIFEST` is fixed when the tool is imported, before a test points `XDG_CONFIG_HOME` at its own folder, so a
+    command reading it wrote the real manifest from a test. The home's commands use this instead.
+    """
+    return B._config_dir() / "carriers.toml"
 
 
 def main_repository(repo: Path) -> Path:
@@ -2516,8 +2746,11 @@ def main_repository(repo: Path) -> Path:
     return common.parent.resolve() if common is not None and common.name == ".git" else repo.resolve()
 
 
-def local_record(repo: Path, date: str | None = None) -> dict:
-    """What this machine knows of one carrier: its id, name, path, version and when it was last seen."""
+def local_record(repo: Path, date: str | None = None, version: str | None = None) -> dict:
+    """What this machine knows of one carrier: its id, name, path, version and when it was last seen.
+
+    `version`, when given, is the one read on the carrier's main branch (`register`); otherwise the checkout's.
+    """
     tree = repo / ".agents"
     main = main_repository(repo)
     carrier = B.stored_carrier_id(repo)
@@ -2528,7 +2761,7 @@ def local_record(repo: Path, date: str | None = None) -> dict:
         except RefusedError:
             carrier = None
     return {"carrier": carrier or "", "name": main.name, "path": str(main),
-            "version": B.bundle_version(tree) or ("the layout before 0.0.22" if legacy else ""),
+            "version": version or B.bundle_version(tree) or ("the layout before 0.0.22" if legacy else ""),
             "seen": date or datetime.date.today().isoformat()}
 
 
@@ -2645,8 +2878,12 @@ def splice_report(name: str, actions: list[str], write: bool, backup: Path | Non
     return [head, *(f"  - {rel}" for rel in removed)]
 
 
-def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = ()) -> list[str]:
-    """Phase 3: every carrier verifies, holds the home's release byte for byte, and is registered at it."""
+def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = (), notes: list[str] | None = None) -> list[str]:
+    """Phase 3: every carrier verifies, holds the home's release byte for byte, and is registered at it.
+
+    Each carrier is read on its main branch (`main_tree`); a checkout on another branch is a note, appended to
+    `notes` when given, and never a problem.
+    """
     problems = []
     unnamed = [repo for repo in repos if B.stored_carrier_id(repo) is None]
     problems += [f"{repo.name}: no carrier id in carrier.toml" for repo in unnamed]
@@ -2661,10 +2898,12 @@ def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = ()) 
     reference = shown.stdout
     table = (root / "meta/tracking/carriers.md").read_text(encoding="utf-8")
     for repo, name in zip(repos, _names(repos)):
-        tree = repo / ".agents"
-        problems += [f"{name}: {p}" for p in B.verify_problems(tree)]
-        if (tree / B.CHECKSUMS).is_file() and (tree / B.CHECKSUMS).read_text(encoding="utf-8") != reference:
-            problems.append(f"{name}: its SHA256SUMS is not the home's {version}")
+        with main_tree(repo) as (tree, note):
+            problems += [f"{name}: {p}" for p in B.verify_problems(tree)]
+            if (tree / B.CHECKSUMS).is_file() and (tree / B.CHECKSUMS).read_text(encoding="utf-8") != reference:
+                problems.append(f"{name}: its SHA256SUMS is not the home's {version}")
+        if note and notes is not None:
+            notes.append(f"{name}: {note}")
         row = re.search(rf"^\| {re.escape(ids[repo])} \| ([^|]+) \|", table, re.MULTILINE)
         if not row:
             problems.append(f"{name}: {ids[repo]} is not in meta/tracking/carriers.md")
@@ -2879,6 +3118,17 @@ COMMIT_GATE: tuple[tuple[str, list[str]], ...] = (
     ("check", [sys.executable, "meta/tools/release.py", "check"]),
 )
 COMMIT_TAIL = 30  # lines of a failing step's output printed
+TEST_MODULE = re.compile(r"^meta\.tests\.test_\w+(\.\w+)*$")
+
+
+def fast_gate(modules: list[str], files: list[str]) -> tuple[tuple[str, list[str]], ...]:
+    """The fast tier of the commit gate (`d-5ed7e8-1e9727`): the feature's own test modules and privacy over the files
+    named. The release's staleness is checked before any tier (`commit_files`'s `stale`). The full gate stays the
+    default, and runs at the integration points: a merge into an integration branch, the cut, a close."""
+    tests = ("tests", [sys.executable, "-m", "unittest", *modules])
+    if not files:  # a commit that only deletes has nothing to read, and `privacy --paths` with no path exits 2
+        return (tests,)
+    return (tests, ("privacy", [sys.executable, ".agents/tools/bundle.py", "privacy", "--paths", *files]))
 
 
 def export_index(root: Path, files: list[str], into: Path) -> Path:
@@ -3053,7 +3303,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="also fail when a budget is crossed")
     p = sub.add_parser("commit", help="the tests and check, each on its own exit status; then only the named files committed")
     p.add_argument("-m", "--message", required=True)
+    p.add_argument("--fast", action="store_true", help="the feature's tier: only --tests, build --check and privacy over FILEs")
+    p.add_argument("--tests", nargs="+", default=[], metavar="MODULE", help="with --fast: the test modules, meta.tests.test_*")
     p.add_argument("files", nargs="*", metavar="FILE")
+    p = sub.add_parser("receive", help="proposals intake held back whose content a release shipped, recorded as received")
+    p.add_argument("ids", nargs="+", metavar="ID")
+    p.add_argument("--release", required=True, metavar="X.Y.Z", help="the release that ships their content")
+    p.add_argument("--reason", required=True, help="where their content went")
     p = sub.add_parser("dequeue", help="a queued candidate into the history with its verdict and reason, then build")
     p.add_argument("slug")
     p.add_argument("verdict", choices=DEQUEUE_VERDICTS)
@@ -3085,7 +3341,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             else:
                 if not args.out:
                     raise RefusedError("cycle: --out DIR, outside the repository, for the gather")
-                scope = B.workspace(args.repos)
+                scope = B.workspace(args.repos, machine_manifest())
                 lines = cycle_report(ROOT, Path(args.out), list(scope.repos),
                                      gather_fn=lambda r, o: gather(r, o, missing=scope.missing))
             for line in lines:
@@ -3124,7 +3380,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"home skills: {len(written)} installed")
             return 0
         if args.command == "gather":
-            scope = B.workspace(args.repos)
+            scope = B.workspace(args.repos, machine_manifest())
             for line in B._scope_report(scope, "gathered"):
                 print(line)
             gather(scope.repos, Path(args.out), packs=[Path(f) for f in args.packs], missing=scope.missing)
@@ -3142,6 +3398,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print(f"  ! taken in, privacy listed only (read it; it holds nothing back): {line}")
             for line in result["privacy"]:
                 print(f"  x not taken in, privacy (generalise it, or the carrier's owner answers with privacy-allow): {line}")
+            if result["malformed"] or result["privacy"]:
+                print("  a proposal held back here whose content the release ships anyway is recorded with "
+                      "`release.py receive ID... --release X.Y.Z --reason TEXT`, so its carrier prunes it")
             print(f"intake: {len(result['received'])} proposals received ({len(result['queued'])} candidates queued, "
                   f"{result['runs']} experiment runs logged), {result['skipped']} already received before")
             return 0
@@ -3153,7 +3412,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
             print(f"{len(missing)} lines lost")
             return 1 if missing else 0
         if args.command == "splice":
-            scope = B.workspace(args.repos, writing=args.write)
+            scope = B.workspace(args.repos, machine_manifest(), writing=args.write)
             _names(scope.repos)
             backup = (Path(args.backup) if args.backup else Path(tempfile.mkdtemp(prefix="bundle-backup-"))) if args.write else None
             for line in B._scope_report(scope, "written"):
@@ -3167,18 +3426,21 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                     print(line)
             return 0
         if args.command == "register":
-            scope = B.workspace(args.repos, writing=True)
-            register(scope.repos, manifest=B.MANIFEST)
-            print(f"registered {len(scope)} carriers in meta/tracking/carriers.md; names and paths in {B.MANIFEST} only")
+            manifest = machine_manifest()
+            scope = B.workspace(args.repos, manifest, writing=True)
+            for line in register(scope.repos, manifest=manifest):
+                print("  " + line)
+            print(f"registered {len(scope)} carriers in meta/tracking/carriers.md; names and paths in {manifest} only")
             return 0
         if args.command == "carriers":
             # Reads each carrier, writes nothing in any repository: only this machine's manifest.
-            if not B.MANIFEST.is_file():
-                print(f"no manifest at {B.MANIFEST}")
+            manifest = machine_manifest()
+            if not manifest.is_file():
+                print(f"no manifest at {manifest}")
                 return 1
-            paths = [Path(p).expanduser().resolve() for p in B.manifest_carriers(B.MANIFEST)]
+            paths = [Path(p).expanduser().resolve() for p in B.manifest_carriers(manifest)]
             records = [local_record(p) for p in paths if (p / ".agents").is_dir()]
-            remember(records, B.MANIFEST)
+            remember(records, manifest)
             for r in records:
                 if r["carrier"]:
                     print(f"{r['carrier']:10} {r['version'] or '?':26} {r['name']}  {r['path']}")
@@ -3194,13 +3456,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 branches = bundle_branches(path) if (path / ".git").exists() else []
                 if branches:
                     print(f"  {path.name}: a bundle on " + ", ".join(f"{b} ({v})" for b, v in branches))
-            print(f"remembered in {B.MANIFEST}, outside every repository")
+            print(f"remembered in {manifest}, outside every repository")
             return 0
         if args.command == "align":
-            scope = B.workspace(args.repos)
+            scope = B.workspace(args.repos, machine_manifest())
             for line in B._scope_report(scope, "aligned"):
                 print(line)
-            problems = align(scope.repos, missing=scope.missing)
+            notes: list[str] = []
+            problems = align(scope.repos, missing=scope.missing, notes=notes)
+            for note in notes:
+                print("  . " + note)
             for problem in problems:
                 print("  x " + problem)
             print(f"{len(scope) + len(scope.missing)} carriers " + ("aligned" if not problems else f"NOT aligned: {len(problems)} problems"))
@@ -3212,7 +3477,20 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
         if args.command == "commit":
             if not args.files:
                 raise RefusedError("commit: name the files to commit; nothing is committed by default")
-            return commit_files(args.message, args.files)
+            if args.tests and not args.fast:
+                raise RefusedError("commit: --tests belongs to the fast tier; add --fast, or drop it for the full gate")
+            if not args.fast:
+                return commit_files(args.message, args.files)
+            bad = [m for m in args.tests if not TEST_MODULE.match(m)]
+            if not args.tests or bad:
+                raise RefusedError("commit --fast: name the feature's test modules, `--tests meta.tests.test_NAME...`"
+                                   + (f"; not one: {', '.join(bad)}" if bad else ""))
+            present = [f for f in args.files if (ROOT / f).is_file()]  # a deleted file has nothing to read
+            return commit_files(args.message, args.files, gate=fast_gate(args.tests, present))
+        if args.command == "receive":
+            for line in receive(args.ids, args.release, args.reason, ROOT):
+                print(line)
+            return 0
         if args.command == "dequeue":
             for line in dequeue(args.slug, args.verdict, args.release, args.reason, ROOT):
                 print(line)

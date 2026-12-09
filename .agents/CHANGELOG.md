@@ -12,6 +12,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 ### Added
 
 - Two carriers' guides enter the knowledge base whole (`d-5ed7e8-427559` extended): `ui-copy` gains the neutral Spanish profile (address, imperatives, adopted English technical names kept as written, a register per surface with examples), `talk-slides` gains the limits and the talk's shape (one idea, limitations first, outline after the motivation, a closing slide that stays up, the night-before checklist), and `documentation` an explainer page's rules (claim titles, examples apart from the main text, one repeated motif).
+- The session log can leave git (records step a): `log_store = "machine"` in `carrier.toml` sends new entries to this machine's store, outside every repository, one folder per carrier id, so parallel branches never meet in the log. The repository's old log stays as read-only history; `count`, `close` and `prune` read both, and the close's hand-off carries the last entry's summary for another machine. `bundle.py activate` offers it in every carrier: apply it, or record the refusal in `declined` as `log_store: <reason>`.
 
 ### Changed
 

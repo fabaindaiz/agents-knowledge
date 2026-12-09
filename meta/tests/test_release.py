@@ -2355,3 +2355,218 @@ class OneCycleOneStop(Base):
         self.assertIn("by an agent", text)
         self.assertIn("one problem", text)
         self.assertIn("--cut", text)
+
+
+class RegisterAndAlignAtMain(Base):
+    """2026-12-09, the 0.0.44 carry: `register` with explicit paths left two carriers out and said nothing, and a
+    carrier whose checkout sat on a work branch was reported not aligned although its `main` held the release."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        self.home = make_home(self.root)
+
+    def carrier(self, name: str) -> Path:
+        repo = make_carrier(self.root, name)
+        B.mint_carrier_id(repo, upstream="r-aaaaaa")
+        self.R.splice(repo, True, self.root / "backup", root=self.home)
+        commit(repo, "bundle")
+        return repo
+
+    def test_register_warns_of_a_listed_carrier_none_of_the_paths_holds(self) -> None:
+        one = self.carrier("one")
+        manifest = self.root / "config/agent-guides/carriers.toml"
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text('carriers = ["/elsewhere/two"]\n\n[[carrier]]\ncarrier = "r-222222"\nname = "two"\n'
+                            'path = "/elsewhere/two"\nversion = "0.0.1"\nseen = "2026-01-01"\n')
+        (self.home / "meta/tracking/carriers.md").write_text(CARRIERS + "| r-333333 | 0.0.1 | 2026-01-01 |\n")
+
+        notes = self.R.register([one], "2026-01-10", self.home, manifest=manifest)
+
+        self.assertTrue(any("r-222222" in n and "two" in n and "not registered" in n for n in notes), notes)
+        self.assertTrue(any("r-333333" in n and "not registered" in n for n in notes), notes)
+        self.assertFalse(any(B.stored_carrier_id(one) in n for n in notes), notes)
+        self.assertIn(f"| {B.stored_carrier_id(one)} | 0.0.1 | 2026-01-10 |", (self.home / "meta/tracking/carriers.md").read_text())
+
+    def test_the_register_command_prints_the_warnings_and_still_succeeds(self) -> None:
+        one = self.carrier("one")
+        out = io.StringIO()
+        with mock.patch.object(self.R, "register", return_value=["! r-222222: listed in meta/tracking/carriers.md; not registered"]), \
+                mock.patch.object(B, "MANIFEST", self.root / "config/agent-guides/carriers.toml"), contextlib.redirect_stdout(out):
+            code = self.R.main(["register", str(one)])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("r-222222", out.getvalue())
+
+    def on_a_work_branch(self, repo: Path) -> str:
+        """The checkout moved to a branch whose bundle differs from main's: an older version, other checksums."""
+        main = git(repo, "branch", "--show-current").strip()
+        git(repo, "switch", "-q", "-c", "work")
+        readme = repo / ".agents/README.md"
+        text = readme.read_text()
+        self.assertIn("0.0.1", text)
+        readme.write_text(text.replace("0.0.1", "0.0.0", 1))
+        commit(repo, "an older bundle on a work branch")
+        return main
+
+    def test_register_reads_the_carriers_main_branch_and_says_the_checkout_is_elsewhere(self) -> None:
+        one = self.carrier("one")
+        main = self.on_a_work_branch(one)
+        self.assertEqual(B.bundle_version(one / ".agents"), "0.0.0")
+
+        notes = self.R.register([one], "2026-01-10", self.home)
+
+        self.assertIn(f"| {B.stored_carrier_id(one)} | 0.0.1 | 2026-01-10 |", (self.home / "meta/tracking/carriers.md").read_text())
+        self.assertTrue(any("work" in n and main in n for n in notes), notes)
+
+    def test_align_reads_the_carriers_main_branch_and_notes_the_checkout(self) -> None:
+        one = self.carrier("one")
+        self.R.register([one], "2026-01-10", self.home)
+        main = self.on_a_work_branch(one)
+        notes: list[str] = []
+
+        problems = self.R.align([one], self.home, notes=notes)
+
+        self.assertEqual(problems, [])
+        self.assertTrue(any("work" in n and main in n for n in notes), notes)
+        self.assertEqual(B.bundle_version(one / ".agents"), "0.0.0")  # the checkout is left as it was
+        self.assertEqual(git(one, "branch", "--show-current").strip(), "work")
+
+    def test_the_home_off_its_main_branch_is_aligned_read_as_the_whole_repository_at_main(self) -> None:
+        # Only `.agents/` extracted, the checks that read the repository around it saw no `sources/bundle`, and an
+        # empty `upstream` read as a carrier pretending to be the home.
+        self.R.register([self.home], "2026-01-10", self.home)
+        commit(self.home, "registered")
+        git(self.home, "switch", "-q", "-c", "work")
+        notes: list[str] = []
+        self.assertEqual(self.R.align([self.home], self.home, notes=notes), [])
+        self.assertTrue(any("work" in n for n in notes), notes)
+
+    def test_a_carrier_off_main_with_installed_skills_is_aligned(self) -> None:
+        one = self.carrier("one")
+        skill = one / ".claude/skills/mine/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\nname: mine\ndescription: x\n---\n\nMine.\n")
+        own = B.read_carrier(one / ".agents")
+        B.write_carrier(one / ".agents", {**own, "skills": {"review": "mine"}})
+        commit(one, "a skill of its own")
+        self.R.register([one], "2026-01-10", self.home)
+        self.on_a_work_branch(one)
+        self.assertEqual(self.R.align([one], self.home), [])
+        self.assertEqual(len(git(one, "worktree", "list").splitlines()), 1)  # its temporary copy of main is gone
+
+    def test_align_on_main_reads_the_checkout_and_notes_nothing(self) -> None:
+        one = self.carrier("one")
+        self.R.register([one], "2026-01-10", self.home)
+        notes: list[str] = []
+        self.assertEqual(self.R.align([one], self.home, notes=notes), [])
+        self.assertEqual(notes, [])
+
+
+class HeldBackButShipped(Base):
+    """A proposal intake held back (privacy, a malformed field) whose content the owner then generalised into a
+    release was never written to `received.md`, so no carrier was ever told to prune it and every gather offered
+    it again. `receive` records it, with why, as intake would have."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        (self.root / "meta/tracking").mkdir(parents=True)
+        self.ledger = self.root / "meta/tracking/received.md"
+        self.ledger.write_text("# Proposals received\n\n" + B.RECEIVED_HEADER
+                               + "\n|---|---|---|\n| `p-aaaaaaaaaa` | 0.0.1 | queued as `x` |\n")
+
+    def test_a_held_back_proposal_is_recorded_as_received_with_its_reason(self) -> None:
+        lines = self.R.receive(["p-bbbbbbbbbb"], "0.0.2", "generalised into the note y", self.root)
+
+        text = self.ledger.read_text()
+        self.assertIn("| `p-bbbbbbbbbb` | 0.0.2 | held back at intake; shipped: generalised into the note y |", text)
+        self.assertIn("p-bbbbbbbbbb", "\n".join(lines))
+        self.assertIn("| `p-bbbbbbbbbb` | 0.0.2 |", self.R.render_received(self.root / "meta"))
+
+    def test_an_id_already_received_a_bad_id_or_an_empty_reason_writes_nothing(self) -> None:
+        before = self.ledger.read_text()
+        for ids, version, reason in ((["p-aaaaaaaaaa"], "0.0.2", "r"), (["p-xyz"], "0.0.2", "r"),
+                                     (["p-bbbbbbbbbb"], "0.0.2", " "), (["p-bbbbbbbbbb"], "next", "r"),
+                                     (["p-bbbbbbbbbb", "p-bbbbbbbbbb"], "0.0.2", "r")):
+            with self.assertRaises(self.R.RefusedError):
+                self.R.receive(ids, version, reason, self.root)
+        self.assertEqual(self.ledger.read_text(), before)
+
+    def test_intake_names_the_way_to_record_a_held_back_proposal(self) -> None:
+        out = io.StringIO()
+        result = {"duplicates": [], "moved": [], "malformed": ["one: p-cccccccccc: a field"], "privacy_listed": [],
+                  "privacy": ["one: p-dddddddddd: a term"], "received": [], "queued": [], "runs": 0, "skipped": 0}
+        with mock.patch.object(self.R, "intake", return_value=result), contextlib.redirect_stdout(out):
+            self.assertEqual(self.R.main(["intake", str(self.root / "out"), "--version", "0.0.2"]), 0)
+        self.assertIn("release.py receive", out.getvalue())
+
+
+class CutNamesThePush(Base):
+    """`i-5ed7e8-b4d81b`: since `d-5ed7e8-2a5a73` the agent pushes, so the cut names the push as the next step."""
+
+    def test_the_cut_names_the_push_as_the_next_step(self) -> None:
+        R = release()
+        home = init_repo(self.root / "cut")
+        (home / "a.txt").write_text("a\n")
+        commit(home, "chore: a")
+
+        def commit_them(message: str, files: list[str], root: Path) -> int:
+            git(root, "add", *files)
+            git(root, "commit", "-q", "-m", message)
+            return 0
+
+        with mock.patch.object(R, "release", side_effect=lambda v, r: (r / "VERSION").write_text(v) or "git tag"), \
+                mock.patch.object(R, "commit_files", side_effect=commit_them):
+            lines = R.cycle_cut("0.0.9", home)
+        text = "\n".join(lines)
+        self.assertNotIn("when the owner says", text)
+        self.assertIn("next: push", text)
+        self.assertIn("v0.0.9", text)
+        batch = "\n".join(R.cycle_report(home, self.root / "out", [], gather_fn=lambda r, o: {},
+                                         check_fn=lambda root: ([], []), cutoff="2026-02-01"))
+        self.assertIn("the push is the next step", batch)
+
+
+class CommitTwoTiers(Base):
+    """`d-5ed7e8-1e9727`, the two-tier gate: the full gate runs at integration points (a merge, the cut, a close); a
+    feature's commit runs its own test modules, the release's staleness and privacy over the files named."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+
+    def main(self, *argv: str) -> tuple[int, mock.MagicMock, str]:
+        out = io.StringIO()
+        with mock.patch.object(self.R, "commit_files", return_value=0) as committed, contextlib.redirect_stdout(out):
+            code = self.R.main(["commit", *argv])
+        return code, committed, out.getvalue()
+
+    def test_the_fast_tier_runs_the_named_modules_and_privacy_over_the_named_files(self) -> None:
+        gate = dict(self.R.fast_gate(["meta.tests.test_records_step_a", "meta.tests.test_release"], ["a.md", "b/c.py"]))
+        self.assertEqual(list(gate), ["tests", "privacy"])
+        self.assertEqual(gate["tests"][1:], ["-m", "unittest", "meta.tests.test_records_step_a", "meta.tests.test_release"])
+        self.assertEqual(gate["privacy"][1:], [".agents/tools/bundle.py", "privacy", "--paths", "a.md", "b/c.py"])
+
+    def test_the_command_takes_the_fast_tier_only_when_asked_and_the_full_gate_by_default(self) -> None:
+        code, committed, _ = self.main("--fast", "--tests", "meta.tests.test_release", "-m", "test: x", "meta/tests/test_release.py")
+        self.assertEqual(code, 0)
+        self.assertEqual(committed.call_args.kwargs["gate"], self.R.fast_gate(["meta.tests.test_release"], ["meta/tests/test_release.py"]))
+        code, committed, _ = self.main("-m", "test: x", "meta/tests/test_release.py")
+        self.assertEqual(code, 0)
+        self.assertNotIn("gate", committed.call_args.kwargs)  # the full gate, COMMIT_GATE, by default
+
+    def test_a_fast_commit_of_deleted_files_only_has_no_privacy_step_to_fail(self) -> None:
+        # `bundle.py privacy --paths` with no path exits 2: a commit that only deletes would always be refused.
+        self.assertEqual([name for name, _ in self.R.fast_gate(["meta.tests.test_release"], [])], ["tests"])
+        code, committed, _ = self.main("--fast", "--tests", "meta.tests.test_release", "-m", "chore: x", "meta/gone-for-good.md")
+        self.assertEqual(code, 0)
+        self.assertEqual([name for name, _ in committed.call_args.kwargs["gate"]], ["tests"])
+
+    def test_the_fast_tier_names_its_tests_and_takes_no_module_that_is_not_one(self) -> None:
+        for argv in (("--fast", "-m", "x", "a.md"), ("--fast", "--tests", "rm -rf", "-m", "x", "a.md"),
+                     ("--tests", "meta.tests.test_release", "-m", "x", "a.md")):
+            with self.subTest(argv=argv), self.assertRaises((self.R.RefusedError, SystemExit)):
+                code, committed, out = self.main(*argv)
+                if code:
+                    raise SystemExit(code)
+                committed.assert_not_called()

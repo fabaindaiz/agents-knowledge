@@ -2340,7 +2340,7 @@ CARRIER_TABLES = ("skills", "red_check", "delegates", "language", "hooks")  # la
 # (method/skills/README.md); red_check: what `bundle.py red-check` reads as code, as tests, and runs them with
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
                "adapted", "declined", "visibility", "private_folder", "lineage", "activated", "red_check", "delegates", "thin",
-               "language", "hooks")
+               "language", "hooks", "log_store")
 VISIBILITIES = ("public", "private")
 # A thin carrier (`d-5ed7e8-6a42f6`, 0.0.41): `thin = "yes"` in its carrier file. The knowledge, the method and the
 # skills reach it through the plugin; it holds only what its gate needs without one: the version (README.md), the
@@ -3413,6 +3413,9 @@ def verify_problems(tree: Path, privacy: PrivacyReport | None = None, release: b
         # because the human narrowed its period. The frontier stays the frontier, and the gaps say what it does not
         # cover; a harvest reads them before fixing its own period, and the home's gather reports them.
         problems += harvest_gap_problems(carrier.get("harvested_gaps"), carrier.get("harvested_through"))
+        if LOG_STORE_FIELD in carrier and carrier[LOG_STORE_FIELD] != LOG_STORE_MACHINE:  # a typo would keep the log in git, silently
+            problems.append(f"{CARRIER_FILE}: `{LOG_STORE_FIELD} = {carrier[LOG_STORE_FIELD]!r}`; the one value is "
+                            f"`\"{LOG_STORE_MACHINE}\"`, or leave the field out to keep the session log in the repository")
         if not str(carrier.get("upstream") or "").strip() and not (tree.parent / "sources/bundle").is_dir():  # a home writes releases from there
             problems.append(f"{CARRIER_FILE}: `upstream` is empty, which marks the home repository; set it to the id of "
                             "the repository this one takes releases from (the release names it as `home` in README.md)")
@@ -3780,8 +3783,8 @@ def carrier_prune(repo: Path, today: datetime.date | None = None) -> list[PruneC
     declined decisions no other tracked file cites, and records over `RECORD_BUDGET_LINES`."""
     today = today or datetime.date.today()
     cutoff = (today - datetime.timedelta(days=DONE_AGE_DAYS)).isoformat()
-    log = carrier_log(repo) if (repo / ".agents" / CARRIER_FILE).is_file() else None
-    files = [repo / rel for rel in CARRIER_RECORDS] + ([log] if log else [])
+    logs = carrier_logs(repo) if (repo / ".agents" / CARRIER_FILE).is_file() else []
+    files = [repo / rel for rel in CARRIER_RECORDS] + logs
     found: list[PruneCandidate] = []
     roadmap = repo / "docs/roadmap.md"
     if roadmap.is_file():
@@ -3807,7 +3810,8 @@ def carrier_prune(repo: Path, today: datetime.date | None = None) -> list[PruneC
                                             f"{cells[1].split(' ')[0]}, and no other file cites it"))
     for path in files:
         if path.is_file() and (lines := path.read_text(encoding="utf-8", errors="replace").count("\n")) > RECORD_BUDGET_LINES:
-            rel = path.relative_to(repo).as_posix()
+            # this machine's log store lives outside the repository: named by its own path, never made relative
+            rel = path.relative_to(repo).as_posix() if path.is_relative_to(repo) else str(path)
             found.append(PruneCandidate("record-over-budget", rel, rel, f"{lines} lines, over the budget of {RECORD_BUDGET_LINES}"))
     return found
 
@@ -6085,6 +6089,7 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
     wire_hooks(repo, wiring)  # every hook attempted at every activation, each told (the owner, 2026-12-09)
     out += [f"  {'+' if line.endswith(': written') or ': refreshed' in line else '.'} .claude/settings.json: {line}"
             for line in wiring]
+    out += log_store_offer(carrier)  # the session log store, offered apart from the wiring (records step a)
     plugin = _plugin_version()
     if thin and plugin is not None and plugin and semver_key(plugin) < semver_key(held):
         out.append(f"  ! the core plugin is at {plugin}, this repository at {held}: the owner runs "
@@ -8990,7 +8995,7 @@ FINDING_DESTINATION = re.compile(r"\s*(?:fixed in\s+`?(?P<sha>[0-9a-f]{7,40})`?"
 
 def findings_step(repo: Path, rev: str | None) -> CloseStep:
     """The close's `findings`: fails on a row of a *Findings* table whose destination is none of the three forms."""
-    paths = [carrier_log(repo)]
+    paths = carrier_logs(repo)
     if rev:
         try:
             paths += [repo / p for p in sorted(_changed_in(repo, rev)) if p.endswith(".md") and not p.startswith(".agents/")]
@@ -9040,7 +9045,7 @@ def close_report(repo: Path, base: str | None = None, fast: bool = False) -> lis
     rev = f"{base}..HEAD" if base else None
     found, read, _ = trailer_problems(repo, rev)
     steps.append(CloseStep("trailers", bool(found), tuple(found) or (f"no attribution line over {read}",)))
-    records = [p for p in (carrier_log(repo), repo / "docs/decisions.md", repo / "docs/roadmap.md",
+    records = [p for p in (*carrier_logs(repo), repo / "docs/decisions.md", repo / "docs/roadmap.md",
                            repo / "meta/decisions.md", repo / "meta/roadmap.md") if p.is_file()]
     carrier = stored_carrier_id(repo) if (tree / CARRIER_FILE).is_file() else None
     errors, warnings, _ = record_id_check(records, carrier) if records else ([], [], {})
@@ -9590,13 +9595,51 @@ def new_entry(title: str, carrier: str, today: str, template: str, level: int = 
                                            for label, text in fields) + "\n"
 
 
-def carrier_log(repo: Path) -> Path:
-    """A carrier's session log: the `log` its carrier file names, relative to the repository, or the default."""
+# The session log out of git, by the carrier's choice (records step a): `log_store = "machine"` in its carrier file
+# sends new entries to this machine's store, outside every repository, one folder per carrier id, so parallel
+# branches never meet in the log. The log the repository kept stays as read-only history, read beside the store;
+# what another machine needs travels in the roadmap's hand-off.
+LOG_STORE_FIELD = "log_store"
+LOG_STORE_MACHINE = "machine"
+LOG_STORE_HEAD = ("# Session log\n\nThis machine's session log for one carrier, kept outside every repository "
+                  f"(`{LOG_STORE_FIELD} = \"{LOG_STORE_MACHINE}\"` in its carrier file). Newest entry first.\n")
+
+
+def machine_log(carrier: str) -> Path:
+    """This machine's session log store for one carrier id, in the configuration folder of the moment."""
+    return _config_dir() / "logs" / carrier / "session-log.md"
+
+
+def carrier_logs(repo: Path) -> list[Path]:
+    """Every session log a reader reads, the one new entries go to first: this machine's store when the carrier opted
+    in (`log_store`), then the repository's own — the `log` its carrier file names, relative to the repository, or
+    the default — which is kept as history once the store is used."""
     try:
-        named = (read_carrier(repo / ".agents") or {}).get("log")
+        own = read_carrier(repo / ".agents") or {}
     except RefusedError:
-        named = None
-    return repo / named if isinstance(named, str) and named.strip() else repo / ".claude/logs/agent-changelog.md"
+        own = {}
+    named = own.get("log")
+    kept = repo / named if isinstance(named, str) and named.strip() else repo / ".claude/logs/agent-changelog.md"
+    if own.get(LOG_STORE_FIELD) == LOG_STORE_MACHINE and own.get(CARRIER_FIELD):
+        return [machine_log(own[CARRIER_FIELD]), kept]
+    return [kept]
+
+
+def carrier_log(repo: Path) -> Path:
+    """Where a carrier's new session entries go (`carrier_logs`, first)."""
+    return carrier_logs(repo)[0]
+
+
+def log_store_offer(carrier: dict) -> list[str]:
+    """The activation's line on the session log store: settled when applied or declined, else offered as a change to
+    apply or a refusal to record, never skipped (the owner's rule: the activation attempts every change)."""
+    if carrier.get(LOG_STORE_FIELD) == LOG_STORE_MACHINE:
+        return [f"  . {LOG_STORE_FIELD}: applied; new session entries go to this machine's store"]
+    if any(str(d).startswith(LOG_STORE_FIELD) for d in _as_list(carrier.get("declined"))):
+        return [f"  . {LOG_STORE_FIELD}: declined in {CARRIER_FILE}; left as it is"]
+    return [f"  ? {LOG_STORE_FIELD}: the session log can leave git for this machine's store: apply it with "
+            f"`{LOG_STORE_FIELD} = \"{LOG_STORE_MACHINE}\"` in .agents/{CARRIER_FILE} (the old log stays, read as history), "
+            f"or record the refusal in `declined` as `{LOG_STORE_FIELD}: <reason>`"]
 
 
 def insert_entry(log: str, entry: str) -> str:
@@ -12608,14 +12651,24 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
     if args.command == "new":
         repo = Path(args.repo)
         log = Path(args.log) if args.log else carrier_log(repo)
+        if args.write and not args.log and not log.is_file() and len(carrier_logs(repo)) > 1:
+            log.parent.mkdir(parents=True, exist_ok=True)  # this machine's store (opted in), begun at its first entry
+            log.write_text(LOG_STORE_HEAD, encoding="utf-8")
         if args.write and not log.is_file():
             raise RefusedError(f"{log}: no session log there to write into; create it, or name the log this repository "
                                f"keeps in `.agents/{CARRIER_FILE}`'s `log` (or pass --log)")
         title = " ".join(args.parts)
-        template, added, lacking = entry_format(log, release_tree(Path(args.bundle), "method/prompt-context.md"))
+        # The log's own format wins: a store that states none yet takes the repository log's, kept as history.
+        stated = [p for p in ([log] if args.log else carrier_logs(repo))
+                  if p.is_file() and entry_template_text(p.read_text(encoding="utf-8"))]
+        shape = stated[0] if stated else log
+        template, added, lacking = entry_format(shape, release_tree(Path(args.bundle), "method/prompt-context.md"))
         minted = record_id("s", title, repo_carrier_id(repo))
+        written = log.read_text(encoding="utf-8") if log.is_file() else ""
+        heads = written if any(ENTRY_HEADING.match(line) for line in written.split("\n")) \
+            else (shape.read_text(encoding="utf-8") if shape.is_file() else "")  # the level its entries, else its format, use
         entry = new_entry(title, repo_carrier_id(repo), args.date or datetime.date.today().isoformat(), template,
-                          level=entry_level(log.read_text(encoding="utf-8")) if log.is_file() else 2)
+                          level=entry_level(heads) if heads else 2)
         if not args.write:
             print(entry, end="")
         else:
@@ -12743,7 +12796,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(f"  ? {doc} changed with {other} {n} times; a rule to add? (never added by this)")
         return 0
     if args.command == "count":
-        files = [Path(f) for f in args.files] or [carrier_log(OWN_REPO)]
+        files = [Path(f) for f in args.files] or [p for p in carrier_logs(OWN_REPO) if p.is_file()]
         hits, repeats = count_report(args.symptom, files)
         for hit in hits:
             print(f"  {'=' if hit in repeats else ' '} {hit.file}:{hit.line}  {hit.where}"

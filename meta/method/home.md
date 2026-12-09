@@ -47,7 +47,8 @@ candidate, through a harvest, never by overwriting a file.
 - **Versions are cut by a release in the home, never by a carrier.** One Semantic Versioning
   version for the whole bundle, set by `release.py release X.Y.Z` in the frontmatter of
   `.agents/README.md`, a dated section in `sources/bundle/CHANGELOG.md` saying what a reader *does
-  differently* now, not what was edited, and a tag `vX.Y.Z`. While it is `0.0.z`, any release may
+  differently* now, not what was edited (compiled at the cut from the fragments in `sources/changes/`, one
+  file per change), and a tag `vX.Y.Z`. While it is `0.0.z`, any release may
   break; moving to `0.1.0` or `1.0.0` is the user's decision.
 - **Never renumber the principles.** Append. A repository referring to
   "principle 14" must still be right after the next revision, exactly as an enum

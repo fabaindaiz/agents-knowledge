@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 b0b8a9a7668e783f
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 ad48482cc1c5649d
 name: close
 description: Closes a working session so the next one, on another machine with no memory of this one, can continue. Use when asked to close or wrap up the session, end a phase, document what is pending and learned, or leave everything ready for another agent or machine, usually with commits and a push at the end. Runs every step - each part of the request accounted for, documents true again, the changelog entry, counted frictions, local memory moved into the repository, the hand-off, then gate, commits, remote. Not for pausing with no commits, a bare commit or push, closing a device or debug session, an app or a dialog, or finishing selected items. Before a push that ends a plan with no close yet, ask once whether to close first.
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -86,7 +86,9 @@ Walk the list:
 
 Start it with `python3 .agents/tools/bundle.py new entry "<title>" --write`: a skeleton above the
 newest entry, with its minted id and every field of the log's own format (the method's when the log
-states none). Replace each comment, and beyond the format:
+states none). Where the carrier file says `log_store = "machine"`, the entry goes to this machine's store,
+outside the repository, and is never committed; the repository's old log stays, read as history. Replace
+each comment, and beyond the format:
 - **Review:** who reviewed, isolated or not, findings by severity, what was deferred.
 - **Findings:** every review finding and every observation the human made this session, as a table the close reads;
   a row with no destination fails `bundle.py close` (step `findings`, p-2787bdee2a). The destination is one of
@@ -190,7 +192,9 @@ pause as at a close; the owner may ask for it at any other time.
 
 The roadmap: where we are, the states of the items touched, pending items, and **to continue**: the
 setup another machine needs (what is not in the repository, such as local configuration, devices,
-sibling repositories) and the first concrete step.
+sibling repositories) and the first concrete step. Where the session log lives on this machine
+(`log_store = "machine"`), the hand-off also carries the last entry's id, date and title, what was left
+undone and what waits on the owner: another machine reads the last entry only there.
 
 ## 8. Ledgers travel
 
