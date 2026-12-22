@@ -21,7 +21,7 @@ independent of it and can run in the other lane.
 - **The measurement:** done, committed as `d1a13bc` on `feat/autonomy-and-decision-artifact`. About 28% of this
   machine's work units produce no tool call at all; permissions and guards cause about 5% of stops.
 - **The decisions:** four rows in `meta/decisions.md`, uncommitted on the same branch.
-- **The build:** T1–T9 landed on `feat/autonomy-and-decision-artifact` (17 commits). The full gate passes (`release.py check`: passed; the whole suite green). T10 is running: the fresh-context review before the merge.
+- **The build:** T1–T10 landed on `feat/autonomy-and-decision-artifact` (17 commits). The full gate passes (`release.py check`: passed; the whole suite green). The fresh-context review ran and found five defects by executing the new code; all five are fixed with tests that pin them (`35ca3f1`), and the six triggers its description comparison found degraded are restored with the cap raised (`ea6a585`).
 - **Phase B (a scheduler on this machine), not started:** A scheduler on this machine (a user timer, or a cloud schedule) that starts sessions with nobody present. It is **deliberately after** Phase A: on the measurement, the machine's gap is the size of its work unit, not the absence of a trigger, and a timer that starts a session which then stops at its first report buys nothing. Phase B is planned once M1 has been measured on this machine against the prediction written in the review document.
 
 ## Device runs
@@ -32,8 +32,8 @@ independent of it and can run in the other lane.
 
 ## Milestones
 
-- **M1** · the owner leaves a plan running and comes back to advanced work, not to a waiting question · waiting — T1 to T5.
-- **M2** · the owner asks for a decision and gets a page that evaluates every option · waiting — T6 to T8.
+- **M1** · the owner leaves a plan running and comes back to advanced work, not to a waiting question · done — T1 to T5, reviewed.
+- **M2** · the owner asks for a decision and gets a page that evaluates every option · done — T6 to T9, reviewed.
 
 ## Running now
 
@@ -75,7 +75,7 @@ independent of it and can run in the other lane.
   4. *Two formats drifting apart* (`d-5ed7e8-a1e8be`'s accepted cost). Pinned by a test that both renderers still
      produce a page from their own fixture at every build.
 - **Spike:** none. Every unknown of this plan was settled by the measurement or by the design round.
-- **Fresh read:** pending — M1's review, in a fresh context, before the merge.
+- **Fresh read:** done, 2026-12-22, a delegate in a fresh context that ran the new functions rather than reading them. Five defects, all fixed test-first; one judgement call (the degraded descriptions) went to the owner, who chose to restore them and raise the cap.
 
 ## Tasks
 
@@ -90,7 +90,7 @@ independent of it and can run in the other lane.
 | 7 | `bundle.py decide page FILE --out HTML`: the summary at the top, a before-and-after comparison, and every comparable figure drawn rather than described | done | 6 | M2 | 120 | 110 | 80 | 95 | 0 |
 | 8 | The `decide` skill: it gathers the context a decision needs and refuses to ask a visual or data decision in text alone | done | 7 | M2 | 75 | 65 | 50 | 55 | 0 |
 | 9 | The question rule in `prompt-context.md` §15: a decision that can be shown is shown before it is asked | done | 7 | M2 | 60 | 35 | 45 | 30 | 0 |
-| 10 | Tests for T1–T9, red-checked; changelog fragments; `release.py build` and `check`; the fresh-context review | running | 5, 8, 9 | M1 | 90 |  | 70 |  | 1 |
+| 10 | Tests for T1–T9, red-checked; changelog fragments; `release.py build` and `check`; the fresh-context review | done | 5, 8, 9 | M1 | 90 | 150 | 70 | 120 | 1 |
 
 Calibration: **uncalibrated.** `bundle.py plan calibrate` over this repository's latest plan reports no finished task
 with an actual beside its estimate, so nothing is projected and these estimates carry no measured ratio behind them.
