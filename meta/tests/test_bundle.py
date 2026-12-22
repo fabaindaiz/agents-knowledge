@@ -4322,7 +4322,8 @@ Calibration: earlier plans ran at ×0.3 of their time estimate.
         code, out, html = self.page()
         self.assertEqual(code, 0, out)
         self.assertTrue(html.startswith("<!doctype html>"))
-        self.assertIn("<title>Plan: a sample</title>", html)
+        self.assertIn("<title>A sample</title>", html, "the tab is a few words (`d-5ed7e8-09facc`)")
+        self.assertIn("<h1>Plan: a sample</h1>", html, "the heading keeps the whole title")
         positions = [html.index(f">{h}</h2>") for h in B.PLAN_SECTIONS[:6]]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("&lt;flaky&gt;", html)
@@ -4399,7 +4400,8 @@ Calibration: earlier plans ran at ×0.3 of their time estimate.
     def test_slots_fill_in_one_pass_bold_stays_outside_code_and_an_unknown_section_is_refused(self) -> None:
         _, _, html = self.page(self.PLAN.replace("# Plan: a sample", "# Plan: {{lead}} `x`").replace(
             "State on 2026-11-25: two lanes running.", "State {{body}} and `**a` b**."))
-        self.assertIn("<title>Plan: {{lead}} x</title>", html)
+        self.assertIn("<h1>Plan: {{lead}} x</h1>", html)
+        self.assertNotIn("<title>State {{body}}", html, "a slot inside the title is not substituted again")
         self.assertEqual(html.count("<h2>The question now</h2>"), 1)
         self.assertIn("<code>**a</code> b**", html)
         code, out, _ = self.page(self.PLAN.replace("## Milestones", "## Extra\n\nx\n\n## Milestones"))

@@ -112,10 +112,10 @@ class DecidePage(Base):
         self.assertTrue(any("placeholder still to fill" in p for p in problems), problems)
 
     def test_the_tab_name_is_a_few_words_and_survives_a_render(self) -> None:
-        self.assertEqual(bundle._decide_tab("Decision: should a scheduler start sessions with nobody present?"),
+        self.assertEqual(bundle._page_tab("Decision: should a scheduler start sessions with nobody present?"),
                          "Should a scheduler start")
-        self.assertEqual(bundle._decide_tab("which way"), "Which way")
-        self.assertEqual(bundle._decide_tab("Decision: "), "Decision")
+        self.assertEqual(bundle._page_tab("which way"), "Which way")
+        self.assertEqual(bundle._page_tab("Decision: "), "Decision")
 
     def test_the_page_tab_is_not_the_whole_question(self) -> None:
         page, _ = self.page(GOOD)
@@ -158,3 +158,9 @@ class FiguresDrawnOnlyWhenComparable(Base):
 
     def test_a_column_with_a_word_in_it_is_left_as_text(self) -> None:
         self.assertEqual(self.table("24", "high").count('class="bar"'), 0)
+
+    def test_a_plan_page_tab_is_a_few_words_too(self) -> None:
+        """The plan page had the same long tab the decision page did; a hand fix there would have been lost by
+        the next render in exactly the same way."""
+        self.assertEqual(bundle._page_tab("Plan: the run that advances alone, and the decision it hands back"),
+                         "The run that advances")
