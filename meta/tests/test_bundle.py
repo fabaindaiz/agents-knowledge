@@ -5837,16 +5837,30 @@ class AutomaticTriggers(Base):
         self.assertIn("compact", out)
         self.assertLessEqual(len(out), B.HOOK_BUDGET)
 
-    def test_a_request_gets_the_rows_that_may_apply_and_a_greeting_gets_nothing(self) -> None:
-        out = B.hook_prompt(ROOT, {"prompt": "write a database migration that renames a column in production"})
-        self.assertIn(".agents/", out)
-        self.assertLessEqual(len(out), B.HOOK_BUDGET)
-        self.assertEqual("", B.hook_prompt(ROOT, {"prompt": "hello"}))
-        # a carrier on the thin splice holds no knowledge of its own: the plugin's copy, beside the tool, answers
-        with mock.patch.object(B, "OWN_BUNDLE", ROOT / ".agents"):
-            bare = B.hook_prompt(self.root, {"prompt": "write a database migration that renames a column in production"})
-        self.assertIn("knowledge/cards/", bare)
-        self.assertNotIn(".agents/.agents", bare)
+    def test_a_request_is_told_where_the_index_is_once_and_never_which_note_applies(self) -> None:
+        """`d-5ed7e8-6bf821`: the hook stopped matching notes to a request. Measured, the keyword router put on
+        the order of a thousand card citations into prompts over sixty days and about 2% were followed by the
+        card being opened, so the model reads the Markdown and decides which row applies."""
+        with mock.patch.object(B, "_hook_said_once", return_value=False):
+            out = B.hook_prompt(ROOT, {"prompt": "write a database migration that renames a column in production"})
+            self.assertIn("knowledge/INDEX.md", out)
+            self.assertNotIn("cards/", out, "the hook names the index, never a card it chose")
+            self.assertLessEqual(len(out), B.HOOK_BUDGET)
+            self.assertEqual("", B.hook_prompt(ROOT, {"prompt": ""}))
+            # a carrier on the thin splice holds no knowledge of its own: the plugin's copy, beside the tool, answers
+            with mock.patch.object(B, "OWN_BUNDLE", ROOT / ".agents"):
+                bare = B.hook_prompt(self.root, {"prompt": "write a database migration"})
+            self.assertIn("knowledge/INDEX.md", bare)
+            self.assertNotIn(".agents/.agents", bare)
+
+    def test_the_index_is_named_once_a_session_not_on_every_prompt(self) -> None:
+        said = []
+        with mock.patch.object(B, "_hook_said_once", side_effect=lambda repo, what: said.append(what) or len(said) > 1):
+            first = B.hook_prompt(ROOT, {"prompt": "rename a column in production"})
+            second = B.hook_prompt(ROOT, {"prompt": "and now the index on it"})
+
+        self.assertIn("knowledge/INDEX.md", first)
+        self.assertEqual("", second, "every later prompt pays nothing")
 
     def test_an_edit_hears_about_a_leak_and_a_clean_edit_hears_nothing(self) -> None:
         (self.root / ".agents").mkdir(exist_ok=True)  # the hooks speak only in a carrier

@@ -6222,24 +6222,43 @@ def hook_session_start(repo: Path, event: dict) -> str:
 
 
 def hook_prompt(repo: Path, event: dict) -> str:
-    """The bundle's rows that may apply to the request, at most three, or nothing when the router declines."""
+    """Where the index is, and when to read it. The hook no longer decides which note applies (`d-5ed7e8-6bf821`).
+
+    It used to run the keyword router on every prompt and inject the rows it matched. Measured over sixty days of
+    one machine's transcripts, that put on the order of a thousand card citations into prompts and about 2% were
+    followed by the card being opened; the ten most-cited held about 70% of the citations and were opened none
+    (`meta/reviews/2026-12-22-does-the-card-router-retrieve.md`). The cost was not the saving it looked like
+    either: a few lines on every prompt, across a session's turns, comes to more than reading the index's table
+    once. So the model reads the Markdown and decides, and the hook only says where it is, once per session.
+    """
     tree = next((t for t in (repo / ".agents", OWN_BUNDLE, release_tree(repo / ".agents"))
                  if (t / "knowledge/INDEX.md").is_file()), None)
     prompt = str(event.get("prompt") or "")
     if not prompt.strip() or tree is None:
         return ""
-    try:
-        hits = lookup(tree, lookup_query(prompt), 3)
-    except (OSError, ValueError, RefusedError):
+    if _hook_said_once(repo, "index"):
         return ""
-    if not hits:
-        return lookup_language_hint(prompt)
-    lines = ["Rows of the bundle that may apply to this request (`bundle.py lookup`; read the card before acting):"]
-    for hit in hits:
-        card = tree / hit.card
-        shown = card.relative_to(repo).as_posix() if card.resolve().is_relative_to(repo.resolve()) else str(card)
-        lines.append(f"- {hit.do} -> {shown}" + (f" (wrong when: {hit.wrong_when})" if hit.wrong_when else ""))
-    return _hook_cap("\n".join(lines))
+    index = tree / "knowledge/INDEX.md"
+    shown = index.relative_to(repo).as_posix() if index.resolve().is_relative_to(repo.resolve()) else str(index)
+    return _hook_cap(
+        f"The bundle's knowledge index is `{shown}`. Read its *By what you are about to do* table before a design "
+        "decision that touches state, a contract, data, security or verification, and decide yourself which row "
+        "applies; a typo, a text or a local rename consults nothing. The index is in English whatever language the "
+        "request uses. This is said once per session, not on every prompt.")
+
+
+def _hook_said_once(repo: Path, what: str) -> bool:
+    """Whether this session has already been told `what`; marks it as told. Best effort: a hook never fails."""
+    try:
+        folder = _now_dir(repo) / "said"
+        folder.mkdir(parents=True, exist_ok=True)
+        mark = folder / f"{now_session_id(None)}.{what}"
+        if mark.exists():
+            return True
+        mark.write_text("", encoding="utf-8")
+        return False
+    except OSError:
+        return False
 
 
 def _after_edit_commands(repo: Path) -> list[str]:
