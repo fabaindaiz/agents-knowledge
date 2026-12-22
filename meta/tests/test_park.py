@@ -58,3 +58,27 @@ class Park(Base):
         fields = bundle.now_read(bundle._now_dir(repo) / "s1.md")
 
         self.assertEqual(fields["questions"], "which default? (blocks: T4)")
+
+
+class WaitsOnAQuestion(Base):
+    HEAD = ["#", "Task", "State", "Waits on", "Est. (min)"]
+
+    def test_a_task_may_wait_on_a_parked_question_and_is_listed_apart(self) -> None:
+        body = [["1", "a thing", "done", "—", "10"],
+                ["2", "another", "blocked", "question: which default, and who decides it?", "20"],
+                ["3", "a third", "waiting", "1", "30"]]
+
+        self.assertEqual(bundle.plan_parked(self.HEAD, body), [("2", "which default, and who decides it?")])
+
+    def test_a_question_holding_a_comma_is_one_token_not_two(self) -> None:
+        body = [["1", "a thing", "blocked", "question: this, that and the other?", "10"]]
+
+        problems, ready = bundle._plan_waits(self.HEAD, body)
+
+        self.assertEqual(problems, [], "the comma must not be read as a second task reference")
+        self.assertEqual(ready, [])
+
+    def test_a_task_waiting_on_tasks_is_not_a_parked_question(self) -> None:
+        body = [["1", "a thing", "done", "—", "10"], ["2", "another", "waiting", "1", "20"]]
+
+        self.assertEqual(bundle.plan_parked(self.HEAD, body), [])

@@ -4700,6 +4700,27 @@ def _plan_items(lines: list[str]) -> list[str]:
 PLAN_NOTHING = {"", "-", "—", "–", "none", "nothing"}
 
 
+PLAN_QUESTION = re.compile(r"^\s*question:\s*(.+)$", re.I | re.S)
+
+
+def plan_parked(head: list[str], body: list[list[str]]) -> list[tuple[str, str]]:
+    """(task number, the question) for every task waiting on a parked question rather than on another task.
+
+    A run that parks a question and goes on must be able to say, from the plan alone, which task the answer
+    unblocks (`d-5ed7e8-c8b0f1`): a *Waits on* cell reading `question: ...` says so, and the page lists them
+    apart from the tasks waiting on other tasks, which land on their own.
+    """
+    col = {name.split(" (")[0].rstrip(".").lower(): i for i, name in enumerate(head)}
+    if "waits on" not in col or "#" not in col:
+        return []
+    w, n = col["waits on"], col["#"]
+    out = []
+    for row in body:
+        if len(row) > max(w, n) and (m := PLAN_QUESTION.match(row[w])):
+            out.append((row[n].strip().lstrip("#"), m.group(1).strip()))
+    return out
+
+
 def _plan_waits(head: list[str], body: list[list[str]]) -> tuple[list[str], list[str]]:
     """(problems, tasks ready to launch) of a tasks table's *Waits on* column (p-2787bdee2a, step 1 of a continue).
 
@@ -4715,7 +4736,11 @@ def _plan_waits(head: list[str], body: list[list[str]]) -> tuple[list[str], list
     problems, ready = [], []
     for number, row in rows.items():
         state = (re.findall(r"[a-z]+", row[s].lower()) or [""])[0]
-        tokens = [t.strip() for t in re.split(r"[,;]|\band\b", row[w]) if t.strip().lower() not in PLAN_NOTHING]
+        cell = row[w].strip()
+        if PLAN_QUESTION.match(cell):
+            tokens = [cell]
+        else:
+            tokens = [t.strip() for t in re.split(r"[,;]|\band\b", cell) if t.strip().lower() not in PLAN_NOTHING]
         refs = [m.group(1) for t in tokens if (m := re.fullmatch(r"(?:task\s+)?#?(\d+)", t, re.I))]
         problems += [f"task {number} waits on task {ref}, which is no row of its table" for ref in refs if ref not in rows]
         if state in ("waiting", "blocked") and not tokens:
@@ -4771,6 +4796,13 @@ def _plan_section(name: str, heading: str, lines: list[str]) -> str:
             table, notes = _plan_table(block, tasks=name == "Tasks")
             parts.append(table)
             parts += [f'<p class="note">{_plan_inline(n)}</p>' for n in notes]
+            if name == "Tasks":
+                rows = [split_row(line) for line in block if not set(line.strip()) <= set("|-: ")]
+                parked = plan_parked(rows[0], rows[1:]) if rows else []
+                if parked:
+                    parts.append('<div class="box"><h3>Waiting on a parked question</h3><ul>'
+                                 + "".join(f"<li><b>Task {_plan_inline(number)}</b>: {_plan_inline(question)}</li>"
+                                           for number, question in parked) + "</ul></div>")
         elif kind == "h3":
             if lane_open:
                 parts.append("</div>")
