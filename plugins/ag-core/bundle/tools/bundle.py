@@ -10924,6 +10924,36 @@ def now_write(repo: Path, values: dict[str, str], session: str | None = None) ->
     return path, warnings
 
 
+NOW_PARKED = " · "
+
+
+def now_park(parked: str, question: str, blocks: str = "") -> str:
+    """The `questions` field with one more parked question in it, each naming the task it blocks.
+
+    A parked question is the whole point of a run that goes on without an answer (`d-5ed7e8-c8b0f1`): the
+    task it blocks is recorded with it, because a question whose blocked task nobody wrote down stops the
+    run from ever relaunching that task. One line, so the live state's one-field-per-line contract holds.
+    """
+    entry = question.strip().rstrip(";")
+    if not entry:
+        raise RefusedError("now --park: the question is empty")
+    if blocks.strip():
+        entry += f" (blocks: {blocks.strip()})"
+    kept = [e for e in (parked or "").split(NOW_PARKED) if e.strip() and e.strip() != entry]
+    return NOW_PARKED.join(kept + [entry])
+
+
+def now_unpark(parked: str, text: str) -> tuple[str, int]:
+    """(the field without the questions that text matches, how many went). Answering is what removes one."""
+    needle = text.strip().lower()
+    if not needle:
+        raise RefusedError("now --unpark: the text is empty")
+    kept = [e for e in (parked or "").split(NOW_PARKED) if e.strip() and needle not in e.lower()]
+    was = len([e for e in (parked or "").split(NOW_PARKED) if e.strip()])
+    return NOW_PARKED.join(kept), was - len(kept)
+
+
+
 BRIEF_GAPS = {
     "task": "<< the task, in one line: what comes back, not how to get it >>",
     "why": "<< what the result is for and who uses it: a delegate that knows does better than one with a bare task >>",
@@ -11591,6 +11621,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--verified", help="the last fact actually verified")
     p.add_argument("--cmd", dest="verified_command", help="the command that verified it")
     p.add_argument("--questions", help="the ids of the questions still open")
+    p.add_argument("--park", metavar="QUESTION",
+                   help="park one question the run could not answer, keeping the others; with --blocks, the task it stops")
+    p.add_argument("--blocks", metavar="TASK", default="",
+                   help="with --park: the task that waits on this question's answer")
+    p.add_argument("--unpark", metavar="TEXT", help="remove every parked question whose text contains TEXT (it was answered)")
     p.add_argument("--delegates", help="each delegate still out: task, scratch, last message, what closes it")
     p.add_argument("--failure", help="an open failure's exact text")
     p.add_argument("--adopt", metavar="ID", help="take an ended session's state as this one's; never automatic")
@@ -12469,6 +12504,19 @@ def _run(args: argparse.Namespace) -> int:
         if args.done:
             gone = now_done(repo, args.session)
             print(f"  . removed {gone}" if gone else "  . no live state to remove")
+            return 0
+        if args.park or args.unpark:
+            fields = now_read(_now_dir(repo) / f"{now_session_id(args.session)}.md")
+            parked = fields.get("questions", "")
+            if args.park:
+                parked = now_park(parked, args.park, args.blocks)
+            if args.unpark:
+                parked, gone = now_unpark(parked, args.unpark)
+                print(f"  . unparked {gone} question" + ("" if gone == 1 else "s"))
+            path, warnings = now_write(repo, {"questions": parked}, args.session)
+            for warning in warnings:
+                print(f"  ! {warning}")
+            print(f"now: {len([e for e in parked.split(NOW_PARKED) if e.strip()])} parked in {path}")
             return 0
         if args.write:
             values = {key: getattr(args, key) for key in
