@@ -1,7 +1,7 @@
 ---
 name: decide
 description: "Use when a decision has to be put to a person and reading prose would be the worst way to take it: a choice between options that can be drawn, one that rests on figures, one that compares a state before with a state after, or any decision the person says they want to see rather than read. It gathers the context the decision needs, writes it to the decision template, renders the page, shows it, and only then asks. Not for walking the decisions of an existing spec or plan one by one, which is `decision-review`, and not for a choice with a conventional default, which is decided alone and reported in one line."
-release_description: "Use when a decision must be put to a person and prose is the worst way to take it: options that can be drawn, figures, a before and after. It renders the decision page, shows it, then asks. Not an existing spec's decisions (`decision-review`)."
+release_description: "Use when a decision must be put to a person and prose is the worst way to take it: options that can be drawn, figures, a before and after. It renders the decision page, shows it, then asks. Not an existing spec's (`decision-review`)."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 

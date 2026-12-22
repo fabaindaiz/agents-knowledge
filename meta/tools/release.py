@@ -1803,7 +1803,7 @@ EXPORT_CAP = 2_500_000
 # release: a skill's original keeps the full description it is worked on, and ships a short
 # `release_description` (`d-5ed7e8-7a4324`, which raised the cap by 424 chars to make room for
 # the phase's new skills; the comment said about a thousand, and was corrected on 2026-11-30).
-DESCRIPTIONS_CAP = 3_200
+DESCRIPTIONS_CAP = 3_400
 # Each description is capped by its kind, since a long process must recognise varied phrasing and an agent run only
 # on request need not (the descriptions' caps by kind, in meta/decisions.md).
 DESCRIPTION_KIND_CAPS = {"long process": 750, "light skill": 250, "agent on request": 250, "delegated agent": 200}

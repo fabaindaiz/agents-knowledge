@@ -1,7 +1,7 @@
 ---
 name: brief
 description: "Use when work is to leave this session, in any direction: a prompt or context for another agent, another machine or another repository to continue it; a hand-off of work that is not finished; or shipping, deploying, releasing or packaging work that is. One question first - is it finished, and what proves it - then the exit the answer names. Not for ending a session, which is `close`."
-release_description: "Use when work leaves this session: a prompt for another agent or machine to continue it, a hand-off of unfinished work, or shipping what is finished. Not for ending a session, which is `close`."
+release_description: "Use when work leaves this session: a prompt or context for another agent or machine to continue it, a hand-off of unfinished work, or shipping and deploying what is finished. Not for ending a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 topics: [delegated-implementers]
 ---

@@ -1,7 +1,7 @@
 ---
 name: edit-docs
 description: "Use for documentation in any direction: writing a system's documentation (flows, dependencies, entry and exit points, the critical places), refreshing one the code has outrun, or improving, proofreading and formatting an existing one level by level, with the meaning kept checked by `bundle.py docs`. Not for writing code."
-release_description: "Use for documentation in any direction: writing a system's documentation, refreshing one the code has outrun, or improving an existing one level by level, with the meaning kept checked by `bundle.py docs`. Not for writing code."
+release_description: "Use for documentation in any direction: writing a system's documentation, refreshing one the code has outrun, or improving and formatting an existing one level by level, with the meaning kept checked by `bundle.py docs`. Not for writing code."
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 topics: [documentation]
 ---
