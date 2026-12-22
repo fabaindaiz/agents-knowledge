@@ -193,10 +193,19 @@ class ContinueInTheSkills(Base):
 
     def test_plan_reads_a_bare_continue_as_the_request_and_keeps_the_gates(self) -> None:
         text = (SKILLS / "plan/SKILL.md").read_text()
-        unattended = text.split("## 5. Running unattended", 1)[1].split("\n## ", 1)[0]
+        unattended = text.split("## 5. Running on its own", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("Only when the user asks for it.", unattended)
         for phrase in ("continue", "Waits on", "lanes", "review", "host", "destination"):
             self.assertIn(phrase, unattended)
+
+    def test_plan_says_a_report_is_not_a_stop_and_reads_its_parking_policy(self) -> None:
+        text = (SKILLS / "plan/SKILL.md").read_text()
+        running = text.split("## 5. Running on its own", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("A report is not a stop", running)
+        self.assertIn("d-5ed7e8-b93111", running)
+        self.assertIn("never assumed", running, "the parking policy is the plan's field, not the mode's rule")
+        self.assertIn("unattended: <question> -> <default>", running)
+        self.assertIn("prepares options, never speculative work", running)
 
     def test_the_close_documents_the_findings_table(self) -> None:
         text = (SKILLS / "close/SKILL.md").read_text()

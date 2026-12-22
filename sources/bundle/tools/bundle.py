@@ -5243,6 +5243,167 @@ def plan_page(plan: Path, template: Path | None = None, lang: str = "en") -> tup
 # the decisions log why. The check is what makes two files safe: every requirement links a decision that exists,
 # every link resolves, and an open marker blocks the plan.
 
+DECIDE_SECTIONS = ("In one paragraph", "The recommendation", "What is true today", "The options", "Side by side",
+                   "What the answer unblocks", "What was not asked")
+DECIDE_NUMBER = re.compile(r"^\s*[~<>]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(%|h|min|m|k?tok|kb|mb|s)?\b", re.I)
+DECIDE_STOPWORDS = {"a", "an", "the", "and", "or", "of", "in", "on", "it", "its", "to", "for", "with", "this", "that"}
+DECIDE_BA = re.compile(r"^\*\*Before\s*(?:→|->)\s*after:?\*\*\s*(.*)$", re.I)
+
+
+def _decide_number(cell: str) -> float | None:
+    """The figure a cell leads with, or None where it carries no comparable number."""
+    m = DECIDE_NUMBER.match(re.sub(r"[*`_]", "", cell).strip())
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
+def _decide_bar(value: float, top: float, label: str) -> str:
+    """One figure drawn against the largest in its column, so a comparison is seen and not read."""
+    width = 0.0 if top <= 0 else max(2.0, min(100.0, value / top * 100.0))
+    return (f'<span class="bar"><span class="lbl"><b>{_plan_inline(label.strip())}</b></span>'
+            f'<span class="track"><span class="fill" style="width:{width:.1f}%"></span></span></span>')
+
+
+def _decide_table(block: list[str]) -> str:
+    """A table whose wholly numeric columns are drawn as bars beside their figures."""
+    rows = [split_row(line) for line in block if not set(line.strip()) <= set("|-: ")]
+    if not rows:
+        return ""
+    head, body = rows[0], rows[1:]
+    tops: dict[int, float] = {}
+    for i in range(len(head)):
+        values = [_decide_number(r[i]) for r in body if i < len(r)]
+        seen = [v for v in values if v is not None]
+        if seen and len(seen) == len([v for v in values if v is not None or True]) and len(seen) > 1:
+            tops[i] = max(seen)
+    out = ["<div class=\"tbl\"><table><thead><tr>"]
+    out += [f"<th>{_plan_inline(c)}</th>" for c in head]
+    out.append("</tr></thead><tbody>")
+    for row in body:
+        out.append("<tr>")
+        for i, cell in enumerate(row):
+            value = _decide_number(cell) if i in tops else None
+            if value is None:
+                out.append(f"<td>{_plan_inline(cell)}</td>")
+            else:
+                out.append(f"<td>{_decide_bar(value, tops[i], cell)}</td>")
+        out.append("</tr>")
+    out.append("</tbody></table></div>")
+    return "".join(out)
+
+
+def _decide_option(name: str, items: list[str], recommended: str) -> str:
+    """One option as a card: its before and after drawn as the pair it is, the rest as its points."""
+    words = set(re.findall(r"[a-z0-9]+", name.lower())) - DECIDE_STOPWORDS
+    said = set(re.findall(r"[a-z0-9]+", recommended.lower()))
+    pick = " pick" if words and len(words & said) >= max(1, (len(words) + 1) // 2) else ""
+    parts = [f'<div class="opt{pick}"><h3>{_plan_inline(name)}</h3>']
+    rest = []
+    for item in items:
+        m = DECIDE_BA.match(item.strip())
+        if not m:
+            rest.append(f"<li>{_plan_inline(item)}</li>")
+            continue
+        was, _, now = m.group(1).partition("→")
+        if not now:
+            was, _, now = m.group(1).partition("->")
+        parts.append(f'<div class="ba"><span class="was">{_plan_inline(was.strip() or "today")}</span>'
+                     f'<span class="arrow">→</span><span class="now">{_plan_inline(now.strip() or was.strip())}</span></div>')
+    if rest:
+        parts.append("<ul>" + "".join(rest) + "</ul>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _decide_section(name: str, heading: str, lines: list[str], recommended: str) -> str:
+    parts: list[str] = []
+    options: list[str] = []
+    current: tuple[str, list[str]] | None = None
+    for kind, block in _plan_blocks(lines):
+        if name == "The options":
+            if kind == "h3":
+                if current:
+                    options.append(_decide_option(*current, recommended))
+                current = (block[0][4:].strip(), [])
+            elif current is not None and kind in ("ul", "ol"):
+                current[1].extend(_plan_items(block))
+            elif current is not None and kind == "p":
+                current[1].append(" ".join(line.strip() for line in block))
+            continue
+        if kind == "table":
+            parts.append(_decide_table(block))
+        elif kind in ("ul", "ol"):
+            parts.append(f"<{kind}>" + "".join(f"<li>{_plan_inline(i)}</li>" for i in _plan_items(block)) + f"</{kind}>")
+        elif kind == "pre":
+            body = "\n".join(block).strip("\n")
+            for raw, safe in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;")):
+                body = body.replace(raw, safe)
+            parts.append(f"<pre><code>{body}</code></pre>")
+        elif kind == "p":
+            parts.append(f"<p>{_plan_inline(' '.join(line.strip() for line in block))}</p>")
+    if current:
+        options.append(_decide_option(*current, recommended))
+    if options:
+        parts.append('<div class="opts">' + "".join(options) + "</div>")
+    inner = "".join(parts)
+    if name == "In one paragraph":
+        inner = f'<div class="box hero">{inner}</div>'
+    elif name == "The recommendation":
+        inner = f'<div class="box">{inner}</div>'
+    return f"  <section>\n    <h2>{_plan_inline(heading)}</h2>\n    {inner}\n  </section>\n"
+
+
+def decide_page(decision: Path, template: Path | None = None, lang: str = "en") -> tuple[str | None, list[str]]:
+    """(the page, problems) for a decision written to `method/templates/decision.md`.
+
+    The page exists because a decision that can be shown is shown (`d-5ed7e8-ba462f`): the plain paragraph
+    leads so a person who reads nothing else still understands the choice; every option is drawn at the same
+    fidelity as its rivals, with its before and after as a pair; and a column of comparable figures is drawn
+    as bars beside its numbers rather than left for the reader to compare in their head.
+    """
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), decision.read_text(encoding="utf-8"), flags=re.S)
+    lines = text.split("\n")
+    title = next((line[2:].strip() for line in lines if line.startswith("# ")), "")
+    first = next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))
+    lead = " ".join(line.strip() for line in lines[:first] if line.strip() and not line.startswith("# "))
+    sections, current = [], None
+    for line in lines[first:]:
+        if line.startswith("## "):
+            current = (line[3:].strip(), [])
+            sections.append(current)
+        elif current is not None:
+            current[1].append(line)
+    problems = [] if title else ["no `# ` title line"]
+    names = [h if h in DECIDE_SECTIONS else None for h, _ in sections]
+    problems += [f"no `## {s}` section" for s in DECIDE_SECTIONS if s not in names]
+    problems += [f"`## {h}` is no section of the template ({', '.join(DECIDE_SECTIONS)}); its text would be lost"
+                 for (h, _), n in zip(sections, names) if n is None]
+    order = [DECIDE_SECTIONS.index(n) for n in names if n]
+    if order != sorted(order):
+        problems.append("the sections are out of the template's order: " + ", ".join(DECIDE_SECTIONS))
+    for heading, body in sections:
+        if heading == "The options":
+            count = sum(1 for line in body if line.startswith("### "))
+            if count < 2:
+                problems.append(f"`## {heading}`: {count} option written; a decision compares at least two")
+    problems += [f"line {n}: {m.group(0)!r} is a template placeholder still to fill (wrap real angle brackets in backticks)"
+                 for n, line in enumerate(lines, 1) for m in [PLAN_PLACEHOLDER.search(INLINE_CODE.sub("", line))] if m]
+    if problems:
+        return None, problems
+    recommended = ""
+    for heading, body in sections:
+        if heading == "The recommendation":
+            m = re.search(r"\*\*(.+?)\*\*", "\n".join(body))
+            recommended = m.group(1).strip().rstrip(".") if m else ""
+    shell = (template or Path(__file__).resolve().parent.parent / "method/templates/decide-page.html").read_text(encoding="utf-8")
+    shell = re.sub(r"<!-- [^\n]*Generated by the release build[^\n]*-->\n", "", shell, count=1)
+    body = "".join(_decide_section(name, heading, body, recommended)
+                   for (heading, body), name in zip(sections, names) if name)
+    values = {"lang": html.escape(lang), "title": re.sub(r"</?(?:b|code)>", "", _plan_inline(title)),
+              "lead": _plan_inline(lead), "body": body}
+    return re.sub(r"\{\{(lang|title|lead|body)\}\}", lambda m: values[m.group(1)], shell), []
+
+
+
 SPEC_SECTIONS = ("Summary", "For a newcomer", "Goal and users", "Scope and non-goals", "Requirements", "Interfaces",
                  "Quality attributes", "Constraints", "Open questions", "Definition of done")
 SPEC_REQ = re.compile(r"^### (REQ-\d+)\b(.*)$")
@@ -12005,6 +12166,15 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="the page to write (default: standard output); keep it outside the repository")
     p.add_argument("--template", help="another page template with {{title}}, {{lead}} and {{body}}")
     p.add_argument("--lang", default="en", help="the page's language tag (default en)")
+    p = sub.add_parser("decide", help="decide page: a decision written to method/templates/decision.md rendered as a "
+                       "page on the shipped template, the plain paragraph first, each option at the same fidelity with "
+                       "its before and after, and every column of comparable figures drawn as bars; standard library "
+                       "only; exit 1 while a section is missing, an option stands alone or a placeholder is left")
+    p.add_argument("action", choices=("page",))
+    p.add_argument("file")
+    p.add_argument("--out", help="the page to write (default: standard output); keep it outside the repository")
+    p.add_argument("--template", help="another page template with {{title}}, {{lead}} and {{body}}")
+    p.add_argument("--lang", default="en", help="the page's language tag (default en)")
     p = sub.add_parser("spec", help="a spec in shape B (method/templates/spec.md): sections, requirement ids, decisions that "
                        "exist, scenarios, links; an open marker blocks the plan (exit 1)")
     p.add_argument("file")
@@ -12875,6 +13045,19 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
         if args.out:
             Path(args.out).write_text(page, encoding="utf-8")
             print(f"plan page: wrote {args.out}; publish it as the plan's artifact, at a pause, a close or when asked")
+        else:
+            sys.stdout.write(page)
+        return 0
+    if args.command == "decide":
+        page, problems = decide_page(Path(args.file), Path(args.template) if args.template else None, args.lang)
+        for line in problems:
+            print("  x " + line)
+        if page is None:
+            print(f"decide page: {len(problems)} problems, nothing written")
+            return 1
+        if args.out:
+            Path(args.out).write_text(page, encoding="utf-8")
+            print(f"decide page: wrote {args.out}; show it before the decision is asked, never after")
         else:
             sys.stdout.write(page)
         return 0
