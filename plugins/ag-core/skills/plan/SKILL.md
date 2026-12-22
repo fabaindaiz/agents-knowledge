@@ -103,6 +103,26 @@ Throughout:
   task's first and last commit or the delegate's id), and the final message asks every consent in one batch;
   the column is filled from the measurement once it is given.
 
+## 5a. The return report
+
+**What the owner reads when they come back** (`d-5ed7e8-a1e8be`: its own shape, not the decision page's). It is one
+message, in this order, and it is written from the plan and the live state rather than from memory:
+
+1. **What landed**, by task, each with its commit and its estimate beside what it took. A task that landed and was
+   reviewed says so; a task that landed unreviewed says that instead.
+2. **What is parked**, each question with the task it blocks (`bundle.py now`, and the plan's *Waits on* cells
+   reading `question: ...`). A parked question with no blocked task named is a defect in the run, not a detail.
+3. **What was decided without asking**, each marked as the agent's and unconfirmed, each with what undoing it takes
+   — the defaults taken under the plan's `Parking` line, written as `unattended: <question> -> <default>`.
+4. **The probable paths**, where a blocker was met: the decision page the run wrote, linked, with the recommendation
+   and what would change it. The paths are shown, not described (`d-5ed7e8-ba462f`).
+5. **What was not done, and why** — by task, naming the gate, the blocker or the parked answer. A run that reports
+   only what it did has hidden the half the owner needs.
+6. **Every consent, in one batch**: the actuals still `pending`, the publications, the merges a review has not
+   read. Never one at a time, and never buried inside the report above.
+
+The report is short because the plan carries the detail: it names the plan's page rather than repeating its tables.
+
 ## 6. Close the loop
 
 When the plan ends, write each task's actual beside its estimate, and the rounds each milestone's review took. The
