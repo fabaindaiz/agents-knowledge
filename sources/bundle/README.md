@@ -78,14 +78,22 @@ Reads:
 and then the one card, note or section of `method/prompt-context.md` that the index or the question
 points to. Quote the file; do not paraphrase from memory.
 
-## Reaching a card without reading the index
+## Reaching a card: read the index and decide
 
-`python3 .agents/tools/bundle.py lookup "<what you are about to do>"` — or `lookup --diff <range>` —
-returns at most three rows of `knowledge/INDEX.md`, each with its card's path and the clause saying
-when that card does **not** apply, plus any topic document the words reach. **It declines**: where the
-best row shares too few of the request's own words, it prints nothing but the way back to the index,
-rather than answering with a card that does not apply. The reviewer subagent reaches its cards this
-way and no longer loads the index at all; a session that prefers the whole index may still read it.
+**The index is Markdown you read, not a router that reads it for you** (`d-5ed7e8-6bf821`). Open
+`knowledge/INDEX.md` and find the row for what you are about to do under *By what you are about to do*: its
+third column is the case where the default answer is wrong. The prompt hook names the index once a session
+and chooses no note.
+
+It used to inject matched rows on every prompt. Measured over sixty days of one machine's transcripts, that
+put on the order of a thousand card citations into prompts and about 2% were followed by the card being
+opened, while the ten most-cited held about seventy per cent of the citations and were opened none: a
+retriever whose top results barely move with the query is behaving closer to a constant than to a search.
+
+`python3 .agents/tools/bundle.py lookup "<what you are about to do>"` — or `lookup --diff <range>` — still
+exists as a browsing aid run by hand, returning at most three rows with their cards' paths. **It declines**
+where the best row shares too few of the request's own words, rather than answering with a card that does
+not apply. No hook runs it.
 
 ## A secret used, never seen
 

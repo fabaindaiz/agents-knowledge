@@ -3492,14 +3492,21 @@ class ProposalTopic(Base):
                    a_proposal(agents, kind="experiment", target="a-run", claim="Ran it.", verdict="confirms",
                               where="a repository with a gate", action="", lacks="")]
         self.assertEqual([p.name for p in written], ["p-13508e94d6.md", "p-e82d11483b.md", "p-6425fc2ed8.md"])
-        received = sorted((ROOT / ".agents/proposals").glob("p-*.md"))
-        for path in [*written, *received]:
+        for path in written:
             with self.subTest(proposal=path.name):
                 text = path.read_text(encoding="utf-8")
                 parsed, problems = B.parse_proposal(text, path.name)
                 self.assertEqual(problems, [])
                 self.assertEqual(parsed.topic, "")
                 self.assertNotIn("\ntopic:", text)
+                self.assertEqual((B.proposal_id(parsed), B.render_proposal(parsed)), (path.stem, text))
+        # This repository's own proposals round-trip whether or not they carry a topic: the field is optional,
+        # and asserting its absence over real files made writing one with a topic fail this test (2026-12-22).
+        for path in sorted((ROOT / ".agents/proposals").glob("p-*.md")):
+            with self.subTest(proposal=path.name):
+                text = path.read_text(encoding="utf-8")
+                parsed, problems = B.parse_proposal(text, path.name)
+                self.assertEqual(problems, [])
                 self.assertEqual((B.proposal_id(parsed), B.render_proposal(parsed)), (path.stem, text))
 
     def test_a_topic_is_written_read_back_sealed_in_the_id_and_held_to_a_slug(self) -> None:

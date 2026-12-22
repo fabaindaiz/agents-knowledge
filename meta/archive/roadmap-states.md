@@ -4,6 +4,37 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-22 (`s-5ed7e8-68d506`)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-09 (`s-5ed7e8-69d724`, in this machine's log store): 0.0.45 is reviewed twice, cut, tagged,
+pushed, its plugin installed from the tag, and carried to the fourteen own carriers open on this machine.** Each holds
+0.0.45 on a pushed `chore/agent-guides-0.0.45` branch; by the owner's word (`d-5ed7e8-d8dd95`) the carry ran no
+carrier's gate and merged nothing, so each carrier's next session runs its gate, merges, and activates. One carrier
+already did. `register` and `align` read each carrier's `main`, so the rest show the earlier version until then. The
+carriers of the private organisation were not carried this time, by the owner's word.
+
+**To continue, on any machine:**
+
+1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list;
+   the `ag-core` plugin from the marketplace at `v0.0.45`, then a restart.
+2. **Per carrier, at its next session:** its gate, the merge of its carry branch, the activation. Points named by the
+   carry: one carrier never bootstrapped (still the 0.0.25 template); one whose bootstrap branch the owner's other
+   session is still moving; one whose audit gained an exemption for a path a skill names, to review; older "commit
+   only when asked" rules in a few, which activation offers to rewrite.
+3. **The private organisation's carriers:** carry 0.0.45 when the owner says.
+4. **The next release** starts with the leftovers of 0.0.45: the parsed "what" phrases still English inside the
+   Spanish guard messages and more (`i-5ed7e8-3eb141`); then the two items that need a decision-review first (records out of the repositories
+   `i-5ed7e8-d3be83`, the settings layers' format `i-5ed7e8-41200f`).
+
+**Waiting on the owner:** the private organisation's carry; branch protection on the remotes (`i-5ed7e8-b14c1a`); the
+cost calibration run, which needs the owner's API key. The explainer pages were deleted from the owner's account by
+the owner's choice; their final versions are `docs/introduccion.html` and `docs/presentacion.html`.
+
+**On this machine only:** the carry backups in the session scratch folder; the session's log entry, in the machine's
+log store (`log_store = "machine"`).
+
 ## Replaced 2026-12-09, after 0.0.45 (s-5ed7e8-69d724)
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 

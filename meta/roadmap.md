@@ -19,29 +19,43 @@ something else depends on — because that is what decides its order.
 ## Where we are
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-09 (`s-5ed7e8-69d724`, in this machine's log store): 0.0.45 is reviewed twice, cut, tagged,
-pushed, its plugin installed from the tag, and carried to the fourteen own carriers open on this machine.** Each holds
-0.0.45 on a pushed `chore/agent-guides-0.0.45` branch; by the owner's word (`d-5ed7e8-d8dd95`) the carry ran no
-carrier's gate and merged nothing, so each carrier's next session runs its gate, merges, and activates. One carrier
-already did. `register` and `align` read each carrier's `main`, so the rest show the earlier version until then. The
-carriers of the private organisation were not carried this time, by the owner's word.
+**State on 2026-12-22 (`s-5ed7e8-68d506`, in this machine's log store): autonomy and the decision page are built,
+reviewed and merged into `main`; 0.0.45 remains the last cut release, so none of it has shipped yet.** What landed,
+unreleased, on `main`:
+
+- **A plan runs on its own.** It declares `Continue` (a report is not a stop while a plan with gates exists,
+  `d-5ed7e8-b93111`) and `Parking` (its own field: a simple or reversible question takes a default written
+  `unattended: <q> -> <default>`, any other is parked with the task it blocks, `d-5ed7e8-c8b0f1`). At a blocker the
+  run prepares options, never speculative work (`d-5ed7e8-3f7ee9`). `bundle.py now --park/--unpark`; a task may wait
+  on a parked question; the return report has a shape (`plan` §5a).
+- **A decision is shown, not described** (`d-5ed7e8-ba462f`, principle 15): `method/templates/decision.md`,
+  `bundle.py decide page`, and the `decide` skill (`d-5ed7e8-a1e8be`).
+- **The prompt hook stopped routing** (`d-5ed7e8-6bf821`): it names the knowledge index once a session and the model
+  reads the Markdown and decides. Routine deterministic mechanisms keep their scripts, by the owner's word.
+- **The descriptions cap rose** so a new skill is paid for in room, not by degrading six existing triggers
+  (`d-5ed7e8-ab102a`).
+
+**Three measurements, each a dated document in `meta/reviews/`:** what stops a session here (about a quarter of
+work units produce no tool call; guards cause about one stop in twenty, refuting the obvious hypothesis); whether
+the card router retrieves (about 2% of its citations end in the card being opened); and what the sources say about
+decisions-as-code versus interlinked Markdown (no measured support, and every vendor documents Markdown).
 
 **To continue, on any machine:**
 
-1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms list;
-   the `ag-core` plugin from the marketplace at `v0.0.45`, then a restart.
-2. **Per carrier, at its next session:** its gate, the merge of its carry branch, the activation. Points named by the
-   carry: one carrier never bootstrapped (still the 0.0.25 template); one whose bootstrap branch the owner's other
-   session is still moving; one whose audit gained an exemption for a path a skill names, to review; older "commit
-   only when asked" rules in a few, which activation offers to rewrite.
-3. **The private organisation's carriers:** carry 0.0.45 when the owner says.
-4. **The next release** starts with the leftovers of 0.0.45: the parsed "what" phrases still English inside the
-   Spanish guard messages and more (`i-5ed7e8-3eb141`); then the two items that need a decision-review first (records out of the repositories
-   `i-5ed7e8-d3be83`, the settings layers' format `i-5ed7e8-41200f`).
+1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms
+   list; the `ag-core` plugin from the marketplace at its tag, then a restart.
+2. **The next cut** carries everything above, which no carrier has yet. Nine changelog fragments wait in
+   `sources/changes/`. The cut is the owner's word (`d-5ed7e8-dd2ad3`).
+3. **Still from 0.0.45:** each of the fourteen carriers holds it on a pushed `chore/agent-guides-0.0.45` branch and
+   runs its own gate, merge and activation in its next session (`d-5ed7e8-d8dd95`). The private organisation's
+   carriers were not carried, by the owner's word.
+4. **Next on the bundle:** score the index's rows against a held-out set (`i-5ed7e8-a9c026`); the 0.0.45 leftovers
+   (`i-5ed7e8-3eb141`); then the two items needing a decision-review first.
 
-**Waiting on the owner:** the private organisation's carry; branch protection on the remotes (`i-5ed7e8-b14c1a`); the
-cost calibration run, which needs the owner's API key. The explainer pages were deleted from the owner's account by
-the owner's choice; their final versions are `docs/introduccion.html` and `docs/presentacion.html`.
+**Waiting on the owner:** the next cut; the private organisation's carry; branch protection on the remotes
+(`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key. **Phase B — a scheduler that starts
+sessions with nobody present — waits by decision** (`d-5ed7e8-db8381`) until the first phase is measured against its
+written prediction.
 
 **On this machine only:** the carry backups in the session scratch folder; the session's log entry, in the machine's
 log store (`log_store = "machine"`).
@@ -69,6 +83,19 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+
+- **`i-5ed7e8-a33a53` · The question composer carries the *review more* answer, not only the guard that refuses
+  without it.** Second occurrence, counted: the guard was written because a session asked four of its own questions
+  without it (`d-5ed7e8-88a181`), and on 2026-12-22 it refused three more from a session that had the rule loaded
+  and enforced. A rule broken with the rule loaded is a rule on the wrong rung: the guard catches it after the
+  message is composed, costing a turn each time, where the composer could never emit one without it. *Collision:*
+  `bundle.py hook question` and whatever composes a question message. *Estimate:* under an hour.
+- **`i-5ed7e8-15c154` · A figure an agent writes is run through the privacy rules before the line is written, not
+  at the commit.** Third occurrence of the same shape, now counted across sessions: the `exact-count` rule refused
+  commits on figures the agent had just written, twice on 2026-12-22 alone (a test count in a plan, a cap in a
+  decision row and a changelog fragment), after the same surprise on 2026-11-26 and the pair recorded in
+  `i-5ed7e8-c7e6b2`'s neighbourhood. The fix already proposed elsewhere — run the rules over a row before it is
+  written — answers all of them. *Collision:* the privacy check's callers. *Estimate:* about an hour.
 
 - **`i-5ed7e8-a9c026` · Score the card router against a held-out set** (`d-5ed7e8-467666`). The router fires on every prompt and injected on the order of a thousand card citations over sixty days; about 2% were followed by the card being opened, the ten most-cited hold about 70% of the citations and were opened none, and eleven of the fifty-three cards were never cited at all (`meta/reviews/2026-12-22-does-the-card-router-retrieve.md`). Build about thirty real requests from this machine's transcripts, label each with the card that applies — the agent's labels first, marked as its own, the owner correcting only the disagreements — and score hits, misses and declines on requests the index had the vocabulary for. **Superseded in part by `d-5ed7e8-6bf821`**, which removed the router from the prompt hook without waiting for the number; the held-out set is still what would say whether the index's rows themselves are the right ones, and is kept for that. *Collision:* `bundle.py lookup` and the `UserPromptSubmit` hook. *Estimate:* about two hours.
 - **`i-5ed7e8-3eb141` · 0.0.45 leftovers, minor.** The second review's minor findings left out of the cut: the parsed "what" phrases stay English inside the Spanish guard messages, and `GUARD_FALLBACK` is English only; a `test_guard` case reading the user's local settings fails when `CLAUDE_CONFIG_DIR` points elsewhere. Also: the close counted five delegates overlapping in one session against a declared three, and the `delegate` hook refused none; find why. *Collision:* the guard's message table and its tests; the delegate hook. *Estimate:* about an hour.
