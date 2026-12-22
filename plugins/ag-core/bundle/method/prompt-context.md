@@ -683,6 +683,14 @@ longer instrument gets shorter, more uniform answers late in the run; a batch
 larger than the cap is split, never squeezed. A decision that depends on another
 is not independent and waits for it.
 
+**A decision that can be shown is shown, never only described** (`d-5ed7e8-ba462f`). Where the choice is visual,
+rests on figures, or compares a state before with a state after, the comparison is drawn and put in front of the
+human before the question is asked, not summarised in prose for them to reconstruct: a page from
+`method/templates/decision.md` through `bundle.py decide page`, a chart, a screenshot, a rendered sample. Text
+alone is for a decision nothing can illustrate, and a decision asked in text alone says in one line why no better
+context was available. Whatever is drawn opens with a plain-language paragraph a person can read first, and every
+drawing says what it shows: an unexplained figure is not context, it is another thing to decode.
+
 **Every option is shown by example**, since that is how a human decides fast:
 
 - **A concrete case per option, at the same fidelity**: a sample, a sketch of the
