@@ -47,6 +47,21 @@ finding gets a destination in the session's *Findings* table (the `close` skill)
 reaches a gate and goes on with the tasks that do not depend on it, keeping its questions for one message.
 A gate discovered by walking into it is a gate that was not declared, and the run has already guessed.
 
+**Continue:** `a report is not a stop` — while this plan exists with its gates declared, the run reports a
+finished task and starts the next one on its own, handing back only at a gate, at a parked question's blocker,
+or at the plan's end (`d-5ed7e8-b93111`). A plan that omits this line is run as if it said it.
+
+**Parking:** `<default | always-park | always-default>` — what the run does with a question that arises mid-task
+(`d-5ed7e8-c8b0f1`). `default`, the default, parks the question and answers it where the answer is simple or
+reversible in ten minutes, writing `unattended: <question> -> <default>` and going on; every other question is
+parked with the task it blocks, that task stops, and the run advances through the tasks that do not depend on it.
+`always-park` never takes a default. `always-default` is refused for anything a gate covers.
+
+**On a blocker the run prepares options, never speculative work** (`d-5ed7e8-3f7ee9`): it writes the probable
+paths with their prices and what each forecloses, executes only the work common to every path, accumulates the
+parked questions, and leaves the next plan drafted with its decision round ready to fire. It builds no branch on
+a guess. Where that comparison can be shown, it is shown and not described (`d-5ed7e8-ba462f`).
+
 - [<when: now | when you like | before X | to decide>] **<the thing>**: <what it takes from the owner>,
   <and which tasks wait on it>.
 

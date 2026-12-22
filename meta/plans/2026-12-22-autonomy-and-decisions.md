@@ -51,6 +51,10 @@ independent of it and can run in the other lane.
 
 **Every gate is written here before the work starts.**
 
+**Continue:** a report is not a stop — the run reports a finished task and starts the next one on its own.
+
+**Parking:** `default` — a simple or reversible question is parked and answered with a default written as `unattended: <question> -> <default>`; every other one is parked with the task it blocks, and the run advances through the tasks that do not depend on it.
+
 - [before the cut] **The release's cut**: a cut is the owner's by `d-5ed7e8-dd2ad3`; T9 waits on it.
 - [when you like] **Phase B, the scheduler**: whether a timer on this machine may start sessions with nobody
   present, and what it may touch. Nothing in Phase A waits on it; it is the second half of the owner's "las dos,
