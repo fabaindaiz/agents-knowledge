@@ -5883,3 +5883,53 @@ class AutomaticTriggers(Base):
         self.assertEqual("", B.hook_stop(repo, {"session_id": "s-1", "stop_hook_active": False}, failing))
         self.assertEqual("", B.hook_stop(repo, {"session_id": "s-2", "stop_hook_active": True}, failing))
         self.assertEqual("", B.hook_stop(repo, {"session_id": "s-3", "stop_hook_active": False}, lambda: []))
+
+
+class OnceASessionSurvivesACompaction(Base):
+    """`d-5ed7e8-6bf821` left the index pointer as the only retrieval path, and a review of 2026-12-22 found it
+    lost for the rest of a compacted session: the mark was never cleared, and with no session id exported it was
+    announced once per clone, forever."""
+
+    def repo(self):
+        import subprocess
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
+        return self.root
+
+    def test_a_mark_is_set_once_then_seen(self) -> None:
+        repo = self.repo()
+
+        self.assertFalse(B._hook_said_once(repo, "index"), "the first time it was not said")
+        self.assertTrue(B._hook_said_once(repo, "index"), "the second time it was")
+
+    def test_a_session_start_forgets_what_was_said_so_a_compaction_hears_it_again(self) -> None:
+        repo = self.repo()
+        B._hook_said_once(repo, "index")
+
+        B.hook_session_start(repo, {"source": "compact"})
+
+        self.assertFalse(B._hook_said_once(repo, "index"), "a compaction fires the start hook and must re-say it")
+
+    def test_a_mark_left_by_a_session_long_gone_is_cleared(self) -> None:
+        import os, time
+        repo = self.repo()
+        folder = B._now_dir(repo) / "said"
+        folder.mkdir(parents=True, exist_ok=True)
+        old = folder / "some-other-session.index"
+        old.write_text("", encoding="utf-8")
+        stale = time.time() - (B.NOW_SAID_KEEP_DAYS + 1) * B.SECONDS_A_DAY
+        os.utime(old, (stale, stale))
+
+        B.hook_session_start(repo, {"source": "startup"})
+
+        self.assertFalse(old.exists(), "marks must not accumulate one file per session forever")
+
+    def test_forgetting_outside_a_repository_does_not_kill_the_start_hook(self) -> None:
+        """A hook never stops the work (`d-5ed7e8-5a78ef`). The first version of the sweep caught only OSError,
+        and `_now_dir` asks git where the common directory is: outside a repository that raised, and the whole
+        session-start hook died with it."""
+        plain = self.root / "not-a-repo"
+        plain.mkdir()
+
+        self.assertEqual(B._hook_forget_said(plain), 0)
+        self.assertIsInstance(B.hook_session_start(plain, {"source": "startup"}), str)
+        self.assertFalse(B._hook_said_once(plain, "index"), "unable to remember means say it again")

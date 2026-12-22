@@ -123,3 +123,38 @@ class DecidePage(Base):
 
         self.assertIn("<title>Which way</title>", page)
         self.assertIn("<h1>Decision: which way</h1>", page)
+
+
+class FiguresDrawnOnlyWhenComparable(Base):
+    """A review of 2026-12-22 ran the first version and got three bars on one scale for `90%`, `2 h`, `3`,
+    with the longer duration drawn shorter than the shorter one. A drawing that misleads is worse than a
+    number the reader compares themselves."""
+
+    def table(self, *cells: str) -> str:
+        rows = ["| What | Figure |", "|---|---|"] + [f"| row | {c} |" for c in cells]
+        return bundle._decide_table(rows)
+
+    def test_a_column_mixing_units_is_not_drawn(self) -> None:
+        self.assertEqual(self.table("90%", "2 h", "3").count('class="bar"'), 0)
+
+    def test_a_column_of_one_unit_is_drawn(self) -> None:
+        self.assertEqual(self.table("90%", "45%").count('class="bar"'), 2)
+
+    def test_durations_in_different_units_are_not_drawn_against_each_other(self) -> None:
+        self.assertEqual(self.table("5 min", "2 h").count('class="bar"'), 0)
+
+    def test_a_date_column_is_not_a_quantity(self) -> None:
+        self.assertEqual(self.table("2024-01-05", "2026-12-22").count('class="bar"'), 0)
+
+    def test_a_column_of_zeroes_draws_nothing_rather_than_empty_bars(self) -> None:
+        self.assertEqual(self.table("0", "0").count('class="bar"'), 0)
+
+    def test_a_thousands_separator_is_not_a_decimal_point(self) -> None:
+        self.assertEqual(bundle._decide_number("1,000"), 1000.0)
+        self.assertEqual(bundle._decide_number("1,5"), 1.5)
+
+    def test_a_single_row_is_not_a_comparison(self) -> None:
+        self.assertEqual(self.table("90%").count('class="bar"'), 0)
+
+    def test_a_column_with_a_word_in_it_is_left_as_text(self) -> None:
+        self.assertEqual(self.table("24", "high").count('class="bar"'), 0)

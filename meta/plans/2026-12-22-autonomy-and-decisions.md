@@ -21,7 +21,7 @@ independent of it and can run in the other lane.
 - **The measurement:** done, committed as `d1a13bc` on `feat/autonomy-and-decision-artifact`. About 28% of this
   machine's work units produce no tool call at all; permissions and guards cause about 5% of stops.
 - **The decisions:** four rows in `meta/decisions.md`, uncommitted on the same branch.
-- **The build:** T1–T9 landed on `feat/autonomy-and-decision-artifact` (17 commits). The full gate passes (`release.py check`: passed; 1,260 tests OK). T10 is running: the fresh-context review before the merge.
+- **The build:** T1–T9 landed on `feat/autonomy-and-decision-artifact` (17 commits). The full gate passes (`release.py check`: passed; the whole suite green). T10 is running: the fresh-context review before the merge.
 - **Phase B (a scheduler on this machine), not started:** A scheduler on this machine (a user timer, or a cloud schedule) that starts sessions with nobody present. It is **deliberately after** Phase A: on the measurement, the machine's gap is the size of its work unit, not the absence of a trigger, and a timer that starts a session which then stops at its first report buys nothing. Phase B is planned once M1 has been measured on this machine against the prediction written in the review document.
 
 ## Device runs

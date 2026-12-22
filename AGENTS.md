@@ -219,7 +219,7 @@ python3 meta/tools/release.py build [--check]          # the whole release and S
 python3 meta/tools/release.py report                   # sizes, budgets and the knowledge funnel
 python3 meta/tools/release.py cycle --out DIR          # the meta-session's phase 1 as one batch; `--cut X.Y.Z` after the owner's yes
 python3 meta/tools/release.py prune                    # the records rules say may leave, listed; nothing is deleted by it
-python3 .agents/tools/bundle.py hook session-start|prompt|guard|question|delegate|after-edit|redact|stop   # the automatic triggers, wired in .claude/settings.json and ag-core
+python3 .agents/tools/bundle.py hook session-start|prompt|guard|question|delegate|after-edit|redact|stop   # the automatic triggers, wired in .claude/settings.json and ag-core; `prompt` names the knowledge index once a session and chooses no note
 python3 .agents/tools/bundle.py privacy                # nothing private, direct or reconstructible; over a proposal, a warning no allowance answered fails, as the home's intake does
 python3 .agents/tools/bundle.py privacy --commits @{u}..HEAD   # the same, over what a push sends
 python3 .agents/tools/bundle.py privacy --tracked --baseline meta/tracking/privacy-baseline.txt   # every tracked file: new warnings in full, known ones counted (the ratchet; `--write-baseline` only removes)
@@ -234,7 +234,7 @@ python3 .agents/tools/bundle.py docs fingerprint OLD NEW   # what carries meanin
 python3 .agents/tools/bundle.py spec FILE --decisions meta/decisions.md [--plan PLAN]   # a spec's requirements decided, with scenarios
 python3 .agents/tools/bundle.py plan page FILE --out HTML   # a plan's state as a page, from method/templates/plan.md
 python3 .agents/tools/bundle.py machine --check        # this machine's row in meta/tracking/machines.md
-python3 .agents/tools/bundle.py lookup "WHAT YOU ARE ABOUT TO DO"   # at most three index rows and topic documents, each with its path and when it does not apply; `--diff RANGE` reads a change; it declines when too few of the request's words are shared, and prints the way back to the index
+python3 .agents/tools/bundle.py lookup "WHAT YOU ARE ABOUT TO DO"   # a browsing aid, run by hand: at most three index rows and topic documents, each with its path and when it does not apply; `--diff RANGE` reads a change. **No hook runs it** (`d-5ed7e8-6bf821`): the prompt hook names the index and the model reads `.agents/knowledge/INDEX.md` and decides which row applies
 python3 .agents/tools/bundle.py brief --task "ONE LINE"   # a delegate's brief, composed from the live state; what it cannot know it prints as a gap
 python3 .agents/tools/bundle.py now                     # the live state of each session in this clone; `--write` replaces this one's, `--done` removes it
 python3 .agents/tools/bundle.py compaction             # how much of a compacted window the summary kept, over this machine's transcripts; prints nothing it read
