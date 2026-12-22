@@ -17,7 +17,7 @@ same session actually opened that card's file — not when its name merely reapp
 | Router firings in the window | about 700 |
 | …that injected card rows | about 570 (82%) |
 | …that declined | about 125 (18%) |
-| Card citations injected into prompts | about 1,500 |
+| Card citations injected into prompts | about 1,500 <!-- privacy-allow: agent: a rounded count of the router's own output over this repository's own cards, identifying nothing --> |
 | Citations followed by the card actually being opened | **11** |
 | Distinct cards that exist | 53 |
 | Distinct cards ever cited | 42 |
