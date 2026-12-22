@@ -21,7 +21,7 @@ independent of it and can run in the other lane.
 - **The measurement:** done, committed as `d1a13bc` on `feat/autonomy-and-decision-artifact`. About 28% of this
   machine's work units produce no tool call at all; permissions and guards cause about 5% of stops.
 - **The decisions:** four rows in `meta/decisions.md`, uncommitted on the same branch.
-- **The build:** T1 (`002b54f`) and T6 (`5e45ac2`) landed; the template now declares the continue rule and the parking policy, and a decision has a template of its own. T2 running.
+- **The build:** T1 (`002b54f`), T2 (`7c3af8d`), T6 (`5e45ac2`) and T7 (`7023c1e`) landed: a plan declares its continue rule and parking policy, §5 runs on its own, a decision has a template, and `bundle.py decide page` renders it with its figures drawn. Five tests cover the renderer; the whole suite passes. T3 running.
 - **Phase B (a scheduler on this machine), not started:** A scheduler on this machine (a user timer, or a cloud schedule) that starts sessions with nobody present. It is **deliberately after** Phase A: on the measurement, the machine's gap is the size of its work unit, not the absence of a trigger, and a timer that starts a session which then stops at its first report buys nothing. Phase B is planned once M1 has been measured on this machine against the prediction written in the review document.
 
 ## Device runs
@@ -82,12 +82,12 @@ independent of it and can run in the other lane.
 | # | Task | State | Waits on | Milestone | Est. (min) | Actual (min) | Est. (ktok) | Actual (ktok) | Rounds |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | The plan template declares the parking policy and the continue rule (`d-5ed7e8-c8b0f1`, `-b93111`) | done | — | M1 | 45 | 35 | 25 | 30 | 0 |
-| 2 | `plan` skill §5: a report is not a stop; the run advances; the policy is read, not assumed | running | 1 | M1 | 75 |  | 50 |  | 0 |
-| 3 | `bundle.py now` parks a question with the task it blocks, and survives a compaction | waiting | 1 | M1 | 60 |  | 40 |  | 0 |
+| 2 | `plan` skill §5: a report is not a stop; the run advances; the policy is read, not assumed | done | 1 | M1 | 75 | 55 | 50 | 45 | 0 |
+| 3 | `bundle.py now` parks a question with the task it blocks, and survives a compaction | running | 1 | M1 | 60 |  | 40 |  | 0 |
 | 4 | The look-ahead on a blocker: probable paths with prices, common work only, next plan drafted (`d-5ed7e8-3f7ee9`) | waiting | 2, 3 | M1 | 90 |  | 60 |  | 0 |
 | 5 | The return report: what was done, what is parked, the paths, the questions ready to fire | waiting | 4 | M1 | 60 |  | 40 |  | 0 |
 | 6 | The decision document's shape: a plain-language summary first, then options, criteria, price, what each forecloses, the recommendation (`d-5ed7e8-a1e8be`) | done | — | M2 | 45 | 30 | 30 | 25 | 0 |
-| 7 | `bundle.py decide page FILE --out HTML`: the summary at the top, a before-and-after comparison, and every comparable figure drawn rather than described | waiting | 6 | M2 | 120 |  | 80 |  | 0 |
+| 7 | `bundle.py decide page FILE --out HTML`: the summary at the top, a before-and-after comparison, and every comparable figure drawn rather than described | done | 6 | M2 | 120 | 110 | 80 | 95 | 0 |
 | 8 | The `decide` skill: it gathers the context a decision needs and refuses to ask a visual or data decision in text alone | waiting | 7 | M2 | 75 |  | 50 |  | 0 |
 | 9 | The question rule in `prompt-context.md` §15: a decision that can be shown is shown before it is asked | waiting | 7 | M2 | 60 |  | 45 |  | 0 |
 | 10 | Tests for T1–T9, red-checked; changelog fragments; `release.py build` and `check`; the fresh-context review | waiting | 5, 8, 9 | M1 | 90 |  | 70 |  | 0 |
