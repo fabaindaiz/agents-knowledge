@@ -1,7 +1,7 @@
 ---
 name: activate
 description: "Use when the session start says this repository holds a release of agent-guides it has not activated, when a newer release has just arrived in `.agents/`, or when the user asks, in any language, to activate, initialize or bring up to date the bundle here (\"inicializa lo pendiente de la nueva versión\"). Runs `bundle.py activate`, triages each change against this repository, and asks the owner only what is theirs."
-release_description: "Use when the session start says a release here is not activated, one just arrived in `.agents/`, or the user asks to activate or initialize agent-guides here: `bundle.py activate`, the triage, only the owner's questions."
+release_description: "Use when the session start says a release here is not activated, one just arrived in `.agents/`, or the user asks to activate agent-guides here: `bundle.py activate`, the triage, only the owner's questions."
 allowed-tools: Bash, Read, Edit, AskUserQuestion
 ---
 

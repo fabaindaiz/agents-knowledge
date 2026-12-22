@@ -1,7 +1,7 @@
 ---
 name: lanes
 description: "Use when the user asks to split work between parallel agents, or asks for a plan that runs in several lanes, and only when they ask: it proposes the split by disjoint file sets, prices each lane, and writes the declaration the check reads. Not for running the check, which the close runs on its own, and not for a single-threaded plan."
-release_description: "Use when the user asks to split work between parallel agents or wants a plan that runs in lanes: proposes the split by disjoint file sets, prices each, writes the declaration. Not for running the check, which the close runs."
+release_description: "Use when the user asks to split work between parallel agents or wants a plan that runs in lanes: proposes the split by disjoint file sets, prices each, writes the declaration. Not for running the check, which `close` runs."
 allowed-tools: Bash, Read, Grep, Glob
 topics: [delegated-implementers]
 ---

@@ -1810,7 +1810,7 @@ DESCRIPTION_KIND_CAPS = {"long process": 750, "light skill": 250, "agent on requ
 DESCRIPTION_KINDS = {"close": "long process", "decision-review": "long process", "user-walk": "long process",
                      "edit-docs": "long process",
                      "next": "light skill", "prefs": "light skill", "activate": "light skill", "design": "light skill", "brief": "light skill", "lanes": "light skill", "ship": "light skill",
-                     "plan": "long process",
+                     "plan": "long process", "decide": "long process",
                      "knowledge-reviewer": "agent on request", "researcher": "delegated agent"}
 HANDOFF_CAP = 500  # words in the roadmap's *Where we are*
 

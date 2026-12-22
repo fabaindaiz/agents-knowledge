@@ -88,7 +88,7 @@ Throughout:
 - **A parked question is written where it survives a compaction**: `bundle.py now --questions`, naming the task it
   blocks, so the return finds it whatever happened to the context.
 - **On a blocker, the run prepares options, never speculative work** (`d-5ed7e8-3f7ee9`). It writes the probable
-  paths, each with its price and what it forecloses, in a decision document on `method/templates/decision.md`;
+  paths, each with its price and what it forecloses, in a decision document on `.agents/method/templates/decision.md`;
   it executes only the work **common to every path**; and it drafts the next plan with its decision round ready to
   fire on the owner's return. It builds no branch on a guess and opens no lane per path: work discarded by an answer
   was paid for either way. Where the comparison can be drawn, the decision page draws it (`d-5ed7e8-ba462f`).
