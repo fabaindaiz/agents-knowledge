@@ -19,6 +19,10 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 - **A plan runs on its own, and §5 of the `plan` skill is no longer only about an unattended run.** A report is not a stop while a plan exists with its gates declared (`d-5ed7e8-b93111`): the run starts the next ready task itself and hands back only at a gate, at a parked question's blocker, or at the plan's end, whether or not anyone asked for an unattended run. The parking policy is read from the plan's own `Parking` line rather than assumed (`d-5ed7e8-c8b0f1`), a parked question is written where a compaction cannot lose it, and on a blocker the run prepares options rather than speculative work (`d-5ed7e8-3f7ee9`): the probable paths with their prices in a decision document, only the work common to all of them executed, and the next plan drafted with its decision round ready. With no plan written, a session behaves as it always did.
 
+### Fixed
+
+- **A decision page's browser tab carries a few words, not the decision's whole sentence.** Found by publishing the first page the tool made: the tab held the full question, and the hand fix was destroyed by the next render. The name is now derived from the title in the renderer, so it survives every render.
+
 ## [0.0.45] - 2026-12-09
 
 ### Added

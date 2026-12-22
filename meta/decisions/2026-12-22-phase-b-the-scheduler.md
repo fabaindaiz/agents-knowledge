@@ -1,6 +1,6 @@
 # Decision: should a scheduler start sessions on this machine with nobody present?
 
-State on 2026-12-22 · decided by open · reversible with work
+State on 2026-12-22 · decided by the owner · reversible with work · answered: wait and measure (`d-5ed7e8-db8381`)
 
 ## In one paragraph
 

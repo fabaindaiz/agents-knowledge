@@ -110,3 +110,16 @@ class DecidePage(Base):
 
         self.assertIsNone(page)
         self.assertTrue(any("placeholder still to fill" in p for p in problems), problems)
+
+    def test_the_tab_name_is_a_few_words_and_survives_a_render(self) -> None:
+        self.assertEqual(bundle._decide_tab("Decision: should a scheduler start sessions with nobody present?"),
+                         "Should a scheduler start")
+        self.assertEqual(bundle._decide_tab("which way"), "Which way")
+        self.assertEqual(bundle._decide_tab("Decision: "), "Decision")
+
+    def test_the_page_tab_is_not_the_whole_question(self) -> None:
+        page, _ = self.page(GOOD)
+        assert page is not None
+
+        self.assertIn("<title>Which way</title>", page)
+        self.assertIn("<h1>Decision: which way</h1>", page)
