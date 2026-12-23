@@ -7505,6 +7505,17 @@ GUARD_PROTECTED = ("main",)
 # implies, named as parsed, and what approving or refusing does. One table, so a language is one more column; the
 # owner's questions language picks it (`bundle.py prefs`), English otherwise.
 GUARD_MESSAGES: dict[str, dict[str, str]] = {
+    "compound_edit": {
+        "en": "Why: an edit never shares a command with anything that may be refused (`i-88fb1d-d208c7`, twice in "
+              "two sessions). It implies: this one command writes `{edit}` and holds `{part}`, which your own "
+              "permission rules put to you; a host refuses a Bash call whole, so a no here loses the edit too, and "
+              "the edit is the work. Next: send `{edit}` as a command of its own, then `{part}` as a second one, "
+              "each answered on its own.",
+        "es": "Por qué: una edición nunca comparte orden con algo que pueda rechazarse (`i-88fb1d-d208c7`, dos veces "
+              "en dos sesiones). Implica: esta orden escribe `{edit}` y además lleva `{part}`, que tus propias "
+              "reglas de permisos te van a preguntar; un host rechaza la llamada de Bash entera, así que un «no» "
+              "aquí se lleva también la edición, y la edición es el trabajo. Siguiente: manda `{edit}` como orden "
+              "aparte, y luego `{part}` como segunda, y cada una se responde por su cuenta."},
     "forced_push_main": {
         "en": "Why: a forced push to `{branch}` is the owner's to approve (`d-5ed7e8-2a5a73`). It implies: it rewrites "
               "the history of `{branch}` on `{remote}`; commits others pushed there that this clone lacks are lost, and "
@@ -8927,13 +8938,151 @@ def settings_warnings(repo: Path) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+# `i-88fb1d-d208c7`, and `d-5ed7e8-00d857` for how narrow this is kept. Three review rounds on 2026-12-23 found
+# twenty-three defects in a wider version of this check, two of them false positives introduced while fixing the
+# round before. Every one lived in a guess about shell syntax: which programs write a file, which flags mean a dry
+# run, which stage merely navigates. So the check now guesses nothing. A write is a redirection, which the shell
+# itself marks; a refusable stage is one the host's own `permissions` rules match, which the host itself declares.
+# It catches less and is answerable from two tables. Anything it misses is as silent as it was before it existed.
+_GUARD_SINKS = {"/dev/null", "/dev/stderr", "/dev/stdout", "/dev/tty"}
+_GUARD_STAGE_BREAKS = {"&&", "||", ";", "|", "|&", ";;", "&"}
+_GUARD_REDIRECT = re.compile(r"(?:\d*|&)>>?\|?")
+
+
+def _guard_blank_tests(text: str) -> str:
+    """`$((...))`, `((...))` and `[[ ... ]]` blanked, outside quotes: a `>` inside any of them is a comparison,
+    not a redirection, and one inside a quoted string is neither. Both halves were found the hard way — a pattern
+    that could not nest, then a scanner that could not see quotes and so re-paired them."""
+    out, i, n, quote = list(text), 0, len(text), ""
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == "\\" and quote == '"':
+                i += 2
+                continue
+            if ch == quote:
+                quote = ""
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+            i += 1
+            continue
+        if ch == "\\":
+            i += 2
+            continue
+        if text.startswith("[[", i):
+            close = text.find("]]", i + 2)
+            end = close + 2 if close != -1 else n
+            out[i:end] = " " * (end - i)
+            i = end
+            continue
+        if text.startswith("$((", i) or text.startswith("((", i):
+            start, depth = i, 2
+            i += 3 if text.startswith("$((", i) else 2
+            while i < n and depth:
+                depth += 1 if text[i] == "(" else -1 if text[i] == ")" else 0
+                i += 1
+            out[start:i] = " " * (i - start)
+            continue
+        i += 1
+    return "".join(out)
+
+
+def _guard_stages(text: str) -> list[list[str]]:
+    """The command line's stages, split on every operator that starts a new simple command."""
+    stages: list[list[str]] = [[]]
+    for token in _guard_tokens(text):
+        if token in _GUARD_STAGE_BREAKS:
+            stages.append([])
+        elif token not in ("(", ")"):
+            stages[-1].append(token)
+    return [s for s in stages if s]
+
+
+def _guard_stage_writes(words: list[str]) -> str:
+    """The file a stage redirects into, or "". A redirection and nothing else: the shell marks it, so there is
+    nothing to guess, and `sed -i` or `cp` is missed on purpose rather than guessed at wrongly."""
+    for i, word in enumerate(words):
+        if _GUARD_REDIRECT.fullmatch(word) and not word.endswith("&") and i + 1 < len(words) \
+                and words[i + 1] not in _GUARD_SINKS:
+            return words[i + 1]
+    return ""
+
+
+def _guard_permission_rules(repo: Path) -> list[str]:
+    """Every `Bash(...)` pattern the host's own settings mark `ask` or `deny`, across the files it merges."""
+    out: list[str] = []
+    for _, data in _settings_files(repo):
+        for key in ("ask", "deny"):
+            for rule in _as_list(_as_dict(data.get("permissions")).get(key)):
+                match = re.fullmatch(r"Bash\((.+)\)", str(rule).strip())
+                if match:
+                    out.append(match.group(1).strip())
+    return [p for p in dict.fromkeys(out) if p and p.strip("*: ")]
+
+
+def _guard_rule_matches(line: str, rule: str) -> bool:
+    """A rule against a normalised command line, the way the host reads it: `cmd:*` is a prefix, a rule holding
+    `*` is a glob, and a rule with neither matches only itself."""
+    import fnmatch
+    if rule.endswith(":*"):
+        prefix = rule[:-2].strip()
+        return line == prefix or line.startswith(prefix + " ")
+    if "*" in rule:
+        return fnmatch.fnmatchcase(line, rule)
+    return line == rule
+
+
+def _guard_stage_line(words: list[str]) -> str:
+    """A stage as the host would read the command it is about to run: without its leading environment
+    assignments, without the wrappers that hide the program, and with the program named rather than pathed."""
+    i = 0
+    while i < len(words) and re.match(r"^\w+=", words[i]):
+        i += 1
+    unwrapped, _ = _guard_unwrap(words[i:])
+    return " ".join([Path(unwrapped[0]).name] + unwrapped[1:]) if unwrapped else " ".join(words)
+
+
+def guard_compound(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
+    """A host answers a shell call whole, so an edit that shares a command with anything refusable never lands
+    when the answer is no, and the work is lost rather than paused. Asked about, never denied: the owner may
+    still approve it, and the reason says what to send on its own instead."""
+    text, _ = _guard_heredocs(_MKTEMP.sub(GUARD_TEMP, text))
+    text, _ = _guard_substitutions(_guard_join(_guard_blank_tests(text)))
+    stages = _guard_stages(text)
+    if len(stages) < 2:
+        return []
+    writes = [(i, _guard_stage_writes(s)) for i, s in enumerate(stages)]
+    writes = [(i, w) for i, w in writes if w]
+    if not writes:
+        return []
+    rules = _guard_permission_rules(repo)
+    written = {i for i, _ in writes}
+    for i, stage in enumerate(stages):
+        if i in written:
+            continue
+        line = _guard_stage_line(stage)
+        for rule in rules:
+            if _guard_rule_matches(line, rule):
+                part = rule.removesuffix(":*").strip().rstrip("*").strip() or rule
+                return [("ask", guard_text("compound_edit", edit=writes[0][1], part=part))]
+    return []
+
+
 def guard_verdict(repo: Path, command: str, cwd: Path | None = None) -> tuple[str, str]:
     """`deny`, `ask` or ``, with the reasons: the strictest finding wins, and each reason is said once."""
     found = guard_findings(command or "", Path(cwd or repo), Path(repo))
+    compound = guard_compound(command or "", Path(cwd or repo), Path(repo))
     for level in ("deny", "ask"):
-        reasons = list(dict.fromkeys(r for l, r in found if l == level))
-        if reasons:
-            return level, " ".join(reasons)
+        reasons = list(dict.fromkeys(r for l, r in found + compound if l == level))
+        if not reasons:
+            continue
+        if level == "deny":
+            # A deny used to take the split advice with it, and that advice is the one sentence this check
+            # exists to say: the whole command is refused and the edit inside it is lost anyway.
+            reasons += [r for _, r in compound if r not in reasons]
+        return level, " ".join(reasons)
     return "", ""
 
 

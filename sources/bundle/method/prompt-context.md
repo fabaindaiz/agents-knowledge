@@ -1217,6 +1217,25 @@ gate that fails at an integration point stops the run, as before. **Check:** the
 gate passes from a clean copy of the index, not only from the working tree, and the
 report quotes the hash it read back.
 
+**An edit never shares a command with anything that may be refused**
+(`i-88fb1d-d208c7`). A host answers a shell call whole: one refused part takes
+the whole call with it, so an edit chained to a push, a removal or anything a
+permission rule asks about is lost when the answer is no, and the work is lost
+rather than paused. Send the edit as a command of its own, then the rest.
+Chaining the fast gate to the commit is the exception the tier above names,
+because neither half of it writes a file the other needs. **Check:** `bundle.py
+hook guard` reads a command of two or more stages; where one redirects into a
+file and another matches a `permissions` rule the host marks `ask` or `deny`, it
+answers `ask`, and its reason names the file, that rule and the split. It never
+denies on its own, and where another rule denies, the split is said beside that
+denial rather than lost with it. **It is deliberately narrow** (`d-5ed7e8-00d857`):
+a write is a redirection, which the shell marks, and a refusable stage is one the
+host's own rules match, which the host declares. An in-place editor is missed on
+purpose. Three review rounds found twenty-three defects in a version that tried to
+recognise both from shell syntax, two of them false positives introduced while
+fixing the round before, and a check that asks about ordinary work costs more than
+the silence it replaced.
+
 #### 21.4 Review
 
 **A review per task does not see what breaks between tasks.**

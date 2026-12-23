@@ -209,3 +209,82 @@ class EveryDenySaysWhyWhatAndWhatNext(EveryAskSaysWhyAndWhatItImplies):
         self.assertEqual(out["permissionDecision"], "deny")
         self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-2a5a73", "origin", "main", "Por qué:",
                               "Implica:", "Después:", "git push origin main")
+
+
+class AnEditSharesACommandWithARefusal(GuardBase):
+    """`i-88fb1d-d208c7`, a carrier's friction twice in two sessions: a permission rule refuses the whole Bash
+    call and the edit inside it never lands. The rule was written in two instruction files and broken anyway,
+    so it moved to the guard. Three review rounds then found twenty-three defects in a wider version of this
+    check, two of them false positives introduced while fixing the round before, and every one lived in a guess
+    about shell syntax. The check that survived guesses nothing (`d-5ed7e8-00d857`): a write is a redirection,
+    which the shell marks, and a refusable stage is one the host's own rules match, which the host declares."""
+
+    def settings(self, **permissions: list[str]) -> None:
+        (self.repo / ".claude").mkdir(exist_ok=True)
+        (self.repo / ".claude/settings.json").write_text(json.dumps({"permissions": permissions}))
+
+    def test_an_edit_beside_a_rule_the_host_would_ask_about_says_to_split_it(self) -> None:
+        self.settings(ask=["Bash(npm publish:*)"])
+
+        decision, reason = self.verdict("printf 'x' > note.txt && npm publish --tag next")
+
+        self.assertEqual(decision, "ask")
+        self.assertIn("note.txt", reason)
+        self.assertIn("npm publish", reason)
+        self.assertIn("on its own", reason)
+
+    def test_a_denied_rule_counts_and_every_redirection_is_a_write(self) -> None:
+        self.settings(deny=["Bash(curl:*)"], ask=["Bash(git push:*)"])
+        for command in ("curl https://example.invalid && echo x > saved.txt", "echo x >> f && git push",
+                        "echo x >| f && git push", "echo x &> f && git push", "echo x 2> f && git push",
+                        "cat > f <<EOF\nnote\nEOF\ngit push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "ask", command)
+
+    def test_a_rule_is_read_the_way_the_host_reads_it(self) -> None:
+        self.settings(ask=["Bash(docker *)", "Bash(npm publish)", "Bash(git push:*)"])
+        fires = ("echo x > f && docker run a", "echo x > f && npm publish", "echo x > f && FOO=1 git push",
+                 "echo x > f && env git push", "echo x > f && /usr/bin/git push", "echo x > f && time git push")
+        for command in fires:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "ask", command)
+        self.assertEqual(self.verdict("echo x > f && npm publish --tag next")[0], "")  # an exact rule is exact
+
+    def test_a_denial_beside_an_edit_still_says_to_split_it(self) -> None:
+        self.settings(ask=["Bash(git push:*)"])
+
+        decision, reason = self.verdict("echo x > f.txt && git push && rm -rf /etc/passwd")
+
+        self.assertEqual(decision, "deny")
+        self.assertIn("on its own", reason)
+        self.assertIn("f.txt", reason)
+
+    def test_what_it_deliberately_does_not_catch(self) -> None:
+        """An in-place editor is missed on purpose: guessing which programs write a file is where every defect
+        of the three review rounds lived, and a miss is as silent as the state before this check existed."""
+        self.settings(ask=["Bash(git push:*)"])
+        for command in ("sed -i s/a/b/ f && git push", "cp a b && git push", "touch f && git push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
+
+    def test_a_comparison_is_never_a_redirection_wherever_it_sits(self) -> None:
+        """Rounds 2 and 3: a pattern that could not nest, then a scanner that could not see quotes and so
+        re-paired them, each turning an ordinary command into a question."""
+        self.settings(ask=["Bash(git push:*)"])
+        for command in ("echo $((1>2)) && git push", "echo $(( (1>2) )) && git push",
+                        "echo $(( $(date +%s) > 2 )) && git push", "(( 1>2 )) && git push",
+                        "[[ a > b ]] && git push", "test 1 -gt 2 && git push",
+                        'git commit -m "quote [[ in tests" && [[ -f a ]] && git log --format="%h > %s" && git push',
+                        'echo "[[" ; [[ -f a ]] ; echo "x > y" ; git push',
+                        "perl -Ilib t/a.t && git push", "perl -Mwarnings -e1 && git push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
+
+    def test_the_gate_chained_to_a_commit_and_an_edit_alone_pass(self) -> None:
+        self.settings(ask=["Bash(git push:*)"])
+        for command in ("printf 'x' > note.txt", "printf 'x' > note.txt && git status",
+                        "python3 meta/tools/release.py commit --fast -m 'x' a.txt && git status",
+                        "make build 2>&1 | tee build.log", "echo hi > /dev/null && git push",
+                        "git diff > /dev/null && git push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
