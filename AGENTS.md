@@ -213,7 +213,7 @@ Python 3.11 or newer, standard library only (PyYAML only for `check_yaml.py`):
 ```bash
 python3 -m unittest discover -s meta/tests -t .        # the tools' tests
 python3 .agents/tools/bundle.py verify                 # checksums, links, routing, session reads, privacy, proposals, incoming
-python3 meta/tools/release.py check                    # the home's CI: verify, build --check, privacy and links of meta/ and sources/, budgets, red-check of the branch, bare bundle paths in the skills
+python3 meta/tools/release.py check                    # the home's CI: verify, build --check, privacy and links of meta/ and sources/, budgets (a rounded `MANIFEST.md` *Today* cell is held to a share of its own figure, an exact one to itself), red-check of the branch, bare bundle paths in the skills
 python3 meta/tools/release.py author                   # the next commit's author and committer are the global identity; the pre-commit hook runs it
 python3 meta/tools/release.py build [--check]          # the whole release and SHA256SUMS, from sources/
 python3 meta/tools/release.py report                   # sizes, budgets and the knowledge funnel

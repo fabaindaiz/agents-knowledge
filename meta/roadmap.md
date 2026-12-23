@@ -180,6 +180,7 @@ never committed; the names of private carriers are in the local private-terms li
   the owner names (`d-` row needed: it widens what an agent may send out), or the rule reworded to say that a
   refused push is handed back with the exact command. *Estimate:* 15 min either way. *Collides with:*
   `AGENTS.md` §*Rules that are easy to break here*, the global instruction file's same rule.
+  **Decided 2026-12-23 (`d-5ed7e8-d27c22`): the owner takes the permission rule.** Three more incidents that day bring it to six — a chained merge-and-push, a bare branch switch, and a push of a merge the gate had already passed. **Waits on the owner and on nobody else**: the host refused the agent both the push and the skill that edits permissions, and that refusal is correct, so this one cannot be closed from inside a session. Until it is applied, a refused push is handed back with the exact command, which is the option the rule forbids and the situation requires.
 - **`i-5ed7e8-443cff` · Three lows the closing review of 2026-12-01 left, none breaking today.** (1) The trigger eval's listing
   check strips a plugin prefix, so a plugin skill of the same name satisfies it where the project's own was dropped
   (`evals/skills/trigger.py` `session_error`; `judge` strips the same way). (2) The bare-path rule in `release.py`

@@ -465,6 +465,14 @@ td.tok { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 6
   . check: <span class="ok">exit 0</span>
 commit: … with N files; nothing else staged or committed</div>
     <p class="caption">La única forma de hacer commit en el home. Por tarea corre las pruebas de esa tarea y los chequeos rápidos; al integrar, el gate completo: unas 1.200 pruebas y el chequeo entero sobre exactamente lo que se va a guardar. Siempre guarda solo los archivos nombrados.</p>
+    <div class="piece"><span class="label">El límite, dicho</span>
+      <p>Un chequeo que falla por su propio ruido deja de leerse. El gate compara unas pocas cifras que él mismo
+      mide — el tamaño de lo que se distribuye, el largo de un relevo — y escritas exactas no toleraban nada:
+      cualquier cambio de contenido las rompía, y <strong>fueron la causa número uno de los chequeos fallidos</strong>
+      hasta que se midió. Una cifra redondeada se juzga ahora contra una parte de sí misma, no contra su última
+      cifra; una escrita exacta sigue atada a sí misma. La regla general: <em>lo que se mide solo se compara con
+      la holgura que su propia redondez admite</em>.</p>
+    </div>
     <div class="why"><span class="k">Por qué existe</span><p>Lo que se hace cumplir con una herramienta se mantiene; lo que solo está escrito se degrada.</p></div>
   </div>
 </section>
