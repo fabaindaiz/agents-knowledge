@@ -263,7 +263,7 @@ in the tree. A `git commit` chained on either tier's steps (`tests && check && g
 Commands that write, each replacing a hand edit that used to go wrong:
 
 ```bash
-python3 meta/tools/release.py commit -m "MSG" FILE...  # the full gate on its own exit status, then only FILEs committed
+python3 meta/tools/release.py commit -m "MSG" FILE...  # the full gate on its own exit status, then only FILEs committed; a stale release refuses and names the generated files to add
 python3 meta/tools/release.py commit --fast --tests meta.tests.test_NAME -m "MSG" FILE...  # a feature's commit: its tests, build --check, privacy over FILEs
 python3 meta/tools/release.py dequeue SLUG VERDICT --release X.Y.Z --reason "TEXT"   # a queued candidate into the history, then build
 python3 .agents/tools/bundle.py id d|i|s "<text>"      # a record id: kind, this carrier's id, content hash
