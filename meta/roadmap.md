@@ -76,6 +76,16 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-15711c` · The close does not end with a verdict, so it gets asked for again.** Counted 2026-12-23:
+  the close was run **three times in one session**. The first did a full pass; the second found one real thing —
+  a hand-off that said *three things wait* and listed two; the third found nothing at all, with a clean tree,
+  nothing unpushed and every check green. Each run ended in a long report of what each step did, and **none ended
+  in the one line that answers the question being asked**: whether the repository is closed and what, if anything,
+  is still owed. A reader cannot tell a close that did nothing from a close that was not run. *The fix is small:*
+  `bundle.py close` already knows every answer it needs — let it print a final verdict line (closed, or the named
+  things outstanding), and let the close's report lead with that line instead of ending with it. *Observation, not
+  a complaint:* a repeated instruction is evidence about the tool, which is why it is counted here rather than
+  recalled. *Estimate:* 30 min. *Collides with:* `bundle.py close` and the `close` skill's own ending.
 - **`i-5ed7e8-0da804` · A splice leaves the host's skill copies stale, and `verify` fails until `install-skills`
   runs.** The host's `.claude/skills/` are generated from the release's bases plus each repository's `LOCAL.md`,
   and nothing regenerates them when `.agents/` changes. **Counted 2026-12-23: thirteen of fourteen carriers
