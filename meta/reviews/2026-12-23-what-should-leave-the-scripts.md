@@ -24,18 +24,30 @@ measured whole. The figures below are from those runs, on this machine, today.
 ## 1. The router still runs, and the decision that stopped it is unreleased
 
 `d-5ed7e8-6bf821` stopped the prompt hook matching notes. The repository's own hooks run the built tool in the
-working tree, which obeys it. **But the installed plugin runs the hook with `--from-plugin`, and the project's copy
-stays silent when it does** — and the installed plugin is the last released version, from before the decision.
+working tree, which obeys it. **The installed plugin runs the same hook with `--from-plugin`, and it is the last
+released version, from before the decision — so it still routes.**
+
+A first reading of this said the project's copy *yields* to the plugin, and that the two would only collide after a
+cut. Both halves were wrong, and the measurement says something sharper: `plugin_runs_hook` returns **False** here,
+so the project's copy does not yield at all. **Both copies run today.** The new mechanism says where the index is,
+once a session; the old one injects rows on every turn after that. Both messages appear in this session's own
+transcript, which is how it was caught.
 
 Reproduced, same input to both copies:
 
-| Copy | Output |
+| Copy | Output, same input |
 |---|---|
-| the tool on the default branch | nothing; it names the index once a session |
-| the installed plugin, last release | `Rows of the bundle that may apply to this request …` with up to three card rows |
+| the tool on the default branch | the index's path and when to read it, **398 characters, once per session**; nothing on every later prompt |
+| the installed plugin, last release | `Rows of the bundle that may apply to this request …` with up to three card rows, **on every prompt** |
+
+Measuring that first row needs the session id the host exports (`CLAUDE_CODE_SESSION_ID`); a probe that passes a
+`session_id` in the hook's JSON is ignored, and a probe run in this session reads a marker this session already
+set. Both mistakes were made here before the numbers above were trusted — the same call returns 398 characters on
+its first use of a session id and 0 on its second.
 
 Measured over four real prompts through the released copy: **0, 341, 400 and 556 characters**, about a hundred
-tokens when it fires. It fired on most of this session's turns. It stayed **silent on the one subject this session
+tokens when it fires. A later probe on a fifth prompt returned more than twice the longest of those four, so a hundred tokens is the low
+end of the range and not its top; the sample is small either way. It fired on most of this session's turns. It stayed **silent on the one subject this session
 actually spent itself on** — a guard refusing a command — and the row it did inject on four consecutive turns was
 about rewriting published commits, which was opened zero times. That is the sixty-day measurement of
 [`2026-12-22-does-the-card-router-retrieve.md`](2026-12-22-does-the-card-router-retrieve.md) reproduced in one
@@ -46,18 +58,28 @@ most turns. Over a session of this length the two are the same order, and the in
 every row, judged by the model against what it is actually doing, instead of up to three chosen by keyword. Under a
 criterion that will spend context for a better answer, there is no case left for the matcher at all.
 
-**Nothing in this is new work. It ships at the cut.**
+**The cut alone does not close this.** The old copy stops routing only when the plugin on each machine is
+reinstalled from the new tag. Until then a cut makes it no better here, and the present state — one hook saying
+*read the index yourself* while another keeps handing over three rows — is what the model actually gets.
 
 ## 2. A mechanism shown wrong by its own output, in this session
 
 `bundle.py memory-diff` compares the assistant's local memories against the repository and says which the
 repository holds nowhere. In this session's close it reported **three memories as held only on this machine**.
-All three were read against the repository by hand, and **all three were already in it** — one in the root
-instruction file, two in principle 15, which carries the four modes of the *review more* answer, the one-click
-check before a costly decision, and the table of skills offered before a plan.
+All three were read against the repository by hand. **Two were held whole**, and the rules of the third were
+held — one in the root instruction file, two in principle 15, which carries the four modes of the *review more*
+answer, the one-click check before a costly decision, and the table of skills offered before a plan.
+
+**The third was not held whole, and saying so cost a second reading.** `owner-authorization-unblocks-merges` keeps
+one operational clause the repository did not have anywhere: that `git push origin <sha>:main` fast-forwards from
+an isolated worktree without leaving it, and that an isolation default is not a reason to hand the command back to
+a human who will then find it refused by the same isolation. The rule around it was held; that clause was not. It
+has since been written into the close's own skill, where it belongs. **So the close that reported *nothing to
+move* was wrong**, and the tool was closer to right than the reading that corrected it.
 
 The matcher looks for a rule's words together. A rule written once as the owner said it and once as the method
-states it does not share its words, so the tool cannot see it. **A model reading both can, and did.** The command's
+states it does not share its words, so the tool cannot see it. **A model reading both can, and did** — including,
+in the end, seeing the one clause that really was missing, which the first reading had waved past. The command's
 output is a judgement about meaning, which is the case the previous document reserved for Markdown.
 
 What replaces it is smaller than what it does now: list the memories and their descriptions, and let the reader
@@ -74,21 +96,29 @@ disagrees with a reader, the reader wins and the disagreement is recorded, rathe
 
 ## 4. A duplicate, and what is genuinely load-bearing
 
-The question guard runs twice: this repository's own `.claude/hooks/question_guard.py` and the shipped
-`bundle.py hook question`, both wired. One of them refused a question of mine in this session for lacking a *review
+The question guard runs twice, from two different places: this repository's settings wire only
+`.claude/hooks/question_guard.py`, and the plugin's own `hooks.json` wires `bundle.py hook question`. Both fire on
+one call, and both implement the same rules. One of them refused a question of mine in this session for lacking a *review
 more* answer, which is the fourth counted incident of that friction. The duplication is a correctness question, not
 a Markdown one.
 
 Everything else wired into a hook, the gate or CI is deterministic and answers something a reader cannot see: the
 privacy rules, the trailers, the checksums, the guard, the after-edit checks, the live state. The after-edit hook
 caught a real privacy warning in this session, one line after the edit that caused it. **None of these is a
-candidate.** The model judge that `d-5ed7e8-d25333` accepted *for* that hook was never built; under the new
-criterion it is newly attractive rather than newly doubtful, and it is a question for the owner, not a removal.
+candidate.**
+
+**A correction to this document's first version, which said the model judge of `d-5ed7e8-d25333` was never built.**
+It is built and running: `JUDGE_PROMPT` in the tool, wired as a `type: prompt` hook on the cheapest model over
+`Edit|Write|MultiEdit|NotebookEdit`, with `continueOnBlock`, in both this repository's settings and the plugin's —
+which is to say on the agent's own bounds, exactly as the decision's `unconfirmed:` clause set them. The error came
+from reading the decision's enforcer column, which still says *pending*, instead of the code. **What can be said is
+that it has been running through this whole session and named nothing**, and nobody has measured whether that is
+because the edits were clean or because it is mute. That measurement, not a removal, is what it needs.
 
 ## 5. The measurement commands rank last now
 
-`usage`, `compaction`, `turns`, `home`, `schedule`, `report`, `lookup` and `lanes` are invoked by no hook, no gate
-and no CI; `lanes` is named by nothing at all. The previous document ranked them fourth for removal against a
+`usage`, `compaction`, `turns`, `home`, `schedule`, `report` and `lookup` are invoked by no hook, no gate and no
+CI; the `lanes` subcommand is reached only through its skill. The previous document ranked them fourth for removal against a
 standing preference for less measurement. They cost no context and change no answer, so under this criterion they
 are the lowest-value thing to touch — except `lookup`, which loses its last reason once the index is read whole.
 
@@ -111,7 +141,7 @@ seven are about how an agent works alone:
 | `delegated-implementers` | a delegate's shell may reset to the controller's repository between commands, so a brief that sends one elsewhere needs absolute paths and `git -C` on every command |
 | `measure-before-designing-the-fix` | measure what the complaint is about before designing the fix, because the obvious hypothesis is often wrong and the design is expensive to unwind |
 | `a-budget-that-forces-a-degradation` | a budget that makes a new thing degrade existing ones is working; price the rise and decide it rather than degrading quietly |
-| `never-block-the-session-on-a-long-wait` | run it in the background and keep working, or report |
+| `never-block-the-session-on-a-long-wait` | run it in the background and keep working, or report (stored as an *extends* row, not a new one) |
 | `plan-calibrate` | a reader of a hand-written plan must read the template the same release ships |
 
 Two more are the same subject and still carry a gap:
@@ -138,3 +168,13 @@ tokens, and **no round was ever run on the stronger model**, so there is no comp
 one line. What the four do show, consistently, is the estimate: **every one ran about two and a half times longer
 than predicted and under its predicted tokens.** That is a correction to apply to the next estimate, not a finding
 about models.
+
+
+## This document was wrong twice, and both are recorded above
+
+A delegate read it against the machine and found one claim false and two overstated; the false one — that the
+model judge was never built — was checked again here and the delegate was right. Two of its own readings were then
+checked and did **not** hold: that the project's copy of the prompt hook is silent because the two versions are
+equal (it does not yield at all, and the collision is present rather than future), and that the once-a-session
+marker explains the silence seen in a probe (the probe was passing a session id the code never reads). The method
+that settled each of them was the same: run the thing with the input the host really gives it.
