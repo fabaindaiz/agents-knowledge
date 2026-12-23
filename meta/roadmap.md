@@ -23,35 +23,35 @@ into `meta/archive/roadmap-states.md`. The session log lives in **this machine's
 entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
 and a fixture that exists nowhere in git*.
 
-**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen, and this repository's own four learnings wait as proposals.
+**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals it lists as received were pruned from those fourteen, and this repository's own four learnings wait as proposals.
 
-**The window to carry 0.0.46 is closed:** the privacy fix made while closing the release moved the home's release tree past its own tag, and a release is carried from a tag. The remaining carriers take the next release, whose single fragment is that fix. **Not reached:** five carriers hold uncommitted work that is not this session's; two sit on their own working branch, which a session does not move; one has a name the manifest does not resolve; one has no bundle on disk. Six that did take it still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
+**The window to carry 0.0.46 is closed:** the fix made while closing it moved the release tree past its own tag, and a release is carried from a tag. **Not reached:** five carriers hold uncommitted work that is not this session's; two sit on their own working branch, which a session does not move; one has a name the manifest does not resolve; one has no bundle on disk. Six that did take it still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
 
 **What the day established, by measuring rather than assuming:**
 
 - **The friction is in the gate, not the guard**
   ([`meta/reviews/2026-12-23-where-the-friction-actually-is.md`](reviews/2026-12-23-where-the-friction-actually-is.md)):
-  the guard refuses about six times in a thousand exposed commands and **has never cost an abandoned goal**, while
-  the gate is about 88% of time inside shell calls, a quarter of full-gate commits exceed the host's timeout
-  (`i-5ed7e8-14398a`), and one failed check in five came from the tool tripping over its own figures
-  (`i-5ed7e8-15c154`).
+  the guard refuses about six times in a thousand commands and **has never cost an abandoned goal**, while the gate
+  is about 88% of shell time, a quarter of full-gate commits exceed the host's timeout (`i-5ed7e8-14398a`), and one
+  failed check in five came from the tool tripping over its own figures (`i-5ed7e8-15c154`).
 - **Refining a refusal's wording rests on nothing measured for agents**
   ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)):
-  what is measured is that **repetition destroys a warning**, and that written instructions are obeyed, cost more
-  and do not improve success — an argument for the enforcement ladder, not for more prose.
-- **Ten candidates admitted**; three were already in the release and had never left the queue. **Fifteen remain
+  what is measured is that **repetition destroys a warning** — an argument for the enforcement ladder, not more prose.
+- **Ten candidates admitted**; three had never left the queue though the release held them. **Fifteen remain
   admissible**, the oldest since 0.0.24.
 
 **The three things that wait on the owner, and on nobody else:**
 
-1. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
+1. **The cut of 0.0.47** (`d-5ed7e8-dd2ad3`). Its single fragment is the privacy fix that closed 0.0.46, and
+   without it every proposal any carrier writes this cycle is held back. Nothing reaches the remaining carriers
+   until it is cut.
+2. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
    skill that would widen permissions — correctly, since an agent that can widen its own oversight has none.
-2. **A reversible decision an agent took**, waiting for a look.
+3. **A reversible decision an agent took**, for a look.
 
-**On this machine only** (`meta/tracking/machines.md`): an unmerged experiment branch whose eleven confirmatory
-tasks include **one fixture tracked on no branch at all** (`i-5ed7e8-76e883`) — it survives as untracked files
-here, copied to a session scratch folder that a cleanup would clear; nine carry branches committed and unpushed;
-and the session log.
+**On this machine only** (`meta/tracking/machines.md`): an unmerged experiment branch with eleven confirmatory
+tasks, one of whose fixtures was tracked on no branch until this session committed it (`i-5ed7e8-76e883`); older
+carry branches committed and unpushed; and the session log.
 
 ## Standing rules and facts
 
