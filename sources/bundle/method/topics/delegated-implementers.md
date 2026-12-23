@@ -43,6 +43,16 @@ environment's, so they belong in rules that do not change from task to task.
     file list is read before committing, and no attribution line is added.
 11. **A guarded file is changed only through the editing tool that asks**, never by a shell command or
     a regenerating script that skips the question.
+12. **Absolute paths and `git -C` on every command that leaves the delegate's own tree.** A delegate's
+    shell may reset its working directory to the controller's repository between commands, so a bare git
+    command meant for another repository silently acts on the controller's. Seen once on a carry: a bare
+    push ran in the controller's repository and failed only because that branch name did not exist there —
+    had it existed, the delegate would have pushed the wrong tree and reported success.
+13. **The brief declares what counts as success, and says that rejecting its premise is one of them.** A
+    brief is the only context a delegate has, so it carries the delegator's premises whole, and
+    contradicting them costs the delegate the appearance of having done the work — which is why a delegate
+    asked to confirm a hypothesis usually confirms it. Name the outcomes that count, **including changing
+    nothing**, and say that forcing a change in order to have something to show is not wanted.
 
 ## Before calling it done
 

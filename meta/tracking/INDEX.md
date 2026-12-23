@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (355)
+## Candidates in the queue (353)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -354,13 +354,11 @@ None.
 - `three-review-angles-find-disjoint-defects` — K, since 0.0.46 · lacks THE INHERITED CLAIM IS WEAKER THAN IT READ: the low-overlap result did not survive re-analysis, which found no significant difference …
 - `a-deleted-regression-test-names-its-new-holder` — K, since 0.0.46 · lacks attributions corrected (ICSM 1998; the deletion dataset reports 91.4% obsolete); none of that literature reaches records that CITE a …
 - `a-mechanism-whose-every-member-destroys-its-access-needs-an-inert-one` — K, since 0.0.46 · lacks the one of six the literature did NOT refuse: no source describes a payload-free member that exercises only the delivery path. Still …
-- `delegated-implementers` — M, since 0.0.46 · lacks nothing
 - `a-budget-that-forces-a-degradation/budgets` — M, since 0.0.46 · lacks nothing
 - `measure-before-designing-the-fix/autonomy` — M, since 0.0.46 · lacks nothing
 - `index-read-not-routed/knowledge-retrieval` — M, since 0.0.46 · lacks nothing
 - `delegation-cost-is-set-by-search-not-by-model/pricing-a-delegation` — M, since 0.0.46 · lacks a second measurement on another task shape; one session's seven delegations is one sample
 - `a-publish-is-judged-by-what-the-target-gains` — K, since 0.0.46 · lacks a second carrier of another owner; every literature citation read from search summaries, not primary texts; the documented behaviour …
-- `delegation-briefs/premise-rejection` — M, since 0.0.46 · lacks nothing
 - `a-string-dump-corroborates-presence-never-absence` — K, since 0.0.46 · lacks a second carrier; and the soundness framing wants a citation that was not obtainable here
 - `a-reader-of-hand-written-structure-accepts-the-markup-it-invites` — M, since 0.0.46 · lacks a second occurrence outside one tool; and whether the fix belongs in the reader or in a declared format
 - `each-commit-of-a-split-is-built-alone` — M, since 0.0.46 · lacks a second carrier; and a measurement of what per-commit verification costs against how often it catches something
@@ -463,8 +461,9 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (360)
+## Answered: admitted, folded, refused or dropped (361)
 
+- `delegated-implementers` — **extended at 0.0.46**: into method/topics/delegated-implementers.md as rule 12: absolute paths and git -C on every command that leaves the …
 - `a-memoising-runner-makes-a-case-pass-by-being-skipped` — refused as a general claim: the family is test pollution and order-dependent tests (Gyori et al., ISSTA 2015) and the Erratic Test over a …
 - `data-location-is-part-of-the-deploy` — refused in its general form: known as install-versus-upgrade divergence, with two documented remedies — derive the fresh install from the …
 - `refusal-must-not-read-like-an-answer` — refused in its general form: the behaviour is documented and discussed in the tool's own community, and the remedy reached here is the one …

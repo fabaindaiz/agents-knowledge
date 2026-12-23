@@ -6,6 +6,13 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Taken out of the queue for the release 0.0.46
+
+| Candidate | Where it went |
+|---|---|
+| `delegated-implementers` | **extended at 0.0.46**: into method/topics/delegated-implementers.md as rule 12: absolute paths and git -C on every command that leaves the delegate's own tree |
+| `delegation-briefs/premise-rejection` | **admitted at 0.0.46**: into method/topics/delegated-implementers.md as rule 13: the brief declares what counts as success, including changing nothing, and says the premise may be rejected |
+
 ## Refused by carriers' harvests, taken in at 0.0.46
 
 | Candidate | Where it went |
