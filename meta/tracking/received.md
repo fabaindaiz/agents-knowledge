@@ -908,3 +908,5 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-d2bd2de9fb` | 0.0.45 | queued as `guard-matches-substrings` |
 | `p-da0fe5a469` | 0.0.45 | queued as `guide/gate-cadence` |
 | `p-f2b77bde59` | 0.0.45 | another occurrence of `refusal-must-not-read-like-an-answer`, to merge |
+| `p-f6936c42e5` | 0.0.40 | held back at intake; shipped: its content shipped as the standing limits of a controller in the root instruction file and the tool; the row was never written at the intake |
+| `p-68a70c4f52` | 0.0.44 | held back at intake; shipped: its content shipped in the close's step 0 and step 9; the row was never written at the intake |

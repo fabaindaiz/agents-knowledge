@@ -352,6 +352,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-67b5b69aef` | 0.0.26 | — |
 | `p-67f46a97cb` | 0.0.26 | — |
 | `p-6892cc83d1` | 0.0.27 | — |
+| `p-68a70c4f52` | 0.0.44 | held back at intake; shipped: its content shipped in the close's step 0 and step 9; the row was never written at the intake |
 | `p-68b51667be` | 0.0.32 | — |
 | `p-6a0b5e2ba4` | 0.0.34 | — |
 | `p-6a1060aa5b` | 0.0.31 | — |
@@ -874,6 +875,7 @@ Generated at each release from the home's records. Each row is a proposal some c
 | `p-f62a14e734` | 0.0.27 | — |
 | `p-f63866a6a4` | 0.0.27 | — |
 | `p-f692458588` | 0.0.31 | — |
+| `p-f6936c42e5` | 0.0.40 | — |
 | `p-f6cb6c9d22` | 0.0.27 | — |
 | `p-f76353b351` | 0.0.30 | — |
 | `p-f7ea35d0ad` | 0.0.44 | queued as `bundle-tool/integer-carrier-fields` |
