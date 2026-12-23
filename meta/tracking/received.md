@@ -910,3 +910,73 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-f2b77bde59` | 0.0.45 | another occurrence of `refusal-must-not-read-like-an-answer`, to merge |
 | `p-f6936c42e5` | 0.0.40 | held back at intake; shipped: its content shipped as the standing limits of a controller in the root instruction file and the tool; the row was never written at the intake |
 | `p-68a70c4f52` | 0.0.44 | held back at intake; shipped: its content shipped in the close's step 0 and step 9; the row was never written at the intake |
+| `p-0543637155` | 0.0.46 | another occurrence of `a-guardrail-states-its-real-status`, to merge |
+| `p-0668754be7` | 0.0.46 | another occurrence of `readout-per-silent-outcome`, to merge |
+| `p-08ed3551a1` | 0.0.46 | refused by its harvest; recorded in the history |
+| `p-2311594752` | 0.0.46 | another occurrence of `derive-state-from-one-clock`, to merge |
+| `p-25419fc609` | 0.0.46 | queued as `a-user-facing-message-is-a-claim-about-the-system` |
+| `p-3fe8619092` | 0.0.46 | another occurrence of `ratchet-in-a-pinned-environment`, to merge |
+| `p-42bffcd922` | 0.0.46 | another occurrence of `count-both-sides-and-use-a-control-window`, to merge |
+| `p-4ca9853f1d` | 0.0.46 | run logged against `a-surviving-guard-mutation-means-a-missing-input` |
+| `p-56764ea4bc` | 0.0.46 | another occurrence of `ready-is-stated-in-the-humans-terms`, to merge |
+| `p-756b554eae` | 0.0.46 | run logged against `unrunnable-system-moves-the-gate` |
+| `p-7665731d53` | 0.0.46 | another occurrence of `a-check-must-be-seen-to-fail`, to merge |
+| `p-7b2a544e73` | 0.0.46 | another occurrence of `test-double-fidelity`, to merge |
+| `p-86af20de73` | 0.0.46 | refused by its harvest; recorded in the history |
+| `p-8b382862eb` | 0.0.46 | another occurrence of `docs-drift-is-checked-not-reviewed`, to merge |
+| `p-910b4a4c37` | 0.0.46 | another occurrence of `an-idempotence-key-coarser-than-the-write-unit-drops-data`, to merge |
+| `p-955f0e4704` | 0.0.46 | queued as `three-review-angles-find-disjoint-defects` |
+| `p-9619e48a3b` | 0.0.46 | another occurrence of `fix-at-the-call-site-leaves-the-others`, to merge |
+| `p-a39df5a9eb` | 0.0.46 | another occurrence of `count-both-sides-and-use-a-control-window`, to merge |
+| `p-a3d5f8d07e` | 0.0.46 | queued as `a-deleted-regression-test-names-its-new-holder` |
+| `p-ad959e86cd` | 0.0.46 | refused by its harvest; recorded in the history |
+| `p-b2d822db74` | 0.0.46 | another occurrence of `a-worktree-check-needs-its-own-environment`, to merge |
+| `p-c1aec87b21` | 0.0.46 | another occurrence of `a-credential-pasted-into-the-conversation-is-spent`, to merge |
+| `p-c7196081ff` | 0.0.46 | another occurrence of `report-coverage-before-findings`, to merge |
+| `p-d425df6dd7` | 0.0.46 | another occurrence of `absence-is-a-third-value`, to merge |
+| `p-d705f7dec3` | 0.0.46 | another occurrence of `progress-lines-on-a-long-run`, to merge |
+| `p-df37498cc9` | 0.0.46 | another occurrence of `gate-sequence-stops-at-the-first-red-step`, to merge |
+| `p-e06f8c2343` | 0.0.46 | another occurrence of `timeout-is-not-an-outcome`, to merge |
+| `p-eb909551c7` | 0.0.46 | queued as `a-mechanism-whose-every-member-destroys-its-access-needs-an-inert-one` |
+| `p-ee7b266b53` | 0.0.46 | another occurrence of `kill-by-command-line-pattern-matches-own-shell`, to merge |
+| `p-f20b307181` | 0.0.46 | another occurrence of `a-request-accepted-is-not-an-effect`, to merge |
+| `p-fdcbab8031` | 0.0.46 | refused by its harvest; recorded in the history |
+| `p-20bbb4781c` | 0.0.46 | another occurrence of `an-isolated-copy-is-not-the-working-checkout`, to merge |
+| `p-2126803148` | 0.0.46 | queued as `delegated-implementers` |
+| `p-3544d2b8cf` | 0.0.46 | queued as `a-budget-that-forces-a-degradation/budgets` |
+| `p-4d59cae686` | 0.0.46 | queued as `measure-before-designing-the-fix/autonomy` |
+| `p-e329bd3856` | 0.0.46 | queued as `index-read-not-routed/knowledge-retrieval` |
+| `p-926e6bf18b` | 0.0.46 | queued as `delegation-cost-is-set-by-search-not-by-model/pricing-a-delegation` |
+| `p-033337a653` | 0.0.46 | another occurrence of `a-check-must-be-seen-to-fail`, to merge |
+| `p-21563da30f` | 0.0.46 | queued as `a-publish-is-judged-by-what-the-target-gains` |
+| `p-2666302d41` | 0.0.46 | another occurrence of `readout-per-silent-outcome`, to merge |
+| `p-2920aced64` | 0.0.46 | run logged against `a-surviving-guard-mutation-means-a-missing-input` |
+| `p-2e51cf9f3b` | 0.0.46 | another occurrence of `absence-is-a-third-value`, to merge |
+| `p-437d6376f1` | 0.0.46 | another occurrence of `a-request-accepted-is-not-an-effect`, to merge |
+| `p-47d0ace6d4` | 0.0.46 | another occurrence of `report-coverage-before-findings`, to merge |
+| `p-47e9fe13d0` | 0.0.46 | queued as `delegation-briefs/premise-rejection` |
+| `p-5ad6fdb3c6` | 0.0.46 | another occurrence of `a-deleted-regression-test-names-its-new-holder`, to merge |
+| `p-5b538a9920` | 0.0.46 | run logged against `unrunnable-system-moves-the-gate` |
+| `p-5ff949a0e2` | 0.0.46 | another occurrence of `fix-at-the-call-site-leaves-the-others`, to merge |
+| `p-6307056ccc` | 0.0.46 | another occurrence of `a-cache-key-names-its-invalidators`, to merge |
+| `p-735bb60c6f` | 0.0.46 | another occurrence of `a-typed-callable-can-be-the-unbound-declaration`, to merge |
+| `p-b3975cef5d` | 0.0.46 | another occurrence of `no-simultaneous-deploy`, to merge |
+| `p-cc58e0b8d1` | 0.0.46 | refused by its harvest; recorded in the history |
+| `p-d442600608` | 0.0.46 | another occurrence of `documented-defaults-drift-from-code`, to merge |
+| `p-d46bbd3351` | 0.0.46 | another occurrence of `ready-is-stated-in-the-humans-terms`, to merge |
+| `p-df8e17816a` | 0.0.46 | another occurrence of `three-review-angles-find-disjoint-defects`, to merge |
+| `p-1331eba3d7` | 0.0.46 | queued as `a-string-dump-corroborates-presence-never-absence` |
+| `p-135847a5ec` | 0.0.46 | queued as `a-reader-of-hand-written-structure-accepts-the-markup-it-invites` |
+| `p-1ad557ab9b` | 0.0.46 | another occurrence of `a-guardrail-states-its-real-status`, to merge |
+| `p-222ba8fe72` | 0.0.46 | queued as `each-commit-of-a-split-is-built-alone` |
+| `p-3fafad19ef` | 0.0.46 | queued as `a-reader-that-refuses-its-own-documented-example` |
+| `p-5388670252` | 0.0.46 | another occurrence of `never-block-the-session-on-a-long-wait`, to merge |
+| `p-8ed1bb39da` | 0.0.46 | queued as `a-search-that-found-nothing-has-not-measured-absence` |
+| `p-98dbc34f8c` | 0.0.46 | queued as `a-mutual-exclusion-test-proves-the-overlap-first` |
+| `p-99dda692d6` | 0.0.46 | queued as `delegate-with-a-stop-rule-and-a-partial-rule` |
+| `p-b7c584acc5` | 0.0.46 | queued as `a-declared-response-window-is-sized-on-the-hanging-failure` |
+| `p-ca645e576e` | 0.0.46 | queued as `plan-calibrate` |
+| `p-ce996f29e6` | 0.0.46 | queued as `one-sided-log-of-a-two-sided-exchange` |
+| `p-f4ff4a8799` | 0.0.46 | queued as `last-one-wins-memory-loses-the-unreleased-predecessor` |
+| `p-f72571dfd9` | 0.0.46 | another occurrence of `a-check-must-be-seen-to-fail`, to merge |
+| `p-feec19344c` | 0.0.46 | another occurrence of `reproduce-the-checkout-not-only-the-environment`, to merge |

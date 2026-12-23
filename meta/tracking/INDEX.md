@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (333)
+## Candidates in the queue (355)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -350,8 +350,30 @@ None.
 - `removed-code-strands-accepted-records` — K, since 0.0.45 · lacks seen once
 - `background-log-in-shared-tmp` — M, since 0.0.45 · lacks seen once
 - `guard-matches-substrings` — M, since 0.0.45 · lacks seen twice in one carrier
+- `a-user-facing-message-is-a-claim-about-the-system` — K, since 0.0.46 · lacks holds; what is added is that a reason naming a disjunction must say which half was false when a startup line is the only evidence. …
+- `three-review-angles-find-disjoint-defects` — K, since 0.0.46 · lacks THE INHERITED CLAIM IS WEAKER THAN IT READ: the low-overlap result did not survive re-analysis, which found no significant difference …
+- `a-deleted-regression-test-names-its-new-holder` — K, since 0.0.46 · lacks attributions corrected (ICSM 1998; the deletion dataset reports 91.4% obsolete); none of that literature reaches records that CITE a …
+- `a-mechanism-whose-every-member-destroys-its-access-needs-an-inert-one` — K, since 0.0.46 · lacks the one of six the literature did NOT refuse: no source describes a payload-free member that exercises only the delivery path. Still …
+- `delegated-implementers` — M, since 0.0.46 · lacks nothing
+- `a-budget-that-forces-a-degradation/budgets` — M, since 0.0.46 · lacks nothing
+- `measure-before-designing-the-fix/autonomy` — M, since 0.0.46 · lacks nothing
+- `index-read-not-routed/knowledge-retrieval` — M, since 0.0.46 · lacks nothing
+- `delegation-cost-is-set-by-search-not-by-model/pricing-a-delegation` — M, since 0.0.46 · lacks a second measurement on another task shape; one session's seven delegations is one sample
+- `a-publish-is-judged-by-what-the-target-gains` — K, since 0.0.46 · lacks a second carrier of another owner; every literature citation read from search summaries, not primary texts; the documented behaviour …
+- `delegation-briefs/premise-rejection` — M, since 0.0.46 · lacks nothing
+- `a-string-dump-corroborates-presence-never-absence` — K, since 0.0.46 · lacks a second carrier; and the soundness framing wants a citation that was not obtainable here
+- `a-reader-of-hand-written-structure-accepts-the-markup-it-invites` — M, since 0.0.46 · lacks a second occurrence outside one tool; and whether the fix belongs in the reader or in a declared format
+- `each-commit-of-a-split-is-built-alone` — M, since 0.0.46 · lacks a second carrier; and a measurement of what per-commit verification costs against how often it catches something
+- `a-reader-that-refuses-its-own-documented-example` — M, since 0.0.46 · lacks a second occurrence outside this tool; and a decision on whether the counting window belongs in the declaration
+- `a-search-that-found-nothing-has-not-measured-absence` — K, since 0.0.46 · lacks a second carrier; and a cheap check that could catch an assertion of absence as it is written
+- `a-mutual-exclusion-test-proves-the-overlap-first` — K, since 0.0.46 · lacks a second carrier; both occurrences are from one repository, though they are a week and two authors apart
+- `delegate-with-a-stop-rule-and-a-partial-rule` — M, since 0.0.46 · lacks a second carrier, and a count larger than one session
+- `a-declared-response-window-is-sized-on-the-hanging-failure` — K, since 0.0.46 · lacks a second carrier; and a measurement of how often the hanging path is the one left unmeasured, which one occurrence cannot show
+- `plan-calibrate` — M, since 0.0.46 · lacks nothing
+- `one-sided-log-of-a-two-sided-exchange` — K, since 0.0.46 · lacks a second carrier, and a case where the missing half is the response rather than the request
+- `last-one-wins-memory-loses-the-unreleased-predecessor` — K, since 0.0.46 · lacks a second carrier; and a case where the overwritten holder is production code rather than a tool
 
-## Offered again, to merge (48)
+## Offered again, to merge (87)
 
 - `cite-or-read-before-asserting` — another occurrence to merge
 - `prompt-context/enforcement-ladder` — another occurrence to merge
@@ -401,9 +423,53 @@ None.
 - `a-path-limited-commit-refuses-a-new-file-after-the-gate` — another occurrence to merge
 - `prompt-update/a-refusal-names-an-existing-enforcer` — another occurrence to merge
 - `close/machine-register-placement` — another occurrence to merge
+- `a-guardrail-states-its-real-status` — another occurrence to merge
+- `readout-per-silent-outcome` — another occurrence to merge
+- `derive-state-from-one-clock` — another occurrence to merge
+- `ratchet-in-a-pinned-environment` — another occurrence to merge
+- `count-both-sides-and-use-a-control-window` — another occurrence to merge
+- `ready-is-stated-in-the-humans-terms` — another occurrence to merge
+- `a-check-must-be-seen-to-fail` — another occurrence to merge
+- `test-double-fidelity` — another occurrence to merge
+- `docs-drift-is-checked-not-reviewed` — another occurrence to merge
+- `an-idempotence-key-coarser-than-the-write-unit-drops-data` — another occurrence to merge
+- `fix-at-the-call-site-leaves-the-others` — another occurrence to merge
+- `count-both-sides-and-use-a-control-window` — another occurrence to merge
+- `a-worktree-check-needs-its-own-environment` — another occurrence to merge
+- `a-credential-pasted-into-the-conversation-is-spent` — another occurrence to merge
+- `report-coverage-before-findings` — another occurrence to merge
+- `absence-is-a-third-value` — another occurrence to merge
+- `progress-lines-on-a-long-run` — another occurrence to merge
+- `gate-sequence-stops-at-the-first-red-step` — another occurrence to merge
+- `timeout-is-not-an-outcome` — another occurrence to merge
+- `kill-by-command-line-pattern-matches-own-shell` — another occurrence to merge
+- `a-request-accepted-is-not-an-effect` — another occurrence to merge
+- `an-isolated-copy-is-not-the-working-checkout` — another occurrence to merge
+- `a-check-must-be-seen-to-fail` — another occurrence to merge
+- `readout-per-silent-outcome` — another occurrence to merge
+- `absence-is-a-third-value` — another occurrence to merge
+- `a-request-accepted-is-not-an-effect` — another occurrence to merge
+- `report-coverage-before-findings` — another occurrence to merge
+- `a-deleted-regression-test-names-its-new-holder` — another occurrence to merge
+- `fix-at-the-call-site-leaves-the-others` — another occurrence to merge
+- `a-cache-key-names-its-invalidators` — another occurrence to merge
+- `a-typed-callable-can-be-the-unbound-declaration` — another occurrence to merge
+- `no-simultaneous-deploy` — another occurrence to merge
+- `documented-defaults-drift-from-code` — another occurrence to merge
+- `ready-is-stated-in-the-humans-terms` — another occurrence to merge
+- `three-review-angles-find-disjoint-defects` — another occurrence to merge
+- `a-guardrail-states-its-real-status` — another occurrence to merge
+- `never-block-the-session-on-a-long-wait` — another occurrence to merge
+- `a-check-must-be-seen-to-fail` — another occurrence to merge
+- `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (355)
+## Answered: admitted, folded, refused or dropped (360)
 
+- `a-memoising-runner-makes-a-case-pass-by-being-skipped` — refused as a general claim: the family is test pollution and order-dependent tests (Gyori et al., ISSTA 2015) and the Erratic Test over a …
+- `data-location-is-part-of-the-deploy` — refused in its general form: known as install-versus-upgrade divergence, with two documented remedies — derive the fresh install from the …
+- `refusal-must-not-read-like-an-answer` — refused in its general form: the behaviour is documented and discussed in the tool's own community, and the remedy reached here is the one …
+- `a-text-assertion-reads-its-own-comments` — refused as a general claim: it is the Fragile Test and overspecification, and the standard case against golden-file testing, whose standard …
+- `a-user-facing-message-is-a-claim-about-the-system` — refused as a knowledge note: the claim is established practice (Nielsen 1 and 9, Shneiderman, Norman, Sarter and Woods on mode awareness …
 - `commit-chained-on-the-gate` — **applied at 0.0.45**: the brief skill: a pre-commit hook running the same gate satisfies the chain, never both (prompt-context §21.3)
 - `refusal-must-not-read-like-an-answer` — **merged at 0.0.45**: a background command's completion read as the work's, in two carriers, into the note's Evidence (p-f2b77bde59 …
 - `copied-instruction-claims-its-origin` — refused: the owner did not pick it; the root file here was hand-written, so the census does not test the note's claim

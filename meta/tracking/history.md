@@ -6,6 +6,16 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Refused by carriers' harvests, taken in at 0.0.46
+
+| Candidate | Where it went |
+|---|---|
+| `a-memoising-runner-makes-a-case-pass-by-being-skipped` | refused as a general claim: the family is test pollution and order-dependent tests (Gyori et al., ISSTA 2015) and the Erratic Test over a Shared Fixture; the remedy here is manual mutation testing. Offered at the owner's explicit ask. What may survive is narrower: a memo keyed by step name, at module level, INSIDE the system under test. Also: one owner's second repository, so its agreement with the sibling measures that owner's global instruction file, not the rule's reach |
+| `data-location-is-part-of-the-deploy` | refused in its general form: known as install-versus-upgrade divergence, with two documented remedies — derive the fresh install from the same chain, or diff the two results. What this adds is operational evidence, not a principle. Also: a boundary against an-update-is-driven-by-the-new-side; one owner's second repository, so its agreement with the sibling measures that owner's global instruction file, not the rule's reach |
+| `refusal-must-not-read-like-an-answer` | refused in its general form: the behaviour is documented and discussed in the tool's own community, and the remedy reached here is the one that community gives. Two of its claims were read from source by another agent and NOT re-verified. The general principle — one exit status is a poor channel for partial failure — was not searched under its own terms. Also: one owner's second repository, so its agreement with the sibling measures that owner's global instruction file, not the rule's reach |
+| `a-text-assertion-reads-its-own-comments` | refused as a general claim: it is the Fragile Test and overspecification, and the standard case against golden-file testing, whose standard mitigation is normalising before comparing. What was not found: the author's own comment containing the searched word, so the assertion passes against the defect. Also: one owner's second repository, so its agreement with the sibling measures that owner's global instruction file, not the rule's reach |
+| `a-user-facing-message-is-a-claim-about-the-system` | refused as a knowledge note: the claim is established practice (Nielsen 1 and 9, Shneiderman, Norman, Sarter and Woods on mode awareness, and Three Mile Island as the canonical case). Offered at the owner's explicit ask, narrowed to the audit PROCEDURE, which was not found written; a second carrier of another owner; every literature citation read from search summaries, not primary texts |
+
 ## Taken out of the queue for the release 0.0.45
 
 | Candidate | Where it went |
