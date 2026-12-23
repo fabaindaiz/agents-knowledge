@@ -7236,20 +7236,22 @@ GUARD_MESSAGES: dict[str, dict[str, str]] = {
         "en": "Why: {what} holds a secret, and a secret is never read by the agent (`d-5ed7e8-ed03e4`). It implies: "
               "reading it would put its values "
               "in the transcript, sent to the model's provider and kept in the session's log, which cannot be taken "
-              "back. Ask the owner for what it holds, or use `bundle.py secret run`.",
+              "back. Next: ask the owner for what it holds, or use `bundle.py secret run`, which puts the values in a "
+              "command's environment and never in what you see.",
         "es": "Por qué: {what} guarda un secreto, y el agente nunca lee un secreto (`d-5ed7e8-ed03e4`). Implica: "
               "leerlo pondría sus valores en la "
               "transcripción, enviada al proveedor del modelo y guardada en el registro de la sesión, sin vuelta atrás. "
-              "Pide al dueño lo que contiene, o usa `bundle.py secret run`."},
+              "Siguiente: pide al dueño lo que contiene, o usa `bundle.py secret run`, que pone los valores en el "
+              "entorno de una orden y nunca en lo que tú ves."},
     "secret_folder": {
         "en": "Why: {what} is a secret's folder, never entered by the agent (`d-5ed7e8-ed03e4`). It implies: every "
               "later command "
-              "would run among its files, and a listing or a read would put them in the transcript. Ask the owner for "
-              "what it holds.",
+              "would run among its files, and a listing or a read would put them in the transcript. Next: ask the owner "
+              "for what it holds, and run from somewhere else.",
         "es": "Por qué: {what} es la carpeta de un secreto, donde el agente nunca entra (`d-5ed7e8-ed03e4`). Implica: "
               "cada comando "
-              "posterior correría entre sus archivos, y un listado o una lectura los pondría en la transcripción. Pide "
-              "al dueño lo que contiene."},
+              "posterior correría entre sus archivos, y un listado o una lectura los pondría en la transcripción. "
+              "Siguiente: pide al dueño lo que contiene, y corre desde otro sitio."},
 }
 _GUARD_LANGUAGE = ["en"]
 

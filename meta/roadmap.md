@@ -92,7 +92,9 @@ never committed; the names of private carriers are in the local private-terms li
   review has read is not the agent's** (`d-5ed7e8-2bb865`). *Estimate:* 2 h to read and report; the merge is a
   separate decision. *Collides with:* `evals/`, and `sources/bundle/tools/bundle.py` where the branch changed it.
 
-- **`i-5ed7e8-8989a4` · The thirteen spans no harvest has read, sized and planned.**
+- **`i-5ed7e8-8989a4` · The thirteen spans no harvest has read, sized and planned.** **Re-measured 2026-12-23 with the repaired
+  reader: one task of the plan has finished, at 1.6 of its estimate, so the 555 minutes left are about 890 at the
+  ratio the plan itself has measured.** The estimate stays as it was made; the ratio is the correction to apply.
   `meta/plans/2026-12-23-the-thirteen-unread-spans.md`. The gather reports them as 383 days, which invites
   ordering the work by length; a probe through the `log` path each carrier file declares counted **134 entries**
   instead, and the ordering inverts: the richest span is the shortest (48 entries in 10 days, more than a third

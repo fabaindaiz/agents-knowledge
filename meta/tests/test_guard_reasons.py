@@ -353,3 +353,39 @@ class WhereAComparisonIsNotARedirection(GuardBase):
 
         self.assertIn("out", reason)
         self.assertNotIn("send `out` as a command", reason)
+
+
+class EveryMessageSaysWhatToDo(Base):
+    """The owner's shape, 2026-12-23: a refusal explains the objective of the one change it asks for.
+
+    Two of the twenty-seven said why and what it implied and then stopped, in both languages. A reader who is
+    told only that an act is refused has to invent the way out, and the way out is the whole point of saying
+    anything. The invariant is checked rather than remembered, because it was broken by omission and found by
+    reading the table, not by using it.
+    """
+
+    NEXT = {"en": ("Next:", "If you approve", "If you decline", "Then:", "After:"),
+            "es": ("Siguiente:", "Después:", "Si apruebas", "Si rechazas", "Luego:")}
+    WHY = {"en": "Why:", "es": "Por qué:"}
+    IMPLIES = {"en": "It implies:", "es": "Implica:"}
+
+    def test_every_guard_message_says_why_what_it_implies_and_what_to_do(self):
+        missing = []
+        for key, texts in bundle.GUARD_MESSAGES.items():
+            for lang in ("en", "es"):
+                text = texts.get(lang, "")
+                if not text:
+                    missing.append(f"{key} [{lang}]: no text at all")
+                    continue
+                if self.WHY[lang] not in text:
+                    missing.append(f"{key} [{lang}]: no why")
+                if self.IMPLIES[lang] not in text:
+                    missing.append(f"{key} [{lang}]: no what it implies")
+                if not any(n in text for n in self.NEXT[lang]):
+                    missing.append(f"{key} [{lang}]: no step to take, and the step is the point")
+
+        self.assertEqual([], missing, "\n".join(missing))
+
+    def test_both_languages_exist_for_every_message(self):
+        self.assertEqual([], [k for k, t in bundle.GUARD_MESSAGES.items()
+                              if not (t.get("en") and t.get("es"))])
