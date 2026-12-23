@@ -23,9 +23,9 @@ into `meta/archive/roadmap-states.md`. The session log lives in **this machine's
 entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
 and a fixture that exists nowhere in git*.
 
-**State: 0.0.46 is cut, tagged and pushed, and carried to fourteen carriers.** Three closes ran on 2026-12-23; this is the third. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen.
+**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen, and this repository's own four learnings are written as proposals for the next release.
 
-**Not reached, and why:** two carriers held uncommitted work that is not this session's, so nothing was written in them; one offers proposals under a name the manifest does not resolve; one has no bundle on disk; and six that did take the release still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — the thirteen unread spans (`i-5ed7e8-8989a4`) surfacing as a check. Six more carriers hold no proposals and were deliberately left for their own sessions.
+**Not reached:** two carriers held uncommitted work that is not this session's; one offers proposals under a name the manifest does not resolve; one has no bundle on disk; six hold no proposals and were left for their own sessions. Six that did take the release still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
 
 **What the day established, by measuring rather than assuming:**
 
@@ -78,6 +78,16 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-0da804` · A splice leaves the host's skill copies stale, and `verify` fails until `install-skills`
+  runs.** The host's `.claude/skills/` are generated from the release's bases plus each repository's `LOCAL.md`,
+  and nothing regenerates them when `.agents/` changes. **Counted 2026-12-23: thirteen of fourteen carriers
+  failed `verify` immediately after the splice, for this and nothing else**, and the same thing had failed in
+  this repository earlier the same day after one source edit; two earlier sessions name the command too. The
+  carry cannot be committed until it is run, so every splice pays it once per carrier, by hand. *The fix is
+  small:* `release.py splice --write` runs `install-skills` in each carrier it wrote, and `release.py build`
+  does the same here — both already know they changed the bases. *Guard against:* a carrier whose `LOCAL.md`
+  holds a hand edit, which `install-skills` is designed to preserve and which the test must cover.
+  *Estimate:* 1 h. *Collides with:* `release.py splice` and `bundle.py install-skills`.
 - **`i-5ed7e8-14398a` · The full gate's median sits just under the host's tool timeout, and a quarter of commits
   cross it.** Measured 2026-12-23 over this machine's transcripts
   (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`): `release.py commit` at the full gate has a median
