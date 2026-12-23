@@ -1,13 +1,6 @@
 # The privacy ratchet's baseline (d-5ed7e8-af36e9): one known warning per line, as path, rule and a short
 # hash of the warned line; never its text. Written by `bundle.py privacy --tracked --baseline FILE
 # --write-baseline`, which only ever removes lines; never edit or add one by hand.
-MANIFEST.md	exact-count	sha256:212e1313ac1422aa
-MANIFEST.md	exact-count	sha256:212e1313ac1422aa
-MANIFEST.md	exact-count	sha256:4a53e0b140dba34d
-MANIFEST.md	exact-count	sha256:4a53e0b140dba34d
-MANIFEST.md	exact-count	sha256:6290ca2f5f399458
-MANIFEST.md	exact-count	sha256:d79ae2516314bb2b
-MANIFEST.md	exact-count	sha256:f071a7b2e164a3b8
 evals/PROTOCOL-general.md	exact-count	sha256:33e3acd227eba08e
 evals/PROTOCOL-general.md	exact-count	sha256:73453ca48b5763de
 evals/PROTOCOL-general.md	exact-count	sha256:7f00c941ad1bee41
@@ -134,23 +127,10 @@ meta/archive/session-log.md	exact-count	sha256:3381306ee84d9795
 meta/archive/session-log.md	n-of-m	sha256:226879ae79220645
 meta/archive/session-log.md	n-of-m	sha256:3381306ee84d9795
 meta/archive/session-log.md	n-of-m	sha256:e00749a52dac04d6
-meta/decisions.md	exact-count	sha256:0964202dee0a97c7
-meta/decisions.md	exact-count	sha256:5cc905fe0fd4cd3b
-meta/decisions.md	exact-count	sha256:5cc905fe0fd4cd3b
 meta/decisions.md	exact-count	sha256:7a0437179988cda7
 meta/decisions.md	exact-count	sha256:7a0437179988cda7
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:930365f01d3c7108
-meta/decisions.md	exact-count	sha256:a8fee58d09794ed8
-meta/decisions.md	exact-count	sha256:c2c2158e28db5604
 meta/decisions.md	n-of-m	sha256:2b5c959d3c7a8dc0
 meta/decisions.md	n-of-m	sha256:2b5c959d3c7a8dc0
-meta/decisions.md	n-of-m	sha256:930365f01d3c7108
-meta/decisions.md	n-of-m	sha256:de4922990f1003b1
 meta/plans/2026-11-25-next-phase-1.md	exact-count	sha256:19ecb0e8e67b49bb
 meta/plans/2026-11-25-next-phase-1.md	exact-count	sha256:70ade9157913ee25
 meta/plans/2026-11-25-next-phase-1.md	exact-count	sha256:a739c3abb0c5360d
@@ -173,7 +153,6 @@ meta/reviews/2026-10-05-index-scaling.md	exact-count	sha256:ca679b41341f04b2
 meta/reviews/2026-10-05-index-scaling.md	exact-count	sha256:ca679b41341f04b2
 meta/reviews/2026-10-05-index-scaling.md	exact-count	sha256:f976f2a76ae95e97
 meta/reviews/2026-10-05-index-scaling.md	exact-count	sha256:f976f2a76ae95e97
-meta/reviews/2026-10-05-index-scaling.md	id-beside-domain-nearby	sha256:0128fa405069a9b4
 meta/reviews/2026-10-05-skill-triggers.md	exact-count	sha256:bf2a40a57dcefb75
 meta/reviews/2026-10-07-benchmark-measurement-plan.md	exact-count	sha256:4440a01627651835
 meta/reviews/2026-10-07-benchmark-measurement-plan.md	exact-count	sha256:d04365aa1e1503ea
@@ -227,7 +206,6 @@ meta/reviews/2026-10-07-trigger-eval-adversarial.md	n-of-m	sha256:e0dc6a21991cd1
 meta/reviews/2026-10-07-trigger-eval-adversarial.md	n-of-m	sha256:fe6d301d8ddc83a4
 meta/reviews/2026-10-08-duplicated-rules.md	exact-count	sha256:b1067d14eb521a6e
 meta/reviews/2026-10-09-decision-review-0.0.31-rulings.md	exact-count	sha256:b438bd5430b355e8
-meta/reviews/2026-10-09-decision-review-0.0.31-rulings.md	id-beside-domain-nearby	sha256:1bac893a15f99208
 meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:051c9451b2eec610
 meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:06b87f67d72ab6ea
 meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:0eac9ae5c838db8d
@@ -312,7 +290,6 @@ meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:fb4faefb394d740
 meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:fbf228e3ab00642a
 meta/reviews/2026-10-09-export-weight-tree.md	exact-count	sha256:fd0235d2a6ef2b27
 meta/reviews/2026-10-09-plan-0.0.31-release.md	exact-count	sha256:3a10ee8915f08f5f
-meta/reviews/2026-10-09-plan-0.0.31-release.md	id-beside-domain-nearby	sha256:73bf7e47375d932f
 meta/reviews/2026-10-09-plan-0.0.31-release.md	n-of-m	sha256:39ef09707b8331c7
 meta/reviews/2026-10-09-trigger-eval-and-audits-0.0.31.md	exact-count	sha256:286326dd3ddea1ce
 meta/reviews/2026-10-09-trigger-eval-and-audits-0.0.31.md	exact-count	sha256:61b9cc7fee67c0ac
@@ -344,15 +321,9 @@ meta/reviews/2026-11-25-next-triage.md	exact-count	sha256:d17f76537d2c902a
 meta/reviews/2026-11-25-next-triage.md	exact-count	sha256:fc106c146ac6821c
 meta/reviews/2026-11-25-next-triage.md	exact-count	sha256:fc65967fd2298b98
 meta/reviews/2026-11-25-next-triage.md	n-of-m	sha256:160fe082597750c2
-meta/roadmap.md	exact-count	sha256:0281f78fa5042d63
-meta/roadmap.md	exact-count	sha256:0281f78fa5042d63
-meta/roadmap.md	exact-count	sha256:0281f78fa5042d63
-meta/roadmap.md	exact-count	sha256:0281f78fa5042d63
 meta/roadmap.md	exact-count	sha256:3dc7c3b1f4c54108
 meta/roadmap.md	exact-count	sha256:79054a923f01a7a0
 meta/roadmap.md	exact-count	sha256:9551747f074ab400
-meta/roadmap.md	n-of-m	sha256:0281f78fa5042d63
-meta/roadmap.md	n-of-m	sha256:0281f78fa5042d63
 meta/tests/test_bundle.py	exact-count	sha256:069d2c6f3475f101
 meta/tests/test_bundle.py	exact-count	sha256:128039b8e5f96155
 meta/tests/test_bundle.py	exact-count	sha256:216b7d7f68c159d0
@@ -369,8 +340,6 @@ meta/tests/test_formats.py	exact-count	sha256:372c0d69af522408
 meta/tests/test_release.py	exact-count	sha256:625246ac8e36978d
 meta/tests/test_review_pilot.py	exact-count	sha256:b2067d0a40d494cf
 meta/tests/test_review_pilot.py	exact-count	sha256:c4da401ea80093ac
-meta/tools/release.py	exact-count	sha256:b3b074884d2e1ca9
-meta/tools/release.py	id-beside-domain-nearby	sha256:c5f58efdcf2f8169
 meta/tracking/INDEX.md	quote	sha256:33a5911b5e9d0521
 meta/tracking/candidates.md	id-beside-domain-nearby	sha256:4f7ba798baa7c141
 meta/tracking/candidates.md	quote	sha256:20c1f3736fea5ebb
@@ -380,8 +349,6 @@ meta/tracking/candidates.md	quote	sha256:a59975bd88f3abfd
 meta/tracking/experiments.md	n-of-m	sha256:0c0822ca758d0ad1
 meta/tracking/experiments.md	quote	sha256:b76bef6fd65792d2
 meta/tracking/experiments.md	quote	sha256:be81f11a898e36f2
-meta/tracking/received.md	id-beside-domain-nearby	sha256:d87a99925bf1edf5
-sources/bundle/tools/bundle.py	id-beside-domain-nearby	sha256:7108f03e4388ef3e
 sources/notes/active/a-check-must-be-seen-to-fail.md	n-of-m	sha256:96f6827ae86bf753
 sources/notes/active/a-default-scope-is-the-widest-one.md	n-of-m	sha256:7a26d04fe7559ebb
 sources/notes/active/a-default-scope-is-the-widest-one.md	n-of-m	sha256:942421654bc5c29f

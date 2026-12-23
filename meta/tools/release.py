@@ -1838,6 +1838,12 @@ MEASURED_CELLS = {
 }
 
 
+# The share of its own figure a rounded *Today* cell may drift before the check calls it stale. One percent
+# holds the real per-commit movement measured on 2026-12-23 (at most about six tenths of a percent) and still
+# fails a jump of a fifth. It applies only to a cell that rounded; an exact figure keeps its own slack of zero.
+MEASURED_CELL_SHARE = 0.01
+
+
 def _cell_figure(cell: str) -> tuple[float, float] | None:
     """(the figure a cell states, the slack its own rounding allows), or None when it states none.
 
@@ -1857,7 +1863,13 @@ def _cell_figure(cell: str) -> tuple[float, float] | None:
     if not about and not kilo:
         return value, 0.0
     step = 10 ** -len(digits.split(".")[1]) if "." in digits else 1.0
-    return value * scale, step * scale / 2
+    # A rounded cell is also held to a share of its own figure, not only to half its last digit
+    # (`i-5ed7e8-876368`). Measured 2026-12-23: this rule was the single largest cause of a failed check —
+    # the shipped size moved by a few hundred to about nine thousand bytes per commit, while half the last
+    # digit of a figure that size allows five hundred, so the cell failed on ordinary work. **To undo:** drop
+    # `MEASURED_CELL_SHARE` from the line below and the old rule is back, exactly.
+    figure = value * scale
+    return figure, max(step * scale / 2, abs(figure) * MEASURED_CELL_SHARE)
 
 
 def measured_cell_problems(text: str, figures: dict[str, float]) -> list[str]:

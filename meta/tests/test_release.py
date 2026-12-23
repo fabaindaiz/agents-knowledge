@@ -2101,6 +2101,27 @@ class ManifestMeasuredCells(Base):
         self.assertEqual([], self.R.measured_cell_problems(row, {"coding_tokens": 6.86e3}))
         self.assertTrue(self.R.measured_cell_problems(row, {"coding_tokens": 7.6e3}))
 
+    def test_a_rounded_cell_tolerates_the_drift_a_day_of_commits_really_produces(self) -> None:
+        """Measured 2026-12-23: this cell was 41 of about 104 failed build, check and commit runs — the single
+        largest cause — and the same line was also 8 new privacy warnings, because an exact figure both
+        fingerprints and has no slack. Over fourteen commits the shipped size moved between a few hundred and
+        about nine thousand bytes, while the most the old rule could allow on a figure that size was five
+        hundred. So the slack is a share of the figure, not only half its last digit."""
+        row = "| Export, shipped bytes | about 1,661k bytes, measured 2026-01-01 | x | y |"
+
+        self.assertEqual([], self.R.measured_cell_problems(row, {"export_bytes": 1_660_621}))
+        self.assertEqual([], self.R.measured_cell_problems(row, {"export_bytes": 1_670_000}))
+
+        self.assertTrue(self.R.measured_cell_problems(row, {"export_bytes": 1_900_000}),
+                        "a real jump must still fail")
+
+    def test_an_exact_cell_keeps_its_own_tight_slack(self) -> None:
+        """The share applies to what a cell rounded; a figure written out exactly is still held to itself,
+        so nothing that wanted an exact cell silently loosens."""
+        row = "| Export, shipped bytes | 1,000 bytes, measured 2026-01-01 | x | y |"
+
+        self.assertTrue(self.R.measured_cell_problems(row, {"export_bytes": 1400}))  # privacy-allow: agent: an invented test figure, no carrier's
+
     def test_a_row_the_check_cannot_compute_is_left_alone(self) -> None:
         self.assertEqual([], self.R.measured_cell_problems("| Something else | about 3 | x | y |", {}))
 
