@@ -1,0 +1,14 @@
+{
+ "coast": {
+  "group": "land",
+  "multiplier": 1.2
+ },
+ "islands": {
+  "group": "island",
+  "multiplier": 1.8
+ },
+ "north": {
+  "group": "land",
+  "multiplier": 1.0
+ }
+}
