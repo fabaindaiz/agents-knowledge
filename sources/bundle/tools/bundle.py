@@ -626,6 +626,13 @@ def _code_names(text: str) -> list[str]:
     return found
 
 
+# A frontmatter field a tool writes and no human reads as a number. A proposal's `digest` is twelve hex of the
+# release's checksums, the same for every proposal written against that release — so when those twelve happen to
+# be all digits, which is about one release in two hundred, *every* proposal any carrier writes against it trips
+# the count rule and the home's intake holds them all back. Found 2026-12-23, with four proposals blocked at once.
+MACHINE_FIELD = re.compile(r'^(digest|sha|sha256|checksum|fingerprint|id)\s*:\s*"?[0-9a-f]{7,64}"?\s*$', re.I)
+
+
 def _large_counts(text: str) -> list[str]:
     found = []
     for m in LARGE_NUMBER.finditer(text):
@@ -641,6 +648,8 @@ def _large_counts(text: str) -> list[str]:
             continue  # a commit hash that happens to hold digits only
         if text[m.start(1) - 1 : m.start(1)] == "{" and text[m.end(1) : m.end(1) + 1] in ("}", ","):
             continue  # a regular expression's repeat count
+        if MACHINE_FIELD.match(text.strip()):
+            continue  # a hash a tool wrote into frontmatter, not a figure about anybody
         found.append(m.group(1))
     return found
 

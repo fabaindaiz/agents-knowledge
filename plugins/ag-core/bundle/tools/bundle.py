@@ -534,6 +534,9 @@ def _code_names(text: str) -> list[str]:
     return found
 
 
+MACHINE_FIELD = re.compile(r'^(digest|sha|sha256|checksum|fingerprint|id)\s*:\s*"?[0-9a-f]{7,64}"?\s*$', re.I)
+
+
 def _large_counts(text: str) -> list[str]:
     found = []
     for m in LARGE_NUMBER.finditer(text):
@@ -548,6 +551,8 @@ def _large_counts(text: str) -> list[str]:
                 and text[m.end(1) : m.end(1) + 1] == "`":
             continue
         if text[m.start(1) - 1 : m.start(1)] == "{" and text[m.end(1) : m.end(1) + 1] in ("}", ","):
+            continue
+        if MACHINE_FIELD.match(text.strip()):
             continue
         found.append(m.group(1))
     return found

@@ -814,6 +814,19 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Done
 
+- **0.0.46, 2026-12-23: cut, tagged `v0.0.46`, pushed, and carried to fourteen carriers.** Scope: twenty-four
+  changes — the compound-command guard and its twenty-seven messages completed and pinned by a test; the
+  stale-release refusal naming the files to add; a rounded *Today* cell held to a share of its own figure; the
+  admission rule for a second repository of one owner; the plan reader repaired twice; `decide` and the decision
+  page; ten candidates admitted, five of them principles that had waited as long as 0.0.33. **148 proposals the
+  release lists as received were pruned** from the fourteen carriers, each carry on its own
+  `chore/agent-guides-0.0.46` branch and pushed, its gate and merge left to that repository's session
+  (`d-5ed7e8-d8dd95`). Not reached: two carriers holding uncommitted work that was not the session's, one whose
+  name the manifest does not resolve, one with no bundle on disk, and six holding no proposals. Three measurement
+  documents were written the same day — where the friction actually is, what is known about guardrails, and what
+  should leave the scripts — and the first of them refuted the premise the day's work had been running on.
+  Sessions `s-5ed7e8-dd7e0d` and `s-5ed7e8-22596e`, in this machine's log store.
+
 - **2026-12-09: 0.0.44 cut and carried to the thirteen carriers open on this machine (`d-5ed7e8-9e13d3`,
   `d-5ed7e8-104a17`, `d-5ed7e8-3d6506`).** Seven lanes (five planned, two added by the owner from carriers'
   proposals), one fresh review round, the cut, the plugin from its tag, and a carry by three delegates: every carrier

@@ -685,6 +685,33 @@ class Privacy(Base):
 
         self.assertEqual([f.rule for f in report.findings], ["exact-count"])
 
+    def test_a_proposals_machine_written_digest_is_not_read_as_a_count(self) -> None:
+        """Found 2026-12-23. A proposal's `digest` is twelve hex of the release's checksums, written by the tool
+        and identical for every proposal against that release. When those twelve characters happen to be all
+        digits — about one release in two hundred — **every proposal any carrier writes against that release
+        trips the privacy check**, and the home's intake holds them all back for a field no human wrote. The
+        hash exemption beside this one wanted backticks; the frontmatter quotes its value instead."""
+        agents = make_bundle(self.root)
+        where = agents / "proposals/p-aaaaaaaaaa.md"
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text('---\nproposal: p-aaaaaaaaaa\ndigest: "7247925256' + '85"\nkind: method\n---\n\nA claim.\n')  # privacy-allow: agent: an invented digest in test data, no carrier's
+
+        report = B.privacy_check(agents)
+
+        self.assertEqual([], [f for f in report.findings if f.rule == "exact-count"],
+                         "a tool-written digest is not a figure about anybody")
+
+    def test_a_long_number_in_a_proposals_prose_is_still_a_count(self) -> None:
+        """The exemption is the field, not the file: prose in a proposal is read as prose."""
+        agents = make_bundle(self.root)
+        where = agents / "proposals/p-bbbbbbbbbb.md"
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text('---\nproposal: p-bbbbbbbbbb\nkind: method\n---\n\nIt ran over 1,660,' + '621 rows.\n')  # privacy-allow: agent: an invented figure in test data, no carrier's
+
+        report = B.privacy_check(agents)
+
+        self.assertIn("exact-count", [f.rule for f in report.findings])
+
     def test_the_false_positives_the_home_recorded_pass_and_the_leaks_beside_them_still_fail(self) -> None:
         """i-5ed7e8-b8c4b2: eight false positives over three sessions, each worked around by rewording."""
         an_id = "d-5ed7e8-" + "2ca3ef"
