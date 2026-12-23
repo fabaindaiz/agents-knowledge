@@ -7057,15 +7057,16 @@ GUARD_PROTECTED = ("main",)
 GUARD_MESSAGES: dict[str, dict[str, str]] = {
     "compound_edit": {
         "en": "Why: an edit never shares a command with anything that may be refused (`i-88fb1d-d208c7`, twice in "
-              "two sessions). It implies: this one command writes `{edit}` and holds `{part}`, which your own "
-              "permission rules put to you; a host refuses a Bash call whole, so a no here loses the edit too, and "
-              "the edit is the work. Next: send `{edit}` as a command of its own, then `{part}` as a second one, "
-              "each answered on its own.",
+              "two sessions). It implies: this one command writes the file `{edit}` and also holds `{part}`, which "
+              "your own permission rules answer; a host refuses a Bash call whole, so a refusal there loses the "
+              "edit too, and the edit is the work. Next: send the part that writes `{edit}` as a command of its "
+              "own, then the part holding `{part}` as a second one, and each is answered by itself.",
         "es": "Por qué: una edición nunca comparte orden con algo que pueda rechazarse (`i-88fb1d-d208c7`, dos veces "
-              "en dos sesiones). Implica: esta orden escribe `{edit}` y además lleva `{part}`, que tus propias "
-              "reglas de permisos te van a preguntar; un host rechaza la llamada de Bash entera, así que un «no» "
-              "aquí se lleva también la edición, y la edición es el trabajo. Siguiente: manda `{edit}` como orden "
-              "aparte, y luego `{part}` como segunda, y cada una se responde por su cuenta."},
+              "en dos sesiones). Implica: esta orden escribe el fichero `{edit}` y además lleva `{part}`, que "
+              "resuelven tus propias reglas de permisos; un host rechaza la llamada de Bash entera, así que un "
+              "rechazo ahí se lleva también la edición, y la edición es el trabajo. Siguiente: manda la parte que "
+              "escribe `{edit}` como orden aparte, y luego la que lleva `{part}` como segunda, y cada una se "
+              "responde sola."},
     "forced_push_main": {
         "en": "Why: a forced push to `{branch}` is the owner's to approve (`d-5ed7e8-2a5a73`). It implies: it rewrites "
               "the history of `{branch}` on `{remote}`; commits others pushed there that this clone lacks are lost, and "
@@ -8473,32 +8474,54 @@ def settings_warnings(repo: Path) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-_GUARD_SINKS = {"/dev/null", "/dev/stderr", "/dev/stdout", "/dev/tty"}
+_GUARD_SINKS = {"/dev/null", "/dev/stderr", "/dev/stdout", "/dev/stdin", "/dev/tty"}
+_GUARD_DESCRIPTOR = re.compile(r"/dev/fd/\d+|/proc/(?:self|\d+)/fd/\d+")
 _GUARD_STAGE_BREAKS = {"&&", "||", ";", "|", "|&", ";;", "&"}
 _GUARD_REDIRECT = re.compile(r"(?:\d*|&)>>?\|?")
 
 
 def _guard_blank_tests(text: str) -> str:
-    """`$((...))`, `((...))` and `[[ ... ]]` blanked, outside quotes: a `>` inside any of them is a comparison,
-    not a redirection, and one inside a quoted string is neither. Both halves were found the hard way — a pattern
-    that could not nest, then a scanner that could not see quotes and so re-paired them."""
-    out, i, n, quote = list(text), 0, len(text), ""
+    """Every context where a `>` is not a redirection, blanked. The contexts are a closed set — a test
+    expression, an arithmetic expansion, a parameter expansion, a quoted string, an escape — which is why this
+    is completed against the set rather than patched case by case, and why it is the one thing in this check
+    that reads shell syntax at all. Four review rounds on 2026-12-23 each found one more member: a pattern that
+    could not nest, a scanner blind to quotes, then `$'...'`, an escaped `>` and `${...}`."""
+    out, i, n = list(text), 0, len(text)
     while i < n:
         ch = text[i]
-        if quote:
-            if ch == "\\" and quote == '"':
-                i += 2
-                continue
-            if ch == quote:
-                quote = ""
-            i += 1
+        if ch == "\\":
+            out[i:i + 2] = " " * len(out[i:i + 2])
+            i += 2
+            continue
+        if text.startswith("$'", i):
+            j = i + 2
+            while j < n and text[j] != "'":
+                j += 2 if text[j] == "\\" else 1
+            end = min(j + 1, n)
+            out[i:end] = " " * (end - i)
+            i = end
             continue
         if ch in "'\"":
-            quote = ch
-            i += 1
+            j, close = i + 1, -1
+            while j < n:
+                if text[j] == "\\" and ch == '"':
+                    j += 2
+                    continue
+                if text[j] == ch:
+                    close = j
+                    break
+                j += 1
+            end = close + 1 if close != -1 else n
+            out[i:end] = " " * (end - i)
+            i = end
             continue
-        if ch == "\\":
+        if text.startswith("${", i):
+            start, depth = i, 1
             i += 2
+            while i < n and depth:
+                depth += 1 if text[i] == "{" else -1 if text[i] == "}" else 0
+                i += 1
+            out[start:i] = " " * (i - start)
             continue
         if text.startswith("[[", i):
             close = text.find("]]", i + 2)
@@ -8534,7 +8557,7 @@ def _guard_stage_writes(words: list[str]) -> str:
     nothing to guess, and `sed -i` or `cp` is missed on purpose rather than guessed at wrongly."""
     for i, word in enumerate(words):
         if _GUARD_REDIRECT.fullmatch(word) and not word.endswith("&") and i + 1 < len(words) \
-                and words[i + 1] not in _GUARD_SINKS:
+                and words[i + 1] not in _GUARD_SINKS and not _GUARD_DESCRIPTOR.fullmatch(words[i + 1]):
             return words[i + 1]
     return ""
 
@@ -8552,25 +8575,29 @@ def _guard_permission_rules(repo: Path) -> list[str]:
 
 
 def _guard_rule_matches(line: str, rule: str) -> bool:
-    """A rule against a normalised command line, the way the host reads it: `cmd:*` is a prefix, a rule holding
-    `*` is a glob, and a rule with neither matches only itself."""
-    import fnmatch
+    """A rule against a command line the way the host reads it: `cmd:*` is a prefix, `*` elsewhere is the only
+    wildcard, and a rule with neither matches only itself. `fnmatch` is not used, because it would give `?` and
+    `[...]` a meaning a URL or a glob written into a rule does not intend (the fourth round, 2026-12-23)."""
     if rule.endswith(":*"):
         prefix = rule[:-2].strip()
         return line == prefix or line.startswith(prefix + " ")
     if "*" in rule:
-        return fnmatch.fnmatchcase(line, rule)
+        return re.fullmatch(".*?".join(re.escape(part) for part in rule.split("*")), line) is not None
     return line == rule
 
 
 def _guard_stage_line(words: list[str]) -> str:
-    """A stage as the host would read the command it is about to run: without its leading environment
-    assignments, without the wrappers that hide the program, and with the program named rather than pathed."""
-    i = 0
-    while i < len(words) and re.match(r"^\w+=", words[i]):
+    """A stage as the host reads it: the words as written, without its redirections. Normalising it — stripping
+    assignments, unwrapping `sudo` and `env`, naming the program rather than its path — made the guard match
+    what the host would not and miss what it would, in both directions (the fourth round, 2026-12-23)."""
+    out, i = [], 0
+    while i < len(words):
+        if _GUARD_REDIRECT.fullmatch(words[i]):
+            i += 2
+            continue
+        out.append(words[i])
         i += 1
-    unwrapped, _ = _guard_unwrap(words[i:])
-    return " ".join([Path(unwrapped[0]).name] + unwrapped[1:]) if unwrapped else " ".join(words)
+    return " ".join(out)
 
 
 def guard_compound(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:

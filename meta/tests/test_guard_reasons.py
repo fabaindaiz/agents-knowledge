@@ -231,7 +231,7 @@ class AnEditSharesACommandWithARefusal(GuardBase):
         self.assertEqual(decision, "ask")
         self.assertIn("note.txt", reason)
         self.assertIn("npm publish", reason)
-        self.assertIn("on its own", reason)
+        self.assertIn("as a command of its own", reason)
 
     def test_a_denied_rule_counts_and_every_redirection_is_a_write(self) -> None:
         self.settings(deny=["Bash(curl:*)"], ask=["Bash(git push:*)"])
@@ -242,10 +242,11 @@ class AnEditSharesACommandWithARefusal(GuardBase):
                 self.assertEqual(self.verdict(command)[0], "ask", command)
 
     def test_a_rule_is_read_the_way_the_host_reads_it(self) -> None:
+        """Literally, as written. A first version normalised the stage — stripping assignments, unwrapping
+        `sudo` and `env`, naming the program rather than its path — which matched what the host would not and
+        missed what it would, in both directions (the fourth round, 2026-12-23)."""
         self.settings(ask=["Bash(docker *)", "Bash(npm publish)", "Bash(git push:*)"])
-        fires = ("echo x > f && docker run a", "echo x > f && npm publish", "echo x > f && FOO=1 git push",
-                 "echo x > f && env git push", "echo x > f && /usr/bin/git push", "echo x > f && time git push")
-        for command in fires:
+        for command in ("echo x > f && docker run a", "echo x > f && npm publish", "echo x > f && git push -u o m"):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command)[0], "ask", command)
         self.assertEqual(self.verdict("echo x > f && npm publish --tag next")[0], "")  # an exact rule is exact
@@ -256,7 +257,7 @@ class AnEditSharesACommandWithARefusal(GuardBase):
         decision, reason = self.verdict("echo x > f.txt && git push && rm -rf /etc/passwd")
 
         self.assertEqual(decision, "deny")
-        self.assertIn("on its own", reason)
+        self.assertIn("as a command of its own", reason)
         self.assertIn("f.txt", reason)
 
     def test_what_it_deliberately_does_not_catch(self) -> None:
@@ -288,3 +289,67 @@ class AnEditSharesACommandWithARefusal(GuardBase):
                         "git diff > /dev/null && git push"):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command)[0], "", command)
+
+
+class WhereAComparisonIsNotARedirection(GuardBase):
+    """The fourth round found four false positives and all four were one thing: a `>` the shell does not read
+    as a redirection. Unlike *which programs write a file*, that is a closed set — a test expression, an
+    arithmetic expansion, a parameter expansion, a quote, an escape — so the scanner is completed against the
+    set rather than patched case by case."""
+
+    def settings(self, **permissions: list[str]) -> None:
+        (self.repo / ".claude").mkdir(exist_ok=True)
+        (self.repo / ".claude/settings.json").write_text(json.dumps({"permissions": permissions}))
+
+    def test_every_context_where_a_greater_than_is_not_a_redirection(self) -> None:
+        self.settings(ask=["Bash(git push:*)", "Bash(curl:*)"])
+        for command in (r'[ "$a" \> "$b" ] && git push',
+                        r"echo a \> b; curl x",
+                        "echo ${x:-a>b} ; git push",
+                        "echo ${x#*>} ; git push",
+                        'echo "a > b" && git push',
+                        "echo 'a > b' && git push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
+
+    def test_a_dollar_quote_holding_an_escaped_quote_is_read_whole(self) -> None:
+        """It asks, but for the older reason that the guard cannot tell where bash ends such a quote; this
+        check finds no edit in it, where a scanner blind to quotes found one and named the comparison's right
+        hand as the file."""
+        self.settings(ask=["Bash(git push:*)"])
+        for command in (r"echo $'it\'s' ; [[ a > b ]] && git push",
+                        r"echo $'\'' ; [[ a > b ]] && git push",
+                        r"printf $'\'' && (( a > b )) && git push"):
+            with self.subTest(command=command):
+                self.assertEqual(B.guard_compound(command, self.repo, self.repo), [], command)
+
+    def test_a_descriptor_or_a_sink_is_not_a_file_to_lose(self) -> None:
+        self.settings(ask=["Bash(git push:*)"])
+        for command in ("cmd > /dev/fd/2; git push", "cmd > /dev/stdin; git push",
+                        "cmd > /proc/self/fd/1; git push", "cmd > /dev/null; git push"):
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command)[0], "", command)
+
+    def test_a_rule_is_matched_as_the_host_matches_it_literally(self) -> None:
+        """Normalising the stage made the guard match what the host would not (`/usr/bin/git push` against a
+        `git push:*` rule) and miss what it would (`sudo ls` under `Bash(sudo:*)`, because `sudo` was unwrapped
+        away). The host reads the command it is about to run, so the guard reads the same."""
+        self.settings(ask=["Bash(sudo:*)", "Bash(git push:*)"])
+
+        self.assertEqual(self.verdict("echo a > f && sudo ls")[0], "ask")
+        self.assertEqual(self.verdict("echo a > f && /usr/bin/git push")[0], "")
+
+    def test_only_a_star_is_a_wildcard_in_a_rule(self) -> None:
+        """`fnmatch` gives `?` and `[...]` meaning the host's rules do not."""
+        self.settings(ask=["Bash(curl http://x/a?y=*)"])
+
+        self.assertEqual(self.verdict("echo a > f && curl http://x/abyz")[0], "")
+        self.assertEqual(self.verdict("echo a > f && curl http://x/a?y=1")[0], "ask")
+
+    def test_the_reason_says_the_edit_is_a_command_not_that_the_file_is(self) -> None:
+        self.settings(ask=["Bash(curl:*)"])
+
+        reason = self.verdict("echo hi > out && curl http://x")[1]
+
+        self.assertIn("out", reason)
+        self.assertNotIn("send `out` as a command", reason)
