@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (353)
+## Candidates in the queue (345)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -211,7 +211,6 @@ None.
 - `a-decision-read-outside-its-transaction` — K, since 0.0.33 · lacks a real-store run, a carrier of another owner, and the lost-update and write-skew literature
 - `a-handoff-carries-what-no-artefact-holds` — M, since 0.0.33 · lacks nothing
 - `parallel-sessions-partition-by-write-surface` — M, since 0.0.33 · lacks nothing
-- `a-ratchet-counts-the-actor-not-the-form` — K, since 0.0.33 · lacks nothing beyond the note's own second-carrier requirement; a ruling on whether a second person of a shared repository, who authored …
 - `a-premise-of-sole-ownership-lives-in-a-comment` — K, since 0.0.33 · lacks a second incident, a check that lists the writers of a stored structure, and the pending fix
 - `an-empty-restriction-reads-as-no-restriction` — K, since 0.0.33 · lacks a carrier of another owner
 - `a-regenerated-baseline-is-read-by-entry` — M, since 0.0.33 · lacks a second carrier; may be a facet of the regenerated-golden rule
@@ -269,7 +268,6 @@ None.
 - `an-artefact-derived-from-the-design-shares-its-blind-spots` — K, since 0.0.33 · lacks a second carrier
 - `a-name-that-does-not-resolve-falls-back-silently` — K, since 0.0.33 · lacks a second occurrence in another carrier
 - `an-end-to-end-test-passes-through-the-environments-own-behaviour` — K, since 0.0.33 · lacks a carrier of another owner (a second carrier of the same owner arrived at 0.0.34); the client-specific sub-claims set apart
-- `a-document-about-a-check-is-a-second-implementation` — M, since 0.0.33 · lacks nothing beyond what the queued row states: this is the second carrier it waited for
 - `a-development-configuration-that-resolves-to-a-live-machine` — K, since 0.0.33 · lacks one owner's global preference restated; the independent part is the mechanism and its check
 - `a-check-is-verified-by-the-case-it-rejects-and-the-case-it-accepts` — K, since 0.0.33 · lacks a second carrier
 - `a-page-that-outlives-its-build` — K, since 0.0.33 · lacks a second occurrence, and whether the framework's own documentation already states it
@@ -323,10 +321,8 @@ None.
 - `red-check-reads-one-language` — M, since 0.0.41 · lacks a second carrier; the language-neutral form tried
 - `a-path-limited-commit-refuses-a-new-file-after-the-gate` — M, since 0.0.41 · lacks a second carrier
 - `identify-a-discovered-device-by-model-before-writing` — K, since 0.0.41 · lacks a second carrier
-- `plan/running-unattended` — M, since 0.0.44 · lacks nothing
 - `plan/continue-orchestration` — M, since 0.0.44 · lacks a carrier of another owner
 - `a-style-guide-is-distilled-from-approved-copy` — M, since 0.0.44 · lacks a second occurrence and the literature
-- `plan/actuals-need-a-measure` — M, since 0.0.44 · lacks nothing
 - `a-new-enum-over-a-stored-field-reads-old-documents` — K, since 0.0.44 · lacks a second occurrence
 - `lanes/delegate-limit` — M, since 0.0.44 · lacks that the host's agent-launch tool can be matched by a pre-tool hook
 - `a-shared-quota-stops-every-lane-at-once` — M, since 0.0.44 · lacks a second carrier
@@ -354,9 +350,6 @@ None.
 - `three-review-angles-find-disjoint-defects` — K, since 0.0.46 · lacks THE INHERITED CLAIM IS WEAKER THAN IT READ: the low-overlap result did not survive re-analysis, which found no significant difference …
 - `a-deleted-regression-test-names-its-new-holder` — K, since 0.0.46 · lacks attributions corrected (ICSM 1998; the deletion dataset reports 91.4% obsolete); none of that literature reaches records that CITE a …
 - `a-mechanism-whose-every-member-destroys-its-access-needs-an-inert-one` — K, since 0.0.46 · lacks the one of six the literature did NOT refuse: no source describes a payload-free member that exercises only the delivery path. Still …
-- `a-budget-that-forces-a-degradation/budgets` — M, since 0.0.46 · lacks nothing
-- `measure-before-designing-the-fix/autonomy` — M, since 0.0.46 · lacks nothing
-- `index-read-not-routed/knowledge-retrieval` — M, since 0.0.46 · lacks nothing
 - `delegation-cost-is-set-by-search-not-by-model/pricing-a-delegation` — M, since 0.0.46 · lacks a second measurement on another task shape; one session's seven delegations is one sample
 - `a-publish-is-judged-by-what-the-target-gains` — K, since 0.0.46 · lacks a second carrier of another owner; every literature citation read from search summaries, not primary texts; the documented behaviour …
 - `a-string-dump-corroborates-presence-never-absence` — K, since 0.0.46 · lacks a second carrier; and the soundness framing wants a citation that was not obtainable here
@@ -367,7 +360,6 @@ None.
 - `a-mutual-exclusion-test-proves-the-overlap-first` — K, since 0.0.46 · lacks a second carrier; both occurrences are from one repository, though they are a week and two authors apart
 - `delegate-with-a-stop-rule-and-a-partial-rule` — M, since 0.0.46 · lacks a second carrier, and a count larger than one session
 - `a-declared-response-window-is-sized-on-the-hanging-failure` — K, since 0.0.46 · lacks a second carrier; and a measurement of how often the hanging path is the one left unmeasured, which one occurrence cannot show
-- `plan-calibrate` — M, since 0.0.46 · lacks nothing
 - `one-sided-log-of-a-two-sided-exchange` — K, since 0.0.46 · lacks a second carrier, and a case where the missing half is the response rather than the request
 - `last-one-wins-memory-loses-the-unreleased-predecessor` — K, since 0.0.46 · lacks a second carrier; and a case where the overwritten holder is production code rather than a tool
 
@@ -461,9 +453,12 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (361)
+## Answered: admitted, folded, refused or dropped (364)
 
 - `delegated-implementers` — **extended at 0.0.46**: into method/topics/delegated-implementers.md as rule 12: absolute paths and git -C on every command that leaves the …
+- `plan-calibrate` — **fixed at 0.0.46**: fixed earlier in this release, in two commits: the reader finds the estimate columns by name and reads every tasks …
+- `a-document-about-a-check-is-a-second-implementation` — **extended at 0.0.46**: into prompt-context.md principle 1: a sentence saying a check enforces a rule is a second implementation in prose …
+- `a-ratchet-counts-the-actor-not-the-form` — **extended at 0.0.46**: into prompt-context.md principle 2: name the actor the rule is about before choosing what to count, and run the …
 - `a-memoising-runner-makes-a-case-pass-by-being-skipped` — refused as a general claim: the family is test pollution and order-dependent tests (Gyori et al., ISSTA 2015) and the Erratic Test over a …
 - `data-location-is-part-of-the-deploy` — refused in its general form: known as install-versus-upgrade divergence, with two documented remedies — derive the fresh install from the …
 - `refusal-must-not-read-like-an-answer` — refused in its general form: the behaviour is documented and discussed in the tool's own community, and the remedy reached here is the one …

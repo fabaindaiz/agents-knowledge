@@ -262,6 +262,12 @@ system is part of what the gate checks**: that every document in the map exists,
 that every decision cited is defined, that every enforcer named is real. Those
 are the claims that rot fastest, because nothing else ever runs them.
 
+**A sentence in a document saying a check enforces a rule is a second implementation of that check, written
+in prose.** It can be false while the check itself is green, and nothing compares the two: the check tests the
+system, and no check tests the claim about the check. Where a later session reads the documents to decide whether
+a risk is already covered, a false sentence is worse than no sentence, because it ends the search. So a claim
+about a check names the check, and a check that changes drags every sentence that named it.
+
 ### 2. Rules are checked, not remembered
 
 Anything verifiable by reading the tree should be verified by a script that runs
@@ -313,6 +319,11 @@ was therefore not run. The mechanical check — no gate step installs anything �
 is not implemented anywhere yet.
 
 **Prevents:** documented architecture that nobody can tell has already eroded.
+
+**A ratchet that counts a syntactic form enforces the form, not the intent.** Before choosing what to count,
+name the actor the rule is about: a prohibition meant to restrain an automated agent, counted as occurrences of a
+call in the source, fails the gate on legitimate code people wrote for the product itself. The rule and the count
+must be aimed at the same subject, and the re-aimed check is run red before it is trusted.
 
 ### 3. Make the bad state unrepresentable before you validate it
 
@@ -421,6 +432,11 @@ throwaway probe in the code — normal, and deleted afterwards.
 
 **Prevents:** architecture argued from vibes, and the same optimisation being
 proposed forever.
+
+**Measure what the complaint is about before designing the fix for it.** The obvious hypothesis is often the
+wrong one, and a design built on it is expensive to unwind. The measurement belongs before the design round, not
+after it, and its result is written down whether or not it supports the plan — a measurement kept only when it
+agrees is not a measurement.
 
 ### 7. Name the class of bug this repo cannot see — then check it before it ships
 
@@ -1349,6 +1365,15 @@ was in the part of the window it no longer reasons over, and a compaction that
 takes with it the only copy of what the session knew.
 
 ---
+
+**A budget that forces a new thing to degrade existing ones is doing its job.** The right answer is to price
+the rise and decide it, not to degrade quietly: the degradation is cheap to make and invisible afterwards, so it
+is surfaced as a decision with its cost rather than absorbed as housekeeping.
+
+**An index a model reads and decides over beats a keyword router over the same index.** The router's cheapness is
+an illusion once it fires on every turn rather than once, and where retrieval is a judgement about what a request
+is really about, the rows themselves are the product: a matcher in front of them adds a failure mode without
+adding a decision.
 
 ## Engineering standards
 

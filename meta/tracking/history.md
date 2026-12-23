@@ -12,6 +12,14 @@ row here is a release's decision, with its reason.
 |---|---|
 | `delegated-implementers` | **extended at 0.0.46**: into method/topics/delegated-implementers.md as rule 12: absolute paths and git -C on every command that leaves the delegate's own tree |
 | `delegation-briefs/premise-rejection` | **admitted at 0.0.46**: into method/topics/delegated-implementers.md as rule 13: the brief declares what counts as success, including changing nothing, and says the premise may be rejected |
+| `plan-calibrate` | **fixed at 0.0.46**: fixed earlier in this release, in two commits: the reader finds the estimate columns by name and reads every tasks group, so a plan written with the template the same release ships measures whole |
+| `plan/running-unattended` | **applied at 0.0.46**: already in the release: the plan skill SKILL.md line 54 says the rule holds whether or not anyone asked for an unattended run; applied 2026-12-22 and left queued |
+| `plan/actuals-need-a-measure` | **applied at 0.0.46**: already in the release: the plan skill says an actual waits as pending, never as a guess, each landed task naming what will measure it; applied 2026-12-22 and left queued |
+| `a-document-about-a-check-is-a-second-implementation` | **extended at 0.0.46**: into prompt-context.md principle 1: a sentence saying a check enforces a rule is a second implementation in prose, and can be false while the check is green |
+| `a-ratchet-counts-the-actor-not-the-form` | **extended at 0.0.46**: into prompt-context.md principle 2: name the actor the rule is about before choosing what to count, and run the re-aimed check red |
+| `measure-before-designing-the-fix/autonomy` | **admitted at 0.0.46**: into prompt-context.md principle 6: measure what the complaint is about before designing the fix, and write the result down whether or not it supports the plan |
+| `a-budget-that-forces-a-degradation/budgets` | **admitted at 0.0.46**: into prompt-context.md, before the engineering standards: a budget that forces a degradation is doing its job; price the rise and decide it |
+| `index-read-not-routed/knowledge-retrieval` | **admitted at 0.0.46**: into prompt-context.md, before the engineering standards: an index a model reads beats a router over the same index, and the router's cheapness is an illusion once it fires every turn |
 
 ## Refused by carriers' harvests, taken in at 0.0.46
 
