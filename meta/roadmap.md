@@ -23,37 +23,32 @@ into `meta/archive/roadmap-states.md`. The session log lives in **this machine's
 entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
 and a fixture that exists nowhere in git*.
 
-**State: 0.0.45 is still the last cut release, and everything below is on `main`, unreleased.** Two closes ran on
-2026-12-23; this is the second.
+**State: 0.0.46 is cut, tagged and pushed, and carried to fourteen carriers.** Three closes ran on 2026-12-23; this is the third. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen.
+
+**Not reached, and why:** two carriers held uncommitted work that is not this session's, so nothing was written in them; one offers proposals under a name the manifest does not resolve; one has no bundle on disk; and six that did take the release still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — the thirteen unread spans (`i-5ed7e8-8989a4`) surfacing as a check. Six more carriers hold no proposals and were deliberately left for their own sessions.
 
 **What the day established, by measuring rather than assuming:**
 
 - **The friction is in the gate, not the guard**
-  ([`meta/reviews/2026-12-23-where-the-friction-actually-is.md`](reviews/2026-12-23-where-the-friction-actually-is.md)).
-  The guard refuses about six times in a thousand exposed commands, half of those from sessions testing it, and
-  **no refusal has ever cost an abandoned goal**. The gate is about 88% of all time inside shell calls, a quarter
-  of full-gate commits exceed the host's tool timeout (`i-5ed7e8-14398a`), and about one failed check in five
-  came from the tool tripping over figures it measures about itself — now fixed — or over the agent's own
-  figures meeting the privacy rules at the commit (`i-5ed7e8-15c154`, twenty-nine occurrences).
+  ([`meta/reviews/2026-12-23-where-the-friction-actually-is.md`](reviews/2026-12-23-where-the-friction-actually-is.md)):
+  the guard refuses about six times in a thousand exposed commands and **has never cost an abandoned goal**, while
+  the gate is about 88% of time inside shell calls, a quarter of full-gate commits exceed the host's timeout
+  (`i-5ed7e8-14398a`), and one failed check in five came from the tool tripping over its own figures
+  (`i-5ed7e8-15c154`).
 - **The most-tripped rule in the system is the *review more* answer**: twelve firings in 127 questions, and a
-  thirteenth while that very count was being reported (`i-5ed7e8-a33a53`). Both it and `i-5ed7e8-15c154` were
-  carried as minor for weeks and now carry their counts.
+  thirteenth while that count was being reported (`i-5ed7e8-a33a53`).
 - **Refining a refusal's wording rests on nothing measured for agents**
-  ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)).
-  What is measured is that **repetition destroys a warning**, and that written instructions are obeyed, cost over
-  a fifth more, and do not improve success — an argument for the enforcement ladder, not for more prose.
-- **Ten candidates admitted**, five as principles in `prompt-context.md` and two as rules for delegates; three
-  were already in the release and had simply never left the queue. **Fifteen remain admissible**, the oldest
-  waiting since 0.0.24.
+  ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)):
+  what is measured is that **repetition destroys a warning**, and that written instructions are obeyed, cost more
+  and do not improve success — an argument for the enforcement ladder, not for more prose.
+- **Ten candidates admitted**; three of them were already in the release and had never left the queue.
+  **Fifteen remain admissible**, the oldest waiting since 0.0.24.
 
 **The three things that wait on the owner, and on nobody else:**
 
-1. **The cut.** Twenty-four fragments wait; `release.py cycle --cut 0.0.46` needs only the word that the version
-   is closed (`d-5ed7e8-dd2ad3`). No carrier offers a new proposal: the harvest drained them, and eighteen
-   carriers hold proposals they cannot prune until a release lists them as received.
-2. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
+1. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
    skill that would widen permissions — correctly, since an agent that can widen its own oversight has none.
-3. **A reversible decision an agent took**, waiting for a look.
+2. **A reversible decision an agent took**, waiting for a look.
 
 **On this machine only** (`meta/tracking/machines.md`): an unmerged experiment branch whose eleven confirmatory
 tasks include **one fixture tracked on no branch at all** (`i-5ed7e8-76e883`) — it survives as untracked files
