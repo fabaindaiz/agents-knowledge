@@ -4,6 +4,53 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-23 (`s-5ed7e8-dd7e0d`)
+
+### Where we are
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-22 (`s-5ed7e8-68d506`, in this machine's log store): autonomy and the decision page are built,
+reviewed and merged into `main`; 0.0.45 remains the last cut release, so none of it has shipped yet.** What landed,
+unreleased, on `main`:
+
+- **A plan runs on its own.** It declares `Continue` (a report is not a stop while a plan with gates exists,
+  `d-5ed7e8-b93111`) and `Parking` (its own field: a simple or reversible question takes a default written
+  `unattended: <q> -> <default>`, any other is parked with the task it blocks, `d-5ed7e8-c8b0f1`). At a blocker the
+  run prepares options, never speculative work (`d-5ed7e8-3f7ee9`). `bundle.py now --park/--unpark`; a task may wait
+  on a parked question; the return report has a shape (`plan` §5a).
+- **A decision is shown, not described** (`d-5ed7e8-ba462f`, principle 15): `method/templates/decision.md`,
+  `bundle.py decide page`, and the `decide` skill (`d-5ed7e8-a1e8be`).
+- **The prompt hook stopped routing** (`d-5ed7e8-6bf821`): it names the knowledge index once a session and the model
+  reads the Markdown and decides. Routine deterministic mechanisms keep their scripts, by the owner's word.
+- **The descriptions cap rose** so a new skill is paid for in room, not by degrading six existing triggers
+  (`d-5ed7e8-ab102a`).
+
+**Three measurements, each a dated document in `meta/reviews/`:** what stops a session here (about a quarter of
+work units produce no tool call; guards cause about one stop in twenty, refuting the obvious hypothesis); whether
+the card router retrieves (about 2% of its citations end in the card being opened); and what the sources say about
+decisions-as-code versus interlinked Markdown (no measured support, and every vendor documents Markdown).
+
+**To continue, on any machine:**
+
+1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms
+   list; the `ag-core` plugin from the marketplace at its tag, then a restart.
+2. **The next cut** carries everything above, which no carrier has yet. Nine changelog fragments wait in
+   `sources/changes/`. The cut is the owner's word (`d-5ed7e8-dd2ad3`).
+3. **Still from 0.0.45:** each of the fourteen carriers holds it on a pushed `chore/agent-guides-0.0.45` branch and
+   runs its own gate, merge and activation in its next session (`d-5ed7e8-d8dd95`). The private organisation's
+   carriers were not carried, by the owner's word.
+4. **Next on the bundle:** score the index's rows against a held-out set (`i-5ed7e8-a9c026`); the 0.0.45 leftovers
+   (`i-5ed7e8-3eb141`); then the two items needing a decision-review first.
+
+**Waiting on the owner:** the next cut; the private organisation's carry; branch protection on the remotes
+(`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key. **Phase B — a scheduler that starts
+sessions with nobody present — waits by decision** (`d-5ed7e8-db8381`) until the first phase is measured against its
+written prediction.
+
+**On this machine only:** the carry backups in the session scratch folder; the session's log entry, in the machine's
+log store (`log_store = "machine"`).
+
+
 ## Replaced 2026-12-22 (`s-5ed7e8-68d506`)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.

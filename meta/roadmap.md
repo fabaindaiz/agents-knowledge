@@ -17,48 +17,44 @@ something else depends on — because that is what decides its order.
 | **Done** | shipped in a named version; kept one release, then removed |
 
 ## Where we are
-**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-**State on 2026-12-22 (`s-5ed7e8-68d506`, in this machine's log store): autonomy and the decision page are built,
-reviewed and merged into `main`; 0.0.45 remains the last cut release, so none of it has shipped yet.** What landed,
-unreleased, on `main`:
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it
+replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
 
-- **A plan runs on its own.** It declares `Continue` (a report is not a stop while a plan with gates exists,
-  `d-5ed7e8-b93111`) and `Parking` (its own field: a simple or reversible question takes a default written
-  `unattended: <q> -> <default>`, any other is parked with the task it blocks, `d-5ed7e8-c8b0f1`). At a blocker the
-  run prepares options, never speculative work (`d-5ed7e8-3f7ee9`). `bundle.py now --park/--unpark`; a task may wait
-  on a parked question; the return report has a shape (`plan` §5a).
-- **A decision is shown, not described** (`d-5ed7e8-ba462f`, principle 15): `method/templates/decision.md`,
-  `bundle.py decide page`, and the `decide` skill (`d-5ed7e8-a1e8be`).
-- **The prompt hook stopped routing** (`d-5ed7e8-6bf821`): it names the knowledge index once a session and the model
-  reads the Markdown and decides. Routine deterministic mechanisms keep their scripts, by the owner's word.
-- **The descriptions cap rose** so a new skill is paid for in room, not by degrading six existing triggers
-  (`d-5ed7e8-ab102a`).
+**State on 2026-12-23 (`s-5ed7e8-dd7e0d`, in this machine's log store): the carriers were harvested and their
+proposals taken in; a rule moved from text into the guard; 0.0.45 is still the last cut release, so none of this
+has shipped.** `main` is at the merge of both branches, pushed.
 
-**Three measurements, each a dated document in `meta/reviews/`:** what stops a session here (about a quarter of
-work units produce no tool call; guards cause about one stop in twenty, refuting the obvious hypothesis); whether
-the card router retrieves (about 2% of its citations end in the card being opened); and what the sources say about
-decisions-as-code versus interlinked Markdown (no measured support, and every vendor documents Markdown).
+**What landed, unreleased, on `main`:**
 
-**To continue, on any machine:**
+- **The harvest.** 24 carriers read of 25; they held 185 proposals, 114 already received and still awaiting their
+  own prune, **71 new**, taken in at 0.0.46: 22 candidates queued, 43 occurrences recorded against slugs already
+  held, 5 refused into the history, 4 experiment runs logged. Two proposals the home had shipped without a
+  received row were recorded with `release.py receive`. Full record and figures:
+  [`meta/reviews/2026-12-23-the-carriers-harvest.md`](reviews/2026-12-23-the-carriers-harvest.md).
+- **The admission rule says what a second repository of one owner is worth** (`d-5ed7e8-e38bb4`): a second
+  occurrence for knowledge candidates, for step 4 and no other, and a row's *lacks* is the proposing harvest's
+  judgement rather than a bar a release may not pass. About 160 of the queue's 333 rows waited on that line.
+- **An edit never shares a command with anything that may be refused** (`d-5ed7e8-00d857`, `i-88fb1d-d208c7`).
+  `bundle.py hook guard` reads a command's stages: where one redirects into a file and another matches a
+  `permissions` rule the host marks `ask` or `deny`, it asks and names the split. **Deliberately narrow** after
+  four review rounds found twenty-seven findings in a wider version, two of them false positives introduced while
+  fixing the round before: a write is a redirection, a refusable stage is one the host declares, and `sed -i` is
+  missed rather than guessed at. Principle 21.3 carries it, and `sources/bundle/README.md` and
+  `docs/introduccion.html` say it to carriers and to readers.
+- **`plan calibrate` works again**, twice repaired: it found the estimate columns by position while the template
+  had moved them, then read only the first tasks group. All thirteen of this repository's plans now read as they
+  did before either defect.
 
-1. `git fetch --tags && git switch main`. Python 3.11+, `git config core.hooksPath .githooks`, the private-terms
-   list; the `ag-core` plugin from the marketplace at its tag, then a restart.
-2. **The next cut** carries everything above, which no carrier has yet. Nine changelog fragments wait in
-   `sources/changes/`. The cut is the owner's word (`d-5ed7e8-dd2ad3`).
-3. **Still from 0.0.45:** each of the fourteen carriers holds it on a pushed `chore/agent-guides-0.0.45` branch and
-   runs its own gate, merge and activation in its next session (`d-5ed7e8-d8dd95`). The private organisation's
-   carriers were not carried, by the owner's word.
-4. **Next on the bundle:** score the index's rows against a held-out set (`i-5ed7e8-a9c026`); the 0.0.45 leftovers
-   (`i-5ed7e8-3eb141`); then the two items needing a decision-review first.
+**What is next, and whose it is.** The **cut** is the owner's word (`d-5ed7e8-dd2ad3`): 17 changelog fragments
+wait in `sources/changes/`, and it is the natural place for the one unread thing — round 4's own fixes. The
+carriers are far behind: `release.py align` reports 25 unaligned and 86 problems, none at 0.0.45, eleven holding
+an unmerged carry branch, some from 0.0.29 and 0.0.30, and one with no bundle on disk. The **thirteen unread
+spans** are planned and sized (`i-5ed7e8-8989a4`): twelve carrier sessions and one written off, because this
+repository's own span predates its session log.
 
-**Waiting on the owner:** the next cut; the private organisation's carry; branch protection on the remotes
-(`i-5ed7e8-b14c1a`); the cost calibration run, which needs the owner's API key. **Phase B — a scheduler that starts
-sessions with nobody present — waits by decision** (`d-5ed7e8-db8381`) until the first phase is measured against its
-written prediction.
-
-**On this machine only:** the carry backups in the session scratch folder; the session's log entry, in the machine's
-log store (`log_store = "machine"`).
+**On this machine only:** the session's log entry, in the machine's log store (`log_store = "machine"`); the
+gather directory, in the session scratch folder.
 
 ## Standing rules and facts
 
@@ -794,46 +790,6 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   holds 0.0.44 on a pushed branch, twelve merged and pushed (one after its full gate), one held for the owner's
   unfinished work on it. One carrier's proposal held back at intake was withdrawn at the owner's word. The
   introduction was rewritten on the owner's observations and an animated talk built from it.
-
-- **2026-12-07: 0.0.43 on the ten carriers open on this machine; the agent pushes `main` (`i-5ed7e8-3c9f71`,
-  `d-5ed7e8-2a5a73`, `d-5ed7e8-7ef15e`).** The owner asked for the agent to push `main`, chose a per-machine
-  preference with an opt-out, and to cut and carry at once. The guard's push rule was rewritten and reviewed three
-  times (deletes, `@` and `heads/main`, a matching push, a prune, a remote's mirror setting); the owner's user
-  settings dropped their deny; the agent pushed `main` itself for the first time. Each carrier's gate ran green, one
-  after its audit asked for a field the 0.0.42 entry lacked.
-
-- **2026-12-07: 0.0.41 and 0.0.42 cut; 0.0.42 on the ten carriers open on this machine (`i-5ed7e8-7860b6`).** 0.0.41
-  was cut after the 28 unreceived proposals of one carrier were received; a fresh review then found six important
-  defects in it, so its carry was paused and 0.0.42 fixed them, the cheap minor ones and the merge rule in the
-  skills, over three review rounds. Each carrier got the splice, the skills, the prune, `[language]` where its rules
-  state one, its own gate (two red on causes outside the carry, both rerun green: a toolchain the worktree lacked and
-  a known load-dependent timeout), an entry in its own log and language, and a pushed branch; one carrier's audit
-  required naming the new skill in its root file. Six carriers on this machine outside the reached folder were not
-  carried (*Blocked outside*).
-
-- **2026-12-01: 0.0.40 on every carrier open on one machine.** At the owner's word the ten branches of the first
-  carry were fast-forwarded into their default branches and pushed, and the home's `main` advanced. The six carriers
-  left out were carried the same way, onto pushed `chore/agent-guides-0.0.40` branches based on each one's
-  integration branch, not merged, since their own rules route work through review; `align` reports them aligned.
-  Their carries were spliced from a clean clone of the tag, because the home's own `.agents/` had moved past it.
-  Most needed their own audits taught the new files (the bare paths of `i-5ed7e8-6f12c9`, a template's placeholder
-  id); two gates are red on tests that fail the same way on their untouched base. The rule against bare paths moved
-  from `verify` into the home's `check`: in `verify` it failed every carrier holding the tagged release, which no
-  carrier can fix.
-
-- **2026-12-01: two defects the 0.0.40 carry found, fixed for the next release.** `i-5ed7e8-6f12c9`: the skills named
-  three bundle files by bare `method/...` or `knowledge/...` paths, which a carrier's path audit refused; they now
-  write `.agents/...` and the home's `check` refuses a bare one (`7be94d6`, moved out of `verify` by `60d9e12`). `i-5ed7e8-8aeaa7`: `release.py author`, run by the
-  pre-commit hook, refuses a commit whose author or committer is not the global identity (`fc4142d`); the cause of
-  the override is still not found, but the next one is caught at its first commit. The carrier branch committed
-  with its gate red was re-run here on a quieter machine: still red, **and its base without 0.0.40 fails the same
-  family of tests** (five, under the full gate's own load), so the red predates the release.
-
-- **2026-12-01: 0.0.40 cut, tagged and carried** (`s-5ed7e8-cc7a97`, `d-5ed7e8-137781`). Ten carriers on one machine
-  reached on branches `chore/agent-guides-0.0.40`, each committed and pushed, none merged; with the home, eleven
-  registered and `align` reports all eleven aligned. One carrier's gate is red on four timing tests that pass alone
-  and on its base, committed as such at the owner's word and said in its own log; one ran a narrowed gate, also said
-  there. The home's history was rewritten to the owner as author (`i-5ed7e8-8aeaa7`).
 
 - **2026-11-26: two items phase 1 finished but left in *Next*, found at the next session's start**: `memory-diff` from a worktree (lane B, `9331e02`) and the update and bootstrap reads trimmed (lane A, `5924e91`). The items, whole:
   - **`i-5ed7e8-11e17f` · `memory-diff` from a linked worktree reads the repository's memory.** It reads the

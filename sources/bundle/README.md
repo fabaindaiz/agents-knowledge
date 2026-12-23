@@ -109,6 +109,12 @@ hook (PostToolUse on Bash, Read, Grep and a background command's output) replace
 session used, and its base64, URL, hex and JSON forms, by `[secret:NAME]` in what the model sees; a source it cannot
 read, or a redaction that fails, withholds the whole output behind a notice.
 
+The guard also reads a command's **stages**: where one redirects into a file and another matches a `permissions`
+rule this host marks `ask` or `deny`, it asks first and says to send the edit as a command of its own, because a
+host answers a shell call whole and a refusal there loses the edit inside it (`i-88fb1d-d208c7`). It is narrow on
+purpose (`d-5ed7e8-00d857`): a write is a redirection, a refusable stage is one your own rules name, and an
+in-place editor such as `sed -i` is missed rather than guessed at.
+
 The limits, stated: the guard is a parser, so a path built at run time (a command substitution such as
 `cat $(echo .env)`, or a path inside an interpreter's code) passes it, and a program that prints its own environment
 (a script file, a server echoing headers) is caught only by the redaction; the redaction and the sandbox profile are

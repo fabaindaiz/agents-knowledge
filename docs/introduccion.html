@@ -433,6 +433,14 @@ td.tok { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 6
     <div class="examples"><span class="label">Ejemplo</span>
       <p>Una regla de permisos contra <code>git push</code> no atrapa la misma orden escrita como <code>git -C . push origin main</code>. El guard sí, porque analiza el comando y decide por lo que hace.</p>
     </div>
+    <div class="piece"><span class="label">Y una cosa más</span>
+      <p>Lee también las <em>etapas</em> de una orden. Si una escribe un fichero por redirección y otra coincide
+      con una regla de permisos que esta máquina marca <code>ask</code> o <code>deny</code>, pregunta antes y dice
+      que mandes la edición como orden aparte: un host rechaza la llamada de shell entera, así que un «no» ahí se
+      lleva también la edición, y la edición es el trabajo. Aquí el guard empareja la regla igual que el host, en
+      vez de interpretarla, porque lo que quiere predecir es justo lo que el host va a rechazar. Es estrecho a
+      propósito: escribir es una redirección, y <code>sed -i</code> se le escapa en vez de adivinarlo.</p>
+    </div>
     <div class="why"><span class="k">El límite, dicho</span><p>El guard es un analizador de comandos, no un sandbox: un script que arma su propio comando mientras corre puede pasarlo. El respaldo firme es la protección de ramas del servidor y el sandbox del sistema operativo.</p></div>
   </div>
 </section>
