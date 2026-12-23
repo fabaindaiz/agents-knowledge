@@ -11361,6 +11361,9 @@ def _plan_number(cell: str) -> float | None:
         return None
 
 
+PLAN_TASKS_HEADING = re.compile(r"#+\s*Tasks\b", re.IGNORECASE)
+
+
 def _plan_estimate_column(cells: list[str]) -> int | None:
     """The index of a tasks table's `Est.` column, found by name rather than by position. A template
     change that adds a column before it moves it, and a reader pinned to the position then finds no
@@ -11378,13 +11381,21 @@ def plan_calibration(plan: Path) -> PlanCalibration:
     remaining = 0.0
     rows = 0
     estimate_at: int | None = None
+    in_tasks_section, done_here = False, False
     for line in plan.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("#"):
+            in_tasks_section = bool(PLAN_TASKS_HEADING.match(line))
+            estimate_at, done_here = None, False
+            continue
+        if line.strip() and not line.startswith(("|", "<!--")):
+            estimate_at, done_here = None, done_here or estimate_at is not None
+            continue
         if not line.startswith("| "):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         header = _plan_estimate_column(cells)
         if header is not None:
-            estimate_at = header
+            estimate_at = None if done_here or not in_tasks_section else header
             continue
         if cells and cells[0].startswith("-") or TABLE_SEPARATOR.match(line.strip()):
             continue

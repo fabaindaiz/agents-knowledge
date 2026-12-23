@@ -84,12 +84,27 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 
+- **`i-5ed7e8-8989a4` · The thirteen spans no harvest has read, sized and planned.**
+  `meta/plans/2026-12-23-the-thirteen-unread-spans.md`. The gather reports them as 383 days, which invites
+  ordering the work by length; a probe through the `log` path each carrier file declares counted **134 entries**
+  instead, and the ordering inverts: the richest span is the shortest (48 entries in 10 days, more than a third
+  of the whole back catalogue), while the two longest hold 18 and 5 between 43 and 53 days. **This repository's
+  own span cannot be read at all**: its session log begins on 2026-11-24 and the span ends on 2026-11-23, so the
+  period predates the practice, and the honest outcome is writing it off rather than harvesting 199 commit
+  messages. Twelve carrier sessions remain, each one that carrier's own to run, with its candidate list shown to
+  the owner before anything is written. *Collision:* each carrier's `harvested_through` and `harvested_gaps`.
+  *Estimate:* 555 minutes over eight tasks, uncalibrated for a harvest session — which is what task 4 of the plan
+  is for.
+
 - **`i-5ed7e8-a33a53` · The question composer carries the *review more* answer, not only the guard that refuses
   without it.** Second occurrence, counted: the guard was written because a session asked four of its own questions
   without it (`d-5ed7e8-88a181`), and on 2026-12-22 it refused three more from a session that had the rule loaded
   and enforced. A rule broken with the rule loaded is a rule on the wrong rung: the guard catches it after the
-  message is composed, costing a turn each time, where the composer could never emit one without it. *Collision:*
-  `bundle.py hook question` and whatever composes a question message. *Estimate:* under an hour.
+  message is composed, costing a turn each time, where the composer could never emit one without it. **Fourth
+  incident, 2026-12-23**: the hook refused one more, in the first batch of questions a session composed, with this
+  very item open and the rule loaded. Four incidents across three sessions is no longer a habit to watch; it is the
+  argument for the rung. *Collision:* `bundle.py hook question` and whatever composes a question message.
+  *Estimate:* under an hour.
 - **`i-5ed7e8-15c154` · A figure an agent writes is run through the privacy rules before the line is written, not
   at the commit.** Third occurrence of the same shape, now counted across sessions: the `exact-count` rule refused
   commits on figures the agent had just written, twice on 2026-12-22 alone (a test count in a plan, a cap in a

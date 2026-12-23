@@ -1776,6 +1776,64 @@ class PlanCalibrate(Base):
         self.assertAlmostEqual(report.ratio, 0.25, places=4)
         self.assertEqual(report.remaining_estimate, 80)
 
+    def test_a_table_under_a_later_heading_is_not_added_to_the_tasks_table(self) -> None:
+        """The reader kept reading in tasks mode after the table ended, so a cost ledger wide enough to carry
+        cells where the estimate and the actual sit was read as more finished tasks, and a second table headed
+        the same way was added to the first. Found by a review in a fresh context, 2026-12-23."""
+        path = self.root / "ledger-after.md"
+        path.write_text(
+            "# A plan\n\n## Tasks\n\n" + self.HEAD
+            + "| 1 | The only task | done | M1 | 100 | 25 | 200 | 100 | 0 |\n"
+            + "\n## Cost ledger\n\n"
+            + "| Task | Model | Lane | X | Total | Remaining | Notes | More |\n|---|---|---|---|---|---|---|---|\n"
+            + "| One | opus | a | x | 180 | 320 | - | - |\n| Two | sonnet | b | y | 90 | 160 | - | - |\n")
+
+        report = B.plan_calibration(path)
+
+        self.assertEqual(report.rows, 1)
+        self.assertEqual(report.pairs, 1)
+
+    def test_prose_between_two_tables_ends_the_first(self) -> None:
+        """A heading was made to end the table, but a paragraph was not, so a ledger that follows one with no
+        heading of its own was still read as finished tasks (the second review round, 2026-12-23)."""
+        path = self.root / "prose-between.md"
+        path.write_text(
+            "# A plan\n\n## Tasks\n\n" + self.HEAD
+            + "| 1 | The only task | done | M1 | 100 | 200 | 200 | 100 | 0 |\n"
+            + "\nThe ledger follows, under no heading of its own.\n\n"
+            + "| Task | Model | Lane | Est. | Actual | Notes |\n|---|---|---|---|---|---|\n"
+            + "| One | opus | a | 10 | 60 | - |\n")
+
+        report = B.plan_calibration(path)
+
+        self.assertEqual(report.rows, 1)
+        self.assertEqual(report.pairs, 1)
+        self.assertAlmostEqual(report.ratio, 2.0, places=4)
+
+    def test_every_tasks_group_is_read_and_a_ledger_in_its_own_section_is_not(self) -> None:
+        """The template heads a group `## Tasks: <group>`, so several are normal; three of this repository's own
+        plans have three, five and six. An answer to the review that ended the reading at the first group cut a
+        27-row plan to 5, silently. Found by the third round, 2026-12-23, which ran the reader over every plan
+        the repository holds and diffed it against the reader before the change."""
+        path = self.root / "groups.md"
+        path.write_text(
+            "# A plan\n\n## Tasks: phase one\n\n" + self.HEAD
+            + "| 1 | One | done | M1 | 100 | 50 | 200 | 100 | 0 |\n"
+            + "\n<!-- a comment between a table and the next heading -->\n"
+            + "\n## Cost ledger\n\n"
+            + "| Task | Model | Lane | Est. | Actual | Notes |\n|---|---|---|---|---|---|\n"
+            + "| One | opus | a | 10 | 60 | - |\n"
+            + "\n## Tasks: phase two\n\n" + self.HEAD
+            + "| 2 | Two | done | M2 | 100 | 50 | 200 | 100 | 0 |\n"
+            + "| 3 | Three | waiting | M2 | 80 | | 160 | | 0 |\n")
+
+        report = B.plan_calibration(path)
+
+        self.assertEqual(report.rows, 3)
+        self.assertEqual(report.pairs, 2)
+        self.assertAlmostEqual(report.ratio, 0.5, places=4)
+        self.assertEqual(report.remaining_estimate, 80)
+
     def test_a_non_numeric_cell_is_skipped_rather_than_crashing_the_report(self) -> None:
         plan = self.plan("| 1 | With seven | done | M1 | 30 | with 7 | 60 | with 7 | 0 |\n"
                          "| 2 | Real | done | M1 | 100 | 25 | 200 | 100 | 0 |\n")

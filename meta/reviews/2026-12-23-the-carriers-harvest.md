@@ -109,29 +109,75 @@ this repository's own instruction file and in the shipped tool as *admitted 2026
 at 0.0.40. `p-68a70c4f52` is cited in the changelog of 0.0.44. Neither has a row in
 `meta/tracking/received.md`. The consequence is not cosmetic: the carrier holding the first still offers it,
 this harvest counted it as new, and no carrier will ever prune it, because the ledger the prune reads has
-never heard of it. `release.py receive` exists for exactly this and has not been run. These are the only two
-of 145 proposal ids cited anywhere in the home that are missing from the ledger.
+never heard of it. `release.py receive` exists for exactly this and had not been run; it has now.
 
-**3. Half the queue is blocked on a thing this machine cannot supply.** Of 333 queued candidates, **174 name
-a second carrier, repository, occurrence or source as what they lack**, and many name *a carrier of another
-owner* specifically. Every carrier on this machine belongs to one owner, and the proposals say so
+**Recounted after a review, over a wider scope** (every `.md` under `meta/` and `sources/`, the root files and
+the tool — 227 files, not the ten this first said — and **not** `received.md` itself, whose 976 ids are the
+ledger rather than citations of it): **166 proposal ids are cited there and one remains with no received row**,
+`p-5fd7b61d19`. Counting the ledger in as well reaches 977, which answers a different question. (The file count
+and the ledger count were wrong in a first draft of this paragraph — 223 and 906 — and a third review round
+caught both.) It is not a third case. Its intake held it back rather than admitting it, which
+is what the ledger is supposed to show, and this harvest's own sweep of the branches found it still carrying a
+privacy warning. The two above are the real ones, because the home shipped their content and said so.
+
+**3. Half the queue says it is blocked on something this machine cannot supply.** Of the 333 rows the queue's
+own table held before this harvest's intake, **about 160 name a second carrier, repository, occurrence or source
+as what they lack** — roughly half — and many name *a carrier of another owner* specifically.
+
+The figure is a count of a phrase, not a measurement, and it is reported to the precision it deserves. This
+document first said 174, which counted the 48 rows of the *Offered again, to merge* table as candidates as well;
+recounted over the queue's own table it is 161 by the predicate *a second carrier, repository, occurrence or
+source* in the *Lacks* cell, and a second reviewer's wording of the same predicate gives 160. The intake of this
+harvest then took the table to 355 rows, so any later count is of a different table. Every carrier on this machine belongs to one owner, and the proposals say so
 themselves: *one owner's second repository, so its agreement with the sibling measures that owner's global
-instruction file, not the rule's reach*. So a harvest run here can add occurrences without ever clearing
-that bar, and three of this harvest's new ideas arriving from two carriers at once does not clear it either.
-Either the admission rule names what a second site of the same owner is worth, or the queue grows without a
-path out. This is a question for the owner, not a ruling taken here.
+instruction file, not the rule's reach*.
+
+**The admission rule was already half of the answer, and this document first said otherwise.** Step 1 of
+*The lifecycle of a note* already held that a **method** candidate restating the owner's global instruction file
+counts as one occurrence however many carriers repeat it, and that such a rule is still admitted on a mechanism
+plus a check or a measured effect in one carrier. So the method half was never hard-blocked. What the rule said
+nothing about was a **knowledge** candidate, whose code, stack and failure are the repository's own and owe
+nothing to any instruction file — and the harvests kept writing the same *lacks* line over those too. Settled
+(`d-5ed7e8-e38bb4`): a second repository of one owner is a second occurrence for admission step 4 and for no
+other step, so a candidate still short of its literature is still short of it; and a row's *lacks* is named as
+the proposing harvest's judgement rather than a bar, so a release that finds the five steps met admits over it
+and records why. Nothing in it routes a candidate to `notes/review/`, which is where an admitted note goes when
+evidence turns against it — a first draft said otherwise and the second review round caught it here after the
+rule itself had been fixed.
 
 **4. The harvest has never read everything it thinks it has.** Thirteen carriers of twenty-four report a
 span before their own recorded harvest frontier that no harvest has read. Four report a later harvest on a
 branch the checkout does not hold, together carrying five proposals the checkout lacks. One carrier could
 not be read at all: it holds no bundle on disk, only on five branches, and its proposals were not gathered.
 
-## What was not done, and why
+## The sweep of the branches and the carrier that could not be read
 
-The intake was not run. `release.py intake` writes the 25 new ideas into the queue and the 43 occurrences
-against their slugs, and it belongs to the build of a release, which is the owner's word
-(`d-5ed7e8-dd2ad3`). The gather's directory is kept outside the repository so the intake can run from it
-unchanged. Nothing in the queue, the received ledger or the candidates table was touched by this run.
+Run at the owner's word, after the verdicts above.
+
+| What was swept | Result |
+|---|---|
+| Branches of two carriers holding proposals their checkout lacked | 4 worktrees gathered; the 5 predicted proposals found |
+| Of those 5, admissible | **none**: every one carries a privacy warning, so none may be taken in until its carrier generalises it |
+| The carrier with no bundle on disk, gathered from three of its branches | offers 0 proposals on all three |
+| Carriers changed by the sweep | none; every worktree was removed and each carrier's tree is as it was |
+
+A proposal cannot be edited, since its id seals its content, so answering those five means the carrier deleting
+each while it is unreceived and writing a new, generalised one. That is the carrier's own session, not this one.
+
+## What was taken in
+
+`release.py intake --version 0.0.46`, at the owner's word: **70 proposals received, 22 candidates queued, 5
+refused into the history, 4 experiment runs logged, 43 recorded against slugs already held.** The seventy-first
+is the orphan of finding 2, recorded by `release.py receive` before the run. Twenty-three rows carry an agent's
+privacy allowance for figures and wording quoted from published literature; none was reworded, because rewording
+a citation damages it.
 
 Two proposals are written in a language other than English and are translated when they are taken in, as
 the home's rule requires.
+
+## What was left for a plan
+
+The thirteen carriers with an unread span before their own harvest frontier. A span is not a gather: the harvest
+prompt has the carrier read its own records and transcripts for that period and write proposals in its own
+repository, showing its candidate list to the owner before writing any. That is thirteen carrier sessions, and
+it cannot run from here.
