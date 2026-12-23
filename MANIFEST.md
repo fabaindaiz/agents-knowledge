@@ -73,7 +73,7 @@ must re-measure.
 | A coding session's reads | about 7.0k tokens, measured 2026-12-23 after the cut | 7,640 (`d-5ed7e8-c4c830`, P7: the measured read plus a tenth) | checked (existing)  <!-- privacy-allow: agent: the bundle's own declared caps and budgets, which it publishes; they measure no repository, machine or person --> |
 | The reviewer before its first card | about 843, measured 2026-12-23, unchanged since the router review of 2026-12-09 added two steps to it: **a tenth of a percent of its budget**, where it was at the budget's edge that day. The index left its `Reads:` list at `d-5ed7e8-3f3016`; it loads its own definition and nothing else, and reaches a card by reading the index itself (`d-5ed7e8-6bf821` ended the routed path) | 6,900 | checked (existing), and the index's absence from that list by `router_problems`  <!-- privacy-allow: agent: the bundle's own declared caps and budgets, which it publishes; they measure no repository, machine or person --> |
 | One card | 345, measured 2026-12-23 | 360 | checked (existing) |
-| The roadmap's hand-off, *Where we are* | 469 words, measured 2026-12-23 | 500 words | checked |
+| The roadmap's hand-off, *Where we are* | 467 words, measured 2026-12-23 | 500 words | checked |
 | Cost against `minimal`, non-trivial tasks | ×2.74 [2.14, 3.57], measured on 0.0.30; **eight releases have shipped unmeasured since** (`d-5ed7e8-6a5524`) | no release costs more than ×1.10 of the previous, in the same run; aim ×1.5 | measured, every release |
 
 ## Direction

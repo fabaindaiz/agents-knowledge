@@ -4,6 +4,49 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-23, second close (`s-5ed7e8-22596e`)
+
+### Where we are
+
+**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it
+replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+
+**State on 2026-12-23 (`s-5ed7e8-dd7e0d`, in this machine's log store): the carriers were harvested and their
+proposals taken in; a rule moved from text into the guard; 0.0.45 is still the last cut release, so none of this
+has shipped.** `main` is at the merge of both branches, pushed.
+
+**What landed, unreleased, on `main`:**
+
+- **The harvest.** 24 carriers read of 25; they held 185 proposals, 114 already received and still awaiting their
+  own prune, **71 new**, taken in at 0.0.46: 22 candidates queued, 43 occurrences recorded against slugs already
+  held, 5 refused into the history, 4 experiment runs logged. Two proposals the home had shipped without a
+  received row were recorded with `release.py receive`. Full record and figures:
+  [`meta/reviews/2026-12-23-the-carriers-harvest.md`](../reviews/2026-12-23-the-carriers-harvest.md).
+- **The admission rule says what a second repository of one owner is worth** (`d-5ed7e8-e38bb4`): a second
+  occurrence for knowledge candidates, for step 4 and no other, and a row's *lacks* is the proposing harvest's
+  judgement rather than a bar a release may not pass. About 160 of the queue's 333 rows waited on that line.
+- **An edit never shares a command with anything that may be refused** (`d-5ed7e8-00d857`, `i-88fb1d-d208c7`).
+  `bundle.py hook guard` reads a command's stages: where one redirects into a file and another matches a
+  `permissions` rule the host marks `ask` or `deny`, it asks and names the split. **Deliberately narrow** after
+  four review rounds found twenty-seven findings in a wider version, two of them false positives introduced while
+  fixing the round before: a write is a redirection, a refusable stage is one the host declares, and `sed -i` is
+  missed rather than guessed at. Principle 21.3 carries it, and `sources/bundle/README.md` and
+  `docs/introduccion.html` say it to carriers and to readers.
+- **`plan calibrate` works again**, twice repaired: it found the estimate columns by position while the template
+  had moved them, then read only the first tasks group. All thirteen of this repository's plans now read as they
+  did before either defect.
+
+**What is next, and whose it is.** The **cut** is the owner's word (`d-5ed7e8-dd2ad3`): 17 changelog fragments
+wait in `sources/changes/`, and it is the natural place for the one unread thing — round 4's own fixes. The
+carriers are far behind: `release.py align` reports 25 unaligned and 86 problems, none at 0.0.45, eleven holding
+an unmerged carry branch, some from 0.0.29 and 0.0.30, and one with no bundle on disk. The **thirteen unread
+spans** are planned and sized (`i-5ed7e8-8989a4`): twelve carrier sessions and one written off, because this
+repository's own span predates its session log.
+
+**On this machine only:** the session's log entry, in the machine's log store (`log_store = "machine"`); the
+gather directory, in the session scratch folder.
+
+
 ## Replaced 2026-12-23 (`s-5ed7e8-dd7e0d`)
 
 ### Where we are

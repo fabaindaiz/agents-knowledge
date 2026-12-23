@@ -18,43 +18,47 @@ something else depends on — because that is what decides its order.
 
 ## Where we are
 
-**Read this first when resuming.** Rewritten at every close, within 500 words (`MANIFEST.md`); the hand-off it
-replaces is first added whole to `meta/archive/roadmap-states.md`, the home's session log.
+**Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes whole
+into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
+entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
+and a fixture that exists nowhere in git*.
 
-**State on 2026-12-23 (`s-5ed7e8-dd7e0d`, in this machine's log store): the carriers were harvested and their
-proposals taken in; a rule moved from text into the guard; 0.0.45 is still the last cut release, so none of this
-has shipped.** `main` is at the merge of both branches, pushed.
+**State: 0.0.45 is still the last cut release, and everything below is on `main`, unreleased.** Two closes ran on
+2026-12-23; this is the second.
 
-**What landed, unreleased, on `main`:**
+**What the day established, by measuring rather than assuming:**
 
-- **The harvest.** 24 carriers read of 25; they held 185 proposals, 114 already received and still awaiting their
-  own prune, **71 new**, taken in at 0.0.46: 22 candidates queued, 43 occurrences recorded against slugs already
-  held, 5 refused into the history, 4 experiment runs logged. Two proposals the home had shipped without a
-  received row were recorded with `release.py receive`. Full record and figures:
-  [`meta/reviews/2026-12-23-the-carriers-harvest.md`](reviews/2026-12-23-the-carriers-harvest.md).
-- **The admission rule says what a second repository of one owner is worth** (`d-5ed7e8-e38bb4`): a second
-  occurrence for knowledge candidates, for step 4 and no other, and a row's *lacks* is the proposing harvest's
-  judgement rather than a bar a release may not pass. About 160 of the queue's 333 rows waited on that line.
-- **An edit never shares a command with anything that may be refused** (`d-5ed7e8-00d857`, `i-88fb1d-d208c7`).
-  `bundle.py hook guard` reads a command's stages: where one redirects into a file and another matches a
-  `permissions` rule the host marks `ask` or `deny`, it asks and names the split. **Deliberately narrow** after
-  four review rounds found twenty-seven findings in a wider version, two of them false positives introduced while
-  fixing the round before: a write is a redirection, a refusable stage is one the host declares, and `sed -i` is
-  missed rather than guessed at. Principle 21.3 carries it, and `sources/bundle/README.md` and
-  `docs/introduccion.html` say it to carriers and to readers.
-- **`plan calibrate` works again**, twice repaired: it found the estimate columns by position while the template
-  had moved them, then read only the first tasks group. All thirteen of this repository's plans now read as they
-  did before either defect.
+- **The friction is in the gate, not the guard**
+  ([`meta/reviews/2026-12-23-where-the-friction-actually-is.md`](reviews/2026-12-23-where-the-friction-actually-is.md)).
+  The guard refuses about six times in a thousand exposed commands, half of those from sessions testing it, and
+  **no refusal has ever cost an abandoned goal**. The gate is about 88% of all time inside shell calls, a quarter
+  of full-gate commits exceed the host's tool timeout (`i-5ed7e8-14398a`), and about one failed check in five
+  came from the tool tripping over figures it measures about itself — now fixed — or over the agent's own
+  figures meeting the privacy rules at the commit (`i-5ed7e8-15c154`, twenty-nine occurrences).
+- **The most-tripped rule in the system is the *review more* answer**: twelve firings in 127 questions, and a
+  thirteenth while that very count was being reported (`i-5ed7e8-a33a53`). Both it and `i-5ed7e8-15c154` were
+  carried as minor for weeks and now carry their counts.
+- **Refining a refusal's wording rests on nothing measured for agents**
+  ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)).
+  What is measured is that **repetition destroys a warning**, and that written instructions are obeyed, cost over
+  a fifth more, and do not improve success — an argument for the enforcement ladder, not for more prose.
+- **Ten candidates admitted**, five as principles in `prompt-context.md` and two as rules for delegates; three
+  were already in the release and had simply never left the queue. **Fifteen remain admissible**, the oldest
+  waiting since 0.0.24.
 
-**What is next, and whose it is.** The **cut** is the owner's word (`d-5ed7e8-dd2ad3`): 17 changelog fragments
-wait in `sources/changes/`, and it is the natural place for the one unread thing — round 4's own fixes. The
-carriers are far behind: `release.py align` reports 25 unaligned and 86 problems, none at 0.0.45, eleven holding
-an unmerged carry branch, some from 0.0.29 and 0.0.30, and one with no bundle on disk. The **thirteen unread
-spans** are planned and sized (`i-5ed7e8-8989a4`): twelve carrier sessions and one written off, because this
-repository's own span predates its session log.
+**The three things that wait on the owner, and on nobody else:**
 
-**On this machine only:** the session's log entry, in the machine's log store (`log_store = "machine"`); the
-gather directory, in the session scratch folder.
+1. **The cut.** Twenty-four fragments wait; `release.py cycle --cut 0.0.46` needs only the word that the version
+   is closed (`d-5ed7e8-dd2ad3`). No carrier offers a new proposal: the harvest drained them, and eighteen
+   carriers hold proposals they cannot prune until a release lists them as received.
+2. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
+   skill that would widen permissions — correctly, since an agent that can widen its own oversight has none.
+3. **A reversible decision an agent took**, waiting for a look.
+
+**On this machine only** (`meta/tracking/machines.md`): an unmerged experiment branch whose eleven confirmatory
+tasks include **one fixture tracked on no branch at all** (`i-5ed7e8-76e883`) — it survives as untracked files
+here, copied to a session scratch folder that a cleanup would clear; nine carry branches committed and unpushed;
+and the session log.
 
 ## Standing rules and facts
 
