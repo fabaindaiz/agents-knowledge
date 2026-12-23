@@ -80,8 +80,7 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
-  release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, about
-  +7,300 lines — last touched 2026-12-03, while the default branch has moved 194 commits since. Twelve task
+  release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved 194 commits since. Twelve task
   directories under `evals/tasks/` exist **only there**: the clean confirmatory set built blind, a review
   directory, and the isolation work. One of them also sits in the working tree of the default branch as an
   **untracked partial copy** (`evals/tasks/isolated-copy-not-checkout/`, holding only its `repo` directory),
