@@ -79,6 +79,18 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-14398a` · The full gate's median sits just under the host's tool timeout, and a quarter of commits
+  cross it.** Measured 2026-12-23 over this machine's transcripts
+  (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`): `release.py commit` at the full gate has a median
+  of about 102 s and a p90 of about 164 s against a 120 s tool timeout, so **about a quarter of full-gate commits
+  time out and must be moved to the background** — every integration point costs a second turn. Gate-family calls
+  are about **88% of all time spent inside shell calls**. The fast tier is four times quicker (median about 25 s)
+  and is already the answer for a feature's own commits; what is unanswered is the integration point itself.
+  *Options, none decided:* run the full gate in the background by default and report when it lands; split it so
+  the slow half runs after the commit rather than before it; or cut what it repeats, since `build --check`,
+  `check` and the suite each re-derive work the others did. **Measure before designing** — the breakdown of where
+  the 102 s goes has not been taken. *Estimate:* 1 h to measure, then the design. *Collides with:* `release.py`
+  and every commit path.
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
   release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved by about two hundred commits since. Twelve directories under `evals/tasks/` exist **only there**: eleven tasks — the clean confirmatory set
   built blind and the isolation work — plus a `_review` directory, which is why the heading says eleven and this
@@ -115,6 +127,7 @@ never committed; the names of private carriers are in the local private-terms li
   very item open and the rule loaded. Four incidents across three sessions is no longer a habit to watch; it is the
   argument for the rung. *Collision:* `bundle.py hook question` and whatever composes a question message.
   *Estimate:* under an hour.
+  **Counted 2026-12-23 over this machine's transcripts: twelve firings in 127 questions, about one in ten, which makes it the most-tripped rule in the whole system** — more than the entire guard (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`). It has been carried as a second, then a fourth occurrence; it is twelve, and the agent trips it repeatedly *within* one session, which is the repetition the alert literature says destroys a warning. **Promote it: it is the one rule whose fix is backed by a count.**
 - **`i-5ed7e8-15c154` · A figure an agent writes is run through the privacy rules before the line is written, not
   at the commit.** Third occurrence of the same shape, now counted across sessions: the `exact-count` rule refused
   commits on figures the agent had just written, twice on 2026-12-22 alone (a test count in a plan, a cap in a
@@ -122,6 +135,7 @@ never committed; the names of private carriers are in the local private-terms li
   `i-5ed7e8-c7e6b2`'s neighbourhood. The fix already proposed elsewhere — run the rules over a row before it is
   written — answers all of them. *Collision:* the privacy check's callers. *Estimate:* about an hour.
 
+  **Counted 2026-12-23: twenty-nine of about 104 failed build, check and commit runs were privacy warnings on figures the agent itself had just written** — the second-largest cause of a failed check, behind only the tool's own self-measured cells going stale (41). It was carried as a third occurrence. **Promote it.**
 - **`i-5ed7e8-a9c026` · Score the card router against a held-out set** (`d-5ed7e8-467666`). The router fires on every prompt and injected on the order of a thousand card citations over sixty days; about 2% were followed by the card being opened, the ten most-cited hold about 70% of the citations and were opened none, and eleven of the fifty-three cards were never cited at all (`meta/reviews/2026-12-22-does-the-card-router-retrieve.md`). Build about thirty real requests from this machine's transcripts, label each with the card that applies — the agent's labels first, marked as its own, the owner correcting only the disagreements — and score hits, misses and declines on requests the index had the vocabulary for. **Superseded in part by `d-5ed7e8-6bf821`**, which removed the router from the prompt hook without waiting for the number; the held-out set is still what would say whether the index's rows themselves are the right ones, and is kept for that. *Collision:* `bundle.py lookup` and the `UserPromptSubmit` hook. *Estimate:* about two hours.
 - **`i-5ed7e8-3eb141` · 0.0.45 leftovers, minor.** The second review's minor findings left out of the cut: the parsed "what" phrases stay English inside the Spanish guard messages, and `GUARD_FALLBACK` is English only; a `test_guard` case reading the user's local settings fails when `CLAUDE_CONFIG_DIR` points elsewhere. Also: the close counted five delegates overlapping in one session against a declared three, and the `delegate` hook refused none; find why. **A second overrun was read on 2026-12-23 from a live-state file of 2026-12-01** — the close there reported four delegates at once against three declared — but it says nothing about this hook, which did not exist until 2026-12-08 (`664a5f4`), and the file has since been deleted, so nobody can check it again. It is recorded as an unverifiable recollection and must not be counted as evidence. What does bear on the question is `meta/blocks.md`: on 2026-12-07 the *host's* own `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` refused a fourth launch, so the first thing to establish is which of the two ceilings is acting. *Collision:* the guard's message table and its tests; the delegate hook. *Estimate:* about an hour.
 - **`i-5ed7e8-b14c1a` · Branch protection on the remotes, the firm backstop for `main`.** The guard reads a push of
