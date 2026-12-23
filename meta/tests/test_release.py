@@ -1458,6 +1458,20 @@ class CommitCommand(Base):
             code = self.R.commit_files(message, files, self.repo, gate=gate or self.PASS, stale=stale)
         return code, out.getvalue()
 
+    def test_a_stale_release_names_the_files_to_add_rather_than_only_saying_to_build(self) -> None:
+        """Counted three times in one session (2026-12-23): the refusal said *run build and name its files too*
+        and left the caller to work out which. It already holds the answer — every problem begins with the path
+        of the file that is wrong — so naming them turns a search into a copy."""
+        problems = ["CHANGELOG.md: generated, and not what the sources produce (run `release.py build`)",
+                    "tools/bundle.py: generated, and not what the sources produce (run `release.py build`)"]
+
+        with self.assertRaises(self.R.RefusedError) as refused:
+            self.call(["a.md"], stale=lambda root: problems)
+
+        said = str(refused.exception)
+        self.assertIn("CHANGELOG.md", said)
+        self.assertIn("tools/bundle.py", said)
+
     def test_only_the_named_files_are_committed_and_the_rest_is_left_as_it_was(self) -> None:
         for name in ("a.md", "b.md", "c.md"):
             (self.repo / name).write_text(f"{name} two\n")

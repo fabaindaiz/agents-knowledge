@@ -3193,8 +3193,17 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
         env = {**os.environ, "GIT_INDEX_FILE": str(export_index(root, files, export))}
         problems = stale(export)
         if problems:
+            named = []
+            for problem in problems:  # every problem begins with the path of the file that is wrong
+                head = problem.split(":", 1)[0].strip()
+                if head and head not in named:
+                    named.append(head)
+            # Counted three times in one session (2026-12-23): saying *name its files too* without saying which
+            # made the caller search for what this list already holds. A refusal that costs a turn should spend
+            # it on the answer, not on the question.
             raise RefusedError(f"commit: what would be committed holds a stale release ({len(problems)} problems, "
-                               f"first: {problems[0]}); run `release.py build` and name its files too")
+                               f"first: {problems[0]}); run `release.py build`, then name these files too: "
+                               + " ".join(named))
         for name, command in gate:
             run = subprocess.run(command, cwd=export, capture_output=True, text=True, env=env)
             if run.returncode != 0:
