@@ -23,9 +23,9 @@ into `meta/archive/roadmap-states.md`. The session log lives in **this machine's
 entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
 and a fixture that exists nowhere in git*.
 
-**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen, and this repository's own four learnings are written as proposals for the next release.
+**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals the release lists as received were pruned from those fourteen, and this repository's own four learnings wait as proposals.
 
-**Not reached:** two carriers held uncommitted work that is not this session's; one offers proposals under a name the manifest does not resolve; one has no bundle on disk; six hold no proposals and were left for their own sessions. Six that did take the release still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
+**The window to carry 0.0.46 is closed:** the privacy fix made while closing the release moved the home's release tree past its own tag, and a release is carried from a tag. The remaining carriers take the next release, whose single fragment is that fix. **Not reached:** five carriers hold uncommitted work that is not this session's; two sit on their own working branch, which a session does not move; one has a name the manifest does not resolve; one has no bundle on disk. Six that did take it still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
 
 **What the day established, by measuring rather than assuming:**
 
@@ -35,14 +35,12 @@ and a fixture that exists nowhere in git*.
   the gate is about 88% of time inside shell calls, a quarter of full-gate commits exceed the host's timeout
   (`i-5ed7e8-14398a`), and one failed check in five came from the tool tripping over its own figures
   (`i-5ed7e8-15c154`).
-- **The most-tripped rule in the system is the *review more* answer**: twelve firings in 127 questions, and a
-  thirteenth while that count was being reported (`i-5ed7e8-a33a53`).
 - **Refining a refusal's wording rests on nothing measured for agents**
   ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)):
   what is measured is that **repetition destroys a warning**, and that written instructions are obeyed, cost more
   and do not improve success — an argument for the enforcement ladder, not for more prose.
-- **Ten candidates admitted**; three of them were already in the release and had never left the queue.
-  **Fifteen remain admissible**, the oldest waiting since 0.0.24.
+- **Ten candidates admitted**; three were already in the release and had never left the queue. **Fifteen remain
+  admissible**, the oldest since 0.0.24.
 
 **The three things that wait on the owner, and on nobody else:**
 
