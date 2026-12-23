@@ -27,23 +27,33 @@ measured whole. The figures below are from those runs, on this machine, today.
 working tree, which obeys it. **The installed plugin runs the same hook with `--from-plugin`, and it is the last
 released version, from before the decision — so it still routes.**
 
-A first reading of this said the project's copy *yields* to the plugin, and that the two would only collide after a
-cut. Both halves were wrong, and the measurement says something sharper: `plugin_runs_hook` returns **False** here,
-so the project's copy does not yield at all. **Both copies run today.** The new mechanism says where the index is,
-once a session; the old one injects rows on every turn after that. Both messages appear in this session's own
-transcript, which is how it was caught.
+**The project's copy yields, so only the plugin routes.** Run as the host runs it, with no flags, the project's
+copy prints nothing; `plugin_runs_hook` returns True because the enabled plugin wires the same hook with
+`--from-plugin` at a version not below its own.
+
+A middle version of this document claimed the opposite — that neither copy yields and both run today. **That claim
+was false, and the probe behind it was wrong twice over:** it called `plugin_runs_hook(repo, name, host_event)`
+when the signature is `(repo, host_event, name)`, so the match could never succeed, and it passed `--from-plugin`
+to the hook, which is precisely the flag that *skips* the yield being tested. Both messages seen in this session's
+transcript come from the plugin, not one from each copy: the released copy prints the *read the index yourself*
+line when the request is not in English and the card rows when it matches, and both were reproduced from it.
+
+**Where a collision really is coming:** the yield requires the plugin's version to be at least the tool's. Cut this
+repository to the next version while the installed plugin stays at the last one, and `plugin_runs_hook` returns
+False — then the project's copy runs its once-a-session line **and** the old plugin keeps injecting rows, until
+the plugin is reinstalled from the new tag.
 
 Reproduced, same input to both copies:
 
 | Copy | Output, same input |
 |---|---|
-| the tool on the default branch | the index's path and when to read it, **398 characters, once per session**; nothing on every later prompt |
+| the tool on the default branch | silent, because it yields; forced past the yield it gives the index's path, **398 characters, once per session**, and nothing after |
 | the installed plugin, last release | `Rows of the bundle that may apply to this request …` with up to three card rows, **on every prompt** |
 
-Measuring that first row needs the session id the host exports (`CLAUDE_CODE_SESSION_ID`); a probe that passes a
-`session_id` in the hook's JSON is ignored, and a probe run in this session reads a marker this session already
-set. Both mistakes were made here before the numbers above were trusted — the same call returns 398 characters on
-its first use of a session id and 0 on its second.
+Measuring that first row takes three things a probe gets wrong by default: the session id must come from
+`CLAUDE_CODE_SESSION_ID`, since a `session_id` in the hook's JSON is ignored; a probe run inside this session reads
+a marker this session already set; and the flag used to force the hook past its yield must be `--spare`, never
+`--from-plugin`. Every one of those mistakes was made here first.
 
 Measured over four real prompts through the released copy: **0, 341, 400 and 556 characters**, about a hundred
 tokens when it fires. A later probe on a fifth prompt returned more than twice the longest of those four, so a hundred tokens is the low
@@ -58,19 +68,21 @@ most turns. Over a session of this length the two are the same order, and the in
 every row, judged by the model against what it is actually doing, instead of up to three chosen by keyword. Under a
 criterion that will spend context for a better answer, there is no case left for the matcher at all.
 
-**The cut alone does not close this.** The old copy stops routing only when the plugin on each machine is
-reinstalled from the new tag. Until then a cut makes it no better here, and the present state — one hook saying
-*read the index yourself* while another keeps handing over three rows — is what the model actually gets.
+**The cut alone does not close this, and for a while it makes it worse.** The old copy stops routing only when
+the plugin on each machine is reinstalled from the new tag; between the cut and that reinstall, both copies speak.
+So the cut is necessary and not sufficient, and the step that actually ends the router is the plugin update that
+follows it.
 
 ## 2. A mechanism shown wrong by its own output, in this session
 
 `bundle.py memory-diff` compares the assistant's local memories against the repository and says which the
 repository holds nowhere. In this session's close it reported **three memories as held only on this machine**.
-All three were read against the repository by hand. **Two were held whole**, and the rules of the third were
-held — one in the root instruction file, two in principle 15, which carries the four modes of the *review more*
+The three were `findings-reported-honestly-paper-style`, `review-turn-format` and
+`owner-authorization-unblocks-merges`. All three were read against the repository by hand. **The first two were
+held whole**, and the rule of the third was held — one in the root instruction file, two in principle 15, which carries the four modes of the *review more*
 answer, the one-click check before a costly decision, and the table of skills offered before a plan.
 
-**The third was not held whole, and saying so cost a second reading.** `owner-authorization-unblocks-merges` keeps
+**The third was not held whole, and saying so cost a second reading.** It keeps
 one operational clause the repository did not have anywhere: that `git push origin <sha>:main` fast-forwards from
 an isolated worktree without leaving it, and that an isolation default is not a reason to hand the command back to
 a human who will then find it refused by the same isolation. The rule around it was held; that clause was not. It
@@ -170,11 +182,21 @@ than predicted and under its predicted tokens.** That is a correction to apply t
 about models.
 
 
-## This document was wrong twice, and both are recorded above
+## This document was wrong three times, and each correction is above
 
-A delegate read it against the machine and found one claim false and two overstated; the false one — that the
-model judge was never built — was checked again here and the delegate was right. Two of its own readings were then
-checked and did **not** hold: that the project's copy of the prompt hook is silent because the two versions are
-equal (it does not yield at all, and the collision is present rather than future), and that the once-a-session
-marker explains the silence seen in a probe (the probe was passing a session id the code never reads). The method
-that settled each of them was the same: run the thing with the input the host really gives it.
+Two delegates read it against the machine, in two rounds.
+
+The first found that its claim *the model judge was never built* was false — it is built, wired and running — and
+that its claim *all three memories were already in the repository* was too strong. Both were checked again here and
+the delegate was right both times.
+
+The reply to that round then introduced a **worse** error than either: it rejected the delegate's account of the
+prompt hook and asserted that both copies run today. The second round refuted it, and the refutation holds. The
+probe behind the bad claim had the function's arguments in the wrong order and passed the one flag that skips the
+check it was testing — two independent mistakes that happened to agree, which is why the wrong answer looked
+consistent with a transcript that in fact had a simpler explanation.
+
+**The lesson that generalises is not about hooks.** A correction is not safer than the thing it corrects, and a
+measurement that merely confirms the reading you already arrived at deserves the same scrutiny as one that
+contradicts it. The first delegate was right and was overruled; what caught it was running the thing a second time,
+with no flag that could flatter the answer.

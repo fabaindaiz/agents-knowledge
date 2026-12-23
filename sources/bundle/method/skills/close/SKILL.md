@@ -239,7 +239,8 @@ is a gate the owner holds*; `d-5ed7e8-066a00`).
 - **Merging and pushing the main branch are the agent's once reviewed.** Merge into the main branch once the gate
   passes and the review protocol has read the change, as a fast-forward, unless the repository's own rule keeps
   merging for the human (`d-5ed7e8-2bb865`); from an isolated worktree, `git push origin <sha>:main` does the
-  fast-forward without leaving it, and leaving it first also works. **Where the human has authorised the merge
+  fast-forward without leaving it — it updates the remote ref only, so the local `main` stays behind until it
+  is fetched where it is checked out — and leaving it first also works. **Where the human has authorised the merge
   or the push, an isolation default is not a reason to hand the command back**: a command handed back is one
   the human then finds refused by the same isolation, which is the worst of both. Push it, and every other
   branch, yourself, after the checks the push depends on have printed (`d-5ed7e8-2a5a73`). A forced push is the
