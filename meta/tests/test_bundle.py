@@ -1754,6 +1754,28 @@ class PlanCalibrate(Base):
         self.assertEqual(report.pairs, 0)
         self.assertEqual(report.remaining_estimate, 100)
 
+    HEAD_WAITS_ON = ("| # | Task | State | Waits on | Milestone | Est. (min) | Actual (min) "
+                     "| Est. (ktok) | Actual (ktok) | Rounds |\n"
+                     "|---|---|---|---|---|---|---|---|---|---|\n")
+
+    def test_the_tasks_header_is_found_by_its_column_names_not_by_their_position(self) -> None:
+        """The template gained a `Waits on` column, which moved `Est. (min)` from the fifth cell to the
+        sixth. The reader pinned the position, so a plan written with the template the same release
+        shipped reported no task with an estimate and exited 0 — a silent zero, which reads like a plan
+        with no actuals rather than like a reader that could not find its table. Offered by a carrier on
+        2026-12-09 and confirmed here by reading the function against the template."""
+        path = self.root / "waits-on-plan.md"
+        path.write_text("# A plan\n\n## Tasks\n\n" + self.HEAD_WAITS_ON
+                        + "| 1 | Done | done | — | M1 | 100 | 25 | 200 | 100 | 0 |\n"
+                        + "| 2 | Waiting | waiting | 1 | M2 | 80 | | 160 | | 1 |\n")
+
+        report = B.plan_calibration(path)
+
+        self.assertEqual(report.rows, 2)
+        self.assertEqual(report.pairs, 1)
+        self.assertAlmostEqual(report.ratio, 0.25, places=4)
+        self.assertEqual(report.remaining_estimate, 80)
+
     def test_a_non_numeric_cell_is_skipped_rather_than_crashing_the_report(self) -> None:
         plan = self.plan("| 1 | With seven | done | M1 | 30 | with 7 | 60 | with 7 | 0 |\n"
                          "| 2 | Real | done | M1 | 100 | 25 | 200 | 100 | 0 |\n")

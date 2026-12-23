@@ -11361,24 +11361,36 @@ def _plan_number(cell: str) -> float | None:
         return None
 
 
+def _plan_estimate_column(cells: list[str]) -> int | None:
+    """The index of a tasks table's `Est.` column, found by name rather than by position. A template
+    change that adds a column before it moves it, and a reader pinned to the position then finds no
+    table at all and reports zero rows with exit 0 — a silence that reads like a plan with no actuals
+    (offered by a carrier on 2026-12-09, confirmed against the template)."""
+    for i in range(len(cells) - 1):
+        if cells[i].lower().startswith("est.") and cells[i + 1].lower().startswith("actual"):
+            return i
+    return None
+
+
 def plan_calibration(plan: Path) -> PlanCalibration:
     """Actual against estimate over a plan's finished rows, and what that says about what has not started."""
     ratios: list[float] = []
     remaining = 0.0
     rows = 0
-    in_tasks = False
+    estimate_at: int | None = None
     for line in plan.read_text(encoding="utf-8").split("\n"):
         if not line.startswith("| "):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) > 5 and cells[4].lower().startswith("est.") and cells[5].lower().startswith("actual"):
-            in_tasks = True
+        header = _plan_estimate_column(cells)
+        if header is not None:
+            estimate_at = header
             continue
         if cells and cells[0].startswith("-") or TABLE_SEPARATOR.match(line.strip()):
             continue
-        if not in_tasks or len(cells) < 6 or cells[0].lower() in {"#", "id"}:
+        if estimate_at is None or len(cells) <= estimate_at + 1 or cells[0].lower() in {"#", "id"}:
             continue
-        estimate, actual = _plan_number(cells[4]), _plan_number(cells[5])
+        estimate, actual = _plan_number(cells[estimate_at]), _plan_number(cells[estimate_at + 1])
         if estimate is None or estimate <= 0:
             continue
         rows += 1
