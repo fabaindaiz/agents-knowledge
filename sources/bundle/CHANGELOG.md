@@ -8,6 +8,18 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+## [0.0.48] - 2026-12-24
+
+### Added
+
+- **`release.py candidates` lists the queued learnings a release may decide now**, oldest first, with the reason it may: those whose own row says nothing is lacking, and those held only by a second carrier — a judgement the method already overrides, since *"what a candidate says it lacks is the proposing harvest's judgement, and the release makes its own"*. Measured over a queue of some four hundred rows: a third asked only for a second carrier and a tenth said nothing was lacking, so the queue looked blocked on evidence while much of it was blocked on nobody re-reading it. The table showed the harvest's view and nothing showed the release's.
+- **Three more notes admitted from the queue.** *A fix at the call site leaves the others*: a defect worked around where it was noticed stays at every other call site of the same interface, so fix the contract or count the sites and publish how many are still exposed. *A contract test checks the value the receiver sees*: a test asserting what your code handed the client library passes while the library encodes it on the way, so assert on the receiver's side with a character the transport may touch. *Review copy in its rendered company*: two lines each correct alone can say together what neither says, which a review of a string list cannot see.
+- **Two notes admitted from the queue, waiting since the twentieth release.** *A batch read is unordered*: a batch interface answers a set of keys, so carry the key on every result and join by it — a missing key does not shift one pair but every pair after it, and nothing fails at the time. *Untracking a committed secret fixes nothing*: it stays in every commit that carried it, so rotate first, scan each commit about to be pushed rather than the working tree, and where you decide not to rewrite published history, write that decision down with the condition that reopens it.
+
+### Fixed
+
+- **`release.py candidates` no longer offers method candidates the second-repository relief.** That relief is a knowledge candidate's: its code, stack and failure are the second repository's own. For a method candidate the owner's instruction file is the common cause, so a second repository of theirs is not an independent occurrence. The command offered both, which would have admitted method rules on evidence the rule denies; the count it reports fell from 128 to 86. Found the day it shipped, by running it on the four oldest method rows.
+
 ## [0.0.47] - 2026-12-24
 
 ### Added
