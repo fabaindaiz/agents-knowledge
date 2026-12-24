@@ -80,14 +80,13 @@ never committed; the names of private carriers are in the local private-terms li
 
 ## Next
 - **`i-5ed7e8-91ea25` · The queue can be drained now; `release.py candidates` says by how much.** Measured
-  2026-12-24 over the queue: **128 rows a release may decide without new evidence**, the oldest waiting since
-  **0.0.20** — a third of the queue asks only for a second carrier, which `sources/README.md` already overrides
+  2026-12-24 over the queue: **86 rows a release may decide without new evidence**, the oldest waiting since
+  **0.0.20** (first measured as 128, corrected the same day: the second-repository relief is a *knowledge* candidate's, and for a method candidate the owner's own instruction file is the common cause, so 42 method rows were offered that the rule denies) — a third of the queue asks only for a second carrier, which `sources/README.md` already overrides
   (*the release makes its own judgement*), and a tenth says nothing is lacking at all. The queue looked blocked
   on evidence while most of that part was blocked on nobody re-reading it, because the table showed the proposing
   harvest's view and nothing showed the release's. The command now exists; **what remains is the reading**: each
   of the 128 still has to pass the five steps in a release's own judgement, and `dequeue` records the verdict
-  either way, admitted or refused. *Estimate:* about a day for the first fifty, far less per row after, since
-  many are `extends` of notes that already exist. *First step:* the oldest twenty, since 0.0.20 and 0.0.24.
+  either way, admitted or refused. *Estimate:* **a note is a document, not a row** — frontmatter of fifteen fields, why it works, when it does not apply, what it costs, where it came from, the literature, the evidence. Two were written on 2026-12-24 and took about an hour together, so the first fifty are days, not a day. *First step:* the oldest twenty, since 0.0.20 and 0.0.24.
   *Note:* three counts of "admissible" circulated in the hand-off before this (fifteen, forty, three hundred and
   forty-five); none was reproducible, because none of them was asking the five steps.
 - **`i-5ed7e8-15711c` · The close does not end with a verdict, so it gets asked for again.** Counted 2026-12-23:

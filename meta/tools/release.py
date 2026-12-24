@@ -2588,9 +2588,14 @@ def candidates_ready(root: Path = ROOT) -> list[ReadyCandidate]:
         lacks = cells[2].strip().lower()
         if lacks in _LACKS_NOTHING:
             why = "its own row says nothing is lacking"
-        elif any(k in lacks for k in _LACKS_A_SECOND_CARRIER) and "literature" not in lacks and "check" not in lacks:
-            why = ("held only by a second carrier, which the release decides itself: where the five steps are met "
-                   "without one, it is admitted")
+        elif (any(k in lacks for k in _LACKS_A_SECOND_CARRIER) and "literature" not in lacks
+              and "check" not in lacks and cells[1].strip().upper().startswith("K")):
+            # The relief is a *knowledge* candidate's: its code, stack and failure are the second repository's
+            # own. For a *method* candidate the owner's instruction file is the common cause, so a second
+            # repository of theirs is not an independent occurrence (`sources/README.md`). Found 2026-12-24 by
+            # running this command over the four oldest method rows and reading the rule it was built on.
+            why = ("a knowledge candidate held only by a second carrier, which the release decides itself: a second "
+                   "repository of one owner is its second occurrence, and the other four steps are still asked")
         else:
             continue
         ready.append(ReadyCandidate(slug, cells[1].strip(), cells[5].strip(), why))

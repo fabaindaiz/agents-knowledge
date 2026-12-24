@@ -2660,7 +2660,20 @@ class TheQueueIsDrainedByTheReleasesOwnJudgement(Carry):
 
         self.assertEqual([r.slug for r in ready], ["slug-b"])
         self.assertIn("second carrier", ready[0].why)
-        self.assertIn("without one", ready[0].why, "the reader is told the rule that overrides the row's own text")
+        self.assertIn("second occurrence", ready[0].why,
+                      "the reader is told the rule that overrides the row's own text, not just that it is overridden")
+
+    def test_a_method_row_held_by_a_second_carrier_is_not_ready(self) -> None:
+        """`sources/README.md`: the second-repository relief is a *knowledge* candidate's. For a method candidate
+        the owner's own instruction file is the common cause, so a second repository of theirs is not an
+        independent occurrence. Found 2026-12-24 by using the command on the four oldest method rows."""
+        self.queue("| slug-m — A claim. | M | a second carrier | An incident. | 2026-01-01 | 0.0.20 |\n",
+                   "| slug-k — A claim. | K | a second carrier | An incident. | 2026-01-01 | 0.0.20 |\n")
+
+        ready = self.R.candidates_ready(self.home)
+
+        self.assertEqual([r.slug for r in ready], ["slug-k"],
+                         "the relief is the knowledge candidate's; the method one keeps its common cause")
 
     def test_a_row_still_missing_evidence_is_not_ready(self) -> None:
         self.queue("| slug-c — A claim. | K | the literature | An incident. | 2026-01-01 | 0.0.41 |\n",
