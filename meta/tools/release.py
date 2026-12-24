@@ -2549,6 +2549,55 @@ def _dirty(repo: Path) -> list[str]:
     return paths
 
 
+@dataclass
+class ReadyCandidate:
+    """One queued candidate a release may decide now, with the reason it may."""
+    slug: str
+    kind: str
+    since: str
+    why: str
+
+
+# What the proposing harvest wrote under *Lacks* that a release can answer by re-reading, rather than by waiting
+# for new evidence. `sources/README.md`: "What a candidate says it lacks is the proposing harvest's judgement, and
+# the release makes its own" — a row asking only for a second carrier is admitted where the five steps are met
+# without one. Everything else (the literature, a check, an occurrence) needs work nobody can re-read into being.
+_LACKS_NOTHING = ("nothing", "", "-", "\u2014")
+_LACKS_A_SECOND_CARRIER = ("second carrier", "second repository")
+
+
+def candidates_ready(root: Path = ROOT) -> list[ReadyCandidate]:
+    """The queued candidates a release may decide without new evidence, oldest version first.
+
+    Counted 2026-12-24 over a queue of some four hundred rows: a third of it asked only for a second carrier, a
+    judgement the method already overrides, and a tenth said nothing was lacking at all — so the queue looked
+    blocked on evidence while a large part of it was blocked on nobody re-reading it (`i-5ed7e8-15711c`'s shape:
+    a record whose reader cannot act on it is a record nobody drains).
+    """
+    where = root / "meta/tracking/candidates.md"
+    if not where.is_file():
+        return []
+    ready = []
+    for line in where.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| ") or line.startswith("| Candidate") or set(line) <= set("|- "):
+            continue
+        cells = B.table_cells(line)
+        if len(cells) < 6:
+            continue
+        slug = cells[0].split("\u2014")[0].split(" - ")[0].strip().strip("`")
+        lacks = cells[2].strip().lower()
+        if lacks in _LACKS_NOTHING:
+            why = "its own row says nothing is lacking"
+        elif any(k in lacks for k in _LACKS_A_SECOND_CARRIER) and "literature" not in lacks and "check" not in lacks:
+            why = ("held only by a second carrier, which the release decides itself: where the five steps are met "
+                   "without one, it is admitted")
+        else:
+            continue
+        ready.append(ReadyCandidate(slug, cells[1].strip(), cells[5].strip(), why))
+    return sorted(ready, key=lambda r: (B.semver_key(r.since) if B.SEMVER.match(r.since) else (99, 99, 99),
+                                        r.slug))
+
+
 def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, allow_dirty: bool = False,
            scope: list[Path] | None = None) -> list[str]:
     """Phase 2 for one carrier: the release's shipped files, its own files kept, an old outbox turned into proposals.
@@ -3298,6 +3347,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("repos", nargs="*")
     p.add_argument("--out", help="the gather's directory, outside the repository (required without --cut)")
     p.add_argument("--cut", metavar="X.Y.Z", help="after the owner's yes: release, commit through the gate, tag")
+    p = sub.add_parser("candidates", help="the queued candidates a release may decide now without new evidence: "
+                                          "those lacking nothing, and those held only by a second carrier, which "
+                                          "the release decides itself (sources/README.md)")
     p = sub.add_parser("prune", help="what the records no longer need, by rule (d-5ed7e8-8b1320); lists, never deletes")
     p = sub.add_parser("release", help="version and date into the README, then build; prints the tag command")
     p.add_argument("version", metavar="X.Y.Z")
@@ -3376,6 +3428,15 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                                      gather_fn=lambda r, o: gather(r, o, missing=scope.missing))
             for line in lines:
                 print(line)
+            return 0
+        if args.command == "candidates":
+            ready = candidates_ready(ROOT)
+            for c in ready:
+                print(f"  {c.since:8} {c.kind:3} {c.slug}")
+                print(f"           {c.why}")
+            print(f"candidates: {len(ready)} the release may decide now without new evidence, oldest first; "
+                  "each still passes the five steps in sources/README.md by a reading, and `release.py dequeue "
+                  "SLUG VERDICT` records the verdict either way")
             return 0
         if args.command == "prune":
             found = prune_candidates(ROOT)

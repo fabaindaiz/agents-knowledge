@@ -79,6 +79,17 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-91ea25` · The queue can be drained now; `release.py candidates` says by how much.** Measured
+  2026-12-24 over the queue: **128 rows a release may decide without new evidence**, the oldest waiting since
+  **0.0.20** — a third of the queue asks only for a second carrier, which `sources/README.md` already overrides
+  (*the release makes its own judgement*), and a tenth says nothing is lacking at all. The queue looked blocked
+  on evidence while most of that part was blocked on nobody re-reading it, because the table showed the proposing
+  harvest's view and nothing showed the release's. The command now exists; **what remains is the reading**: each
+  of the 128 still has to pass the five steps in a release's own judgement, and `dequeue` records the verdict
+  either way, admitted or refused. *Estimate:* about a day for the first fifty, far less per row after, since
+  many are `extends` of notes that already exist. *First step:* the oldest twenty, since 0.0.20 and 0.0.24.
+  *Note:* three counts of "admissible" circulated in the hand-off before this (fifteen, forty, three hundred and
+  forty-five); none was reproducible, because none of them was asking the five steps.
 - **`i-5ed7e8-15711c` · The close does not end with a verdict, so it gets asked for again.** Counted 2026-12-23:
   the close was run **three times in one session**. The first did a full pass; the second found one real thing —
   a hand-off that said *three things wait* and listed two; the third found nothing at all, with a clean tree,

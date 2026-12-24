@@ -2627,3 +2627,50 @@ class CommitTwoTiers(Base):
                 if code:
                     raise SystemExit(code)
                 committed.assert_not_called()
+
+
+class TheQueueIsDrainedByTheReleasesOwnJudgement(Carry):
+    """`release.py candidates --ready`: the rows a release may decide now, and why.
+
+    `sources/README.md` says a candidate's *Lacks* is the proposing harvest's judgement and the release makes its
+    own — in particular that a row asking only for a second carrier is admitted where the five steps are met
+    without one. Nothing applied that: the table showed the harvest's view, so a queue of hundreds looked blocked
+    on evidence when a large part of it was blocked on nobody re-reading it. Counted 2026-12-24.
+    """
+
+    def queue(self, *rows: str) -> Path:
+        where = self.home / "meta/tracking/candidates.md"
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text("# Candidates\n\n| Candidate | Kind | Lacks | Evidence | First seen | Since |\n"
+                         "|---|---|---|---|---|---|\n" + "".join(rows))
+        return where
+
+    def test_a_row_lacking_nothing_is_ready(self) -> None:
+        self.queue("| slug-a — A claim. | K | nothing | An incident. | 2026-01-01 | 0.0.24 |\n")
+
+        ready = self.R.candidates_ready(self.home)
+
+        self.assertEqual([r.slug for r in ready], ["slug-a"])
+        self.assertIn("nothing", ready[0].why)
+
+    def test_a_row_held_only_by_a_second_carrier_is_ready_and_says_why(self) -> None:
+        self.queue("| slug-b — A claim. | K | a second carrier | An incident. | 2026-01-01 | 0.0.33 |\n")
+
+        ready = self.R.candidates_ready(self.home)
+
+        self.assertEqual([r.slug for r in ready], ["slug-b"])
+        self.assertIn("second carrier", ready[0].why)
+        self.assertIn("without one", ready[0].why, "the reader is told the rule that overrides the row's own text")
+
+    def test_a_row_still_missing_evidence_is_not_ready(self) -> None:
+        self.queue("| slug-c — A claim. | K | the literature | An incident. | 2026-01-01 | 0.0.41 |\n",
+                   "| slug-d — A claim. | K | a cheap check that could catch it | An incident. | 2026-01-01 | 0.0.41 |\n")
+
+        self.assertEqual([], self.R.candidates_ready(self.home),
+                         "a step the release cannot supply by re-reading is still a step")
+
+    def test_the_oldest_comes_first_so_a_release_drains_from_the_bottom(self) -> None:
+        self.queue("| slug-new — A claim. | K | nothing | An incident. | 2026-01-01 | 0.0.41 |\n",
+                   "| slug-old — A claim. | K | nothing | An incident. | 2026-01-01 | 0.0.24 |\n")
+
+        self.assertEqual([r.slug for r in self.R.candidates_ready(self.home)], ["slug-old", "slug-new"])
