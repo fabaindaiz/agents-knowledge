@@ -16,6 +16,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 ### Fixed
 
 - **A proposal's `digest` no longer trips the privacy check.** It is twelve hex of the release's checksums, written by the tool and the same for every proposal against that release — so when those twelve happen to be all digits, *every* proposal any carrier writes against that release was flagged and the home's intake held them all back, for a field no person wrote. Found with four proposals blocked at once; the count rule now skips a frontmatter field that holds a machine-written hash, and still reads a proposal's prose as prose.
+- **A splice leaves the carrier's installed skills current.** They are generated from the release's bases and the carrier's own `LOCAL.md`, and nothing regenerated them when the bases changed: thirteen of fourteen carriers failed `verify` straight after a carry, for this and nothing else, and the carry could not be committed until `install-skills` was run there by hand. A skill edited by hand under its banner is still refused rather than overwritten — the splice reports it and carries on.
 
 ## [0.0.46] - 2026-12-23
 

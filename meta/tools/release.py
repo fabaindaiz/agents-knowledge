@@ -2637,6 +2637,15 @@ def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, a
     for folder in sorted({p.parent for p in target.rglob("*")}, key=lambda p: len(p.parts), reverse=True):
         if folder != target and folder.is_dir() and not any(folder.iterdir()):
             folder.rmdir()
+    # The skills a carrier runs are generated from these bases and its own LOCAL.md, and nothing else regenerates
+    # them: counted 2026-12-23, thirteen of fourteen carriers failed `verify` straight after a splice, for this and
+    # nothing else, and the carry could not be committed until the command was run by hand (`i-5ed7e8-0da804`).
+    # A skill edited by hand under its banner is refused rather than overwritten; the splice reports it and goes on.
+    try:
+        for path in B.install_skills(repo, target):
+            actions.append(f"install {path}")  # already relative to the carrier
+    except B.RefusedError as exc:
+        actions.append(f"skills not installed ({exc}); run `bundle.py install-skills` there")
     return actions
 
 

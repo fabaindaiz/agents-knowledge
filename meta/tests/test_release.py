@@ -1013,6 +1013,28 @@ class Carry(Base):
             self.assertEqual(called.call_args.kwargs["missing"], (plain.resolve(),))
             self.assertIn("not read: no bundle on disk: plain", out.getvalue())
 
+    def test_a_splice_leaves_the_carriers_installed_skills_current(self) -> None:
+        """Counted 2026-12-23: thirteen of fourteen carriers failed `verify` straight after a splice, for this and
+        nothing else, and every splice paid the command once per carrier, by hand (`i-5ed7e8-0da804`)."""
+        repo = make_carrier(self.root, "one")
+        B.mint_carrier_id(repo, upstream="r-aaaaaa")
+        self.splice(repo)
+        B.install_skills(repo, repo / ".agents")
+        commit(repo, "the first carry")
+        skill = self.home / "sources/bundle/method/skills/close/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_text('---\nname: "close"\ndescription: "Closes a session."\n---\n\nA line the next release adds.\n')
+        self.release_again("0.0.2")
+
+        self.splice(repo)
+
+        installed = repo / ".claude/skills/close/SKILL.md"
+        self.assertTrue(installed.is_file(), "the carrier holds the skill, or this test checks nothing")
+        self.assertIn("A line the next release adds.", installed.read_text(),
+                      "the splice changed the base, so what is installed from it carries the change")
+        self.assertEqual([], B.installed_skill_problems(repo, repo / ".agents"),
+                         "and `verify` has nothing to say about it straight after the splice")
+
     def test_a_splice_report_names_every_path_it_removes(self) -> None:
         actions = ["write README.md", "remove method/old.md", "remove tools/gone.py", "write SHA256SUMS"]
 
