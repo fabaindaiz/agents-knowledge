@@ -23,10 +23,10 @@ whole into `meta/archive/roadmap-states.md`. The session log lives in **this mac
 last entry is `s-5ed7e8-22596e`, 2026-12-24, *The friction measured and found in the gate, five principles
 admitted, and a fixture that exists nowhere in git*.
 
-**State: 0.0.47 is cut, tagged, pushed, carried to two carriers and closed.** It exists because closing the
-first one surfaced three defects that reach carriers: a privacy check that failed on a field the tool writes, a
-splice that left every carrier's skills stale, and an activation that wired the hooks, never wrote the rules that
-protect files, and reported itself complete. Two were reported by a carrier adopting 0.0.46.
+**State: 0.0.47 is cut, tagged, pushed, carried to two carriers and closed.** It exists because closing the first
+one surfaced three defects that reach carriers: a privacy check failing on a field the tool writes, a splice
+leaving every carrier's skills stale, and an activation that wired the hooks, never wrote the rules protecting
+files, and reported itself complete. Two came from a carrier adopting 0.0.46.
 
 **What changed in how the agent is held.** An **edit of a guard is now judged by its direction**
 (`d-5ed7e8-c525eb`): a change that only adds to `.githooks/` passes without asking, and a line removed or
@@ -36,21 +36,21 @@ ask. The permission files keep their unconditional rule, because a permission li
 the hook is its only gate — which is why it answers `ask` from the shell when it cannot start. Measured first:
 the agents, the tests and `release.py` were already free; only four guard paths ever asked.
 
-**The close now ends in a verdict.** It used to end in `every check passed`, from which a reader cannot tell a
-close that found nothing from a close that was not run — counted at three closes asked for in one session, the
-last with nothing to do (`i-5ed7e8-15711c`).
+**The close now ends in a verdict**, not in `every check passed`: a reader could not tell a close that found
+nothing from one that was not run (`i-5ed7e8-15711c`).
 
-**The carry.** Two carriers hold 0.0.47 on `chore/agent-guides-0.0.47`, pushed; **their own gate and their merge
-wait for their own session** (`d-5ed7e8-d8dd95`). Fourteen more still hold 0.0.46 unmerged on its branch, and a
-second carry was not stacked on top. Not reached: four hold uncommitted work that is not this session's, one has
-no bundle on disk, and the rest sit on their own working branch, which a session does not move.
+**The carry.** Two carriers hold 0.0.47 on `chore/agent-guides-0.0.47`, pushed; **their gate and their merge wait
+for their own session** (`d-5ed7e8-d8dd95`). Fourteen still hold 0.0.46 unmerged on its branch, and a second
+carry was not stacked on it. Not reached: four hold uncommitted work that is not this session's, one has no
+bundle on disk, the rest sit on their own branch.
 
-**The three things that wait on the owner, and on nobody else:**
-
-1. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
-   skill that would write the rule, so it stays the owner's one edit.
-2. **A reversible decision an agent took**, for a look; its row says under `reverse:` what undoing it takes.
-3. **Fifteen candidates** remain admissible and unadmitted, the oldest since 0.0.24.
+**One thing waits on the owner, and on nobody else: the permission rule** (`d-5ed7e8-d27c22`), whose own text
+says the agent cannot make the change and must not try, since an agent that can widen the oversight binding it
+has no oversight. The decisions log is otherwise **clean for the first time** — 0 proposed, 0 unconfirmed, 0
+warnings — after a review that kept the one reversible decision an agent had taken and adopted twelve reasons an
+agent had written for decisions the owner took. The candidate queue is no longer an unknown either: `release.py
+candidates` prints the **128** rows a release may decide now, oldest first (`i-5ed7e8-91ea25`); reading them is
+a release's work.
 
 **To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
 private-terms list, and list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is
