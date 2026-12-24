@@ -92,14 +92,12 @@ By slug and kind; the claim and what each lacks stay in the home's queue.
 | `append-only-at-a-fixed-schema` | K |
 | `split-by-time-neither-side-for-straddlers` | K |
 | `distinct-event-kinds-stay-distinct` | K |
-| `batch-get-is-unordered` | K |
 | `cache-proven-by-equality` | K |
 | `numerator-needs-its-attempt-denominator` | K |
 | `effective-support-before-pruning` | K |
 | `write-audit-publish-by-pointer` | K |
 | `shadow-mode-logs-the-counterfactual` | K |
 | `detect-only-control-is-its-queue` | K |
-| `committed-secret-is-not-a-gitignore-fix` | K |
 | `parallel-reads-ordered-verdicts` | K |
 | `derive-dependent-config` | K |
 | `append-only-collides-with-erasure` | K |

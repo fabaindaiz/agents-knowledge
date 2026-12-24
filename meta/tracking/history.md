@@ -6,6 +6,13 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Taken out of the queue for the release 0.0.48
+
+| Candidate | Where it went |
+|---|---|
+| `batch-get-is-unordered` | **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set semantics consulted and cited; three occurrences in two repositories of different kinds; no note covers it. Its row asked for a second carrier, which it has |
+| `committed-secret-is-not-a-gitignore-fix` | **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range; general; NIST key-compromise guidance consulted and cited; two repositories, with one recorded non-rewrite decision; no note covers it |
+
 ## Taken out of the queue for the release 0.0.46
 
 | Candidate | Where it went |

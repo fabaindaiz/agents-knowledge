@@ -12,6 +12,7 @@ version it holds with `bundle.py changelog --since <its version>`.
 ### Added
 
 - **`release.py candidates` lists the queued learnings a release may decide now**, oldest first, with the reason it may: those whose own row says nothing is lacking, and those held only by a second carrier — a judgement the method already overrides, since *"what a candidate says it lacks is the proposing harvest's judgement, and the release makes its own"*. Measured over a queue of some four hundred rows: a third asked only for a second carrier and a tenth said nothing was lacking, so the queue looked blocked on evidence while much of it was blocked on nobody re-reading it. The table showed the harvest's view and nothing showed the release's.
+- **Two notes admitted from the queue, waiting since the twentieth release.** *A batch read is unordered*: a batch interface answers a set of keys, so carry the key on every result and join by it — a missing key does not shift one pair but every pair after it, and nothing fails at the time. *Untracking a committed secret fixes nothing*: it stays in every commit that carried it, so rotate first, scan each commit about to be pushed rather than the working tree, and where you decide not to rewrite published history, write that decision down with the condition that reopens it.
 
 ## [0.0.47] - 2026-12-24
 

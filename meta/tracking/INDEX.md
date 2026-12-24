@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (345)
+## Candidates in the queue (343)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -30,14 +30,12 @@ None.
 - `append-only-at-a-fixed-schema` — K, since 0.0.20 · lacks an incident with a number; overlaps `no-simultaneous-deploy`
 - `split-by-time-neither-side-for-straddlers` — K, since 0.0.20 · lacks novelty (temporal splits are known); the "neither side" nuance could extend `population-by-outcome`
 - `distinct-event-kinds-stay-distinct` — K, since 0.0.20 · lacks generality statement; an incident with a number
-- `batch-get-is-unordered` — K, since 0.0.20 · lacks novelty (likely already known to an agent). The second repository arrived at 0.0.27; with it the claim could widen to pairing by key …
 - `cache-proven-by-equality` — K, since 0.0.20 · lacks fits `same-answer-or-refuse` as an occurrence
 - `numerator-needs-its-attempt-denominator` — K, since 0.0.20 · lacks novelty (analytics craft)
 - `effective-support-before-pruning` — K, since 0.0.20 · lacks generality (ML-narrow)
 - `write-audit-publish-by-pointer` — K, since 0.0.20 · lacks an occurrence against a real store (known pattern)
 - `shadow-mode-logs-the-counterfactual` — K, since 0.0.20 · lacks a second occurrence
 - `detect-only-control-is-its-queue` — K, since 0.0.20 · lacks a number; literature is SRE ch. 6
-- `committed-secret-is-not-a-gitignore-fix` — K, since 0.0.20 · lacks whether it extends `secrets-survive-rotation`. A second repository arrived at 0.0.27, counted only if private data and secrets are …
 - `parallel-reads-ordered-verdicts` — K, since 0.0.20 · lacks a measured latency number
 - `derive-dependent-config` — K, since 0.0.20 · lacks a boundary is already known (derivation couples controls)
 - `append-only-collides-with-erasure` — K, since 0.0.20 · lacks an incident; it is a recorded open collision
@@ -453,8 +451,10 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (364)
+## Answered: admitted, folded, refused or dropped (366)
 
+- `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
+- `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `delegated-implementers` — **extended at 0.0.46**: into method/topics/delegated-implementers.md as rule 12: absolute paths and git -C on every command that leaves the …
 - `plan-calibrate` — **fixed at 0.0.46**: fixed earlier in this release, in two commits: the reader finds the estimate columns by name and reads every tasks …
 - `a-document-about-a-check-is-a-second-implementation` — **extended at 0.0.46**: into prompt-context.md principle 1: a sentence saying a check enforces a rule is a second implementation in prose …
