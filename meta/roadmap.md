@@ -22,41 +22,40 @@ something else depends on — because that is what decides its order.
 whole into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the
 last entry is `s-5ed7e8-22596e`, 2026-12-24.
 
-**State: 0.0.48 is cut, tagged, pushed, carried to one carrier and closed.** Three releases in two days. This
-one nearly did not exist: its only change lived in `meta/`, which never ships, so a carrier would have received
-a changelog entry announcing a command it does not have. That was said rather than cut, and the content came
-from the queue instead.
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds three fragments.** Since
+the cut, **nine more notes** were admitted from the queue, which has fallen from 83 decidable rows to 76. The
+nine cover retry termination, rendered values mistaken for data, relayed vocabularies, a gate's stand-in for the
+build, defaults that differ under shared names, and an optional field entering a digest.
 
-**The queue is being drained, and the rule for draining it was already written.** `sources/README.md` says a
-candidate's *Lacks* is the proposing harvest's judgement and the release makes its own; nothing applied it, so
-hundreds of rows looked blocked on evidence while much of the queue was blocked on nobody re-reading it.
-`release.py candidates` now prints the rows a release may decide — **86**, the oldest since 0.0.20
-(`i-5ed7e8-91ea25`). **Five were admitted as notes.** A note is a document, not a row: fifteen frontmatter
-fields, why it works, when it does not apply, what it costs, where it came from, the literature, the evidence.
-Five took an afternoon, so the rest are days.
+**The owner's permission rule is applied and verified** (`i-5ed7e8-4d13bb`, closed). Three narrow rules now let a
+reviewed, gated fast-forward of the default branch and its push through, where six counted incidents had been
+exactly those commands. It was verified **in both directions, on real work**: a branch, a note, a merge and a
+push all passed with no turn lost, and immediately afterwards a forced push and a mirrored push were seen to
+still ask and a commit skipping the hooks to still be denied. **The gate now carries this alone** and ran in full
+before every merge and every push since; the widened path has not been used to skip a check.
 
-**Two corrections worth carrying forward.** The `candidates` command was found wrong *while being used*, the day
-it shipped: it offered method candidates the second-repository relief, which belongs to knowledge candidates
-alone, since for a method candidate the owner's own instruction file is the common cause. Its count fell from
-128 to 86, and the four oldest method rows it had offered are not admissible on that evidence. Separately, three
-different counts of "admissible" had circulated in earlier hand-offs; none was reproducible, because none asked
-the five steps.
+**What the queue costs, measured rather than estimated.** A note is a document — fifteen frontmatter fields, why
+it works, when it does not apply, what it costs, where it came from, the literature, the evidence. Twelve were
+written on 2026-12-24 at three to five per batch, so the remaining 76 are days of reading, not hours. Every one
+was read against the five admission steps by the release itself, with its literature cited and its evidence
+stated as it stands — several say plainly that they rest on a single occurrence.
 
-**The decisions log is clean** — 224 rows, 0 proposed, 0 unconfirmed, 0 warnings — after a review that kept the
-one reversible decision an agent had taken and adopted twelve reasons an agent had written for decisions the
-owner took.
+**Two corrections from the day, worth not repeating.** `release.py candidates` was found wrong the day it
+shipped, while being used: it offered method candidates the second-repository relief, which belongs to knowledge
+candidates alone, and its count fell from 128 to 86. Separately, three different counts of "admissible" had
+circulated in earlier hand-offs, none reproducible, because none asked the five steps.
 
-**The carry.** One carrier holds 0.0.48 on `chore/agent-guides-0.0.48`, pushed, verifying at once with no
-`install-skills` by hand — the fix from 0.0.47 seen working a second time. Two still hold 0.0.47 and fourteen
-0.0.46, each unmerged on its branch; **their gate and their merge wait for their own session**
-(`d-5ed7e8-d8dd95`), and a further carry was not stacked on top of an unmerged one.
+**The decisions log is clean**: 224 rows, 0 proposed, 0 unconfirmed, 0 warnings.
 
-**One thing waits on the owner: the permission rule** (`d-5ed7e8-d27c22`), whose own text says the agent cannot
-make the change and must not try.
+**The carry.** One carrier holds 0.0.48 on its branch, two hold 0.0.47 and fourteen 0.0.46, each unmerged;
+**their gate and their merge wait for their own session** (`d-5ed7e8-d8dd95`), and no second carry was stacked
+on an unmerged one.
+
+**Nothing waits on the owner.**
 
 **To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
 private-terms list, list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is the
-next batch of the queue, oldest first.
+next queue batch, oldest first — or cutting 0.0.49, which already has content that ships.
 
 ## Standing rules and facts
 
@@ -81,6 +80,15 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-fb2558` · A note written by hand repeats the same frontmatter mistakes; there is no scaffold.**
+  Counted 2026-12-24, while admitting nine notes in one session: the build refused `phases: ["implement",
+  "operate"]` **twice**, once per batch, for a value that is not in the vocabulary — and once a bold lead-in
+  under *When it does NOT apply* collided with a `boundary:` field, a rule nothing states until the build says
+  so. Each cost a build, a read of the message and an edit. The error messages are good; what is missing is a
+  starting point. *The fix is small:* `release.py note new SLUG --kind K|M` writes the frontmatter with every
+  field present, the vocabularies as comments, and the five section headings, so the shape is right before a word
+  is written. *Guard against:* a scaffold that encourages filling fields that should be left out — `boundary:`
+  and the prose lead-ins are alternatives, not both. *Estimate:* 40 min. *Collides with:* the note build rules.
 - **`i-5ed7e8-91ea25` · The queue can be drained now; `release.py candidates` says by how much.** Measured
   2026-12-24 over the queue: **86 rows a release may decide without new evidence**, the oldest waiting since
   **0.0.20** (first measured as 128, corrected the same day: the second-repository relief is a *knowledge* candidate's, and for a method candidate the owner's own instruction file is the common cause, so 42 method rows were offered that the rule denies) — a third of the queue asks only for a second carrier, which `sources/README.md` already overrides
