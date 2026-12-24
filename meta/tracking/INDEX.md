@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (336)
+## Candidates in the queue (333)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -206,7 +206,6 @@ None.
 - `a-premise-of-sole-ownership-lives-in-a-comment` — K, since 0.0.33 · lacks a second incident, a check that lists the writers of a stored structure, and the pending fix
 - `an-empty-restriction-reads-as-no-restriction` — K, since 0.0.33 · lacks a carrier of another owner
 - `a-regenerated-baseline-is-read-by-entry` — M, since 0.0.33 · lacks a second carrier; may be a facet of the regenerated-golden rule
-- `a-shared-vocabulary-hides-opposite-defaults` — K, since 0.0.33 · lacks nothing
 - `list-consumers-by-who-calls-the-client` — K, since 0.0.33 · lacks a second occurrence
 - `a-stored-ceiling-goes-wrong-in-a-merge-with-no-conflict` — K, since 0.0.33 · lacks a carrier of another owner
 - `a-double-cannot-show-what-it-does-not-model` — K, since 0.0.33 · lacks a run against the real service or an emulator for the transactional cases (two other properties a double did not model arrived at …
@@ -255,7 +254,6 @@ None.
 - `format-only-the-changed-files-by-command` — M, since 0.0.33 · lacks a carrier under a second owner
 - `a-cited-id-must-be-defined-in-its-own-repository` — M, since 0.0.33 · lacks a carrier under a second owner
 - `privacy-check-over-a-private-history-is-noise` — M, since 0.0.33 · lacks a carrier under a second owner
-- `a-gates-stand-in-for-the-build-is-not-the-build` — K, since 0.0.33 · lacks a second carrier, and the claim stated without one framework's nouns
 - `an-artefact-derived-from-the-design-shares-its-blind-spots` — K, since 0.0.33 · lacks a second carrier
 - `a-name-that-does-not-resolve-falls-back-silently` — K, since 0.0.33 · lacks a second occurrence in another carrier
 - `an-end-to-end-test-passes-through-the-environments-own-behaviour` — K, since 0.0.33 · lacks a carrier of another owner (a second carrier of the same owner arrived at 0.0.34); the client-specific sub-claims set apart
@@ -269,7 +267,6 @@ None.
 - `a-key-set-pruned-against-one-dimension-of-a-two-dimension-key` — K, since 0.0.33 · lacks a second occurrence
 - `a-retained-value-has-no-arrival-time` — K, since 0.0.33 · lacks a second system, and the literature on broker retain, last-will, failure detectors and heartbeats
 - `a-real-time-bound-is-worst-case-time-never-a-size` — K, since 0.0.33 · lacks a carrier under a second owner
-- `an-optional-field-entering-a-digest-changes-it` — K, since 0.0.33 · lacks a second carrier
 - `an-extraction-with-history-carries-the-origins-private-content` — K, since 0.0.33 · lacks a carrier under a second owner
 - `a-filter-that-prints-nothing-is-not-a-verdict` — K, since 0.0.33 · lacks a carrier under a second owner
 - `a-gate-is-pruned-as-well-as-grown` — M, since 0.0.34 · lacks a record of red runs, so a last-red date exists to count; a rung for retiring a control beside the one for adding it; a second …
@@ -444,12 +441,15 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (373)
+## Answered: admitted, folded, refused or dropped (376)
 
 - `per-build-retrained-inputs-defeat-delta-updates` — **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general …
 - `a-retry-loop-needs-a-ceiling-and-a-dead-letter` — **admitted at 0.0.49**: the five steps: it splits one policy into two, the classification and the ceiling, and names the status-translation …
 - `a-parsed-value-is-never-the-truncated-one` — **admitted at 0.0.49**: the five steps: it moves a decision off the rendered form; general; model-view separation consulted, and the note …
 - `a-relayed-closed-enum-turns-an-unknown-value-into-a-refusal` — **admitted at 0.0.49**: the five steps: it changes how a field another service owns is typed, and forces the consumer's unknown-value …
+- `a-gates-stand-in-for-the-build-is-not-the-build` — **admitted at 0.0.49**: the five steps: it requires a gate to name what it did not check; general; the proxy-measure problem consulted and …
+- `a-shared-vocabulary-hides-opposite-defaults` — **admitted at 0.0.49**: the five steps: it makes a finding quote the fallback line before claiming a missing row is a hole; general …
+- `an-optional-field-entering-a-digest-changes-it` — **admitted at 0.0.49**: the five steps: it changes how an optional field enters a hashed input; general; JSON canonicalization, canonical …
 - `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
 - `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `fix-at-the-call-site-leaves-the-others` — **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general …
