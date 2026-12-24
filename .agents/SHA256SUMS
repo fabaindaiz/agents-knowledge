@@ -1,10 +1,10 @@
-d41b44ee5f61a64445c8547ff2ddeb667c3208de0044e28e4520ee558d3b42c6  CHANGELOG.md
+6c9c25cc82daa12397fa4b4762a1f3c219c4be0ba4c9921cf587868aefa97be6  CHANGELOG.md
 29a64e82bb80404731f67cd50657ce92ebe6c2c91818808216a0caec2d974229  README.md
 88475248762bc867d86593011bf1fa55e6d2a2d938068dba27c67f31f4e1e264  agents/knowledge-reviewer.md
 b7d5be97ed6a2648dc010a9a3d1b2d503d123215a2c2884bfe38f992142daa93  agents/researcher.md
 bbba82afd86717ecd6bc697f7fb15369e894cf32ac2be4d28c0fb58ebf5167f2  incoming/README.md
-1fe979e9062fc0e58291fb6aaabce37b58c9a4ffdfdb12ab9c4e02d817692991  knowledge/INDEX.md
-fbdd4146b9984ceec50289f390c03993e8b502952787f3c809a04b19b0821c1c  knowledge/OPEN.md
+8e35a9f9dbf12ceaf96334f20ae0c04ae3cccb420c6af9df0fcc752a2a619f53  knowledge/INDEX.md
+4798b3829f92a21ebd15a8f3bde1433fd33d722f0446b9b7c5f274fbfa694207  knowledge/OPEN.md
 a1f0e9daf93e793f3643248057441ae7dfa251e0357fd1651f0d31aa51226f4d  knowledge/README.md
 3e6de0bfe3b158dd732e9b0a4da921c17d2bb0f293ab2fb382a763288573d658  knowledge/cards/a-check-must-be-seen-to-fail.md
 c60c4188bd63df6140ba387c09cebde517434431bc2d5feb5e11767632ef0918  knowledge/cards/a-decoder-that-degrades-to-plausible-output-needs-an-out-of-band-check.md
@@ -25,6 +25,7 @@ a5c9aea56b692fa8b96c6e717a6037e817dc56735c1cbb7792d419d497d7237a  knowledge/card
 8e70d31ed707d7e25f8409d7cddf80ea256fbd57901e7e7caec9631e6c557912  knowledge/cards/cleanup-belongs-to-the-supervisor.md
 48b5941855f105ba2e139fae51de62803c68123acf94a13a050bd23a52e4221b  knowledge/cards/close-the-loop-in-the-actuators-frame.md
 f59663e35294b33c70326fdc1f7b13c00775c55af427fc95181c853a27ef5712  knowledge/cards/committed-secret-is-not-a-gitignore-fix.md
+ad2472c9f6ed1b589299e691d8dc56db902144863909c6ea38bcb8591f42c3f2  knowledge/cards/contract-checks-the-value-the-receiver-sees.md
 6cb9f8dcdc08136188babd43b0cba79a0c655138ccaba46a53d0bc0b96d2a387  knowledge/cards/copied-instruction-claims-its-origin.md
 6f64aa71a1157c47fc948b3d964004a09552e83b3edacae5dd027111a9c09e13  knowledge/cards/count-both-sides-and-use-a-control-window.md
 a6e3957d40894611fad7d1d8dee178f64410330dd251fc42cde84b3a4f974cec  knowledge/cards/coverage-measures-execution.md
@@ -34,6 +35,7 @@ a6e3957d40894611fad7d1d8dee178f64410330dd251fc42cde84b3a4f974cec  knowledge/card
 2ffa93d65e5348137ba5ef7eb6a78c00b8d8e9aa964bff1ebee95c72d23f2395  knowledge/cards/detect-by-observation-not-build-flag.md
 ba7ebc7f7cabba8024e7493f7b25eee0c077866ce4d1d4d98eeb72371edd4ade  knowledge/cards/documented-defaults-drift-from-code.md
 043d360861574024714fac1316810458b7be747b2bc8803a399d6097f54239c6  knowledge/cards/fail-closed-defaults.md
+549b31ed4e3d20f3999047034055999c6f73de8b5fe2bcced163824bfe3570dd  knowledge/cards/fix-at-the-call-site-leaves-the-others.md
 5307599a36a7d250ca557b37acc035826e71a51d1d838a19065a9dabb9dc05af  knowledge/cards/in-process-guarantees.md
 0edc27804ad5b200669b4a0dfb64864000d176be6f3d9f6ba41225c4b463dd9a  knowledge/cards/kill-switch-reaches-every-path.md
 f3c0edd4aa4370433b2c6ccd3d03f9e1fd451c4355a47639f24b58554b8c6995  knowledge/cards/merge-by-shared-fact-not-shared-shape.md
@@ -52,6 +54,7 @@ f592f63fc007e46dcd6932dddecbce5977a5b51d20726def62cc9ea308cc192d  knowledge/card
 f65bc21e04d910a01720f45cc70846e73b7b4a4fe45236f7c541abae138d9d50  knowledge/cards/report-coverage-before-findings.md
 f8f2219e2e63aa26ea19b3a1bce2ae98fcfcccce05be31f80289b8106f19a531  knowledge/cards/reproduce-the-checkout-not-only-the-environment.md
 92c037feff2bb991e01bdec2d4ad1650d0dade779ac20d56fb1dc885fc4a5ed5  knowledge/cards/retry-over-irreversible-effect.md
+ffd9c6052aca2b0e32345a889ac77c3a34514676632491b3f88238d57065034c  knowledge/cards/review-copy-in-its-rendered-company.md
 08f6bbcde76b447c7ad3354b2bbaf5114d9929457b0416e1cc423b60b6bd4a25  knowledge/cards/same-answer-or-refuse.md
 50ebc9a92e57c96342b4b63144e639dff37f5a839a6b723763801791a1ce4a26  knowledge/cards/sanitised-value-must-replace-the-raw.md
 410f324b5947e35022e20f653a263c48cc041312ca4898f60ae26efc759dfbf6  knowledge/cards/secrets-survive-rotation.md
@@ -80,6 +83,7 @@ f27ccb16f2c6bb0e36a66773b61f94236a6cc5781931506db19989c7e0eb3e8b  knowledge/note
 4d14882032ca8e6b39642cf19c06ee5a80b3a776540332b5c08089016a17e3f6  knowledge/notes/active/cleanup-belongs-to-the-supervisor.md
 2f7350f730a0565e004998ddb10c820aee7734f0bf217bd6676c0bf72280b92b  knowledge/notes/active/close-the-loop-in-the-actuators-frame.md
 9edb43acd2428e5fa302fa8d63c5b436690a2ed7153678b57d7be7c9e6a978be  knowledge/notes/active/committed-secret-is-not-a-gitignore-fix.md
+7cf3903d0caa80e01279dcb0cf3ee1fee4685b12025b4ca097bcb322e3537e9b  knowledge/notes/active/contract-checks-the-value-the-receiver-sees.md
 bc5e06766df5a490bcd24dfe336c0ffc82495208cb0bbb02dd8cb5b2478f6f9c  knowledge/notes/active/copied-instruction-claims-its-origin.md
 832d83b3a110a776b27a668adef9e0b7629140cfb77204557be56c6c39b3bd9e  knowledge/notes/active/count-both-sides-and-use-a-control-window.md
 5068c819adbf723b40634f4fa6e3886ddaa398668ccce0c551d89bbb74a603ad  knowledge/notes/active/coverage-measures-execution.md
@@ -89,6 +93,7 @@ bc5e06766df5a490bcd24dfe336c0ffc82495208cb0bbb02dd8cb5b2478f6f9c  knowledge/note
 6ae3c731800582582ea82e85e5dca442cba880d91a146c16f61111c744301def  knowledge/notes/active/detect-by-observation-not-build-flag.md
 c27ed9f7ab5c01db493f1be5c086362a26505ea0a3f9911d278beb69c2884d15  knowledge/notes/active/documented-defaults-drift-from-code.md
 4b35352afdee34f9160908319ee6c74681735d3e569298b44bc74f35cf7fdfa5  knowledge/notes/active/fail-closed-defaults.md
+c760ea405fe972f501e0f2628bd3637e6d799fee9843f78ad883f90104ca68bb  knowledge/notes/active/fix-at-the-call-site-leaves-the-others.md
 504087ec4afaaf97d5a5a703be798ee8b7068d3d421f1e27eb0a22519a0b939f  knowledge/notes/active/in-process-guarantees.md
 c2e3f41db0036e788c3d5e63435d46e931f713da5bccd49761f9494e7985695d  knowledge/notes/active/kill-switch-reaches-every-path.md
 db7bd2192a9b269fc9bf5b3891dcf8bf3b5c7bcf818ccee7db2e5cc9e8be9eaf  knowledge/notes/active/merge-by-shared-fact-not-shared-shape.md
@@ -107,6 +112,7 @@ aeff28010bd778a534c4b2fda8d140d5beaebecefd26e4d38949080a9c8bd31a  knowledge/note
 5a9cc742f49c7028fa2911ceb64ac864602498ca5ca4380e64c21e80fbff57ac  knowledge/notes/active/report-coverage-before-findings.md
 f6e5f8d292a1741ee0bfa619c8d700267c1bc962b4ec0ded072ed23187cc3685  knowledge/notes/active/reproduce-the-checkout-not-only-the-environment.md
 364ed1e56f4e9f777f3138423946e6aeced142d8b95a3b6d40fc8e8fb4e648a1  knowledge/notes/active/retry-over-irreversible-effect.md
+ef27111bf658dc7cfe635e0053ea31cacb24ab35cfbc1eddb998e177f490efbc  knowledge/notes/active/review-copy-in-its-rendered-company.md
 9b56a3a7271be0bf0ab94c52df683172d071d8e34fee9b009ad1193db1602326  knowledge/notes/active/same-answer-or-refuse.md
 a3ed4cec4dd6e4eea3673af23fb378ad45524328e654024be6ce97f2dd4dae85  knowledge/notes/active/sanitised-value-must-replace-the-raw.md
 a0bba9e10df967bf90f4605aa76b7dd24381f60d4ba21ab44fc4c5f18ce17304  knowledge/notes/active/secrets-survive-rotation.md

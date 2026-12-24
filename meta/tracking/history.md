@@ -12,6 +12,9 @@ row here is a release's decision, with its reason.
 |---|---|
 | `batch-get-is-unordered` | **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set semantics consulted and cited; three occurrences in two repositories of different kinds; no note covers it. Its row asked for a second carrier, which it has |
 | `committed-secret-is-not-a-gitignore-fix` | **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range; general; NIST key-compromise guidance consulted and cited; two repositories, with one recorded non-rewrite decision; no note covers it |
+| `fix-at-the-call-site-leaves-the-others` | **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general; design-by-contract and shotgun surgery consulted and cited; two repositories of different kinds, about fifteen sites and tens; no note covers it |
+| `contract-checks-the-value-the-receiver-sees` | **admitted at 0.0.48**: the five steps: it changes where a contract test asserts; general; RFC 7578 and the end-to-end argument consulted and cited; one measured occurrence, which step 4 asks for, and the note says plainly it has no second carrier; no note covers it |
+| `review-copy-in-its-rendered-company` | **admitted at 0.0.48**: the five steps: it changes copy review from a list to rendered combinations; general; Gricean relation consulted and cited; one repository, about fifteen collisions measured against two found in use; adjacent to sweep-the-rendered-extremes, which is layout, and cross-referenced |
 
 ## Taken out of the queue for the release 0.0.46
 
