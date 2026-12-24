@@ -8,6 +8,22 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 ## [Unreleased]
 
+## [0.0.47] - 2026-12-24
+
+### Added
+
+- **`bundle.py close` opens and ends in a verdict**: closed, or what stops it — a failed check, an uncommitted file, a commit not pushed. It used to end in `every check passed`, which answers a different question: a reader could not tell a close that found nothing from a close that was not run, and the two statements can disagree in the same run. Counted at three closes asked for in one session, the last of which had nothing to do.
+
+### Changed
+
+- **An edit of a guard is judged by its direction, not refused by its path.** The rule stands so an agent cannot loosen its own net, and most edits to a git hook do the opposite: they add a check. A change that only **adds** to `.githooks/` now passes without asking; a line removed or rewritten, an added line that turns the net off (`--no-verify`, `exit 0`, `set +e`, a `hooksPath`), a whole-file write, and anything the check cannot read as a diff all still ask. The permission files keep their unconditional rule, because a permission list loosens by *growing*, and a Bash write to any guard still asks, because a command is not a diff. Where a path is judged it carries no blanket rule — the host evaluates its own rules whatever a hook returns — so the check answers `ask` from the shell when the tool cannot start, and on any error.
+
+### Fixed
+
+- **A proposal's `digest` no longer trips the privacy check.** It is twelve hex of the release's checksums, written by the tool and the same for every proposal against that release — so when those twelve happen to be all digits, *every* proposal any carrier writes against that release was flagged and the home's intake held them all back, for a field no person wrote. Found with four proposals blocked at once; the count rule now skips a frontmatter field that holds a machine-written hash, and still reads a proposal's prose as prose.
+- **A splice leaves the carrier's installed skills current.** They are generated from the release's bases and the carrier's own `LOCAL.md`, and nothing regenerated them when the bases changed: thirteen of fourteen carriers failed `verify` straight after a carry, for this and nothing else, and the carry could not be committed until `install-skills` was run there by hand. A skill edited by hand under its banner is still refused rather than overwritten — the splice reports it and carries on.
+- **An activation writes the rules the method prescribes, not only the hooks.** It used to wire the hooks and report itself complete, leaving the half that protects files unwritten: no `deny` on a file only a tool writes, no `ask` on the guards, and the host's default attribution. It now merges those in, keeping every rule already there. **And where the host refuses the file it prints the block literally**, marked as the owner's step: an assistant may deny an agent its own permission file through a check that runs *before* the file's own rules, so no rule inside can grant what was already denied. A step a host can refuse has to survive being refused. A refused write of the hooks is now told the same way instead of ending the activation.
+
 ## [0.0.46] - 2026-12-23
 
 ### Added
