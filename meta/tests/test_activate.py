@@ -334,3 +334,39 @@ class ANewerCarryAfterAnActivation(Base):
         git(repo, "branch", "chore/agent-guides-0.0.9")
         with mock.patch.object(B, "_tool_version", return_value="0.0.9"):
             self.assertIn("chore/agent-guides-0.0.9", B.activation_line(repo))
+
+
+class TheActivationWritesTheRulesOrPrintsThem(Activation):
+    """An activation that stops at the hooks leaves the half that protects files unwritten, and says nothing.
+
+    Reported by a carrier adopting 0.0.46 (2026-12-24): the hooks went in, no `permissions` or `attribution` block
+    did, and the activation reported itself complete. The aggravating case is that the agent running it is often
+    the one the host forbids to write that very file — a classifier that runs *before* the file's own rules, so no
+    rule in the file can grant what it already denied; four refusals in one session were measured there. A step a
+    host can refuse has to survive being refused, which means it is printed, not assumed.
+    """
+
+    def settings(self) -> Path:
+        return self.repo / ".claude/settings.json"
+
+    def test_an_activation_writes_the_rules_the_method_prescribes(self) -> None:
+        B.activate(self.repo)
+
+        written = json.loads(self.settings().read_text())
+        self.assertIn("attribution", written, "the trailer is a setting, not a sentence (artifact 4)")
+        rules = written.get("permissions", {})
+        self.assertTrue(any("SHA256SUMS" in r for r in rules.get("deny", [])),
+                        "a deny goes on a file only a tool writes")
+        self.assertTrue(any("settings.json" in r for r in rules.get("ask", [])),
+                        "an ask goes on the guards")
+
+    def test_an_activation_that_cannot_write_the_file_prints_it_as_the_owners_step(self) -> None:
+        """The measured case: the host denies the agent its own permission file, before the file is ever read."""
+        with mock.patch.object(B, "write_settings", side_effect=PermissionError("the host refused")):
+            lines, _ = B.activate(self.repo)
+
+        printed = "\n".join(lines)
+        self.assertIn("!", printed, "an owner's step is marked as one, as an outdated plugin already is")
+        self.assertIn("attribution", printed, "the block is printed literally, not described")
+        self.assertIn("SHA256SUMS", printed)
+        self.assertIn('"deny"', printed, "literally enough to paste, since the agent cannot write it")

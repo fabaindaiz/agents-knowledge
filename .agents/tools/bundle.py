@@ -5925,6 +5925,9 @@ def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
     wire_hooks(repo, wiring)
     out += [f"  {'+' if line.endswith(': written') or ': refreshed' in line else '.'} .claude/settings.json: {line}"
             for line in wiring]
+    rules: list[str] = []
+    owed = wire_rules(repo, rules)
+    out += [f"  + .claude/settings.json: {line}" for line in rules] + owed
     out += log_store_offer(carrier)
     plugin = _plugin_version()
     if thin and plugin is not None and plugin and semver_key(plugin) < semver_key(held):
@@ -6120,6 +6123,69 @@ def _refresh_wired_hooks(repo: Path, hooks: dict) -> dict[tuple[str, str], str]:
     return done
 
 
+ACTIVATION_RULES: dict = {
+    "permissions": {"deny": ["Edit(/.agents/SHA256SUMS)"],
+                    "ask": ["Edit(/.claude/hooks/**)", "Edit(/.claude/settings.json)",
+                            "Edit(/.claude/settings.local.json)"]},
+    "attribution": {"commit": "", "pr": "", "sessionUrl": False},
+}
+
+
+def write_settings(path: Path, data: dict) -> None:
+    """The one place a settings file is written, so a host that refuses it is caught in one place.
+
+    An assistant may deny every edit of its own permission file through a classifier that runs *before* the file's
+    own rules, so no rule inside it can grant what was already denied (a carrier, 2026-12-24, four refusals in one
+    session). A step a host can refuse has to survive being refused, so every caller catches this and prints.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def wire_rules(repo: Path, report: list[str] | None = None) -> list[str]:
+    """Merges `ACTIVATION_RULES` into the repository's settings, keeping every rule already there.
+
+    Returns the lines to print: nothing when it wrote them, and the block itself, literally, when it could not.
+    """
+    say = report.append if report is not None else (lambda _: None)
+    path = repo / ".claude/settings.json"
+    if path.is_symlink():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    wanted, added = json.loads(json.dumps(ACTIVATION_RULES)), []
+    rules = data.setdefault("permissions", {}) if isinstance(data.get("permissions", {}), dict) else {}
+    data["permissions"] = rules
+    for kind, entries in wanted["permissions"].items():
+        held = rules.setdefault(kind, []) if isinstance(rules.get(kind, []), list) else []
+        rules[kind] = held
+        for rule in entries:
+            if rule not in held:
+                held.append(rule)
+                added.append(f"{kind} {rule}")
+    if "attribution" not in data:
+        data["attribution"] = wanted["attribution"]
+        added.append("attribution")
+    if not added:
+        return []
+    try:
+        write_settings(path, data)
+    except (OSError, PermissionError) as exc:
+        block = json.dumps(wanted, indent=2, ensure_ascii=False)
+        lines = [f"  ! the rules the method prescribes were not written ({type(exc).__name__}): a host may deny an "
+                 f"agent its own permission file before any rule in it is read. Merge this into "
+                 f"{path.relative_to(repo).as_posix()} yourself, and add a `deny` for this repository's secrets "
+                 f"file and its runtime data folder, whose paths only you know:"]
+        lines += ["      " + line for line in block.splitlines()]
+        return lines
+    say(f"rules written: {', '.join(added)}")
+    return []
+
+
 def wire_hooks(repo: Path, report: list[str] | None = None) -> list[str]:
     """Writes into `.claude/settings.json` each of the bundle's hooks the repository's settings do not already run,
     beside its own hooks and never over them, and brings an entry an earlier release wrote to this release's command
@@ -6180,8 +6246,12 @@ def wire_hooks(repo: Path, report: list[str] | None = None) -> list[str]:
         if name == "judge":
             say(f"judge prompt on {event}: {what}, its limit to {JUDGE_LIMIT} s")
     if added:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        try:
+            write_settings(path, data)
+        except (OSError, PermissionError) as exc:
+            say(f"hooks not written ({type(exc).__name__}): a host may deny an agent its own settings file; "
+                "the owner wires them, or names another path for them in the carrier file")
+            return []
     return added
 
 
