@@ -9537,6 +9537,32 @@ def findings_step(repo: Path, rev: str | None) -> CloseStep:
     return CloseStep("findings", False, (f"{rows} findings, each with its destination" if rows else "no findings table read",))
 
 
+def close_verdict(repo: Path, steps: list[CloseStep]) -> str:
+    """The one line a close ends in: is this repository closed, and if not, what stops it.
+
+    Counted 2026-12-23: the close was asked for three times in one session, and ended each time in a report of what
+    every step did — from which a reader cannot tell a close that found nothing from a close that was not run
+    (`i-5ed7e8-15711c`). The checks above say whether each check passed; this says whether the work is done. It
+    judges only what is deterministic — the tree, the remote, the checks — and never claims the writer's part."""
+    stopped = []
+    failed = [s.name for s in steps if s.failed]
+    if failed:
+        stopped.append(f"{len(failed)} check{'s' if len(failed) > 1 else ''} failed ({', '.join(failed)})")
+    dirty = [ln for ln in str(git(repo, "status", "--porcelain")).splitlines() if ln.strip()]
+    if dirty:
+        stopped.append(f"{len(dirty)} uncommitted file{'s' if len(dirty) > 1 else ''}")
+    try:  # a branch with no upstream has nothing to be behind, and says nothing about it
+        ahead = [ln for ln in str(git(repo, "rev-list", "@{u}..HEAD")).splitlines() if ln.strip()]
+    except Exception:  # noqa: BLE001 - no upstream, no remote, or a detached head
+        ahead = []
+    if ahead:
+        stopped.append(f"{len(ahead)} commit{'s' if len(ahead) > 1 else ''} not pushed")
+    if stopped:
+        return "verdict: not closed - " + "; ".join(stopped)
+    return ("verdict: closed as far as a check reaches - the tree is clean, nothing waits to be pushed, every check "
+            "passed; what the writer owes is listed above and no check can see it")
+
+
 def close_report(repo: Path, base: str | None = None, fast: bool = False) -> list[CloseStep]:
     """Every check a close runs that needs no judgement, over the session's range when `base` is given. `fast`, the
     stop hook's, leaves out what reads every file or every transcript or asks the forge (verify and its privacy scan,
@@ -13339,7 +13365,9 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             print(out)
         return 0
     if args.command == "close":
-        steps = close_report(Path(args.repo), args.base)
+        repo = Path(args.repo)
+        steps = close_report(repo, args.base)
+        print(close_verdict(repo, steps))  # first, so a reader who stops here has the answer (`i-5ed7e8-15711c`)
         for step in steps:
             print(f"  {'x' if step.failed else '.'} {step.name}")
             for line in step.lines[:12]:
@@ -13348,6 +13376,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
               "(`bundle.py count`), local memory moved into the repository, the hand-off")
         failed = [s.name for s in steps if s.failed]
         print("close: " + (f"{len(failed)} checks failed ({', '.join(failed)})" if failed else "every check passed"))
+        print(close_verdict(repo, steps))  # the line the report is read for, last so it is what remains on screen
         return 1 if failed else 0
     if args.command == "red-check":
         judged = red_check(Path(args.repo), args.range)

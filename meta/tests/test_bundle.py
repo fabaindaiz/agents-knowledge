@@ -2692,6 +2692,44 @@ class CloseCommand(Base):
         self.assertEqual(code, 1, out)
         self.assertIn("not run here", out)  # what stays the writer's: the entry's words, the counts, the hand-off
 
+    def test_it_ends_in_a_verdict_that_says_whether_the_repository_is_closed(self) -> None:
+        """Counted 2026-12-23: the close was asked for three times in one session, and ended each time in a report
+        of what each step did rather than in the one line that answers the question (`i-5ed7e8-15711c`)."""
+        repo = init_repo(self.root / "r")
+        make_bundle(repo)
+        commit(repo, "start")
+        base = git(repo, "rev-parse", "HEAD").strip()
+
+        clean = B.close_verdict(repo, B.close_report(repo, base))
+
+        self.assertIn("closed", clean)
+        self.assertNotIn("not closed", clean, "a clean tree with every check green is closed, and says so")
+
+    def test_the_verdict_names_what_stops_the_close_rather_than_only_the_checks(self) -> None:
+        repo = init_repo(self.root / "r")
+        make_bundle(repo)
+        commit(repo, "start")
+        base = git(repo, "rev-parse", "HEAD").strip()
+        (repo / "left-behind.md").write_text("unfinished\n")
+
+        verdict = B.close_verdict(repo, B.close_report(repo, base))
+
+        self.assertIn("not closed", verdict)
+        self.assertIn("uncommitted", verdict, "the reader is told what to do, not only that something is wrong")
+
+    def test_a_failed_check_is_named_in_the_verdict(self) -> None:
+        repo = init_repo(self.root / "r")
+        make_bundle(repo)
+        commit(repo, "start")
+        base = git(repo, "rev-parse", "HEAD").strip()
+        (repo / "more.md").write_text("y\n")
+        commit(repo, "more\n\nGenerated with Claude Code")
+
+        verdict = B.close_verdict(repo, B.close_report(repo, base))
+
+        self.assertIn("not closed", verdict)
+        self.assertIn("trailers", verdict)
+
 
 class Lookup(Base):
     """`bundle.py lookup`: the index's rows a change matches, from its words, its files or its diff."""
