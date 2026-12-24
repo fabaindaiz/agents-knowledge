@@ -20,41 +20,43 @@ something else depends on — because that is what decides its order.
 
 **Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes
 whole into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the
-last entry is `s-5ed7e8-22596e`, 2026-12-24, *The friction measured and found in the gate, five principles
-admitted, and a fixture that exists nowhere in git*.
+last entry is `s-5ed7e8-22596e`, 2026-12-24.
 
-**State: 0.0.47 is cut, tagged, pushed, carried to two carriers and closed.** It exists because closing the first
-one surfaced three defects that reach carriers: a privacy check failing on a field the tool writes, a splice
-leaving every carrier's skills stale, and an activation that wired the hooks, never wrote the rules protecting
-files, and reported itself complete. Two came from a carrier adopting 0.0.46.
+**State: 0.0.48 is cut, tagged, pushed, carried to one carrier and closed.** Three releases in two days. This
+one nearly did not exist: its only change lived in `meta/`, which never ships, so a carrier would have received
+a changelog entry announcing a command it does not have. That was said rather than cut, and the content came
+from the queue instead.
 
-**What changed in how the agent is held.** An **edit of a guard is now judged by its direction**
-(`d-5ed7e8-c525eb`): a change that only adds to `.githooks/` passes without asking, and a line removed or
-rewritten, an added line that turns the net off, a whole-file write and anything unreadable as a diff all still
-ask. The permission files keep their unconditional rule, because a permission list loosens by *growing*. It rests on a measured fact:
-**the host evaluates its own `ask` rules whatever a hook returns**, so a judged path carries no blanket rule and
-the hook is its only gate — which is why it answers `ask` from the shell when it cannot start. Measured first:
-the agents, the tests and `release.py` were already free; only four guard paths ever asked.
+**The queue is being drained, and the rule for draining it was already written.** `sources/README.md` says a
+candidate's *Lacks* is the proposing harvest's judgement and the release makes its own; nothing applied it, so
+hundreds of rows looked blocked on evidence while much of the queue was blocked on nobody re-reading it.
+`release.py candidates` now prints the rows a release may decide — **86**, the oldest since 0.0.20
+(`i-5ed7e8-91ea25`). **Five were admitted as notes.** A note is a document, not a row: fifteen frontmatter
+fields, why it works, when it does not apply, what it costs, where it came from, the literature, the evidence.
+Five took an afternoon, so the rest are days.
 
-**The close now ends in a verdict**, not in `every check passed`: a reader could not tell a close that found
-nothing from one that was not run (`i-5ed7e8-15711c`).
+**Two corrections worth carrying forward.** The `candidates` command was found wrong *while being used*, the day
+it shipped: it offered method candidates the second-repository relief, which belongs to knowledge candidates
+alone, since for a method candidate the owner's own instruction file is the common cause. Its count fell from
+128 to 86, and the four oldest method rows it had offered are not admissible on that evidence. Separately, three
+different counts of "admissible" had circulated in earlier hand-offs; none was reproducible, because none asked
+the five steps.
 
-**The carry.** Two carriers hold 0.0.47 on `chore/agent-guides-0.0.47`, pushed; **their gate and their merge wait
-for their own session** (`d-5ed7e8-d8dd95`). Fourteen still hold 0.0.46 unmerged on its branch, and a second
-carry was not stacked on it. Not reached: four hold uncommitted work that is not this session's, one has no
-bundle on disk, the rest sit on their own branch.
+**The decisions log is clean** — 224 rows, 0 proposed, 0 unconfirmed, 0 warnings — after a review that kept the
+one reversible decision an agent had taken and adopted twelve reasons an agent had written for decisions the
+owner took.
 
-**One thing waits on the owner, and on nobody else: the permission rule** (`d-5ed7e8-d27c22`), whose own text
-says the agent cannot make the change and must not try, since an agent that can widen the oversight binding it
-has no oversight. The decisions log is otherwise **clean for the first time** — 0 proposed, 0 unconfirmed, 0
-warnings — after a review that kept the one reversible decision an agent had taken and adopted twelve reasons an
-agent had written for decisions the owner took. The candidate queue is no longer an unknown either: `release.py
-candidates` prints the **128** rows a release may decide now, oldest first (`i-5ed7e8-91ea25`); reading them is
-a release's work.
+**The carry.** One carrier holds 0.0.48 on `chore/agent-guides-0.0.48`, pushed, verifying at once with no
+`install-skills` by hand — the fix from 0.0.47 seen working a second time. Two still hold 0.0.47 and fourteen
+0.0.46, each unmerged on its branch; **their gate and their merge wait for their own session**
+(`d-5ed7e8-d8dd95`), and a further carry was not stacked on top of an unmerged one.
+
+**One thing waits on the owner: the permission rule** (`d-5ed7e8-d27c22`), whose own text says the agent cannot
+make the change and must not try.
 
 **To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
-private-terms list, and list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is
-whichever carrier's session merges its carry branch; nothing here blocks on this repository.
+private-terms list, list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is the
+next batch of the queue, oldest first.
 
 ## Standing rules and facts
 
@@ -846,6 +848,19 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **0.0.48, 2026-12-24: cut, tagged `v0.0.48`, pushed and carried.** The release the queue paid for. It began as
+  an empty one — the session's only change, `release.py candidates`, lives in `meta/` and never ships, so a
+  carrier adopting it would have received a changelog entry announcing a command it does not have. That was said
+  rather than cut (`sources/README.md`: no empty releases), and the content came instead from the queue: **five
+  notes admitted**, the oldest waiting since 0.0.20 — a batch read is unordered; untracking a committed secret
+  fixes nothing; a fix at the call site leaves the others; a contract test checks the value the receiver sees;
+  copy is read in its rendered company. Each was read against the five admission steps by the release itself, as
+  the method says it must rather than taking the proposing harvest's word, with its literature cited and its
+  evidence stated as it stands — two of them say plainly that they rest on one occurrence. **The command shipped
+  the day before was found wrong while being used on them**: it offered method candidates the second-repository
+  relief, which is a knowledge candidate's alone, since for a method candidate the owner's own instruction file
+  is the common cause; its count fell from 128 to 86. One carrier took the release and verified at once.
 
 - **0.0.47, 2026-12-24: cut, tagged `v0.0.47`, pushed, and carried to two carriers.** Five changes, all of them
   things a carrier needed soon. **Three unblock carriers directly:** a machine-written digest no longer fails the
