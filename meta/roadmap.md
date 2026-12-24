@@ -86,6 +86,7 @@ never committed; the names of private carriers are in the local private-terms li
   things outstanding), and let the close's report lead with that line instead of ending with it. *Observation, not
   a complaint:* a repeated instruction is evidence about the tool, which is why it is counted here rather than
   recalled. *Estimate:* 30 min. *Collides with:* `bundle.py close` and the `close` skill's own ending.
+  **Done 2026-12-24** (`783184f`): the close opens and ends in a verdict.
 - **`i-5ed7e8-0da804` · A splice leaves the host's skill copies stale, and `verify` fails until `install-skills`
   runs.** The host's `.claude/skills/` are generated from the release's bases plus each repository's `LOCAL.md`,
   and nothing regenerates them when `.agents/` changes. **Counted 2026-12-23: thirteen of fourteen carriers
@@ -96,6 +97,7 @@ never committed; the names of private carriers are in the local private-terms li
   does the same here — both already know they changed the bases. *Guard against:* a carrier whose `LOCAL.md`
   holds a hand edit, which `install-skills` is designed to preserve and which the test must cover.
   *Estimate:* 1 h. *Collides with:* `release.py splice` and `bundle.py install-skills`.
+  **Done 2026-12-24** (`f31a988`): the splice installs the skills it changed.
 - **`i-5ed7e8-14398a` · The full gate's median sits just under the host's tool timeout, and a quarter of commits
   cross it.** Measured 2026-12-23 over this machine's transcripts
   (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`): `release.py commit` at the full gate has a median
