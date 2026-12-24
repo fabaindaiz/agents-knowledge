@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (340)
+## Candidates in the queue (339)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -86,7 +86,6 @@ None.
 - `real-time-loop-work-is-bounded-by-the-block` — K, since 0.0.27 · lacks an incident where it was the confirmed cause; novelty (standard real-time audio guidance, to check against that literature and refuse …
 - `attribute-a-change-by-its-record-not-a-proxy` — K, since 0.0.27 · lacks a second repository; the literature on configuration-drift detection and package verification
 - `a-credential-pasted-into-the-conversation-is-spent` — M, since 0.0.27 · lacks a second repository; least-privilege literature checked against a source
-- `per-build-retrained-inputs-defeat-delta-updates` — K, since 0.0.27 · lacks a second repository; novelty (reproducible builds, and the compressor's own guidance on reusing dictionaries, not consulted; probably …
 - `clean-only-what-the-extraction-invented` — K, since 0.0.27 · lacks a second repository; data-cleaning literature, checked against the source
 - `a-fact-base-is-the-invariant-test-without-code` — M, since 0.0.27 · lacks a second occurrence, and its boundary: a source that keeps changing moves the cited lines
 - `measure-the-cost-not-the-proxy` — K, since 0.0.27 · lacks a second repository; the literature (surrogate measures, measurement validity; busy-waiting against sleeping), which may show it is …
@@ -448,8 +447,9 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (369)
+## Answered: admitted, folded, refused or dropped (370)
 
+- `per-build-retrained-inputs-defeat-delta-updates` — **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general …
 - `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
 - `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `fix-at-the-call-site-leaves-the-others` — **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general …

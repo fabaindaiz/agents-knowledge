@@ -6,6 +6,12 @@ slug in backticks, in the first cell of a table row: that is how `release.py int
 answered here, and how the build lists it in the ledger, `INDEX.md`. Nothing is dropped by age; a
 row here is a release's decision, with its reason.
 
+## Taken out of the queue for the release 0.0.49
+
+| Candidate | Where it went |
+|---|---|
+| `per-build-retrained-inputs-defeat-delta-updates` | **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general; rolling-checksum differencing and reproducible builds consulted and cited; one repository measured on two real consecutive builds with both differ kinds compared; no note covers it |
+
 ## Taken out of the queue for the release 0.0.48
 
 | Candidate | Where it went |
