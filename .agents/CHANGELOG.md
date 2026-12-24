@@ -13,6 +13,10 @@ version it holds with `bundle.py changelog --since <its version>`.
 
 - **`bundle.py close` opens and ends in a verdict**: closed, or what stops it — a failed check, an uncommitted file, a commit not pushed. It used to end in `every check passed`, which answers a different question: a reader could not tell a close that found nothing from a close that was not run, and the two statements can disagree in the same run. Counted at three closes asked for in one session, the last of which had nothing to do.
 
+### Changed
+
+- **An edit of a guard is judged by its direction, not refused by its path.** The rule stands so an agent cannot loosen its own net, and most edits to a git hook do the opposite: they add a check. A change that only **adds** to `.githooks/` now passes without asking; a line removed or rewritten, an added line that turns the net off (`--no-verify`, `exit 0`, `set +e`, a `hooksPath`), a whole-file write, and anything the check cannot read as a diff all still ask. The permission files keep their unconditional rule, because a permission list loosens by *growing*, and a Bash write to any guard still asks, because a command is not a diff. Where a path is judged it carries no blanket rule — the host evaluates its own rules whatever a hook returns — so the check answers `ask` from the shell when the tool cannot start, and on any error.
+
 ### Fixed
 
 - **A proposal's `digest` no longer trips the privacy check.** It is twelve hex of the release's checksums, written by the tool and the same for every proposal against that release — so when those twelve happen to be all digits, *every* proposal any carrier writes against that release was flagged and the home's intake held them all back, for a field no person wrote. Found with four proposals blocked at once; the count rule now skips a frontmatter field that holds a machine-written hash, and still reads a proposal's prose as prose.

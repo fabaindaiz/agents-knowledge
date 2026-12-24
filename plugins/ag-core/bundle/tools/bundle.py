@@ -5982,6 +5982,8 @@ HOOK_LIMITS: dict[str, tuple[int | None, str]] = {
     "prompt": (60, "about 1.5 s under load; a hang guard. On expiry the request goes on without the bundle's rows"),
     "guard": (60, "about 2 s under load, and its own budget, GUARD_BUDGET, asks before this limit; on expiry the host "
                   "would run the command unguarded, so the guard answers first"),
+    "edit": (60, "about 1 s under load: it reads the payload, never the disk. A judged guard carries no blanket "
+                 "rule, so on expiry the host would take the edit ungated; the fallback answers `ask` instead"),
     "question": (60, "about 1 s under load; a hang guard. On expiry the question is shown unchecked"),
     "delegate": (60, "about 1 s under load; a hang guard. On expiry the launch passes uncounted"),
     "redact": (60, "about 1 s under load; on expiry the host shows the output unredacted, so never short"),
@@ -6012,13 +6014,15 @@ def bundle_hooks(tool: str, from_plugin: bool = False) -> dict:
     def run(event: str) -> dict:
         limit = HOOK_LIMITS[event][0]
         command = f'python3 {tool} hook {event} --repo "$CLAUDE_PROJECT_DIR"' + (" --from-plugin" if from_plugin else "")
-        command += GUARD_SPARE_RUN + GUARD_FALLBACK if event == "guard" else hook_fallback(event)
+        command += (GUARD_SPARE_RUN + GUARD_FALLBACK if event == "guard"
+                    else EDIT_FALLBACK if event == "edit" else hook_fallback(event))
         return {"type": "command", **({"timeout": limit} if limit else {}), "command": command}
 
     return {
         "SessionStart": [{"hooks": [run("session-start")]}],
         "UserPromptSubmit": [{"hooks": [run("prompt")]}],
         "PreToolUse": [{"matcher": "Bash", "hooks": [run("guard")]},
+                       {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [run("edit")]},
                        {"matcher": QUESTION_TOOL, "hooks": [run("question")]},
                        {"matcher": "|".join(DELEGATE_TOOLS), "hooks": [run("delegate")]}],
         "SubagentStart": [{"hooks": [run("delegate")]}],
@@ -6068,7 +6072,8 @@ def _wraps_hook(repo: Path, command: str, name: str) -> bool:
 
 
 EARLIER_LIMITS = {"session-start": {20}, "prompt": {20}, "guard": {10}, "question": {10}, "delegate": {10},
-                  "redact": {20}, "after-edit": {120}, "stop": {60}}
+                  "redact": {20}, "after-edit": {120}, "stop": {60},
+                  "edit": set()}
 EARLIER_GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", "
                           "\"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: it could not run here "
                           "(an interpreter older than 3.11, or no python3); the owner decides\"}}'")
@@ -7275,7 +7280,54 @@ def guard_language(repo: Path) -> str:
         return "en"
     return tag if all(tag in texts for texts in GUARD_MESSAGES.values()) else "en"
 GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json", ".githooks/")
+
+GUARD_JUDGED = (".githooks/",)
+GUARD_PERMISSION_FILES = (".claude/settings.json", ".claude/settings.local.json")
+GUARD_WEAKENING = ("--no-verify", "exit 0", "set +e", "|| true", "|| exit", "hookspath", "--no-gpg-sign",
+                   "skip", "disable", "bypass", "return 0", "if false", "continue", "pass  #", ": #", "noqa",
+                   "--force", "-f ", "chmod -x", "rm ", "unset ", "true  #", "2>/dev/null")
+
+
+def guard_edit_decision(rel: str, old: str | None, new: str) -> tuple[str, str]:
+    """`allow` or `ask` for one edit of a guard, judged by what it does to the net, with the reason.
+
+    An edit that only *adds* to a judged guard passes; anything else asks, including anything this cannot read as
+    an addition (`fail-closed-defaults`): a false reading costs a prompt, never an opening. A permission file
+    always asks, since a permission list loosens by growing.
+    """
+    rel = rel[2:] if rel.startswith("./") else rel
+    if any(rel == f or rel.endswith("/" + f) for f in GUARD_PERMISSION_FILES):
+        return "ask", "a permission list loosens by growing, so an addition here is the act the rule stops"
+    if not any(rel.startswith(g) or rel == g.rstrip("/") for g in GUARD_JUDGED):
+        return "ask", f"{rel} is a guard whose edits are not judged by direction"
+    if old is None:
+        return "ask", "no before-text to compare, so the direction cannot be read"
+    before, after = old.splitlines(), new.splitlines()
+    index, missing = 0, None
+    for line in before:
+        while index < len(after) and after[index] != line:
+            index += 1
+        if index == len(after):
+            missing = line
+            break
+        index += 1
+    if missing is not None:
+        return "ask", f"the edit removes or rewrites a line that is there now ({missing.strip()[:60]!r})"
+    added = [line for line in after if line not in before]
+    for line in added:
+        low = line.lower()
+        for token in GUARD_WEAKENING:
+            if token in low:
+                return "ask", f"an added line turns part of the net off ({token!r} in {line.strip()[:60]!r})"
+    if not added:
+        return "ask", "nothing added and nothing removed, so there is nothing to judge"
+    return "allow", f"the edit only adds to this guard ({len(added)} line{'s' if len(added) > 1 else ''})"
+
+
 GUARD_FALLBACK = (" || printf '%s\\n' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"guard: neither this repository\\u0027s tool nor its last working copy could start (no python3 of 3.11 or newer, or a tool that does not parse, such as one left mid-merge); the owner decides\"}}'")
+EDIT_FALLBACK = " || printf '%s\\n' " + shlex.quote(json.dumps({"hookSpecificOutput": {
+    "hookEventName": "PreToolUse", "permissionDecision": "ask",
+    "permissionDecisionReason": "guard: the edit check could not start, so this edit of a guard is the owner's"}}))
 GUARD_BUDGET = 50.0
 SECRET_TEXT = re.compile(
     r"(?<![^\s/=:'\"`<>(|&;{,})])(?:\.ssh(?=/|$|[^\w.-])|\.aws/(?:credentials|config)(?![\w.-])|\.config/gcloud(?![\w.-])"
@@ -8969,7 +9021,38 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
     return answer
 
 
-HOOKS = {"session-start": hook_session_start, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
+def hook_edit(repo: Path, event: dict) -> str:
+    """PreToolUse on an edit: `allow` for a change that only adds to a judged guard, `ask` for every other one.
+
+    The host evaluates its own `ask` rules whatever a hook returns, so a path judged here carries no blanket rule
+    and this is its only gate (the permissions page, read 2026-12-24). It therefore answers `ask` wherever it
+    cannot read the direction, and its caller answers `ask` when it raises.
+    """
+    data = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
+    where = str(data.get("file_path") or "")
+    if not where:
+        return ""
+    try:
+        path = Path(os.path.realpath(where))
+        rel = path.relative_to(Path(os.path.realpath(repo))).as_posix()
+    except (ValueError, OSError):
+        return ""
+    if not any(rel.startswith(g) or rel == g.rstrip("/") for g in GUARD_JUDGED):
+        return ""
+    tool = str(event.get("tool_name") or "")
+    if tool == "Edit" and isinstance(data.get("old_string"), str) and isinstance(data.get("new_string"), str):
+        if data.get("replace_all"):
+            decision, why = "ask", "`replace_all` changes every occurrence, so the edit is not one addition"
+        else:
+            decision, why = guard_edit_decision(rel, data["old_string"], data["new_string"])
+    else:
+        decision, why = "ask", f"a {tool or 'tool'} edit of a guard is not read as a direction"
+    return json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": decision,
+        "permissionDecisionReason": f"guard: {why} (`d-5ed7e8-27df4f`, narrowed 2026-12-24)"}})
+
+
+HOOKS = {"session-start": hook_session_start, "edit": hook_edit, "prompt": hook_prompt, "after-edit": hook_after_edit, "stop": hook_stop,
          "guard": hook_guard, "question": hook_question, "redact": hook_redact, "delegate": hook_delegate}
 
 
@@ -8979,7 +9062,7 @@ def hook_output(name: str, text: str) -> str:
         return ""
     if name == "after-edit":
         return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
-    if name in ("stop", "guard", "delegate"):
+    if name in ("stop", "guard", "delegate", "edit"):
         return text
     return text
 
@@ -12688,6 +12771,11 @@ def _run(args: argparse.Namespace) -> int:
             if args.event == "redact":
                 text = _withheld(event.get("tool_response") if isinstance(event, dict) else None,
                                  f"the redaction failed ({type(exc).__name__})")
+            if args.event == "edit":
+                text = json.dumps({"hookSpecificOutput": {
+                    "hookEventName": "PreToolUse", "permissionDecision": "ask",
+                    "permissionDecisionReason": f"guard: the edit check failed ({type(exc).__name__}), "
+                                               "so this edit of a guard is the owner's"}})
             if args.event == "guard":
                 print(f"bundle.py hook guard failed: {exc}", file=sys.stderr)
                 text = json.dumps({"hookSpecificOutput": {

@@ -185,6 +185,13 @@ class TheWiringLimits(Base):
                                       env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)})
                 self.assertEqual(done.returncode, 0)
                 self.assertEqual(len(done.stdout.strip().splitlines()), 1)
+                if self.name(hook) == "edit":
+                    # A judged guard carries no blanket `ask` rule, so a tool that cannot start must answer one
+                    # itself; a message would leave the edit ungated (`d-5ed7e8-c525eb`).
+                    said = json.loads(done.stdout)["hookSpecificOutput"]
+                    self.assertEqual(said["permissionDecision"], "ask")
+                    self.assertIn("could not start", said["permissionDecisionReason"])
+                    continue
                 message = json.loads(done.stdout)["systemMessage"]
                 self.assertIn("bundle.py close" if self.name(hook) == "stop" else "bundle.py", message)
 

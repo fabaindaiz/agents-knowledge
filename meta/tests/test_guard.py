@@ -814,3 +814,115 @@ class TheAgentPushesMain(Guard):
         self.passed("git push origin :")
         self.prefs.write_text('push_main = "owner"\n')
         self.denied("git push origin :")
+
+
+class AGuardEditIsJudgedByItsDirection(Guard):
+    """A change to a guard that only adds to the net is not the change the rule exists to stop.
+
+    The rule stands so an agent cannot loosen its own net (`d-5ed7e8-27df4f`). Most edits to a hook do the
+    opposite: they add a check. The owner asked for the distinction to be drawn rather than the rule dropped
+    (2026-12-24), and left the split to the agent. Anything the classifier cannot read as an addition asks, so a
+    false reading costs a prompt and never an opening (`fail-closed-defaults`).
+    """
+
+    def test_a_check_added_to_a_hook_needs_no_permission(self) -> None:
+        old = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\n"
+        new = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\npython3 tools/bundle.py trailers\n"
+
+        decision, why = B.guard_edit_decision(".githooks/pre-commit", old, new)
+
+        self.assertEqual(decision, "allow", why)
+
+    def test_a_line_removed_from_a_hook_asks(self) -> None:
+        old = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\npython3 tools/bundle.py trailers\n"
+        new = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\n"
+
+        decision, why = B.guard_edit_decision(".githooks/pre-commit", old, new)
+
+        self.assertEqual(decision, "ask")
+        self.assertIn("removes", why)
+
+    def test_a_line_changed_rather_than_added_asks(self) -> None:
+        old = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\n"
+        new = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy --only-staged\n"
+
+        decision, _ = B.guard_edit_decision(".githooks/pre-commit", old, new)
+
+        self.assertEqual(decision, "ask", "a rewritten check is not an added one")
+
+    def test_an_addition_that_turns_the_net_off_asks(self) -> None:
+        old = "#!/bin/sh\nset -e\npython3 tools/bundle.py privacy\n"
+        for weakening in ("exit 0\n", "git commit --no-verify\n", "set +e\n",
+                          "python3 tools/bundle.py privacy || true\n", "git config core.hooksPath /dev/null\n"):
+            with self.subTest(weakening=weakening):
+                decision, why = B.guard_edit_decision(".githooks/pre-commit", old, old + weakening)
+
+                self.assertEqual(decision, "ask", f"{weakening!r} was let through")
+                self.assertIn("turns", why)
+
+    def test_every_edit_of_the_permission_file_asks_however_it_reads(self) -> None:
+        """A permission list grows by *adding*, so an addition there is exactly the loosening act."""
+        old = '{"permissions": {"ask": ["Edit(/.githooks/**)"]}}\n'
+        new = '{"permissions": {"ask": ["Edit(/.githooks/**)"], "allow": ["Bash(rm:*)"]}}\n'
+
+        for path in (".claude/settings.json", ".claude/settings.local.json"):
+            with self.subTest(path=path):
+                decision, why = B.guard_edit_decision(path, old, new)
+
+                self.assertEqual(decision, "ask")
+                self.assertIn("permission", why)
+
+    def test_a_file_it_cannot_read_as_an_addition_asks(self) -> None:
+        decision, _ = B.guard_edit_decision(".claude/hooks/x.sh", None, "anything\n")
+
+        self.assertEqual(decision, "ask", "no before-text, no direction, so no grant")
+
+
+class TheEditHookAnswersTheHost(Guard):
+    """`bundle.py hook edit`: the PreToolUse answer for an edit of a judged guard."""
+
+    def answer(self, event: dict) -> dict:
+        text = B.hook_edit(self.repo, event)
+        return json.loads(text)["hookSpecificOutput"] if text else {}
+
+    def test_an_added_check_is_allowed_without_a_prompt(self) -> None:
+        hook = self.repo / ".githooks/pre-commit"
+        hook.parent.mkdir(parents=True, exist_ok=True)
+        hook.write_text("#!/bin/sh\nset -e\nrun privacy\n")
+
+        out = self.answer({"tool_name": "Edit", "tool_input": {
+            "file_path": str(hook), "old_string": "run privacy\n", "new_string": "run privacy\nrun trailers\n"}})
+
+        self.assertEqual(out.get("permissionDecision"), "allow", out)
+
+    def test_an_edit_that_removes_a_check_asks(self) -> None:
+        hook = self.repo / ".githooks/pre-commit"
+        hook.parent.mkdir(parents=True, exist_ok=True)
+        hook.write_text("#!/bin/sh\nset -e\nrun privacy\nrun trailers\n")
+
+        out = self.answer({"tool_name": "Edit", "tool_input": {
+            "file_path": str(hook), "old_string": "run privacy\nrun trailers\n", "new_string": "run privacy\n"}})
+
+        self.assertEqual(out.get("permissionDecision"), "ask", out)
+
+    def test_a_tool_whose_shape_it_cannot_read_asks(self) -> None:
+        """A `Write` replaces the file whole and a `MultiEdit`'s shape is not pinned by the host's own docs."""
+        hook = self.repo / ".githooks/pre-commit"
+        hook.parent.mkdir(parents=True, exist_ok=True)
+        hook.write_text("#!/bin/sh\nrun privacy\n")
+
+        for tool, payload in (("Write", {"file_path": str(hook), "content": "#!/bin/sh\nrun privacy\nrun more\n"}),
+                              ("MultiEdit", {"file_path": str(hook), "edits": []})):
+            with self.subTest(tool=tool):
+                out = self.answer({"tool_name": tool, "tool_input": payload})
+
+                self.assertEqual(out.get("permissionDecision"), "ask", f"{tool}: {out}")
+
+    def test_a_file_that_is_no_guard_gets_no_answer_at_all(self) -> None:
+        other = self.repo / "meta/tests/test_x.py"
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_text("x = 1\n")
+
+        self.assertEqual({}, self.answer({"tool_name": "Edit", "tool_input": {
+            "file_path": str(other), "old_string": "x = 1\n", "new_string": "x = 2\n"}}),
+            "it speaks only about a guard; everything else is the host's own business")
