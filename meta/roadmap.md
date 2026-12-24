@@ -18,40 +18,43 @@ something else depends on — because that is what decides its order.
 
 ## Where we are
 
-**Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes whole
-into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
-entry is `s-5ed7e8-22596e`, 2026-12-23, *The friction measured and found in the gate, five principles admitted,
-and a fixture that exists nowhere in git*.
+**Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes
+whole into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the
+last entry is `s-5ed7e8-22596e`, 2026-12-24, *The friction measured and found in the gate, five principles
+admitted, and a fixture that exists nowhere in git*.
 
-**State: 0.0.46 is cut, tagged, pushed, carried to fourteen carriers and closed.** Three closes ran on 2026-12-23; this is the third, and the release is recorded under *Done*. The carry is committed on each carrier's `chore/agent-guides-0.0.46` branch and that branch alone is pushed: **each carrier's own gate and its merge into the default branch wait for its next session** (`d-5ed7e8-d8dd95`). 148 proposals it lists as received were pruned from those fourteen, and this repository's own four learnings wait as proposals.
+**State: 0.0.47 is cut, tagged, pushed, carried to two carriers and closed.** It exists because closing the
+first one surfaced three defects that reach carriers: a privacy check that failed on a field the tool writes, a
+splice that left every carrier's skills stale, and an activation that wired the hooks, never wrote the rules that
+protect files, and reported itself complete. Two were reported by a carrier adopting 0.0.46.
 
-**The window to carry 0.0.46 is closed:** the fix made while closing it moved the release tree past its own tag, and a release is carried from a tag. **Not reached:** five carriers hold uncommitted work that is not this session's; two sit on their own working branch, which a session does not move; one has a name the manifest does not resolve; one has no bundle on disk. Six that did take it still fail `verify` on a pre-existing `carrier.toml` whose harvested gap reaches its own frontier — `i-5ed7e8-8989a4` surfacing as a check.
+**What changed in how the agent is held.** An **edit of a guard is now judged by its direction**
+(`d-5ed7e8-c525eb`): a change that only adds to `.githooks/` passes without asking, and a line removed or
+rewritten, an added line that turns the net off, a whole-file write and anything unreadable as a diff all still
+ask. The permission files keep their unconditional rule, because a permission list loosens by *growing*. It rests on a measured fact:
+**the host evaluates its own `ask` rules whatever a hook returns**, so a judged path carries no blanket rule and
+the hook is its only gate — which is why it answers `ask` from the shell when it cannot start. Measured first:
+the agents, the tests and `release.py` were already free; only four guard paths ever asked.
 
-**What the day established, by measuring rather than assuming:**
+**The close now ends in a verdict.** It used to end in `every check passed`, from which a reader cannot tell a
+close that found nothing from a close that was not run — counted at three closes asked for in one session, the
+last with nothing to do (`i-5ed7e8-15711c`).
 
-- **The friction is in the gate, not the guard**
-  ([`meta/reviews/2026-12-23-where-the-friction-actually-is.md`](reviews/2026-12-23-where-the-friction-actually-is.md)):
-  the guard refuses about six times in a thousand commands and **has never cost an abandoned goal**, while the gate
-  is about 88% of shell time, a quarter of full-gate commits exceed the host's timeout (`i-5ed7e8-14398a`), and one
-  failed check in five came from the tool tripping over its own figures (`i-5ed7e8-15c154`).
-- **Refining a refusal's wording rests on nothing measured for agents**
-  ([`meta/reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md`](reviews/2026-12-23-what-is-known-about-guardrails-and-agents.md)):
-  what is measured is that **repetition destroys a warning** — an argument for the enforcement ladder, not more prose.
-- **Ten candidates admitted**; three had never left the queue though the release held them. **Fifteen remain
-  admissible**, the oldest since 0.0.24.
+**The carry.** Two carriers hold 0.0.47 on `chore/agent-guides-0.0.47`, pushed; **their own gate and their merge
+wait for their own session** (`d-5ed7e8-d8dd95`). Fourteen more still hold 0.0.46 unmerged on its branch, and a
+second carry was not stacked on top. Not reached: four hold uncommitted work that is not this session's, one has
+no bundle on disk, and the rest sit on their own working branch, which a session does not move.
 
 **The three things that wait on the owner, and on nobody else:**
 
-1. **The cut of 0.0.47** (`d-5ed7e8-dd2ad3`). Its single fragment is the privacy fix that closed 0.0.46, and
-   without it every proposal any carrier writes this cycle is held back. Nothing reaches the remaining carriers
-   until it is cut.
-2. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
-   skill that would widen permissions — correctly, since an agent that can widen its own oversight has none.
-3. **A reversible decision an agent took**, for a look.
+1. **The permission rule** (`d-5ed7e8-d27c22`). The host refuses an authorised push, and refuses the agent the
+   skill that would write the rule, so it stays the owner's one edit.
+2. **A reversible decision an agent took**, for a look; its row says under `reverse:` what undoing it takes.
+3. **Fifteen candidates** remain admissible and unadmitted, the oldest since 0.0.24.
 
-**On this machine only** (`meta/tracking/machines.md`): an unmerged experiment branch with eleven confirmatory
-tasks, one of whose fixtures was tracked on no branch until this session committed it (`i-5ed7e8-76e883`); older
-carry branches committed and unpushed; and the session log.
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
+private-terms list, and list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is
+whichever carrier's session merges its carry branch; nothing here blocks on this repository.
 
 ## Standing rules and facts
 
@@ -833,6 +836,19 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   a saving again; what replaces it is `i-5ed7e8-1a57cc` and the phased session.
 
 ## Done
+
+- **0.0.47, 2026-12-24: cut, tagged `v0.0.47`, pushed, and carried to two carriers.** Five changes, all of them
+  things a carrier needed soon. **Three unblock carriers directly:** a machine-written digest no longer fails the
+  privacy check, so proposals written against a release stop being held back at their own gate; a splice leaves
+  the carrier's installed skills current, which thirteen of fourteen carriers had to repair by hand one release
+  earlier (**zero of two needed it this time**, the fix seen working on its first real carry); and an activation
+  writes the `permissions` and `attribution` blocks the method prescribes, or prints them literally where the host
+  refuses that file, instead of wiring the hooks and reporting itself complete. The other two: the close opens and
+  ends in a **verdict** rather than a list of checks that passed, and **an edit of a guard is judged by its
+  direction** — a change that only adds to `.githooks/` passes, everything else asks (`d-5ed7e8-c525eb`). Two of
+  the five were reported by a carrier adopting 0.0.46; one of those two was already fixed here the same week, by
+  the same defect striking this repository's own proposals. Not carried: the fourteen carriers of 0.0.46 still
+  hold that carry unmerged on its branch, and stacking a second on it is worse than waiting for their own session.
 
 - **0.0.46, 2026-12-23: cut, tagged `v0.0.46`, pushed, and carried to fourteen carriers.** Scope: twenty-four
   changes — the compound-command guard and its twenty-seven messages completed and pinned by a test; the
