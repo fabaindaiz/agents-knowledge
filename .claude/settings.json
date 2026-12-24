@@ -151,8 +151,7 @@
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
       "Edit(~/.claude/settings.json)",
-      "Edit(~/.config/agent-guides/preferences.toml)",
-      "Edit(/.githooks/**)"
+      "Edit(~/.config/agent-guides/preferences.toml)"
     ]
   },
   "env": {
