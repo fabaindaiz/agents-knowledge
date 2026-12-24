@@ -11,6 +11,9 @@ row here is a release's decision, with its reason.
 | Candidate | Where it went |
 |---|---|
 | `per-build-retrained-inputs-defeat-delta-updates` | **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general; rolling-checksum differencing and reproducible builds consulted and cited; one repository measured on two real consecutive builds with both differ kinds compared; no note covers it |
+| `a-retry-loop-needs-a-ceiling-and-a-dead-letter` | **admitted at 0.0.49**: the five steps: it splits one policy into two, the classification and the ceiling, and names the status-translation that creates the loop; general; dead-letter design and retriable/terminal status vocabularies consulted and cited; three distinct loops in one session with a field measurement; adjacent to retry-over-irreversible-effect, which is safety not termination, and cross-referenced |
+| `a-parsed-value-is-never-the-truncated-one` | **admitted at 0.0.49**: the five steps: it moves a decision off the rendered form; general; model-view separation consulted, and the note says the existing practitioner form frames this as fragility rather than correctness; three incidents in one day, one costing about twenty minutes; no note covers it |
+| `a-relayed-closed-enum-turns-an-unknown-value-into-a-refusal` | **admitted at 0.0.49**: the five steps: it changes how a field another service owns is typed, and forces the consumer's unknown-value behaviour to be stated; general; Postel and the must-ignore-unknown rule consulted, cited, and the note says they point in opposite directions; one occurrence and its copy, stated as such; no note covers it |
 
 ## Taken out of the queue for the release 0.0.48
 

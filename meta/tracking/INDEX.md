@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (339)
+## Candidates in the queue (336)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -190,13 +190,11 @@ None.
 - `a-review-turn-has-a-shape` — M, since 0.0.33 · lacks a second human, and a count of follow-up questions with the shape and without; one machine's memory is its only home today
 - `record-the-estimate-and-actual-of-a-delegation` — M, since 0.0.33 · lacks a second repository; the full set of pairs is not in the tree, only the three actuals of the research agents; the announced estimates …
 - `fresh-context-review-before-a-cut` — M, since 0.0.33 · lacks a comparison with the same release not reviewed; the specific defect list is from the session's own report, not re-verified here …
-- `a-retry-loop-needs-a-ceiling-and-a-dead-letter` — K, since 0.0.33 · lacks the ceiling built, a second carrier, and whether it is a boundary of the retry note
 - `a-teardown-waits-for-what-is-in-flight-and-removes-every-trace` — K, since 0.0.33 · lacks a second carrier
 - `a-failing-gate-for-a-foreign-reason-teaches-ignoring-it` — K, since 0.0.33 · lacks a carrier of another owner
 - `one-point-of-passage-beats-an-if-per-method` — K, since 0.0.33 · lacks a second carrier
 - `claim-before-effect-with-a-swallowed-failure-is-permanent-loss` — K, since 0.0.33 · lacks a second occurrence, and whether the retry note already covers it
 - `redaction-by-field-name-leaves-the-neighbours` — K, since 0.0.33 · lacks a second carrier, and a count of endpoints that answer with the full record
-- `a-parsed-value-is-never-the-truncated-one` — K, since 0.0.33 · lacks the shared reader built, and a second carrier
 - `deduplication-belongs-to-the-emitter` — K, since 0.0.33 · lacks a second carrier; the claim holds only once the consumer is named
 - `a-review-fix-is-a-new-change-and-gets-its-own-pass` — M, since 0.0.33 · lacks a rate rather than counts, and a carrier of another owner
 - `an-enforcer-with-no-caller-enforces-nothing` — K, since 0.0.33 · lacks a carrier of another owner
@@ -214,7 +212,6 @@ None.
 - `a-double-cannot-show-what-it-does-not-model` — K, since 0.0.33 · lacks a run against the real service or an emulator for the transactional cases (two other properties a double did not model arrived at …
 - `a-claim-built-by-hand-proves-only-what-follows-it` — M, since 0.0.33 · lacks a carrier of another owner; the literature on this class of proof not consulted
 - `a-model-default-is-written-back-as-data` — K, since 0.0.33 · lacks a carrier of another owner; it may survive only as an occurrence
-- `a-relayed-closed-enum-turns-an-unknown-value-into-a-refusal` — K, since 0.0.33 · lacks an independent second carrier: both halves are one owner's and one ticket's
 - `a-failure-after-a-commit-carries-what-committed` — K, since 0.0.33 · lacks a carrier of another owner
 - `a-delegates-refusal-names-its-reader` — K, since 0.0.33 · lacks a second occurrence, and a check: today the discriminator is a habit, not something a gate can enforce
 - `a-path-resolver-over-prose-is-mostly-false-positives` — K, since 0.0.33 · lacks a second carrier, and a count from a corpus the author of the check did not write; one run is one run
@@ -447,9 +444,12 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (370)
+## Answered: admitted, folded, refused or dropped (373)
 
 - `per-build-retrained-inputs-defeat-delta-updates` — **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general …
+- `a-retry-loop-needs-a-ceiling-and-a-dead-letter` — **admitted at 0.0.49**: the five steps: it splits one policy into two, the classification and the ceiling, and names the status-translation …
+- `a-parsed-value-is-never-the-truncated-one` — **admitted at 0.0.49**: the five steps: it moves a decision off the rendered form; general; model-view separation consulted, and the note …
+- `a-relayed-closed-enum-turns-an-unknown-value-into-a-refusal` — **admitted at 0.0.49**: the five steps: it changes how a field another service owns is typed, and forces the consumer's unknown-value …
 - `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
 - `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `fix-at-the-call-site-leaves-the-others` — **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general …
