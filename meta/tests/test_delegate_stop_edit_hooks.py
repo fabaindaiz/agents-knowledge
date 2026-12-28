@@ -18,9 +18,9 @@ def carrier(repo, extra: str = "") -> None:
     (repo / ".agents/carrier.toml").write_text('carrier = "r-abcdef"\n' + extra)
 
 
-def launch(session: str = "s-1", tool: str = "Agent") -> dict:
+def launch(session: str = "s-1", tool: str = "Agent", prompt: str = "p") -> dict:
     return {"hook_event_name": "PreToolUse", "session_id": session, "tool_name": tool,
-            "tool_input": {"description": "d", "prompt": "p", "subagent_type": "Explore"}}
+            "tool_input": {"description": "d", "prompt": prompt, "subagent_type": "Explore"}}
 
 
 def started(agent: str, session: str = "s-1") -> dict:
@@ -73,11 +73,30 @@ class TheDelegateCeilingAtLaunch(Base):
         self.assertNotEqual(self.decision(launch()), "deny")
 
     def test_launches_in_one_message_count_before_they_start(self) -> None:
-        self.assertNotEqual(self.decision(launch()), "deny")
-        self.assertNotEqual(self.decision(launch()), "deny")
-        self.assertEqual(self.decision(launch()), "deny")
+        self.assertNotEqual(self.decision(launch(prompt="one")), "deny")
+        self.assertNotEqual(self.decision(launch(prompt="two")), "deny")
+        self.assertEqual(self.decision(launch(prompt="three")), "deny")
         self.now += B.DELEGATE_PENDING_S + 1  # a launch that never started (refused later) stops counting
-        self.assertNotEqual(self.decision(launch()), "deny")
+        self.assertNotEqual(self.decision(launch(prompt="four")), "deny")
+
+    def test_one_launch_fired_twice_takes_one_slot(self) -> None:
+        """`i-5ed7e8-3eb141`: the host fires PreToolUse more than once for a single launch, so a counted
+        slot per firing spent the whole ceiling on one delegate and refused the rest of the batch."""
+        again = launch(prompt="the same launch, seen twice")
+        self.assertNotEqual(self.decision(again), "deny")
+        self.assertNotEqual(self.decision(dict(again)), "deny")
+
+        out = json.loads(B.hook_delegate(self.repo, launch(prompt="a second, different launch"),
+                                         now=self.now))["hookSpecificOutput"]
+
+        self.assertNotIn("permissionDecision", out)
+
+    def test_a_batch_at_the_ceiling_passes_although_each_launch_is_fired_twice(self) -> None:
+        for prompt in ("lane A", "lane B"):
+            self.assertNotEqual(self.decision(launch(prompt=prompt)), "deny")
+            self.assertNotEqual(self.decision(launch(prompt=prompt)), "deny")
+
+        self.assertEqual(self.decision(launch(prompt="lane C, over the ceiling of two")), "deny")
 
     def test_a_resumed_delegate_counts_as_running(self) -> None:
         self.run_one("agent-a")

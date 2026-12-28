@@ -9027,6 +9027,18 @@ def _delegate_alive(entry: dict, transcript: Path | None, now: float) -> bool:
     return now - last <= DELEGATE_STALE_S
 
 
+def _launch_key(event: dict) -> str:
+    """One launch, named so that the host firing `PreToolUse` more than once for it is seen as one
+    (`i-5ed7e8-3eb141`). The host's own id for the call when it sends one; otherwise the call itself,
+    since two delegates of one batch differ in their brief and the same call repeated does not."""
+    told = str(event.get("tool_use_id") or event.get("toolUseID") or "")
+    if told:
+        return told
+    body = json.dumps([str(event.get("tool_name") or ""), _as_dict(event.get("tool_input"))],
+                      sort_keys=True, default=str)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
+
+
 def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
     """The host's answer at a delegate's launch, start or stop: a refusal when the session already runs the ceiling's
     number of delegates, the live count when it passes, nothing otherwise."""
@@ -9060,14 +9072,18 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
         state = state if isinstance(state, dict) else {}
         own = _as_dict(state.get(session))
         running = {k: _as_dict(v) for k, v in _as_dict(own.get("running")).items()}
-        pending = [float(t) for t in _as_list(own.get("pending")) if isinstance(t, (int, float))]
-        pending = [t for t in pending if now - t <= DELEGATE_PENDING_S]
+        raw = own.get("pending")
+        pending = {str(k): float(v) for k, v in _as_dict(raw).items() if isinstance(v, (int, float))} \
+            if isinstance(raw, dict) \
+            else {f"old-{i}": float(v) for i, v in enumerate(_as_list(raw)) if isinstance(v, (int, float))}
+        pending = {k: v for k, v in pending.items() if now - v <= DELEGATE_PENDING_S}
         answer = ""
         if name == "SubagentStart":
             agent = _delegate_id(event.get("agent_id"))
             if agent:
                 running[agent] = {"type": str(event.get("agent_type") or "?"), "since": now}
-                pending = pending[1:]
+                for oldest in sorted(pending, key=lambda k: pending[k])[:1]:
+                    pending.pop(oldest)
         elif name == "SubagentStop":
             running.pop(_delegate_id(event.get("agent_id")), None)
         elif launching:
@@ -9075,7 +9091,8 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
                 if event.get("transcript_path") else None
             running = {k: v for k, v in running.items()
                        if _delegate_alive(v, folder / f"agent-{k}.jsonl" if folder else None, now)}
-            count = len(running) + len(pending)
+            key = _launch_key(event)
+            count = len(running) + len(pending) - (1 if key in pending else 0)
             kinds = ", ".join(f"{n} {t}" for t, n in sorted(collections.Counter(
                 str(v.get("type") or "?") for v in running.values()).items()))
             if count >= ceiling:
@@ -9087,7 +9104,7 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
                         "Wait for one to finish (its notification says so) and launch this one then, or do it in "
                         "the main thread; only the owner raises the ceiling.")}})
             else:
-                pending.append(now)
+                pending.setdefault(key, now)
                 answer = json.dumps({"hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "additionalContext": f"Delegates: this launch makes {count + 1} of {ceiling} running in this "
