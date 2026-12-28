@@ -3407,7 +3407,11 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
         for (name, _), run in zip(gate, runs):
             if run.returncode != 0:
                 failed.append((name, run.returncode, (run.stdout + run.stderr).rstrip("\n").split("\n")[-COMMIT_TAIL:]))
-            print(f"  {'x' if run.returncode else '.'} {name}: exit {run.returncode}")
+            # A step that passes is not silent: its last line carries what it measured, and capturing
+            # the output to report a failure had thrown that away on every pass (`p-374db91eca`).
+            said = [line for line in (run.stdout + run.stderr).splitlines() if line.strip()]
+            print(f"  {'x' if run.returncode else '.'} {name}: exit {run.returncode}"
+                  + (f" — {said[-1].strip()}" if said and not run.returncode else ""))
     if failed:
         for name, code, tail in failed:
             print(f"--- {name} failed (exit {code}); its last {len(tail)} lines:")

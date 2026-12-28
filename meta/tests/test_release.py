@@ -2874,3 +2874,41 @@ class TheGatesStepsRunAtOnce(Base):
         self.assertIn("the reason", out.getvalue())
         self.assertEqual("chore: a tree", git(self.root, "log", "-1", "--format=%s").strip(),
                          "nothing is committed when a step fails")
+
+
+class APassingStepStillSaysWhatItFound(Base):
+    """A step that passes is not silent: its last line is printed beside its exit status.
+
+    The suite names its slowest modules and `check` names what it checked, and both were captured and
+    discarded while the step passed — the gate showed `exit 0` and nothing else, so the measurement the
+    tool had just taken reached nobody (`p-374db91eca`: a tool's output read through a filter is not its
+    output).
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        git(self.root, "init", "-q")
+        (self.root / "a.txt").write_text("a\n")
+        git(self.root, "add", "-A")
+        commit(self.root, "chore: a tree")
+        (self.root / "a.txt").write_text("b\n")
+
+    def test_the_last_line_of_a_passing_step_is_printed(self) -> None:
+        says = [sys.executable, "-c", "print('noise'); print('tests: 12 tests; slowest one 3 s')"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.R.commit_files("chore: a commit", ["a.txt"], root=self.root,
+                                       gate=(("tests", says),), stale=lambda root: [])
+
+        self.assertEqual(0, code)
+        self.assertIn("slowest one 3 s", out.getvalue())
+        self.assertNotIn("noise", out.getvalue(), "its last line, not its whole output")
+
+    def test_a_step_that_prints_nothing_is_still_reported(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.R.commit_files("chore: a commit", ["a.txt"], root=self.root,
+                                gate=(("quiet", [sys.executable, "-c", "pass"]),), stale=lambda root: [])
+
+        self.assertIn("quiet: exit 0", out.getvalue())
