@@ -609,12 +609,25 @@ def _ids_beside_domains(text: str) -> list[str]:
     return [f"{ids[0]} beside {nouns[0]!r}"] if ids and nouns else []
 
 
-def _ids_beside_domains_across(previous: str, text: str) -> list[str]:
-    """An id on one line and a description of it on the next, in one paragraph (i-5ed7e8-408166): what the
-    one-line rule cannot see once a sentence or a table wraps. Only what neither line shows alone."""
-    if not previous.strip() or not text.strip() or _ids_beside_domains(previous) or _ids_beside_domains(text):
+# How many lines of one paragraph an id and its description may be apart and still be read together: the line
+# itself and the two before it (i-5ed7e8-408166). A blank line ends it.
+NEARBY_LINES = 3
+
+
+def _ids_beside_domains_across(previous: list[str] | str, text: str) -> list[str]:
+    """An id on one line and a description of it a line or two later, in one paragraph (i-5ed7e8-408166): what
+    the one-line rule cannot see once a sentence or a table wraps. Only what no line shows alone, and only
+    where `text` is one of the two halves, so a pair is reported once, on the line that completes it."""
+    before = [previous] if isinstance(previous, str) else list(previous)
+    before = before[-(NEARBY_LINES - 1):]
+    if not text.strip() or not before or any(not line.strip() for line in before):
         return []
-    return _ids_beside_domains(previous + "\n" + text)
+    if any(_ids_beside_domains(line) for line in [*before, text]):
+        return []
+    together = "\n".join(before)
+    if _ids_beside_domains(together):
+        return []  # the lines before already held the pair
+    return _ids_beside_domains(together + "\n" + text)
 
 
 def _code_names(text: str) -> list[str]:
@@ -1237,9 +1250,10 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
         exempt = {i for i, term in enumerate(terms, 1) if term.casefold() in own}
         # A shipped file of this bundle is part of `own_text`, so it would excuse its own quotes: it keeps the warning.
         text_of_bundle = "" if path.resolve().is_relative_to(OWN_BUNDLE.resolve()) and not is_carrier_owned(rel) else own_text
-        previous = ""
+        previous: list[str] = []
         for line in _privacy_lines(path, rel, shown):
-            previous, before = line.text, previous
+            before = previous
+            previous = [*previous, line.text][-NEARBY_LINES:] if line.text.strip() else []
             if target.lines is not None and line.number not in target.lines:
                 continue
             where = f"{line.shown}:{line.number}"
@@ -1251,7 +1265,7 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
                 found += [Finding(rule.level, name, where, hit, line.text) for hit in rule.find(line.text)
                           if not (name == "quote" and quotes_bundle(hit, text_of_bundle))]
             # Two lines read together can only warn: the window is wider than a sentence, so a person decides.
-            found += [Finding("WARN", "id-beside-domain-nearby", where, f"{hit} (the line before and this one)", line.text)
+            found += [Finding("WARN", "id-beside-domain-nearby", where, f"{hit} (the lines before and this one)", line.text)
                       for hit in _ids_beside_domains_across(before, line.text)]
             # The term itself is not printed: this output is pasted into sessions and changelogs, and
             # the one thing it must not carry is the word it caught.

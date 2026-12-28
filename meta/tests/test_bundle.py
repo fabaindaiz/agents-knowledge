@@ -620,6 +620,23 @@ class Privacy(Base):
                 self.assertEqual(self.rules(report, "WARN"), warned, report.findings)
                 self.assertEqual(self.rules(report), failed, report.findings)
 
+    def test_an_id_and_its_description_a_line_or_two_apart_warn_in_one_paragraph(self) -> None:
+        # i-5ed7e8-408166: the leak that happened put the sentence about a carrier a line or two below its id.
+        rid, noun = "r-" + "4c1d2e", "pay" + "roll service"
+        cases = {"one line between": (f"The findings of {rid} are listed here\nand they were gathered over a week;\nthe {noun} produced most.", ["id-beside-domain-nearby"]),
+                 "the description first": (f"The {noun} produced most\nof what was gathered over a week,\nas {rid} reported.", ["id-beside-domain-nearby"]),
+                 "two lines between": (f"The findings of {rid} are listed here\nand they were gathered over a week\nby the usual means;\nthe {noun} produced most.", []),
+                 "a blank line between": (f"The findings of {rid} are listed here\n\nand they were gathered over a week;\nthe {noun} produced most.", [])}
+        for case, (text, warned) in cases.items():
+            with self.subTest(case=case):
+                agents = make_bundle(self.root / case.replace(" ", "-"))
+                plant(agents / "method/prompt-context.md", text)
+
+                report = B.privacy_check(agents)
+
+                self.assertEqual(self.rules(report, "WARN"), warned, report.findings)
+                self.assertEqual(self.rules(report), [], report.findings)
+
     def test_a_proposal_is_read_too(self) -> None:
         agents = make_bundle(self.root)
         a_proposal(agents, self.PLANTED["email"])
