@@ -147,9 +147,16 @@ never committed; the names of private carriers are in the local private-terms li
   critical path is the slowest module. **A prediction of mine was refuted by measuring it:** splitting
   by test class instead (215 processes) was expected to reach 30-60 s and gave **87-99 s**, with each
   class *slower* under contention — the interpreter's start-up is the floor, so finer is not faster. The
-  gate's steps also stopped waiting for each other, which costs `check` nothing on the clock. The two
-  options this item listed — moving the gate to the background, and cutting what the steps repeat — were
-  **not needed**: the gate now fits inside the timeout without changing when it runs.
+  gate's steps also stopped waiting for each other, which costs `check` nothing on the clock.
+  **The item is not closed, and an earlier line of this entry claimed it was.** Measured end to end on a
+  real commit, the gate is **150 s**, not the ~110 s its own two steps measure when they are timed in an
+  export (107 s for the suite, 26-34 s for `check`, run together 110 s). It is two fifths faster and
+  **still over the 120 s timeout.** Where the other 40 s go is not known: two hypotheses were measured
+  and both refuted — a cold bytecode cache in the export (107 s cold, 105 s warm) and the exported
+  `GIT_INDEX_FILE` the test processes inherit (106 s without it, 108 s with). Every run of
+  `release.py tests` now names its three slowest modules, so the next measurement is a line of the gate's
+  own output rather than a session's work. *Next:* read that line, and only then decide between the two
+  options this item already lists.
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
   release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved by about two hundred commits since. Twelve directories under `evals/tasks/` exist **only there**: eleven tasks — the clean confirmatory set
   built blind and the isolation work — plus a `_review` directory, which is why the heading says eleven and this

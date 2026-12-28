@@ -2813,6 +2813,16 @@ class TheSuiteRunsAsManyProcesses(Base):
         self.assertEqual(["x meta.tests.test_a", "x meta.tests.test_b", "x meta.tests.test_c"], named,
                          "processes finish in any order; the report does not")
 
+    def test_the_report_names_the_slowest_modules(self) -> None:
+        """The wall clock of a sharded suite is its slowest module, not its total, so every run says
+        which one that is — otherwise the next person measures it again by hand."""
+        self.module("one")
+        self.module("two")
+
+        _, report = self.R.run_tests(root=self.root)
+
+        self.assertRegex(report[-1], r"slowest test_(one|two) \d+ s")
+
     def test_the_gate_runs_the_suite_this_way(self) -> None:
         step = dict((name, command) for name, command in self.R.COMMIT_GATE)
 

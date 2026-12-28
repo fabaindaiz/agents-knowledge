@@ -49,6 +49,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import tokenize
 import tomllib
 from dataclasses import dataclass, field
@@ -3330,14 +3331,16 @@ def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list
     if not modules:
         raise RefusedError(f"tests: no test module under {root / 'meta/tests'}")
 
-    def run(module: str) -> tuple[str, subprocess.CompletedProcess]:
-        return module, subprocess.run([sys.executable, "-m", "unittest", module],
-                                      cwd=root, capture_output=True, text=True)
+    def run(module: str) -> tuple[str, subprocess.CompletedProcess, float]:
+        started = time.monotonic()
+        done = subprocess.run([sys.executable, "-m", "unittest", module], cwd=root,
+                              capture_output=True, text=True)
+        return module, done, time.monotonic() - started
 
     with concurrent.futures.ThreadPoolExecutor(max(1, workers)) as pool:
         done = sorted(pool.map(run, modules))
     ran, report, failed = 0, [], []
-    for module, result in done:
+    for module, result, _ in done:
         count = re.search(r"^Ran (\d+) tests?", result.stderr, re.M)
         ran += int(count.group(1)) if count else 0
         if result.returncode:
@@ -3345,8 +3348,13 @@ def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list
             tail = (result.stderr.strip() or result.stdout.strip()).splitlines()[-COMMIT_TAIL:]
             report.append(f"  x {module}")
             report += [f"    {line}" for line in tail]
+    # The slowest modules are named on every run: the suite's wall clock is its slowest module, not its
+    # total, so the one number that says where to look next is this one (`i-5ed7e8-14398a`).
+    slowest = ", ".join(f"{module.rsplit('.', 1)[-1]} {spent:.0f} s"
+                        for module, _, spent in sorted(done, key=lambda r: -r[2])[:3])
     report.append(f"tests: {ran} tests in {len(modules)} modules, {workers} at a time"
-                  + (f"; FAILED in {len(failed)}: {', '.join(failed)}" if failed else "; OK"))
+                  + (f"; FAILED in {len(failed)}: {', '.join(failed)}" if failed else "; OK")
+                  + f"; slowest {slowest}")
     return (1 if failed else 0), report
 
 
