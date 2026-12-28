@@ -2823,6 +2823,21 @@ class TheSuiteRunsAsManyProcesses(Base):
 
         self.assertRegex(report[-1], r"slowest test_(one|two) \d+ s")
 
+    def test_a_test_process_does_not_inherit_the_gates_index(self) -> None:
+        """`i-5ed7e8-c22ccf`: the gate names its export's index for its own steps; a test builds its own
+        repositories, so its git state is not set from outside."""
+        (self.tests / "test_env.py").write_text(
+            "import os, unittest\n\n\nclass T(unittest.TestCase):\n"
+            "    def test_no_index(self) -> None:\n"
+            "        self.assertNotIn('GIT_INDEX_FILE', os.environ)\n")
+
+        with mock.patch.dict(os.environ, {"GIT_INDEX_FILE": "/nonexistent/gate-index"}):
+            code, report = self.R.run_tests(root=self.root)
+            kept = os.environ["GIT_INDEX_FILE"]
+
+        self.assertEqual(0, code, report)
+        self.assertEqual("/nonexistent/gate-index", kept, "the runner's own environment is left as it was")
+
     def test_the_gate_runs_the_suite_this_way(self) -> None:
         step = dict((name, command) for name, command in self.R.COMMIT_GATE)
 

@@ -3374,8 +3374,11 @@ def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list
 
     def run(module: str) -> tuple[str, subprocess.CompletedProcess, float]:
         started = time.monotonic()
+        # The gate names its export's index for its own steps; a test builds its own repositories, so its
+        # git state is not set from outside (`i-5ed7e8-c22ccf`).
+        env = {k: v for k, v in os.environ.items() if k != "GIT_INDEX_FILE"}
         done = subprocess.run([sys.executable, "-m", "unittest", module], cwd=root,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, env=env)
         return module, done, time.monotonic() - started
 
     with concurrent.futures.ThreadPoolExecutor(max(1, workers)) as pool:
