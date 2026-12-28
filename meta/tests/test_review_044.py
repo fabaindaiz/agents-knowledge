@@ -29,10 +29,16 @@ class AnotherSessionKeepsItsHeldSlots(Base):
         repo = init_repo(self.root / "repo")
         carrier(repo, '\n[delegates]\nat_once = "2"\n')
         now = 1_000_000.0
-        B.hook_delegate(repo, launch("s-1"), now=now)
-        B.hook_delegate(repo, launch("s-1"), now=now)
+        # Each launch carries its own brief: since `i-5ed7e8-3eb141` a slot is named after the launch
+        # that asked for it, so the host firing one launch twice fills the slot it already holds.
+        one, two = launch("s-1"), launch("s-1")
+        two["tool_input"] = dict(two["tool_input"], prompt="a second lane, with its own brief")
+        B.hook_delegate(repo, one, now=now)
+        B.hook_delegate(repo, two, now=now)
         B.hook_delegate(repo, launch("s-2"), now=now + 1)  # another session in the same clone
-        out = json.loads(B.hook_delegate(repo, launch("s-1"), now=now + 2))["hookSpecificOutput"]
+        third = launch("s-1")
+        third["tool_input"] = dict(third["tool_input"], prompt="a third lane, over the ceiling of two")
+        out = json.loads(B.hook_delegate(repo, third, now=now + 2))["hookSpecificOutput"]
         self.assertEqual(out.get("permissionDecision"), "deny")
 
 

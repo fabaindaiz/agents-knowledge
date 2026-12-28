@@ -9115,7 +9115,8 @@ def hook_delegate(repo: Path, event: dict, now: float | None = None) -> str:
             state.pop(session, None)
         for other in [s for s in state if s != session]:
             entries = _as_dict(_as_dict(state[other]).get("running"))
-            held = [t for t in _as_list(_as_dict(state[other]).get("pending"))
+            kept = _as_dict(state[other]).get("pending")
+            held = [t for t in (_as_dict(kept).values() if isinstance(kept, dict) else _as_list(kept))
                     if isinstance(t, (int, float)) and now - t <= DELEGATE_PENDING_S]
             if not held and not any(_delegate_alive(_as_dict(v), None, now) for v in entries.values()):
                 state.pop(other)
