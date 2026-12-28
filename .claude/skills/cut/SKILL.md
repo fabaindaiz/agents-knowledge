@@ -1,5 +1,5 @@
 ---
-# Installed by release.py install-home-skills from meta/method/skills/cut/SKILL.md; edit that file, never this one. A skill only the home runs: it never ships; sha256 478e6c0f4308a29e
+# Installed by release.py install-home-skills from meta/method/skills/cut/SKILL.md; edit that file, never this one. A skill only the home runs: it never ships; sha256 e1b297acba741868
 name: cut
 description: "Use in this repository when a release of the bundle is to be cut, tagged or carried to the carriers, or when asked what the next version would contain. Walks the cut: the scope against the commits, the owner's word, build, check, release, tag. Not for shipping a carrier's own work, which is `ship`, and not for closing a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep
@@ -23,6 +23,14 @@ test -f meta/tools/release.py && test -f .agents/carrier.toml
 No `meta/tools/release.py` and this is a carrier, not the home: stop, and use `ship`.
 Then: **no empty releases.** If nothing a carrier reads changed since the last tag, cut none and
 say so.
+
+**And a close is not a reason to cut** (`d-5ed7e8-d66427`). Ending a session, merging a branch and pushing
+are none of them occasions for a release. A cut happens when the owner asks for one, or when a carrier needs
+something the release would carry — named, not assumed. Measured over the first twenty-nine releases: about a
+third were adopted by nobody, about a third of the adoption steps skipped at least one release, and the dates
+show the cause — releases clustered on the days sessions closed, three in one day, twice. The size of a
+release does not predict whether it is adopted: the never-adopted ones span almost the same range of change
+counts as the adopted ones, so **there is no threshold to cut above**, only an occasion to cut for.
 
 ## 2. Walk the scope before asking for the word
 

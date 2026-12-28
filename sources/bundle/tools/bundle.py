@@ -3149,6 +3149,16 @@ def home_report(tree: Path, last: int = 5) -> list[str]:
     lines.append(f"proposals waiting: {waiting}")
     lines.append("incoming: " + ("only its README" if not [p for p in offered if p != tree / "incoming/README.md"]
                                  else "holds something besides its README"))
+    # A meta-session pushes no carry (`d-5ed7e8-d66427`): this carrier takes the newest tagged release in its own
+    # session, so it is told here where the home is and what to run, or that the home is not on this machine.
+    where = bundle_home()
+    if where is None:
+        lines.append("the home on this machine: not here; take a release through incoming/, or from a session on "
+                     "the machine that holds it")
+    else:
+        lines.append(f"the home on this machine: {where}")
+        lines.append(f"  to take the newest release, against its tag and never a working tree: python3 {where}/"
+                     f"meta/tools/release.py splice --write --backup BACKUP {tree.parent.resolve()}")
     return lines
 
 
@@ -11289,6 +11299,25 @@ def session_usage(path: Path) -> dict[str, int] | None:
     row["bundle_ops"] = sum(row[part + "_ops"] for part in USAGE_PARTS)
     row["bundle_bytes"] = sum(row[part + "_bytes"] for part in USAGE_PARTS)
     return row
+
+
+def bundle_home(manifest: Path | None = None) -> Path | None:
+    """Where the bundle's home is on this machine, or None when it is not here.
+
+    A meta-session no longer pushes a carry into anybody (`d-5ed7e8-d66427`): a carrier takes the newest tagged
+    release in its own session, which is when it can also merge it and run its gate. To do that it has to find the
+    home, and paths never travel — this machine's manifest is the only thing that knows, which is why it lives
+    outside every repository. A machine with no home says so rather than guessing, and the carrier takes the
+    release another way (its `incoming/`, or a session on the machine that has it).
+    """
+    path = manifest or (_config_dir() / "carriers.toml")
+    if not path.is_file():
+        return None
+    for name in manifest_carriers(path):
+        repo = Path(name).expanduser()
+        if repo.is_dir() and _is_bundle_home(repo):
+            return repo
+    return None
 
 
 def _is_bundle_home(repo: Path) -> bool:

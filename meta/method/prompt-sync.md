@@ -156,13 +156,30 @@ In the home, never in a carrier.
 7b. **Before cutting, run each carrier's own audit over the new release in a scratch copy**: running them is a precondition of the cut. A carrier's audit that reads a file the release generates by its layout breaks when the layout changes while `bundle.py verify` stays green, and only running it finds that. A layout change those audits read is stated in the changelog as a **Layout:** line under *Changed*, naming what moved, so a carrier's owner can find the audit to adapt; step 6 writes the changelog earlier, so add or confirm that line once the audit has run.
 8. **The cut waits for the owner's word that the version is closed.** A passing rule or a chosen option to ship is not that word. Before asking for it, walk the release's roadmap item against the commits and the sources, part by part, in a table that gives each record id its name, and show what did not land (2026-10-08: a cut made after a passing pilot, with three scoped items not done, was reverted). Then **`release.py release X.Y.Z`,** with the export under its cap (shrink it first; `check` only warns between releases). It refuses a version not newer than every tag, or one the changelog does not describe, then writes the version and date and builds. **Commit** (Conventional Commits; `!` when it breaks), then run the tag command it printed: `git tag -a vX.Y.Z -m "agent-guides X.Y.Z"`. Splice refuses anything but the tagged release.
 
-## Phase 2 — Apply, in each carrier by itself
+## Phase 2 — Taken by each carrier, in its own session
 
-**First, when the release changes wording an agent follows or a path a carrier references, review each carrier in execution**: one read-only agent per carrier reads that carrier's own definitions of work (its task tracker, plans, review, commits, logs, gate, audit) beside what the release makes an agent do there, and classifies every meeting point as a conflict in execution, a broken reference, an unstated precedence, or wording only. The tool tests and each carrier's `verify` prove the files; only this reading proves the carrier still works as it defines itself. A conflict found is fixed in the bundle before the release is carried, or named for that carrier's own commit. (The queued `dry-run-a-procedure-by-an-agent-before-release` is the same reading applied to the procedure itself.)
+**The meta-session ends at the tag. It does not carry** (`d-5ed7e8-d66427`): it writes no branch, no commit and no
+push in any carrier. A carrier takes the newest tagged release **when its own session runs**, which is when it can
+also merge it, run its gate and act on what changed. Everything below is that session's work, not a meta-session's.
+
+*Why the carry moved.* Measured over the first twenty-nine releases: about a third were adopted by nobody, about a
+third of the adoption steps skipped at least one release — some by seven versions — and carry branches hung
+unmerged in most carriers, several over a month old and the oldest nearly three months. A pushed carry does not
+make a carrier adopt; only its own session does. Pushing one per release per carrier produced a branch nobody
+merged and hid, behind an apparently-delivered release, the fact that nothing had been delivered. **A carrier
+that never runs never takes the bundle**, which was already true and is now visible instead of disguised.
+
+*How a carrier finds the release.* Paths never travel, so the home is found through this machine's manifest
+(`~/.config/agent-guides/carriers.toml`), and the carrier's session runs the home's own tool for itself, against
+the newest tag — never a copy of the home's working tree. A carrier several versions behind takes the newest and
+skips the ones between, which is what carriers already did; the difference is that nothing is left hanging for the
+ones it skipped.
+
+**First, when the release changes wording an agent follows or a path a carrier references, review the carrier in execution**: one read-only agent per carrier reads that carrier's own definitions of work (its task tracker, plans, review, commits, logs, gate, audit) beside what the release makes an agent do there, and classifies every meeting point as a conflict in execution, a broken reference, an unstated precedence, or wording only. The tool tests and each carrier's `verify` prove the files; only this reading proves the carrier still works as it defines itself. A conflict found is fixed in the bundle before the release is carried, or named for that carrier's own commit. (The queued `dry-run-a-procedure-by-an-agent-before-release` is the same reading applied to the procedure itself.)
 
 **Each carrier's audit over the new release already ran, before the cut (Phase 1, step 7b)**; this phase only carries the result.
 
-For each carrier, and **with that carrier as today's repository** (`prompt-context.md` §*Workspaces*):
+In the carrier, as today's repository (`prompt-context.md` §*Workspaces*):
 
 0. **Splice from the tag.** `splice` refuses while the home's own `.agents/` has moved past the tagged release (a fix
    committed after the cut); then run every home tool from a clean clone of the tag, `git clone --branch vX.Y.Z <home>

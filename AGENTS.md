@@ -102,16 +102,20 @@ This repository is always one of its carriers (`r-5ed7e8`). The order:
    `sources/changes/` (one file per change; the cut compiles them into the dated `## [X.Y.Z] - DATE` section of
    `sources/bundle/CHANGELOG.md`), `release.py build` and `check`, then `release.py release X.Y.Z`,
    commit, and create the tag it prints. The full order is `meta/method/prompt-sync.md`.
-4. **Phase 2:** `release.py splice --write --backup BACKUP` into each carrier; it never removes a proposal. In each
-   carrier, `bundle.py proposals --prune` removes what the release lists as received; `verify`, one changelog entry in that
-   carrier's own format, a commit on its carry branch and a push of that branch only: the carrier's own gate and its
-   merge into `main` wait for its next session (`d-5ed7e8-d8dd95`). The triage of the release against each carrier is not done from here: the carrier's next session offers its activation (`d-5ed7e8-254d5b`).
-5. **Phase 3:** `release.py register`, then `release.py align` must report every reached carrier
-   aligned, except one whose carry branch waits for its own session to merge it (`d-5ed7e8-d8dd95`), which the roadmap lists. Carriers not reached go in `meta/roadmap.md` under *Blocked outside*.
+4. **Phase 2 is not done from here** (`d-5ed7e8-d66427`). The meta-session ends at the tag: it writes no branch, no
+   commit and no push in any carrier. **A carrier takes the newest tagged release in its own session**, which is when
+   it can also merge it, run its gate and act on what changed; it finds the home through this machine's manifest and
+   runs the home's tool against the tag, never against a working tree. Measured before this changed: about a third of
+   the releases cut were adopted by nobody, about a third of the adoption steps skipped at least one release, and carry
+   branches hung unmerged in most carriers, the oldest nearly three months. A pushed carry does not make a carrier
+   adopt; it hides that nothing was adopted.
+5. **Phase 3:** `release.py register`, then `release.py align`, which now **reports** what each carrier holds
+   rather than gating on it: a carrier behind the newest tag is waiting for its own session, not blocked, and that is
+   the normal state. The roadmap records the spread, not a list of failures.
 6. **Close:** this repository's own learnings become its proposals (`prompt-harvest.md`, `bundle.py propose`); `meta/roadmap.md`
    records the release under *Done* and rewrites *Where we are* within 500 words, after adding the one it
-   replaces to `meta/archive/roadmap-states.md`; one commit per carrier, following that
-   repository's own commit rules. Push, with the tag.
+   replaces to `meta/archive/roadmap-states.md`. Push, with the tag. **No commit is made in any carrier**, here or
+   at any other point of the meta-session.
 7. **Templates:** when a template repository a new project starts from is open on this machine, refresh
    each one's `.agents/` from the tag (`meta/method/prompt-sync.md`, Phase 3 step 6). Templates are not carriers and
    hold no `carrier.toml`; a repository started from one mints its own id at its bootstrap.

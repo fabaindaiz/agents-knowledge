@@ -6087,3 +6087,35 @@ class OnceASessionSurvivesACompaction(Base):
         self.assertEqual(B._hook_forget_said(plain), 0)
         self.assertIsInstance(B.hook_session_start(plain, {"source": "startup"}), str)
         self.assertFalse(B._hook_said_once(plain, "index"), "unable to remember means say it again")
+
+
+class TheCarrierFindsTheHome(Base):
+    """`bundle.py home`: where the bundle's home is on this machine, so a carrier can take a release itself.
+
+    The meta-session no longer pushes a carry (`d-5ed7e8-d66427`); a carrier takes the newest tagged release in
+    its own session, and to do that it has to find the home. Paths never travel, so the only place that knows is
+    this machine's manifest.
+    """
+
+    def test_it_names_the_home_among_the_carriers_listed(self) -> None:
+        home, carrier = self.root / "home", self.root / "carrier"
+        make_bundle(home)
+        (home / "sources/bundle/tools").mkdir(parents=True)
+        (home / "sources/bundle/tools/bundle.py").write_text("# the originals the release is built from\n")
+        make_bundle(carrier)
+        manifest = self.root / "carriers.toml"
+        manifest.write_text(f'carriers = ["{carrier}", "{home}"]\n')
+
+        self.assertEqual(B.bundle_home(manifest), home)
+
+    def test_a_machine_with_no_home_says_so_rather_than_guessing(self) -> None:
+        carrier = self.root / "carrier"
+        make_bundle(carrier)
+        manifest = self.root / "carriers.toml"
+        manifest.write_text(f'carriers = ["{carrier}"]\n')
+
+        self.assertIsNone(B.bundle_home(manifest),
+                          "a carrier whose machine has no home takes the release another way, and is told so")
+
+    def test_no_manifest_is_not_an_error(self) -> None:
+        self.assertIsNone(B.bundle_home(self.root / "nothing.toml"))

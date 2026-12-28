@@ -23,6 +23,14 @@ No `meta/tools/release.py` and this is a carrier, not the home: stop, and use `s
 Then: **no empty releases.** If nothing a carrier reads changed since the last tag, cut none and
 say so.
 
+**And a close is not a reason to cut** (`d-5ed7e8-d66427`). Ending a session, merging a branch and pushing
+are none of them occasions for a release. A cut happens when the owner asks for one, or when a carrier needs
+something the release would carry — named, not assumed. Measured over the first twenty-nine releases: about a
+third were adopted by nobody, about a third of the adoption steps skipped at least one release, and the dates
+show the cause — releases clustered on the days sessions closed, three in one day, twice. The size of a
+release does not predict whether it is adopted: the never-adopted ones span almost the same range of change
+counts as the adopted ones, so **there is no threshold to cut above**, only an occasion to cut for.
+
 ## 2. Walk the scope before asking for the word
 
 Read the release's roadmap item against the commits and against `sources/`, part by part, in one
