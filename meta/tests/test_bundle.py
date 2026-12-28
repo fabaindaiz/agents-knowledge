@@ -5565,6 +5565,19 @@ class Brief(Base):
         self.assertIn("a table of every note", out)
         self.assertNotIn(B.BRIEF_GAPS["done"], out)
 
+    def test_a_brief_that_touches_the_originals_carries_the_two_forms_rule_in_one_line(self) -> None:
+        """`i-5ed7e8-c7e6b2`: twice a delegated draft moved text out of an original to shrink the release, because a
+        delegate does not load the owner's standing rules unless its brief carries them."""
+        repo = self.a_repo()
+        with mock.patch.dict(os.environ, {"AGENT_SESSION_ID": "s-b"}):
+            code, drafting = run("brief", "--task", "draft the change to sources/bundle/method", "--repo", str(repo))
+            _, other = run("brief", "--task", "read the notes", "--repo", str(repo))
+
+        self.assertEqual(0, code, drafting)
+        self.assertIn(B.BRIEF_TWO_FORMS.removeprefix("Standing rule: "), drafting)
+        self.assertEqual(1, len([l for l in drafting.splitlines() if "never moved or deleted" in l]))
+        self.assertNotIn("never moved or deleted", other)
+
     def test_the_scratch_gap_says_outside_the_repository_because_nothing_enforces_it(self) -> None:
         self.assertIn("outside the repository", B.BRIEF_GAPS["scratch"])
 

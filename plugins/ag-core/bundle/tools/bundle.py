@@ -6481,7 +6481,9 @@ def hook_after_edit(repo: Path, event: dict) -> str:
     found: list[str] = []
     if _after_edit_privacy_applies(repo, path):
         report = privacy_check(paths=[path])
-        found += [f"privacy {f.level} {f.rule}: {f.match}" for f in report.findings]
+        found += [f"privacy {f.level} {f.rule}: {f.match}, line {f.where.rsplit(':', 1)[-1]}"
+                  + ("; reword it as a ratio or an order of magnitude" if f.level == "WARN" else "")
+                  for f in report.findings]
     if path.suffix == ".md":
         problems, _ = docs_lint(path)
         found += [f"docs: {p}" for p in problems]
@@ -11522,6 +11524,8 @@ BRIEF_GAPS = {
     "report": "<< what comes back, in what form, what was verified apart from what was inferred, and where it looked when it found nothing; a large result to a file, its path returned >>",
 }
 BRIEF_ORDER = ("why", "done", "reads", "settled", "hard", "avoid", "rules", "scratch", "price", "report")
+BRIEF_TWO_FORMS = ("Standing rule: compression is a build rule over the original; text is never moved or deleted "
+                   "out of an original in `sources/` to shrink the release.")
 BRIEF_LABELS = {"why": "What it serves", "done": "Done when", "hard": "What makes it hard",
                 "rules": "Rules that carry over", "reads": "Read first", "settled": "Already settled", "avoid": "Do not touch",
                 "scratch": "Scratch", "price": "Price", "report": "Report back"}
@@ -11566,6 +11570,8 @@ def brief_lines(repo: Path, given: dict[str, str], session: str | None = None) -
     if plan:
         lines.append(f"- **Plan:** {plan}")
     lines += [f"- **{BRIEF_LABELS[key]}:** {values[key]}" for key in BRIEF_ORDER]
+    if "sources/" in " ".join(str(v) for v in values.values()) + " " + (given.get("avoid") or ""):
+        lines += ["", f"- **Standing rule:** {BRIEF_TWO_FORMS.removeprefix('Standing rule: ')}"]
     lines += ["", "Every `<< ... >>` above is a gap this session must fill before the delegate is launched, "
                   "or say in its place why it is empty. Nothing here is checked: the gap is the only guard."]
     return lines

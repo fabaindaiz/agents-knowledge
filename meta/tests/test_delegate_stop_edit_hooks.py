@@ -189,3 +189,19 @@ class TheAfterEditPrivacyScope(Base):
         self.assertIn("privacy", self.edit("docs/roadmap.md"))
         carrier(self.repo)
         self.assertIn("privacy", self.edit("docs/other.md"))
+
+
+class TheAfterEditNamesTheLine(Base):
+    """`i-5ed7e8-15c154`: a figure the agent has just written is reported with its line and what to do, so the
+    agent rewords it in the next edit rather than meeting it at the commit."""
+
+    def test_a_count_is_reported_with_its_line_and_to_reword(self) -> None:
+        repo = init_repo(self.root / "repo")
+        carrier(repo, 'visibility = "public"\n')
+        path = repo / "docs" / "plan.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("# A plan\n\nSome text.\n\nThe suite holds " + "12" + "34 tests.\n")  # built, so this file holds no figure
+        out = B.hook_after_edit(repo, {"tool_name": "Edit", "tool_input": {"file_path": str(path)}})
+        self.assertIn("exact-count", out)
+        self.assertIn("line 5", out)
+        self.assertIn("reword", out)

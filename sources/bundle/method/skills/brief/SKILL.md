@@ -65,6 +65,7 @@ least once. The cheapest model the task allows; a read-only receiver needs no br
 will write code** also gets the repository's standing implementer rules; load
 `.agents/method/topics/delegated-implementers.md` before the first such brief, and write those rules down
 where the repository has none.
+A brief that names `sources/` carries the two-forms rule on its own line, printed by the command: compression is a build rule over the original, never text moved out of it.
 
 While it runs, this session carries its row — task, model, start, expected duration, what waits on
 it — and `bundle.py now --write --delegates` keeps that row where a compaction cannot lose it.

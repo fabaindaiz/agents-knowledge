@@ -1,5 +1,5 @@
 ---
-# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 b4e1777f80d203f8
+# Installed by bundle.py install-skills from the bundle's base and the LOCAL.md beside it; edit LOCAL.md, never this file; sha256 b4a39f6b3a86bd97
 name: brief
 description: "Use when work is to leave this session, in any direction: a prompt or context for another agent, another machine or another repository to continue it; a hand-off of work that is not finished; or shipping, deploying, releasing or packaging work that is. One question first - is it finished, and what proves it - then the exit the answer names. Not for ending a session, which is `close`."
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
@@ -65,6 +65,7 @@ least once. The cheapest model the task allows; a read-only receiver needs no br
 will write code** also gets the repository's standing implementer rules; load
 `.agents/method/topics/delegated-implementers.md` before the first such brief, and write those rules down
 where the repository has none.
+A brief that names `sources/` carries the two-forms rule on its own line, printed by the command: compression is a build rule over the original, never text moved out of it.
 
 While it runs, this session carries its row — task, model, start, expected duration, what waits on
 it — and `bundle.py now --write --delegates` keeps that row where a compaction cannot lose it.

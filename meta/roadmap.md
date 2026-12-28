@@ -232,6 +232,21 @@ never committed; the names of private carriers are in the local private-terms li
   argument for the rung. *Collision:* `bundle.py hook question` and whatever composes a question message.
   *Estimate:* under an hour.
   **Counted 2026-12-23 over this machine's transcripts: twelve firings in 127 questions, about one in ten, which makes it the most-tripped rule in the whole system** — more than the entire guard (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`). It has been carried as a second, then a fourth occurrence; it is twelve, and the agent trips it repeatedly *within* one session, which is the repetition the alert literature says destroys a warning. **Promote it: it is the one rule whose fix is backed by a count.**
+  **Built 2026-12-28 and deliberately NOT merged**, on the branch `feat/the-question-carries-review-more`.
+  A lane established from the host's own binary, and from `meta/reviews/2026-12-07-secrets-and-agent-software.md`,
+  that a pre-tool hook here can rewrite a tool's input, and used it: a decision question with room for another
+  answer gets the missing one appended and goes through, and only a question that cannot be repaired — already
+  at the host's cap, or a multiple-choice one — is still refused, now with the exact text to paste. That is the
+  promotion the item asked for. **Why it is held:** it was never run against the host. Unit tests show the hook
+  emits the right answer; they do not show that this host accepts a rewritten input together with an *ask* for
+  this tool. If it does not, the failure is the bad one — a refusal that used to work becomes nothing at all,
+  which is this repository's own `a-text-rule-is-not-a-boundary` arriving on the day it was admitted. **And it
+  cannot be tried here:** this repository's settings run its own question guard for that tool and not the
+  bundle's, so the repaired path is unreachable in the home and only carriers would meet it. **What settles it,
+  and it is the owner's:** run one real question of two answers with no *review more* in a carrier that runs the
+  bundle's hook. If the dialog does not appear, the decision becomes *allow*; if the rewritten input is ignored,
+  the old refusal returns, one line either way. A third thing waits with it: the appended answer is in English,
+  so a question asked in another language would carry one English answer.
 - **`i-5ed7e8-15c154` · A figure an agent writes is run through the privacy rules before the line is written, not
   at the commit.** Third occurrence of the same shape, now counted across sessions: the `exact-count` rule refused
   commits on figures the agent had just written, twice on 2026-12-22 alone (a test count in a plan, a cap in a
@@ -240,6 +255,16 @@ never committed; the names of private carriers are in the local private-terms li
   written — answers all of them. *Collision:* the privacy check's callers. *Estimate:* about an hour.
 
   **Counted 2026-12-23: twenty-nine of about 104 failed build, check and commit runs were privacy warnings on figures the agent itself had just written** — the second-largest cause of a failed check, behind only the tool's own self-measured cells going stale (41). It was carried as a third occurrence. **Promote it.**
+  **Mostly already served, and the real gap is elsewhere, 2026-12-28.** The `after-edit` hook already runs the
+  privacy check over each edited file and already reports the `exact-count` kind, over every file here since
+  this carrier is public; it was verified by running it on a file holding a figure. What it gave back was the
+  bare figure and nothing else, which is plausibly why it was not acted on, so each finding now names the line
+  and says to reword it as a ratio or an order of magnitude. **The gap that stays open, and it is the larger
+  one:** the hook fires on the editing tools, and **a file written through the shell — a heredoc, a stream
+  editor, an inline script — reaches the commit unchecked.** This very session wrote most of its files that
+  way. Covering it means reading paths out of shell commands, which is a second mechanism and a decision, not a
+  fix. A smaller one found beside it: a bare four-digit count in the range a year occupies is read as a year
+  and not flagged at all.
 - **`i-5ed7e8-a9c026` · Score the card router against a held-out set** (`d-5ed7e8-467666`). The router fires on every prompt and injected on the order of a thousand card citations over sixty days; about 2% were followed by the card being opened, the ten most-cited hold about 70% of the citations and were opened none, and eleven of the fifty-three cards were never cited at all (`meta/reviews/2026-12-22-does-the-card-router-retrieve.md`). Build about thirty real requests from this machine's transcripts, label each with the card that applies — the agent's labels first, marked as its own, the owner correcting only the disagreements — and score hits, misses and declines on requests the index had the vocabulary for. **Superseded in part by `d-5ed7e8-6bf821`**, which removed the router from the prompt hook without waiting for the number; the held-out set is still what would say whether the index's rows themselves are the right ones, and is kept for that. *Collision:* `bundle.py lookup` and the `UserPromptSubmit` hook. *Estimate:* about two hours.
 - **`i-5ed7e8-3eb141` · 0.0.45 leftovers, minor.** The second review's minor findings left out of the cut: the parsed "what" phrases stay English inside the Spanish guard messages, and `GUARD_FALLBACK` is English only; a `test_guard` case reading the user's local settings fails when `CLAUDE_CONFIG_DIR` points elsewhere. Also: the close counted five delegates overlapping in one session against a declared three, and the `delegate` hook refused none; find why. **The opposite failure was reproduced on 2026-12-28, and it is the same mechanism read from the other side:** asked for three lanes at once, the hook allowed all three and then refused the next two launches, saying three already ran when one did. Its `pending` list holds a slot from the moment a launch is allowed until that delegate's `SubagentStart` arrives, and **the host fires the hook twice for one launch** — seen on two separate launches in one session, each printing two consecutive running-count lines where one Agent call was made — so each launch consumes two slots of the ceiling and a batch at the ceiling is impossible. The slots clear by themselves after a minute (`DELEGATE_PENDING_S`), which is why nobody noticed: the refusal looks intermittent. *The fix:* a pending slot is keyed, not counted, so a repeated fire of the same launch does not take a second one. This is the first incident with evidence that can be checked again; the 2026-12-01 recollection still must not be counted as evidence. **A second overrun was read on 2026-12-23 from a live-state file of 2026-12-01** — the close there reported four delegates at once against three declared — but it says nothing about this hook, which did not exist until 2026-12-08 (`664a5f4`), and the file has since been deleted, so nobody can check it again. It is recorded as an unverifiable recollection and must not be counted as evidence. What does bear on the question is `meta/blocks.md`: on 2026-12-07 the *host's* own `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` refused a fourth launch, so the first thing to establish is which of the two ceilings is acting. *Collision:* the guard's message table and its tests; the delegate hook. *Estimate:* about an hour.
 - **`i-5ed7e8-b14c1a` · Branch protection on the remotes, the firm backstop for `main`.** The guard reads a push of
@@ -367,6 +392,8 @@ never committed; the names of private carriers are in the local private-terms li
   unless its brief carries them. **Proposed:** the delegate-brief form in the `brief` skill (T14) carries, for any
   brief that drafts or plans changes to `sources/`, the two-forms rule in one line. *Estimate:* 10 min inside T14.
   *Collides with:* T14.
+  **Done 2026-12-28:** a brief whose own text names the originals now carries the rule as one line, and a brief
+  that does not name them does not; the skill says so too.
 
 - **`i-5ed7e8-d23f66` · An unattended mode that keeps the normal flow and spends the owner's attention once.** The owner's
   suggestion, 2026-11-26: before leaving, the session asks every pending question at once and starts the plan; a
