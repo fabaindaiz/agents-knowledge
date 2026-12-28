@@ -5263,8 +5263,13 @@ def _plan_section(name: str, heading: str, lines: list[str]) -> str:
     return f"  <section>\n    <h2>{_plan_inline(heading)}</h2>\n    {inner}\n  </section>\n"
 
 
-def plan_page(plan: Path, template: Path | None = None, lang: str = "en") -> tuple[str | None, list[str]]:
-    """(the page, problems): the page is None while any problem stands."""
+def plan_page(plan: Path, template: Path | None = None, lang: str = "en",
+              body_only: bool = False) -> tuple[str | None, list[str]]:
+    """(the page, problems): the page is None while any problem stands.
+
+    `body_only` keeps the template's `<style>` blocks and the markup inside `<body>`, and drops the document skeleton
+    (doctype, `<html>`, `<head>`, `<title>`, `<body>`): the form a host that wraps the page itself wants.
+    """
     text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), plan.read_text(encoding="utf-8"), flags=re.S)
     lines = text.split("\n")
     title = next((line[2:].strip() for line in lines if line.startswith("# ")), "")
@@ -5303,7 +5308,12 @@ def plan_page(plan: Path, template: Path | None = None, lang: str = "en") -> tup
     body = "".join(_plan_section(name, heading, body) for (heading, body), name in zip(sections, names) if name)
     values = {"lang": html.escape(lang), "title": re.sub(r"</?(?:b|code)>", "", _plan_inline(title)),
               "tab": html.escape(_page_tab(title)), "lead": _plan_inline(lead), "body": body}
-    return re.sub(r"\{\{(lang|title|tab|lead|body)\}\}", lambda m: values[m.group(1)], shell), []
+    page = re.sub(r"\{\{(lang|title|tab|lead|body)\}\}", lambda m: values[m.group(1)], shell)
+    if body_only:
+        styles = "".join(re.findall(r"<style\b.*?</style>\s*", page, flags=re.S))
+        inner = re.search(r"<body[^>]*>(.*)</body>", page, flags=re.S)
+        page = styles + (inner.group(1).strip() if inner else page) + "\n"
+    return page, []
 
 
 # --- a spec, shape B ------------------------------------------------------------------------------------------
@@ -12781,6 +12791,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="the page to write (default: standard output); keep it outside the repository")
     p.add_argument("--template", help="another page template with {{title}}, {{lead}} and {{body}}")
     p.add_argument("--lang", default="en", help="the page's language tag (default en)")
+    p.add_argument("--body", action="store_true", help="plan page: write the body alone, styles and markup with no document "
+                   "skeleton (no doctype, html, head or title): the form a publishing tool that wraps the page itself wants; "
+                   "the default is the whole document, for a file opened in a browser")
     p = sub.add_parser("decide", help="decide page: a decision written to method/templates/decision.md rendered as a "
                        "page on the shipped template, the plain paragraph first, each option at the same fidelity with "
                        "its before and after, and every column of comparable figures drawn as bars; standard library "
@@ -13664,7 +13677,7 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             for line in lines:
                 print(line)
             return code
-        page, problems = plan_page(Path(args.file), Path(args.template) if args.template else None, args.lang)
+        page, problems = plan_page(Path(args.file), Path(args.template) if args.template else None, args.lang, args.body)
         for line in problems:
             print("  x " + line)
         if page is None:
@@ -13672,7 +13685,8 @@ def _run(args: argparse.Namespace) -> int:  # noqa: C901, PLR0911, PLR0912 -- on
             return 1
         if args.out:
             Path(args.out).write_text(page, encoding="utf-8")
-            print(f"plan page: wrote {args.out}; publish it as the plan's artifact, at a pause, a close or when asked")
+            print(f"plan page: wrote {args.out}; publish it as the plan's artifact, at a pause, a close or when asked"
+                  + ("" if args.body else "; a publishing tool that wraps the page itself wants `--body`"))
         else:
             sys.stdout.write(page)
         return 0

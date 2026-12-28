@@ -4484,6 +4484,27 @@ Calibration: earlier plans ran at ×0.3 of their time estimate.
         self.assertIn("<code>abc1234</code>", html)
         self.assertNotIn("{{", html)
 
+    def test_body_writes_styles_and_markup_without_the_document_skeleton(self) -> None:
+        self.plan.write_text(self.PLAN)
+        _, whole = run("plan", "page", str(self.plan), "--out", str(self.root / "whole.html"))[0], (self.root / "whole.html").read_text()
+        code, out = run("plan", "page", str(self.plan), "--body", "--out", str(self.out))
+        self.assertEqual(code, 0, out)
+        body = self.out.read_text()
+        for skeleton in ("<!doctype", "<html", "<head>", "</head>", "<body", "</body>", "</html>", "<title", "<meta"):
+            self.assertNotIn(skeleton, body.lower())
+        self.assertTrue(body.lstrip().startswith("<style>"), body[:80])
+        self.assertIn("</style>", body)
+        self.assertIn("<h1>Plan: a sample</h1>", body)
+        self.assertEqual(body.count("<h2>The question now</h2>"), 1)
+        self.assertNotIn("{{", body)
+        self.assertTrue(whole.startswith("<!doctype html>"), "the default stays the whole document")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit):
+            B.main(["plan", "--help"])
+        help_out = buf.getvalue()
+        self.assertIn("--body", help_out)
+        self.assertRegex(help_out, r"(?s)--body.*(body alone|no document)")
+
     def test_states_get_their_class_and_the_totals_are_computed(self) -> None:
         _, _, html = self.page()
         self.assertIn('class="st done">done</span>', html)
