@@ -69,3 +69,9 @@ class TaggedReleaseArm(Base):
 class ReleaseToolLoader(Base):
     def test_the_release_tool_is_loaded_once_per_process(self) -> None:
         self.assertIs(H._release_tool(), H._release_tool())
+
+    def test_the_bundle_tool_is_loaded_once_per_process(self) -> None:
+        """Measured 2026-12-28 (`meta/reviews/2026-12-28-where-the-three-slow-shards-spend-their-time.md`):
+        one caller executed the shipped tool as a module several hundred times, which was most of the
+        slowest shard in the whole suite. Its sibling above has been cached all along."""
+        self.assertIs(H._bundle_tool(), H._bundle_tool())

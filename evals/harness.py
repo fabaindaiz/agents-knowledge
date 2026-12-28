@@ -173,7 +173,10 @@ def load_task(task_id: str) -> dict:
     return meta
 
 
+@functools.lru_cache(maxsize=None)
 def _bundle_tool():
+    # Measured 2026-12-28: one caller executed this module several hundred times in a single test, which
+    # was most of the slowest shard in the suite. Its sibling below has been cached all along.
     import importlib.util
     spec = importlib.util.spec_from_file_location("bundle", BUNDLE / "tools" / "bundle.py")
     module = importlib.util.module_from_spec(spec)
