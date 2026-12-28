@@ -444,6 +444,15 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   (`d-5ed7e8-af36e9`), so a known line moved to another file, as every close moves the hand-off into the archive,
   reads as new until reworded. Recommendation: keep the path and reword figures when archiving.
   *Estimate:* the two lows, 30 min, 80k tokens. *Collides with:* nothing.
+  **All three were real, and all three are done 2026-12-28.** `ids` now warns of an item id cited with no row
+  defining it, where a definition is any of the roadmap's own shapes found in a file **or in the history of
+  those files** — without the history the check would have added dozens of warnings to every close, because
+  the method removes an item's row one release after it ships, and the archives keep those items as prose and
+  not as rows. Over this repository's records it gives none, which is right, and it catches the 2026-11-26
+  case, where a refused command never wrote the row at all. `red-check` now recognises a test helper reached
+  through the import path, which it had been reading as a genuine red and judging a commit a pass on. And the
+  shell lint, which already caught the accumulator from the escape it was written for, now also catches the
+  loop variable itself taking a word with spaces.
 - **`i-5ed7e8-516d7a` · The 0.0.36 plan: the eight decisions of the 0.0.35 walk, task by task** (`d-5ed7e8-5dc49a`). Each task
   lands on its own with its review, by severity (`d-5ed7e8-6db1f7`), and carries its estimate in what is measured:
   agent wall minutes, tokens, review rounds, with the actual written beside it (`d-5ed7e8-9dc00d`). Calibration so
