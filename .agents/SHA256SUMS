@@ -1,10 +1,10 @@
-9573a64a54f0f61d739171702d7f1b4a9576dd956810acd1fa54a5ccc38a9906  CHANGELOG.md
+c86d6a49da6d7b8041bf983e17a72ebaee01c0402524b52e388c31d3e04fac84  CHANGELOG.md
 5d175044f3e88ceba40d5edd286765fddd5f72441438adc2185806a8d491febe  README.md
 88475248762bc867d86593011bf1fa55e6d2a2d938068dba27c67f31f4e1e264  agents/knowledge-reviewer.md
 b7d5be97ed6a2648dc010a9a3d1b2d503d123215a2c2884bfe38f992142daa93  agents/researcher.md
 bbba82afd86717ecd6bc697f7fb15369e894cf32ac2be4d28c0fb58ebf5167f2  incoming/README.md
-eaf41cb8284bb575be7bec4bd9a7af54e9b06c817c943c148356601b3c34212a  knowledge/INDEX.md
-4c629ec0b4d4ef9d89e16c6abaa5347c0e004be2c3973b8b231407f97717b431  knowledge/OPEN.md
+c8d9c7539bae9cff60fb436ae693a9c5d8a5500d2693e226a7600a08dfd0d107  knowledge/INDEX.md
+83ba1954badf5307c588dd627479d730338af73c3e0b5275dcdb57cada28f4fd  knowledge/OPEN.md
 a1f0e9daf93e793f3643248057441ae7dfa251e0357fd1651f0d31aa51226f4d  knowledge/README.md
 3e6de0bfe3b158dd732e9b0a4da921c17d2bb0f293ab2fb382a763288573d658  knowledge/cards/a-check-must-be-seen-to-fail.md
 c60c4188bd63df6140ba387c09cebde517434431bc2d5feb5e11767632ef0918  knowledge/cards/a-decoder-that-degrades-to-plausible-output-needs-an-out-of-band-check.md
@@ -17,6 +17,7 @@ ce7cb218c9783b32ab1e681a9214d641742bfde31cc95cbe7a5c421cafc1da35  knowledge/card
 f2d5f105aecf8e84d28a12e315ccbfbe1d302c2f09cdbe537a9968cd04b9b7d7  knowledge/cards/a-rewrite-cleans-only-what-refs-reach.md
 4fa0e1d3d2cea4b8a38fd2f08c1212772028d65f170b75d55d510ac9021150a6  knowledge/cards/a-shared-vocabulary-hides-opposite-defaults.md
 d714ae70e550eea33c75c4910b528aa04583f571226c657996067410b2898b2c  knowledge/cards/a-surviving-guard-mutation-means-a-missing-input.md
+2597fa93352bd01df1547f09aaa72bbe69f305cac6064ae5c98a944e64052687  knowledge/cards/a-text-rule-is-not-a-boundary.md
 3cf17bab7e0e88c0c2508ad8c7ce1d76d935fc02efb24e3006e19206710975de  knowledge/cards/a-version-bump-spends-the-forward-compatibility-it-was-protecting.md
 a049e3251f4a3c5c80b09aa6da63dd9338515eb08b3b4a8cdbf6443bf893ff35  knowledge/cards/a-workaround-that-writes-the-subject-destroys-the-measurement.md
 dc56f7fa7ef0d5494839b83fa21c5db2283af0e034d3c11ad124557cb4293daa  knowledge/cards/absence-is-a-third-value.md
@@ -82,6 +83,7 @@ d620f766848695dfe20bbb32c56f6a28dd21aa706af22ebf87379c64219a5d20  knowledge/note
 3e87590127b8187e288a477fa92e9a647295017159c305e414305af69bb75a3a  knowledge/notes/active/a-rewrite-cleans-only-what-refs-reach.md
 7d1a9d955d726c951ce90d6fc5d547df3bf2c5bb0eb9812ea8f481893eaa2510  knowledge/notes/active/a-shared-vocabulary-hides-opposite-defaults.md
 867e9aa74bf0a8c50a6d2b2d26ad79647390dc2157d9e4edf1cf2ddbd6949c47  knowledge/notes/active/a-surviving-guard-mutation-means-a-missing-input.md
+fa4d343837ac09106a7a085de4e9cec5f2e1a854818cc7e52a74e7e069ea9168  knowledge/notes/active/a-text-rule-is-not-a-boundary.md
 0b5cf8a8595d8d8b69f8e5c63261f06a27b034b17025ca9318aa3dc7157aa84b  knowledge/notes/active/a-version-bump-spends-the-forward-compatibility-it-was-protecting.md
 ea372aeec284f4fd4f31d671d75cb60c4b53bfb0361ecc70fe731bed79e70a71  knowledge/notes/active/a-workaround-that-writes-the-subject-destroys-the-measurement.md
 f994cf7bb90caeb9a048bcfe609d316dc09bffc4c76cff70580e82b386c30752  knowledge/notes/active/absence-is-a-third-value.md

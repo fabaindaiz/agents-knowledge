@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (333)
+## Candidates in the queue (332)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -303,7 +303,6 @@ None.
 - `red-check-collects-only-class-methods` — M, since 0.0.41 · lacks a second carrier with function-style tests
 - `tool-word-matching-assumes-english` — M, since 0.0.41 · lacks a second carrier writing in another language; the literature
 - `a-write-deny-on-tracked-paths-breaks-tree-changing-git` — M, since 0.0.41 · lacks a carrier under a second owner; the host's sandbox documentation
-- `a-text-rule-is-not-a-boundary` — K, since 0.0.41 · lacks nothing
 - `block-by-what-cannot-be-undone` — K, since 0.0.41 · lacks nothing
 - `join-reviewed-branches-as-one-tree-gated-once` — M, since 0.0.41 · lacks a second carrier; a second measurement
 - `red-check-reads-one-language` — M, since 0.0.41 · lacks a second carrier; the language-neutral form tried
@@ -441,7 +440,7 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (376)
+## Answered: admitted, folded, refused or dropped (377)
 
 - `per-build-retrained-inputs-defeat-delta-updates` — **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general …
 - `a-retry-loop-needs-a-ceiling-and-a-dead-letter` — **admitted at 0.0.49**: the five steps: it splits one policy into two, the classification and the ceiling, and names the status-translation …
@@ -450,6 +449,7 @@ None.
 - `a-gates-stand-in-for-the-build-is-not-the-build` — **admitted at 0.0.49**: the five steps: it requires a gate to name what it did not check; general; the proxy-measure problem consulted and …
 - `a-shared-vocabulary-hides-opposite-defaults` — **admitted at 0.0.49**: the five steps: it makes a finding quote the fallback line before claiming a missing row is a hole; general …
 - `an-optional-field-entering-a-digest-changes-it` — **admitted at 0.0.49**: the five steps: it changes how an optional field enters a hashed input; general; JSON canonicalization, canonical …
+- `a-text-rule-is-not-a-boundary` — **admitted at 0.0.49**: the mechanism's own documentation says a text-matching rule is not a boundary, and a session here had recorded one …
 - `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
 - `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `fix-at-the-call-site-leaves-the-others` — **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general …

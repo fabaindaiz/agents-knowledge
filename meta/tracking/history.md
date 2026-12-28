@@ -17,6 +17,7 @@ row here is a release's decision, with its reason.
 | `a-gates-stand-in-for-the-build-is-not-the-build` | **admitted at 0.0.49**: the five steps: it requires a gate to name what it did not check; general; the proxy-measure problem consulted and cited; about five budget failures over four sessions, three commits green over a build broken for six variants, and an option read by neither tool; distinct from unrunnable-system-moves-the-gate, where the build cannot run, and cross-referenced |
 | `a-shared-vocabulary-hides-opposite-defaults` | **admitted at 0.0.49**: the five steps: it makes a finding quote the fallback line before claiming a missing row is a hole; general; open-world and closed-world assumptions consulted and cited, with the note saying neither covers the comparative case; one episode across two sibling systems, the wrong finding caught before it was acted on; no note covers it |
 | `an-optional-field-entering-a-digest-changes-it` | **admitted at 0.0.49**: the five steps: it changes how an optional field enters a hashed input; general; JSON canonicalization, canonical CBOR and hash-order randomisation consulted and cited; one change carrying both faults, caught before deploy; no note covers it |
+| `a-text-rule-is-not-a-boundary` | **admitted at 0.0.49**: the mechanism's own documentation says a text-matching rule is not a boundary, and a session here had recorded one as withholding the means; the note's job is the enforcer column |
 
 ## Taken out of the queue for the release 0.0.48
 
