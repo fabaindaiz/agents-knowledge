@@ -184,6 +184,19 @@ never committed; the names of private carriers are in the local private-terms li
   two options this item listed — running the gate in the background, and cutting what the steps repeat —
   are **not needed yet** and are the fallback if those three do not give enough. *Guard kept:* the shards were checked to run exactly the same tests as the
   modules, id for id, with nothing missing and nothing run twice.
+  **Measured 2026-12-28 by a lane sent to measure the fixtures, and the premise was refuted**
+  (`meta/reviews/2026-12-28-where-the-three-slow-shards-spend-their-time.md`). The fixtures cost under a
+  millisecond each; a once-per-class fixture would have saved almost nothing. What the time was spent on
+  is one function called again and again: the experiment harness re-executed the shipped tool as a module
+  several hundred times inside a single test, where the loader beside it had been cached all along. One
+  cached loader took that shard from about twenty seconds to **under half a second**, and the suite from
+  **87 s to 49 s**, every test passing. The three shards the item named are no longer the critical path.
+  **What is left of the item is one option, not yet taken:** the same report measures a second re-parse,
+  of the shipped tool inside the privacy and verify checks, worth about ten and five seconds more. That
+  one is a cache **inside the shipped tool**, where a stale entry would let the privacy check pass a line
+  it should flag, so it needs a key over every shipped file's size and time and the owner's word before it
+  ships. The cheap half is done; the item waits on that decision.
+
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
   release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved by about two hundred commits since. Twelve directories under `evals/tasks/` exist **only there**: eleven tasks — the clean confirmatory set
   built blind and the isolation work — plus a `_review` directory, which is why the heading says eleven and this
