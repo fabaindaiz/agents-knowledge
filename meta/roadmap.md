@@ -161,8 +161,14 @@ never committed; the names of private carriers are in the local private-terms li
   critical path fallen to a 32 s module. **A recommendation of mine had to be reversed by the data:** the
   same split was measured earlier in the day and dismissed for being only 14 s faster than splitting by
   module, which compared the options by speed when the question was which of them crosses the 120 s line.
-  The two options this item listed — running the gate in the background, and cutting what the steps repeat
-  — are **not needed**. *Guard kept:* the shards were checked to run exactly the same tests as the
+  **The item stays open, with a smaller question.** Timed end to end over two
+  real commits the gate was 115 s and then 140 s: it is no longer always over the host's timeout, and it
+  is not reliably under it. A shard is slower while the other step runs beside it — one was 21 s alone
+  and 34 s inside the gate. More processes do not answer it: six and eight each gave about 81 s against
+  four at 87 s, so the floor is the slowest shard. *What is left is three shards*: a five-test module of
+  about 32 s and two classes of about 20 s each, whose own fixtures are the next thing to measure. The
+  two options this item listed — running the gate in the background, and cutting what the steps repeat —
+  are **not needed yet** and are the fallback if those three do not give enough. *Guard kept:* the shards were checked to run exactly the same tests as the
   modules, id for id, with nothing missing and nothing run twice.
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
   release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved by about two hundred commits since. Twelve directories under `evals/tasks/` exist **only there**: eleven tasks — the clean confirmatory set
