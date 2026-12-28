@@ -12567,7 +12567,12 @@ def _run(args: argparse.Namespace) -> int:
             print(repo_carrier_id(Path(args.repo)))
         return 0
     if args.command == "id":
-        print(record_id(args.kind, " ".join(args.parts), repo_carrier_id(Path(args.repo) if args.repo else OWN_REPO)))
+        text = " ".join(args.parts)
+        minted = record_id(args.kind, text, repo_carrier_id(Path(args.repo) if args.repo else OWN_REPO))
+        print(minted)
+        for name in ("id-beside-domain", "exact-count"):
+            for hit in PRIVACY_RULES[name].find(f"{minted} {text}" if name == "id-beside-domain" else text):
+                print(f"{PRIVACY_RULES[name].level} {name}: {hit}; reword before writing the row", file=sys.stderr)
         return 0
     if args.command == "ids":
         if args.carrier:

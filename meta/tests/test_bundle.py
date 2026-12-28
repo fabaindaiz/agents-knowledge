@@ -482,6 +482,33 @@ class RecordIds(Base):
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), B.record_id("d", "two words", "r-abcdef"))
 
+    def test_the_command_warns_on_stderr_what_the_privacy_rules_would_refuse(self) -> None:
+        repo = self.root / "one"
+        make_bundle(repo)
+        text = "the bank loop kept 12345 rows"
+        out, err = io.StringIO(), io.StringIO()
+
+        with mock.patch.object(B, "repo_carrier_id", return_value="r-5e1a2b"), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = B.main(["id", "d", text, "--repo", str(repo)])
+
+        self.assertEqual(code, 0)  # the id is still minted: refusing would cost more than the rewrite
+        self.assertEqual(out.getvalue().strip(), B.record_id("d", text, "r-5e1a2b"))  # stdout holds the id alone
+        self.assertIn("id-beside-domain", err.getvalue())
+        self.assertIn("'bank'", err.getvalue())
+        self.assertIn("exact-count", err.getvalue())
+        self.assertIn("12345", err.getvalue())
+
+    def test_the_command_is_silent_on_stderr_when_the_text_is_clean(self) -> None:
+        repo = self.root / "one"
+        make_bundle(repo)
+        err = io.StringIO()
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            B.main(["id", "d", "two plain words", "--repo", str(repo)])
+
+        self.assertEqual(err.getvalue(), "")
+
     def write(self, name: str, text: str) -> Path:
         path = self.root / name
         path.write_text(text)
