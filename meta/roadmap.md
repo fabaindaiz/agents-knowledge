@@ -80,6 +80,16 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-c22ccf` · The gate hands every test process its own `GIT_INDEX_FILE`.** Found 2026-12-28 while
+  measuring the gate: `commit_files` sets `GIT_INDEX_FILE` so its steps read the export's index, and the
+  environment passes through the test runner into every test process, where each test builds its own
+  repository under a temporary directory. Those repositories then have an index file named for them from
+  outside. **Measured, it costs nothing in time** — the suite ran 106 s without the variable and 108 s
+  with it — and the suite passes either way, so nothing is known to be wrong; what is wrong is that a
+  test's git state is set by its caller. *The fix is small:* the runner drops `GIT_INDEX_FILE` from the
+  environment it passes on, since no test wants the gate's index. *Guard against:* dropping it for the
+  steps themselves, which do want it. *Estimate:* 20 min. *Collides with:* `commit_files` and
+  `run_tests`.
 - **`i-5ed7e8-fb2558` · A note written by hand repeats the same frontmatter mistakes; there is no scaffold.**
   Counted 2026-12-24, while admitting nine notes in one session: the build refused `phases: ["implement",
   "operate"]` **twice**, once per batch, for a value that is not in the vocabulary — and once a bold lead-in
