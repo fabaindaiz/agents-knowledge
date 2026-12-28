@@ -8835,6 +8835,7 @@ def hook_guard(repo: Path, event: dict) -> str:
         decision, reason = "ask", guard_text("unreadable", error=f"{type(exc).__name__}: {exc}")
     finally:
         _GUARD_LANGUAGE[0] = "en"
+    guard_log("guard", command, decision or "pass", reason or "none", str(event.get("session_id") or ""))
     if not decision:
         return ""
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
@@ -12448,18 +12449,56 @@ def is_zsh(shell: str | None = None) -> bool:
     return Path(shell).name == "zsh"
 
 
+GUARD_LOG_CAP = 256 * 1024
+GUARD_LOG_COMMAND = 400
+
+
+def guard_log_file() -> Path:
+    """This machine's guard log: outside every repository, beside the other local state, never committed."""
+    return _config_dir() / "guard-log.jsonl"
+
+
+def guard_log(guard: str, command: str, decision: str, rule: str, session: str = "") -> None:
+    """One line for a call a guard decided (`i-5ed7e8-79b1d8`: twice a command the guard refuses on replay ran, and
+    nothing recorded what it had decided): when, which guard, the command with credential shapes removed and cut,
+    the rule that matched or `none`, and the decision. A failure to write it is swallowed: a guard that breaks the
+    session is worse than one that forgets."""
+    try:
+        path = guard_log_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_file() and path.stat().st_size > GUARD_LOG_CAP:
+            os.replace(path, path.with_name(path.name + ".1"))
+        line = {"time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "guard": guard,
+                "session": session, "decision": decision, "rule": redact_credentials(rule)[:200],
+                "command": redact_credentials(command)[:GUARD_LOG_COMMAND]}
+        with path.open("a", encoding="utf-8") as out:
+            out.write(json.dumps(line) + "\n")
+    except Exception:
+        pass
+
+
 def shell_hook(stdin: str, shell: str | None = None) -> int:
     """The command hook's form: one call on stdin; 2 refuses it with the findings on standard error. A payload it
-    cannot read passes: this guard is a lint on the agent's own command, and a broken one must not stop every call."""
+    cannot read passes: this guard is a lint on the agent's own command, and a broken one must not stop every call.
+    Every outcome is logged (`guard_log`), a pass with the reason it passed."""
     try:
         payload = json.loads(stdin)
     except ValueError:
+        guard_log("shell-check", "", "pass", "skipped: payload unreadable")
         return 0
-    if not isinstance(payload, dict) or payload.get("tool_name", "Bash") != "Bash" or not is_zsh(shell):
+    if not isinstance(payload, dict) or payload.get("tool_name", "Bash") != "Bash":
         return 0
-    findings = shell_findings(str((payload.get("tool_input") or {}).get("command", "")))
+    command = str((payload.get("tool_input") or {}).get("command", ""))
+    session = str(payload.get("session_id") or "")
+    if not is_zsh(shell):
+        named = Path(shell or os.environ.get("CLAUDE_CODE_SHELL") or os.environ.get("SHELL") or "").name or "unknown"
+        guard_log("shell-check", command, "pass", f"skipped: shell is {named}, not zsh", session)
+        return 0
+    findings = shell_findings(command)
     if not findings:
+        guard_log("shell-check", command, "pass", "none", session)
         return 0
+    guard_log("shell-check", command, "refuse", "shell-check: " + ", ".join(f.name for f in findings), session)
     print("shell-check: refused under zsh, run it again rewritten:\n" + "\n".join(f"  x {f.message}" for f in findings),
           file=sys.stderr)
     return 2

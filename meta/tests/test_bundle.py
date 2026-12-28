@@ -4921,6 +4921,63 @@ class ShellCheck(Base):
             self.assertEqual(run("shell-check", "--hook")[0], 0)
 
 
+class GuardLog(Base):
+    """`i-5ed7e8-79b1d8`: the guard writes one local line per call it lets through, so an escape can be read."""
+
+    def log(self) -> list[dict]:
+        path = B.guard_log_file()
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.is_file() else []
+
+    def hook(self, command: str, shell: str) -> int:
+        payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "session_id": "s1"})
+        with mock.patch.dict(os.environ, {"SHELL": shell, "CLAUDE_CODE_SHELL": ""}), \
+                mock.patch("sys.stdin", io.StringIO(payload)), contextlib.redirect_stderr(io.StringIO()):
+            return run("shell-check", "--hook")[0]
+
+    def test_a_pass_and_a_refusal_each_leave_a_line_with_the_rule_or_none(self) -> None:
+        self.assertEqual(self.hook("ls -la", "/bin/zsh"), 0)
+        self.assertEqual(self.hook('X="a b"; ls $X', "/bin/zsh"), 2)
+        clean, refused = self.log()
+        self.assertEqual((clean["decision"], clean["rule"], clean["command"]), ("pass", "none", "ls -la"))
+        self.assertEqual((refused["decision"], refused["rule"]), ("refuse", "shell-check: X"))
+        for line in (clean, refused):
+            self.assertEqual((line["guard"], line["session"]), ("shell-check", "s1"))
+            self.assertRegex(line["time"], r"^\d{4}-\d\d-\d\dT")
+
+    def test_a_pass_because_the_shell_is_not_zsh_says_so(self) -> None:
+        self.assertEqual(self.hook('X="a b"; ls $X', "/usr/bin/fish"), 0)
+        (line,) = self.log()
+        self.assertEqual((line["decision"], line["rule"]), ("pass", "skipped: shell is fish, not zsh"))
+
+    def test_the_log_keeps_no_credential_and_a_bounded_command(self) -> None:
+        self.hook("curl -H 'api_key=abcdefgh12345678' " + "x" * 2000, "/bin/zsh")
+        (line,) = self.log()
+        self.assertNotIn("abcdefgh12345678", line["command"])
+        self.assertLessEqual(len(line["command"]), 420)
+
+    def test_the_log_is_rotated_past_its_cap(self) -> None:
+        path = B.guard_log_file()
+        path.parent.mkdir(parents=True)
+        path.write_text("x" * (B.GUARD_LOG_CAP + 1))
+        self.hook("ls", "/bin/zsh")
+        self.assertEqual(len(self.log()), 1)
+        self.assertEqual(path.with_name(path.name + ".1").stat().st_size, B.GUARD_LOG_CAP + 1)
+
+    def test_a_log_that_cannot_be_written_never_changes_the_verdict(self) -> None:
+        blocker = self.root / "config"
+        blocker.write_text("a file where the folder should be")
+        self.assertEqual(self.hook("ls", "/bin/zsh"), 0)
+        self.assertEqual(self.hook('X="a b"; ls $X', "/bin/zsh"), 2)
+
+    def test_the_main_guard_logs_a_command_it_lets_through(self) -> None:
+        repo = self.root / "repo"
+        init_repo(repo)
+        event = {"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": str(repo), "session_id": "s2"}
+        self.assertEqual(B.hook_guard(repo, event), "")
+        (line,) = self.log()
+        self.assertEqual((line["guard"], line["decision"], line["rule"], line["session"]), ("guard", "pass", "none", "s2"))
+
+
 RED_CONFIG = '[red_check]\ncode = ["tools/calc.py"]\ntests = ["tests/test_*.py"]\n'
 CALC_TEST = "import unittest\nfrom tools import calc\n\n\nclass Calc(unittest.TestCase):\n    def test_one(self):\n        self.assertEqual(calc.one(), 1)\n"
 
