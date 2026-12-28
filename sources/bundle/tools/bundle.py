@@ -13142,7 +13142,7 @@ def is_zsh(shell: str | None = None) -> bool:
     return Path(shell).name == "zsh"
 
 
-GUARD_LOG_CAP = 256 * 1024  # bytes; past it the log moves to `.1`, replacing the one before: two files, never more
+GUARD_LOG_CAP = 256 << 10  # bytes; past it the log moves to `.1`, replacing the one before: two files, never more
 GUARD_LOG_COMMAND = 400  # characters of a command kept
 
 

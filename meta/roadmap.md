@@ -307,6 +307,17 @@ never committed; the names of private carriers are in the local private-terms li
   at the same session's close** (`U="python3 … usage add"; python3 $U …`), also unrefused. **Why it ran is not
   known.** Wanted: a log line from the hook for each call it lets through, so the next escape can be read rather
   than guessed. *Estimate:* half an hour with a test. *Collides with:* the hook's cost on every command.
+  **The instrument is built, 2026-12-28, and the cause is still not known.** Both decision points — the zsh
+  lint and the main guard — now append one line per call to a file in this machine's own configuration folder,
+  outside every repository and never committed: the time, which guard, the decision, the rule that matched or
+  `none`, and the command, cut and passed through the credential redactor. It caps at a quarter of a megabyte
+  and keeps one previous file; a failure to write it is swallowed, since a guard that breaks the session is
+  worse than one that forgets. **A candidate cause, found while building it and NOT confirmed:** the lint
+  returns silently unless it believes commands run under zsh, and it decides that from the shell named in the
+  environment it is handed. This machine's login shell is not zsh although its commands run under zsh, so a
+  hook process handed the login shell would skip the lint entirely. Checked from a tool shell the same hour,
+  the detection answered correctly, so the hypothesis is live and unproven — which is precisely what the log
+  now settles, since it records `skipped: shell is X, not zsh` for that case. The behaviour was not changed.
 - **`i-5ed7e8-44591b` · Two rulings of the owner before the first minor** (`meta/reviews/2026-11-26-harvest-and-a-proposed-minor.md`).
   *Settled by the owner on 2026-11-26, at the opening questions of the build.* (1) An optional table **does** reset
   criterion 4, against the recommendation: `d-5ed7e8-79ed41`, written into the criterion. (2) The A/B pilot **may** send a
@@ -339,7 +350,13 @@ never committed; the names of private carriers are in the local private-terms li
   controlling role), each reworded by hand after a commit was refused; no earlier entry mentions it. A writer of
   records does not see the rule until the check fails. **Proposed:** `bundle.py id` (or the decision-row writer) runs
   the `id-beside-domain` rule over the row it mints for, before the row is written, and prints the word to replace.
-  *Estimate:* 30 min, 80k tokens. *Collides with:* nothing. **2026-11-26, still open and narrower:** the owner
+  *Estimate:* 30 min, 80k tokens. *Collides with:* nothing.
+  **Done 2026-12-28:** `bundle.py id` now runs both rules over the text it mints for, before the row exists,
+  and prints what to reword on standard error. It **warns and does not refuse** — the id is still minted and
+  still printed alone on standard output, so a pipeline is unchanged, because refusing to mint would cost
+  more than the rewrite it is warning about. Only the two rules the five incidents actually hit are run.
+  **What it does not reach:** a row written as a table cell or spanning lines is checked only as the one
+  string handed to the command, so the across-lines rule is not run on it. **2026-11-26, still open and narrower:** the owner
   read the whole domain-noun list and took thirty-one ordinary software words out of it (`d-5ed7e8-966ff3`), so
   the `id-beside-domain` rule now fires on far fewer rows. It does not close the item: the same close hit the
   `exact-count` rule twice on its own figures, which is the same shape of surprise from another rule, and the
@@ -667,6 +684,15 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   line by line, so a carrier id placed next to a description of that carrier's findings passed it in a
   public file; the review caught it, and history was rewritten. Flag any carrier id within a few lines
   of prose about a carrier, and plant that case in its tests. *Collision:* `i-5ed7e8-1e9567`.
+  **Half stale, and the half that was real is done, 2026-12-28.** A nearby rule already existed, but its
+  window was the previous line and the current one, so the recorded leak's own shape — an id, a line of
+  something else, then the description — still passed. The window is now the current line and the two before
+  it, within one paragraph, a blank line resetting it, and a pair is reported once, on the line that completes
+  it. **Measured over every tracked file before it was called done: the widening adds no new warning at all**,
+  the kind's count staying at one; a window of four would make it two and of six, three. The window lives in
+  one named constant. **Still open, and it is the owner's:** the nearby rule only warns, so an id near prose
+  about a carrier still passes the commit gate — only the same-line rule fails it. Whether that one should
+  fail too is a decision, not a fix, and a wider window is worth nothing if its warnings stop being read.
 - **`i-5ed7e8-5df552` · A topic slug for proposals that extend a method file.** A proposal that extends
   a method file takes the file's name as its slug, so `intake` collapses every such proposal of a release
   into one candidate per file (eight to `prompt-bootstrap` at 0.0.26), and a refused one is recorded under

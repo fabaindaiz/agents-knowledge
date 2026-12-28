@@ -12461,7 +12461,7 @@ def is_zsh(shell: str | None = None) -> bool:
     return Path(shell).name == "zsh"
 
 
-GUARD_LOG_CAP = 256 * 1024
+GUARD_LOG_CAP = 256 << 10
 GUARD_LOG_COMMAND = 400
 
 

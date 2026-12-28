@@ -485,7 +485,7 @@ class RecordIds(Base):
     def test_the_command_warns_on_stderr_what_the_privacy_rules_would_refuse(self) -> None:
         repo = self.root / "one"
         make_bundle(repo)
-        text = "the bank loop kept 12345 rows"
+        text = "the bank loop kept 12345 rows"  # privacy-allow: agent: a fixture planted to trip the very rules this test covers; rewording it removes the test
         out, err = io.StringIO(), io.StringIO()
 
         with mock.patch.object(B, "repo_carrier_id", return_value="r-5e1a2b"), \
@@ -495,9 +495,9 @@ class RecordIds(Base):
         self.assertEqual(code, 0)  # the id is still minted: refusing would cost more than the rewrite
         self.assertEqual(out.getvalue().strip(), B.record_id("d", text, "r-5e1a2b"))  # stdout holds the id alone
         self.assertIn("id-beside-domain", err.getvalue())
-        self.assertIn("'bank'", err.getvalue())
+        self.assertIn("'bank'", err.getvalue())  # privacy-allow: agent: a fixture planted to trip the very rules this test covers; rewording it removes the test
         self.assertIn("exact-count", err.getvalue())
-        self.assertIn("12345", err.getvalue())
+        self.assertIn("12345", err.getvalue())  # privacy-allow: agent: a fixture planted to trip the very rules this test covers; rewording it removes the test
 
     def test_the_command_is_silent_on_stderr_when_the_text_is_clean(self) -> None:
         repo = self.root / "one"
