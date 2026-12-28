@@ -4,6 +4,47 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-28 (s-5ed7e8-f16e0b)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes
+whole into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the
+last entry is `s-5ed7e8-22596e`, 2026-12-24.
+
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds three fragments.** Since
+the cut, **nine more notes** were admitted from the queue, which has fallen from 83 decidable rows to 76. The
+nine cover retry termination, rendered values mistaken for data, relayed vocabularies, a gate's stand-in for the
+build, defaults that differ under shared names, and an optional field entering a digest.
+
+**The owner's permission rule is applied and verified** (`i-5ed7e8-4d13bb`, closed). Three narrow rules now let a
+reviewed, gated fast-forward of the default branch and its push through, where six counted incidents had been
+exactly those commands. It was verified **in both directions, on real work**: a branch, a note, a merge and a
+push all passed with no turn lost, and immediately afterwards a forced push and a mirrored push were seen to
+still ask and a commit skipping the hooks to still be denied. **The gate now carries this alone** and ran in full
+before every merge and every push since; the widened path has not been used to skip a check.
+
+**What the queue costs, measured rather than estimated.** A note is a document — fifteen frontmatter fields, why
+it works, when it does not apply, what it costs, where it came from, the literature, the evidence. Twelve were
+written on 2026-12-24 at three to five per batch, so the remaining 76 are days of reading, not hours. Every one
+was read against the five admission steps by the release itself, with its literature cited and its evidence
+stated as it stands — several say plainly that they rest on a single occurrence.
+
+**Two corrections from the day, worth not repeating.** `release.py candidates` was found wrong the day it
+shipped, while being used: it offered method candidates the second-repository relief, which belongs to knowledge
+candidates alone, and its count fell from 128 to 86. Separately, three different counts of "admissible" had
+circulated in earlier hand-offs, none reproducible, because none asked the five steps.
+
+**The decisions log is clean**: 224 rows, 0 proposed, 0 unconfirmed, 0 warnings.
+
+**The carry.** One carrier holds 0.0.48 on its branch, two hold 0.0.47 and fourteen 0.0.46, each unmerged;
+**their gate and their merge wait for their own session** (`d-5ed7e8-d8dd95`), and no second carry was stacked
+on an unmerged one.
+
+**Nothing waits on the owner.**
+
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
+private-terms list, list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is the
+next queue batch, oldest first — or cutting 0.0.49, which already has content that ships.
+
 ## Replaced 2026-12-23, second close (`s-5ed7e8-22596e`)
 
 ### Where we are

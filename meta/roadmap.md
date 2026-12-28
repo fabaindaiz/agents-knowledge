@@ -18,44 +18,44 @@ something else depends on — because that is what decides its order.
 
 ## Where we are
 
-**Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes
-whole into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the
-last entry is `s-5ed7e8-22596e`, 2026-12-24.
+**Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
+into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
+entry is `s-5ed7e8-f16e0b`, 2026-12-28, *the gate stops always crossing the host tool timeout, and a note starts
+from a scaffold*. It holds what this leaves out.
 
-**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds three fragments.** Since
-the cut, **nine more notes** were admitted from the queue, which has fallen from 83 decidable rows to 76. The
-nine cover retry termination, rendered values mistaken for data, relayed vocabularies, a gate's stand-in for the
-build, defaults that differ under shared names, and an optional field entering a digest.
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds six fragments.** The queue
+stands at 76 decidable rows, oldest since 0.0.20 — days of reading, not hours. `main` is clean and pushed.
 
-**The owner's permission rule is applied and verified** (`i-5ed7e8-4d13bb`, closed). Three narrow rules now let a
-reviewed, gated fast-forward of the default branch and its push through, where six counted incidents had been
-exactly those commands. It was verified **in both directions, on real work**: a branch, a note, a merge and a
-push all passed with no turn lost, and immediately afterwards a forced push and a mirrored push were seen to
-still ask and a commit skipping the hooks to still be denied. **The gate now carries this alone** and ran in full
-before every merge and every push since; the widened path has not been used to skip a check.
+**The commit gate is two fifths faster, and the item is still open.** Its cost was measured before anything was
+designed, and that moved the problem: the full gate was about **260 s**, not the 102 s recorded five days
+earlier, so it did not cross the host's 120 s tool timeout when something was slow — it crossed it every time.
+The suite was 231 s of it, two of thirty-one modules being seven tenths. The suite now runs one
+process per shard, four at a time, a shard being a module or, past thirty classes, one of its classes: **87 s**,
+with no test lost or duplicated (the same count by module and by shard, both unique). Six and eight workers gave
+81 s and were rejected: half the machine for the same minute. The steps also stopped waiting for each other,
+and every run names its slowest shards. End to end over three real commits: **114 / 127 / 137 s — no longer
+always over the timeout, and not yet reliably under it.** `i-5ed7e8-14398a` stays open for the three shards now
+on the critical path; their fixtures are the next thing to measure, and two refuted hypotheses for a ~40 s
+unexplained gap are written there so nobody repeats them.
 
-**What the queue costs, measured rather than estimated.** A note is a document — fifteen frontmatter fields, why
-it works, when it does not apply, what it costs, where it came from, the literature, the evidence. Twelve were
-written on 2026-12-24 at three to five per batch, so the remaining 76 are days of reading, not hours. Every one
-was read against the five admission steps by the release itself, with its literature cited and its evidence
-stated as it stands — several say plainly that they rest on a single occurrence.
+**A new note starts from a scaffold** (`i-5ed7e8-fb2558`, done): `release.py note-new SLUG` writes every field
+with its closed vocabulary beside it, the topics read from the tree, the six sections, and the boundary form
+offered once — to make the queue cheaper to work.
 
-**Two corrections from the day, worth not repeating.** `release.py candidates` was found wrong the day it
-shipped, while being used: it offered method candidates the second-repository relief, which belongs to knowledge
-candidates alone, and its count fell from 128 to 86. Separately, three different counts of "admissible" had
-circulated in earlier hand-offs, none reproducible, because none asked the five steps.
+**Recorded, not done:** `i-5ed7e8-c22ccf` (20 min) — the gate hands its own `GIT_INDEX_FILE` to every test
+process and from there to the temporary repositories they build. It costs no time and breaks no test; what is
+wrong is that a test's git state is fixed by its caller.
 
-**The decisions log is clean**: 224 rows, 0 proposed, 0 unconfirmed, 0 warnings.
+**The decisions log is clean**, and `bundle.py close` passes green.
 
 **The carry.** One carrier holds 0.0.48 on its branch, two hold 0.0.47 and fourteen 0.0.46, each unmerged;
-**their gate and their merge wait for their own session** (`d-5ed7e8-d8dd95`), and no second carry was stacked
-on an unmerged one.
+**each gate and merge waits for that carrier's own session** (`d-5ed7e8-d8dd95`).
 
-**Nothing waits on the owner.**
+**Waiting on the owner:** whether 0.0.49 keeps accumulating or is cut. The cut is the owner's alone.
 
-**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write this machine's
-private-terms list, list the carriers in `~/.config/agent-guides/carriers.toml`. The first concrete step is the
-next queue batch, oldest first — or cutting 0.0.49, which already has content that ships.
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
+list, list the carriers in `~/.config/agent-guides/carriers.toml`. First step: `i-5ed7e8-c22ccf`, then the next
+queue batch, oldest first.
 
 ## Standing rules and facts
 
