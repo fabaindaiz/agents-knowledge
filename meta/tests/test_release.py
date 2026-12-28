@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from unittest import mock
 
 from meta.tests.support import BOOTSTRAP, CONTEXT, README, ROOT, Base, a_proposal, bundle, commit, git, init_repo, old_outbox, release
@@ -2689,7 +2690,7 @@ class TheQueueIsDrainedByTheReleasesOwnJudgement(Carry):
         self.assertEqual([r.slug for r in self.R.candidates_ready(self.home)], ["slug-old", "slug-new"])
 
 
-class ANewNoteStartsFromAScaffold(Carry):
+class ANewNoteStartsFromAScaffold(Base):
     """`release.py note new SLUG`: the shape of a note before a word of it is written.
 
     Counted 2026-12-24, while admitting nine notes in one session: the build refused an unknown phase
@@ -2697,6 +2698,14 @@ class ANewNoteStartsFromAScaffold(Carry):
     until the build says so. The error messages are good; what was missing is a starting point
     (`i-5ed7e8-fb2558`).
     """
+
+    def setUp(self) -> None:
+        # A home is not built here: a scaffold reads the notes' own folder and writes one file, so the
+        # fixture is that folder. Measured 2026-12-28, the heavier base cost this class 11.5 s of the suite.
+        super().setUp()
+        self.R = release()
+        self.home = self.root / "home"
+        (self.home / "sources/notes/active").mkdir(parents=True)
 
     def scaffold(self, slug: str = "a-new-claim", **kwargs) -> Path:  # noqa: ANN003
         return self.R.note_new(slug, root=self.home, **kwargs)
@@ -2746,3 +2755,112 @@ class ANewNoteStartsFromAScaffold(Carry):
             self.scaffold()
 
         self.assertEqual("mine\n", where.read_text(), "a scaffold never costs a written note")
+
+
+class TheSuiteRunsAsManyProcesses(Base):
+    """`release.py tests`: the gate's slowest step, one process per module.
+
+    Measured 2026-12-28, after the full gate crossed the host's tool timeout again: the suite is 231 s of
+    the gate's 260 s, and two of its thirty-one modules are 69% of that. Run one process per module, four
+    at a time, and the wall clock is 106 s with no failure; eight processes give 109 s, because the
+    critical path is the slowest module. Splitting further is worse, not better (`i-5ed7e8-14398a`).
+    """
+
+    MODULE = ("import unittest\n\n\nclass T(unittest.TestCase):\n"
+              "    def test_{name}(self) -> None:\n        self.assertTrue({passes})\n")
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        self.tests = self.root / "meta/tests"
+        self.tests.mkdir(parents=True)
+        (self.root / "meta/__init__.py").write_text("")
+        (self.tests / "__init__.py").write_text("")
+
+    def module(self, name: str, passes: bool = True) -> None:
+        (self.tests / f"test_{name}.py").write_text(self.MODULE.format(name=name, passes=passes))
+
+    def test_every_module_runs_and_a_passing_suite_returns_zero(self) -> None:
+        self.module("one")
+        self.module("two")
+
+        code, report = self.R.run_tests(root=self.root)
+
+        self.assertEqual(0, code)
+        self.assertTrue(any("2 tests" in line for line in report),
+                        f"the report counts what ran across the processes: {report}")
+
+    def test_a_failing_module_fails_the_step_and_is_named_with_its_output(self) -> None:
+        self.module("good")
+        self.module("bad", passes=False)
+
+        code, report = self.R.run_tests(root=self.root)
+
+        self.assertEqual(1, code)
+        self.assertTrue(any("test_bad" in line for line in report), report)
+        self.assertFalse(any("test_good" in line and "x " in line for line in report),
+                         "only the failing module is named; a passing one is not noise")
+        self.assertTrue(any("FAILED" in line or "AssertionError" in line for line in report),
+                        f"the tail of the failure is shown, not only that there was one: {report}")
+
+    def test_the_modules_are_reported_in_a_fixed_order(self) -> None:
+        for name in ("c", "a", "b"):
+            self.module(name, passes=False)
+
+        _, report = self.R.run_tests(root=self.root)
+
+        named = [line.strip() for line in report if line.startswith("  x ")]
+        self.assertEqual(["x meta.tests.test_a", "x meta.tests.test_b", "x meta.tests.test_c"], named,
+                         "processes finish in any order; the report does not")
+
+    def test_the_gate_runs_the_suite_this_way(self) -> None:
+        step = dict((name, command) for name, command in self.R.COMMIT_GATE)
+
+        self.assertIn("tests", step)
+        self.assertIn("tests", step["tests"], f"the full gate still runs the slow serial discover: {step['tests']}")
+
+
+class TheGatesStepsRunAtOnce(Base):
+    """The gate's steps do not wait for each other.
+
+    They read the same export and write nothing in it, so running them one after another only adds their
+    times. Measured 2026-12-28: the suite is about 112 s and `check` about 29 s, and run in turn that is
+    over the host's tool timeout while run together it is not (`i-5ed7e8-14398a`).
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        git(self.root, "init", "-q")
+        (self.root / "a.txt").write_text("a\n")
+        git(self.root, "add", "-A")
+        commit(self.root, "chore: a tree")
+        (self.root / "a.txt").write_text("b\n")
+
+    def gate_of(self, seconds: float) -> tuple:
+        step = [sys.executable, "-c", f"import time; time.sleep({seconds})"]
+        return (("one", step), ("two", step))
+
+    def test_two_slow_steps_cost_about_one_of_them(self) -> None:
+        start = time.monotonic()
+
+        code = self.R.commit_files("chore: a commit", ["a.txt"], root=self.root,
+                                   gate=self.gate_of(2), stale=lambda root: [])
+
+        spent = time.monotonic() - start
+        self.assertEqual(0, code)
+        self.assertLess(spent, 3.4, f"the steps waited for each other: {spent:.1f} s for two 2 s steps")
+
+    def test_a_failing_step_still_refuses_the_commit_and_is_named(self) -> None:
+        bad = [sys.executable, "-c", "import sys; print('the reason'); sys.exit(1)"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.R.commit_files("chore: a commit", ["a.txt"], root=self.root,
+                                       gate=(("one", [sys.executable, "-c", "pass"]), ("two", bad)),
+                                       stale=lambda root: [])
+
+        self.assertEqual(1, code)
+        self.assertIn("two", out.getvalue())
+        self.assertIn("the reason", out.getvalue())
+        self.assertEqual("chore: a tree", git(self.root, "log", "-1", "--format=%s").strip(),
+                         "nothing is committed when a step fails")

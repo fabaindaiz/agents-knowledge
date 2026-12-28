@@ -138,6 +138,18 @@ never committed; the names of private carriers are in the local private-terms li
   `check` and the suite each re-derive work the others did. **Measure before designing** — the breakdown of where
   the 102 s goes has not been taken. *Estimate:* 1 h to measure, then the design. *Collides with:* `release.py`
   and every commit path.
+  **Measured and done 2026-12-28.** The breakdown this item asked for, taken before designing anything:
+  the full gate is about **260 s**, not the 102 s measured five days earlier — the suite is **231 s of
+  it**, `check` 29 s and `build --check` under a second. So the gate does not cross the host's timeout
+  when something is slow; it crosses it **every time**. Of the suite, two of thirty-one modules are
+  **about seven tenths**, and one module spends 30 s in five tests. The modules are independent, so the
+  fix is one process per module: **four at a time gives about 110 s**, eight gives no more, because the
+  critical path is the slowest module. **A prediction of mine was refuted by measuring it:** splitting
+  by test class instead (215 processes) was expected to reach 30-60 s and gave **87-99 s**, with each
+  class *slower* under contention — the interpreter's start-up is the floor, so finer is not faster. The
+  gate's steps also stopped waiting for each other, which costs `check` nothing on the clock. The two
+  options this item listed — moving the gate to the background, and cutting what the steps repeat — were
+  **not needed**: the gate now fits inside the timeout without changing when it runs.
 - **`i-5ed7e8-76e883` · An experiment branch twenty days stale holds eleven confirmatory tasks that reached no
   release.** `plan/next-phases` carries **26 commits that are not on the default branch** — 245 files, some thousands of lines added — last touched 2026-12-03, while the default branch has moved by about two hundred commits since. Twelve directories under `evals/tasks/` exist **only there**: eleven tasks — the clean confirmatory set
   built blind and the isolation work — plus a `_review` directory, which is why the heading says eleven and this

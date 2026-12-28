@@ -16,6 +16,7 @@ than copying from it, so every rule both need exists once.
     python3 meta/tools/release.py splice [REPO...] [--write --backup DIR]   phase 2: the release into each carrier
     python3 meta/tools/release.py register [REPO...]      the carriers table, by stored carrier id
     python3 meta/tools/release.py align [REPO...]         phase 3: every carrier on one version
+    python3 meta/tools/release.py tests                   the suite, one process per module
     python3 meta/tools/release.py note-new SLUG            a new full note, its shape already right
     python3 meta/tools/release.py note-state SLUG STATE   move a full note between states, then build
     python3 meta/tools/release.py report [--check]        sizes, budgets and the knowledge funnel
@@ -36,6 +37,7 @@ if sys.version_info < (3, 11):
 
 import argparse
 import collections
+import concurrent.futures
 import contextlib
 import datetime
 import importlib.util
@@ -3258,8 +3260,14 @@ def answered_still_queued(root: Path = ROOT) -> list[str]:
 # The typed chain `tests && check && git add && git commit` broke two ways: a gate piped through a filter, whose
 # status was the filter's (`i-5ed7e8-89ec30`), and an edit chained into the same command as git, which the
 # privacy hook refuses whole. Here each step's own exit status is read, and only the named files are committed.
+# One process per test module, this many at a time. Measured 2026-12-28 over this suite: 231 s run
+# serially, 106 s at four, 109 s at eight — the critical path is the slowest module, so more processes
+# buy nothing. Splitting the modules into their classes instead (215 processes) gave 87-99 s and made
+# each class slower under contention: the interpreter's own start-up becomes the floor.
+TEST_WORKERS = 4
+
 COMMIT_GATE: tuple[tuple[str, list[str]], ...] = (
-    ("tests", [sys.executable, "-m", "unittest", "discover", "-s", "meta/tests", "-t", "."]),
+    ("tests", [sys.executable, "meta/tools/release.py", "tests"]),
     ("check", [sys.executable, "meta/tools/release.py", "check"]),
 )
 COMMIT_TAIL = 30  # lines of a failing step's output printed
@@ -3310,6 +3318,38 @@ def export_index(root: Path, files: list[str], into: Path) -> Path:
     return scratch
 
 
+def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list[str]]:
+    """Every `meta/tests/test_*.py` as its own process, `workers` at a time: (exit code, the report).
+
+    The modules are independent — each test builds its own tree under a temporary directory — so the
+    only thing serial execution buys is a tidy order, and the report restores that by sorting the
+    results rather than the runs. A module that fails is named with the tail of its own output, so one
+    failure in one process reads the same as it did when the suite was one.
+    """
+    modules = sorted(f"meta.tests.{path.stem}" for path in sorted((root / "meta/tests").glob("test_*.py")))
+    if not modules:
+        raise RefusedError(f"tests: no test module under {root / 'meta/tests'}")
+
+    def run(module: str) -> tuple[str, subprocess.CompletedProcess]:
+        return module, subprocess.run([sys.executable, "-m", "unittest", module],
+                                      cwd=root, capture_output=True, text=True)
+
+    with concurrent.futures.ThreadPoolExecutor(max(1, workers)) as pool:
+        done = sorted(pool.map(run, modules))
+    ran, report, failed = 0, [], []
+    for module, result in done:
+        count = re.search(r"^Ran (\d+) tests?", result.stderr, re.M)
+        ran += int(count.group(1)) if count else 0
+        if result.returncode:
+            failed.append(module)
+            tail = (result.stderr.strip() or result.stdout.strip()).splitlines()[-COMMIT_TAIL:]
+            report.append(f"  x {module}")
+            report += [f"    {line}" for line in tail]
+    report.append(f"tests: {ran} tests in {len(modules)} modules, {workers} at a time"
+                  + (f"; FAILED in {len(failed)}: {', '.join(failed)}" if failed else "; OK"))
+    return (1 if failed else 0), report
+
+
 def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_GATE,  # noqa: ANN001
                  stale=lambda root: build(root, check=True)) -> int:
     """Runs every step of the gate on what would be committed, each on its own exit status, and commits only
@@ -3349,8 +3389,14 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
             raise RefusedError(f"commit: what would be committed holds a stale release ({len(problems)} problems, "
                                f"first: {problems[0]}); run `release.py build`, then name these files too: "
                                + " ".join(named))
-        for name, command in gate:
-            run = subprocess.run(command, cwd=export, capture_output=True, text=True, env=env)
+        # The steps read the same export and write nothing in it, so running them in turn only added
+        # their times: measured 2026-12-28, the suite and `check` in turn are over the host's tool
+        # timeout and together are not. They are reported in the gate's order, not in the order they
+        # finish, so one failure reads the same as it did when they ran one after another.
+        with concurrent.futures.ThreadPoolExecutor(len(gate)) as pool:
+            runs = list(pool.map(lambda step: subprocess.run(step[1], cwd=export, capture_output=True,
+                                                             text=True, env=env), gate))
+        for (name, _), run in zip(gate, runs):
             if run.returncode != 0:
                 failed.append((name, run.returncode, (run.stdout + run.stderr).rstrip("\n").split("\n")[-COMMIT_TAIL:]))
             print(f"  {'x' if run.returncode else '.'} {name}: exit {run.returncode}")
@@ -3453,6 +3499,8 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("carriers", help="this machine's carriers by id, name, path and version; remembered in the manifest only")
     p = sub.add_parser("align", help="phase 3: every carrier on the home's release")
     p.add_argument("repos", nargs="*")
+    p = sub.add_parser("tests", help="every test module as its own process, four at a time")
+    p.add_argument("--workers", type=int, default=TEST_WORKERS)
     p = sub.add_parser("note-new", help="a new full note with its frontmatter, vocabularies and sections in place")
     p.add_argument("slug")
     p.add_argument("--state", choices=SHIPPED_STATES, default="active")
@@ -3639,6 +3687,11 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print("  x " + problem)
             print(f"{len(scope) + len(scope.missing)} carriers " + ("aligned" if not problems else f"NOT aligned: {len(problems)} problems"))
             return 1 if problems else 0
+        if args.command == "tests":
+            code, report = run_tests(workers=args.workers)
+            for line in report:
+                print(line)
+            return code
         if args.command == "note-new":
             where = note_new(args.slug, state=args.state)
             print(f"wrote {where.relative_to(ROOT).as_posix()}; every field is present and empty, and the build "
