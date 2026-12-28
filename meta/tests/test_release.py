@@ -2912,3 +2912,51 @@ class APassingStepStillSaysWhatItFound(Base):
                                 gate=(("quiet", [sys.executable, "-c", "pass"]),), stale=lambda root: [])
 
         self.assertIn("quiet: exit 0", out.getvalue())
+
+
+class AHeavyModuleIsSplitIntoItsClasses(Base):
+    """The suite's wall clock is its slowest shard, and one module was 114 s of a 147 s gate.
+
+    Measured 2026-12-28 from the gate's own line: `test_bundle` 114 s, `test_release` 46 s,
+    `test_review_pilot` 34 s. Splitting every module into its classes was measured and is worse — 215
+    processes, and each class slower under contention — but splitting *the heavy ones* keeps the
+    process count near the modules' own and drops the critical path to the next module down
+    (`i-5ed7e8-14398a`).
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.R = release()
+        self.tests = self.root / "meta/tests"
+        self.tests.mkdir(parents=True)
+        (self.root / "meta/__init__.py").write_text("")
+        (self.tests / "__init__.py").write_text("")
+
+    def module(self, name: str, classes: int) -> None:
+        body = "import unittest\n\n"
+        for n in range(classes):
+            body += (f"\nclass C{n}(unittest.TestCase):\n"
+                     f"    def test_it(self) -> None:\n        self.assertTrue(True)\n")
+        (self.tests / f"test_{name}.py").write_text(body)
+
+    def test_a_small_module_runs_whole(self) -> None:
+        self.module("small", 3)
+
+        self.assertEqual(["meta.tests.test_small"], self.R.test_shards(self.root))
+
+    def test_a_module_with_more_classes_than_the_threshold_runs_one_process_per_class(self) -> None:
+        self.module("heavy", self.R.TEST_SPLIT_CLASSES + 2)
+
+        shards = self.R.test_shards(self.root)
+
+        self.assertEqual(self.R.TEST_SPLIT_CLASSES + 2, len(shards))
+        self.assertTrue(all(s.startswith("meta.tests.test_heavy.C") for s in shards), shards)
+
+    def test_the_split_module_still_runs_every_one_of_its_tests(self) -> None:
+        self.module("heavy", self.R.TEST_SPLIT_CLASSES + 2)
+        self.module("small", 2)
+
+        code, report = self.R.run_tests(root=self.root)
+
+        self.assertEqual(0, code)
+        self.assertTrue(any(f"{self.R.TEST_SPLIT_CLASSES + 4} tests" in line for line in report), report)

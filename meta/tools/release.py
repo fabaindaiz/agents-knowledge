@@ -36,6 +36,8 @@ if sys.version_info < (3, 11):
              "Run it with a newer one: python3.11 meta/tools/release.py ... (or uv run --python 3.11 ...)")
 
 import argparse
+import unittest
+import ast
 import collections
 import concurrent.futures
 import contextlib
@@ -3266,6 +3268,22 @@ def answered_still_queued(root: Path = ROOT) -> list[str]:
 # buy nothing. Splitting the modules into their classes instead (215 processes) gave 87-99 s and made
 # each class slower under contention: the interpreter's own start-up becomes the floor.
 TEST_WORKERS = 4
+# A module with more classes than this runs one process per class instead of one for the module.
+# Measured 2026-12-28 from the gate's own report: one module was 114 s of a 147 s gate, so the suite's
+# wall clock was that module alone. Splitting *every* module this way is worse (215 processes, 87-99 s,
+# and each class slower under contention); splitting the two heavy ones gave 92 s at four processes with
+# the process count still near the number of modules. Three modules hold more than 20 classes here and
+# the rest hold nine or fewer, so the threshold separates them without naming any of them.
+TEST_SPLIT_CLASSES = 30
+# Run in a clean interpreter by `test_shards`: the classes of one module, as the runner will run them.
+TEST_CLASSES = """import sys, unittest
+found = set()
+def walk(suite):
+    for case in suite:
+        walk(case) if isinstance(case, unittest.TestSuite) else found.add(case.id().rsplit('.', 1)[0])
+walk(unittest.defaultTestLoader.loadTestsFromName(sys.argv[1]))
+print('\\n'.join(sorted(found)))
+"""
 
 COMMIT_GATE: tuple[tuple[str, list[str]], ...] = (
     ("tests", [sys.executable, "meta/tools/release.py", "tests"]),
@@ -3319,6 +3337,29 @@ def export_index(root: Path, files: list[str], into: Path) -> Path:
     return scratch
 
 
+def test_shards(root: Path = ROOT) -> list[str]:
+    """What `run_tests` gives each process: a test module, or one class of a module heavy enough to split.
+
+    The class count is read from the file's own syntax first, so the common module is never imported
+    here; only a module over the threshold is loaded, and then by the test loader, so a class that holds
+    no test and a class that inherits its tests are both counted as the runner will run them.
+    """
+    shards: list[str] = []
+    for path in sorted((root / "meta/tests").glob("test_*.py")):
+        module = f"meta.tests.{path.stem}"
+        declared = sum(1 for node in ast.parse(path.read_text(encoding="utf-8")).body
+                       if isinstance(node, ast.ClassDef))
+        if declared <= TEST_SPLIT_CLASSES:
+            shards.append(module)
+            continue
+        # Loaded in a process of its own: this one may already hold a `meta.tests` of another tree,
+        # and a module read through the wrong package is not the module.
+        listed = subprocess.run([sys.executable, "-c", TEST_CLASSES, module], cwd=root,
+                                capture_output=True, text=True)
+        shards += sorted(listed.stdout.split()) if listed.returncode == 0 else [module]
+    return shards
+
+
 def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list[str]]:
     """Every `meta/tests/test_*.py` as its own process, `workers` at a time: (exit code, the report).
 
@@ -3327,7 +3368,7 @@ def run_tests(root: Path = ROOT, workers: int = TEST_WORKERS) -> tuple[int, list
     results rather than the runs. A module that fails is named with the tail of its own output, so one
     failure in one process reads the same as it did when the suite was one.
     """
-    modules = sorted(f"meta.tests.{path.stem}" for path in sorted((root / "meta/tests").glob("test_*.py")))
+    modules = test_shards(root)
     if not modules:
         raise RefusedError(f"tests: no test module under {root / 'meta/tests'}")
 
