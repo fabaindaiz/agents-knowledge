@@ -34,12 +34,13 @@ option that needs the owner: the same report measures a second re-parse inside t
 worth about fifteen seconds more, but it is a cache **inside the shipped tool**, where a stale entry would let
 the privacy check pass a line it should flag.
 
-**Nine items closed on 2026-12-28, and three of them were closed by reading rather than by work:** `b4d81b`,
-`6cf312` and half of `408166` were already done and only their rows were stale. The rest: the gate keeps its
-index to itself (`c22ccf`), `plan page --body` (`49b3cc`), the delegate ceiling counts launches rather than
-the host's repeated firings of its hook (`3eb141`, which had been refusing legitimate batches), `bundle.py id`
-warns of the privacy rules before a row is written (`592937`), the guard logs every call it decides
-(`79b1d8`), and the nearby-id window reaches two lines (`408166`).
+**Nine items closed on 2026-12-28, and three of them were closed by reading rather than by work:**
+`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312` and half of `i-5ed7e8-408166` were already done and only their rows were
+stale. The rest: the gate keeps its index to itself (`i-5ed7e8-c22ccf`), `plan page --body`
+(`i-5ed7e8-49b3cc`), the delegate ceiling counts launches rather than the host's repeated firings of its hook
+(`i-5ed7e8-3eb141`, which had been refusing legitimate batches), `bundle.py id` warns of the privacy rules
+before a row is written (`i-5ed7e8-592937`), the guard logs every call it decides (`i-5ed7e8-79b1d8`), and the
+nearby-id window reaches two lines.
 
 **A candidate cause, recorded and unproven:** the shell lint returns silently unless it believes commands run
 under zsh, deciding that from the shell named in the environment it is handed, and this machine's login shell
