@@ -1736,7 +1736,41 @@ def record_id_check(files: list[Path], carrier: str | None) -> tuple[list[str], 
                  "an id is minted, never written from memory (`bundle.py id`)"
                  for found, at in sorted(cited.items())
                  if found not in defined and own and found.startswith("d-") and found.split("-")[1] == own]
+    # An item, unlike a decision, leaves the roadmap one release after it ships, so a missing row proves nothing
+    # alone (23 of them, measured, were such removals): it is a defect only when no row of it was ever written.
+    missing = {found: at for found, at in cited.items()
+               if found not in defined and own and found.startswith("i-") and found.split("-")[1] == own}
+    if missing:
+        once = _rows_ever_defined(files, own)
+        warnings += [f"{at}: the item {found} is cited here, and no row of the files read defines it now or ever did "
+                     "(a removed item keeps its row in the history); an id is minted, never written from memory (`bundle.py id`)"
+                     for found, at in sorted(missing.items()) if found not in once]
     return errors, warnings, counts
+
+
+def _rows_ever_defined(files: list[Path], own: str) -> set[str]:
+    """The ids of this carrier a row of `files` (or of an `archive/` beside one) defined in any commit of their
+    repository: what a removed roadmap item left behind. Empty outside a repository, where nothing excuses a citation."""
+    found: set[str] = set()
+    roots: dict[Path, set[str]] = {}
+    for path in files:
+        try:
+            top = Path(git(path.parent, "rev-parse", "--show-toplevel").strip()).resolve()
+            here = path.resolve().relative_to(top)
+        except Exception:  # noqa: BLE001 - not in a repository, or a file outside it (a machine's own log)
+            continue
+        roots.setdefault(top, set()).update({str(here), str(here.parent / "archive")})
+    for top, paths in roots.items():
+        try:
+            patch = git(top, "log", "-p", "--format=", "-G", rf"i-{own}-[0-9a-f]{{6}}", "--", *sorted(paths))
+        except Exception:  # noqa: BLE001 - no commit yet
+            continue
+        for line in str(patch).splitlines():
+            if line.startswith("+") and (m := RECORD_DEFINITION.match(line[1:])):
+                name = m.group(1) or m.group(2) or m.group(3)
+                if name.startswith("i-"):
+                    found.add(name)
+    return found
 
 
 # --- the decisions log ------------------------------------------------------------------------------
@@ -6004,10 +6038,16 @@ def _red_missing_support(repo: Path, parent: str, sha: str, output: str, is_code
     module that is code is the red a test of new code is meant to show."""
     def exists(rev: str, path: str) -> bool:
         return subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"{rev}:{path}"], capture_output=True).returncode == 0
+    added = [p for p in git(repo, "diff-tree", "-r", "--no-commit-id", "--name-only", "--diff-filter=A", parent, sha).splitlines()
+             if p.endswith(".py")]
     for name in dict.fromkeys(re.findall(r"No module named '([\w.]+)'", output)):
-        for path in (name.replace(".", "/") + ".py", name.replace(".", "/") + "/__init__.py"):
+        stem = name.replace(".", "/")
+        for path in (stem + ".py", stem + "/__init__.py"):
             if exists(sha, path) and not exists(parent, path) and not is_code(path):
                 return name
+        # a helper a test reaches through `sys.path` sits in a folder the import name does not show
+        if any((p.endswith("/" + stem + ".py") or p.endswith("/" + stem + "/__init__.py")) and not is_code(p) for p in added):
+            return name
     return None
 
 
@@ -13023,6 +13063,30 @@ def _shell_heredoc_end(command: str, i: int, pending: list[tuple[str, bool]]) ->
     return min(pos, len(command))
 
 
+_SHELL_FOR = re.compile(r"for[ \t]+([A-Za-z_]\w*)[ \t]+in(?=[ \t])")
+_SHELL_QUOTED_EXPANSION = re.compile(r"\$\{?([A-Za-z_]\w*)\}?")
+
+
+def _shell_loop_spaced(command: str, i: int, spaced: set[str]) -> bool:
+    """Whether the words a `for NAME in WORDS` list (from `i`, just past `in`) spells hand NAME a value with
+    whitespace: a quoted or escaped literal holding some, or a quoted `"$X"` of a variable already spaced. An
+    unquoted `$X` is reported where it is expanded, and a loop over plain words hands NAME one word each."""
+    while i < len(command):
+        while i < len(command) and command[i] in " \t":
+            i += 1
+        if i >= len(command) or command[i] in ";\n&|)#":
+            return False
+        quoted = command[i] in "'\"\\"
+        word, end = _shell_value(command, i)
+        if end == i:
+            return False
+        if quoted and (re.search(r"\s", word) or ((m := _SHELL_QUOTED_EXPANSION.fullmatch(word)) and m.group(1) in spaced
+                                                    and command[i] == '"')):
+            return True
+        i = end
+    return False
+
+
 def _shell_prefix(command: str, i: int) -> bool:
     """Whether the assignments from `i` on are a command's prefix (`X=v cmd`), which sets nothing in the shell."""
     while True:
@@ -13129,6 +13193,10 @@ def shell_findings(command: str) -> list[ShellFinding]:
                     f"`{m.group(0)}` expands `{name}`, assigned words with spaces in this command, unquoted: zsh does not "
                     f"split it, so it arrives as one argument. Split it with `${{={name}}}`, or make it an array "
                     f"(`{name}=(a b)`) and expand `\"${{{name}[@]}}\"`; quote it (`\"${name}\"`) if one word is meant."))
+            i, start = m.end(), False
+            continue
+        if start and (m := _SHELL_FOR.match(command, i)):  # the loop variable takes each word of the list
+            (spaced.add if _shell_loop_spaced(command, m.end(), spaced) else spaced.discard)(m.group(1))
             i, start = m.end(), False
             continue
         if start and (m := _SHELL_ASSIGN.match(command, i)):

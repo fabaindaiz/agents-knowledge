@@ -3734,8 +3734,31 @@ class CitedButUndefined(Base):
                        encoding="utf-8")
         errors, warnings, _ = B.record_id_check([log], "r-aaaaaa")
         self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 1, warnings)
+        self.assertEqual(len(warnings), 2, warnings)
         self.assertIn("d-aaaaaa-111111", warnings[0])
+        self.assertIn("i-aaaaaa-222222", warnings[1])  # an item too (i-5ed7e8-33c9b5); `s-` is defined in the log
+
+    def test_a_cited_item_is_warned_only_when_no_row_ever_defined_it(self) -> None:
+        repo = init_repo(self.root / "r")
+        make_bundle(repo / ".agents")
+        roadmap = repo / "roadmap.md"
+        roadmap.write_text("# Roadmap\n\n- **`i-aaaaaa-222222` · Shipped, then removed.** Text.\n"
+                           "- **`i-aaaaaa-333333` · Stays.** Text.\n", encoding="utf-8")
+        commit(repo, "docs: the roadmap")
+        roadmap.write_text("# Roadmap\n\n- **`i-aaaaaa-333333` · Stays.** After `i-aaaaaa-222222`, `i-aaaaaa-444444` and "
+                           "`i-bbbbbb-555555`.\n", encoding="utf-8")
+        commit(repo, "docs: the item leaves")
+        _, warnings, _ = B.record_id_check([roadmap], "r-aaaaaa")
+        self.assertEqual(len(warnings), 1, warnings)  # removed: excused by the history; another carrier's: not ours
+        self.assertIn("i-aaaaaa-444444", warnings[0])
+        self.assertIn("item", warnings[0])
+
+    def test_a_cited_item_defined_in_another_file_read_is_not_warned(self) -> None:
+        repo = init_repo(self.root / "r")
+        (repo / "roadmap.md").write_text("# Roadmap\n\n- **`i-aaaaaa-222222` · Open.** Text.\n", encoding="utf-8")
+        (repo / "log.md").write_text("# Log\n\nIt follows i-aaaaaa-222222.\n", encoding="utf-8")
+        _, warnings, _ = B.record_id_check([repo / "log.md", repo / "roadmap.md"], "r-aaaaaa")
+        self.assertEqual(warnings, [])
 
     def test_a_roadmap_bullet_defines_its_item(self) -> None:
         roadmap = self.root / "roadmap.md"
@@ -4871,6 +4894,17 @@ class ShellCheck(Base):
             with self.subTest(command=command):
                 self.assertEqual(self.names(command), ["X"])
 
+    def test_a_loop_variable_taking_a_quoted_words_with_spaces_is_found(self) -> None:
+        for command in ('for r in "a b" c; do register . $r; done', "for r in 'x y' z; do echo $r; done",
+                        'for r in "a b"\ndo\n  cp $r /tmp\ndone', 'Q="a b"; for r in "$Q"; do ls $r; done',
+                        'L=""; for r in a b; do L="$L $S/$r"; done; register . $L'):
+            with self.subTest(command=command):
+                self.assertEqual(len(self.names(command)), 1)
+        for command in ('for r in "a b" c; do register . "$r"; done', 'for r in a b; do echo $r; done',
+                        'for r in "a b"; do :; done; for r in c d; do ls $r; done', 'for r in "a b" c; do echo ${=r}; done'):
+            with self.subTest(command=command):
+                self.assertEqual(self.names(command), [])
+
     def test_a_finding_names_both_fixes(self) -> None:
         finding = B.shell_findings('FILES="a b"; ls $FILES')[0]
         self.assertIn("${=FILES}", finding.message)
@@ -5165,6 +5199,18 @@ class RedCheck(Base):
         self.assertEqual([e.verdict for e in report.entries], ["fail"], report.entries)
         self.assertIn("not judged", report.entries[0].detail)
         self.assertIn("testsupport", report.entries[0].detail)
+
+    def test_a_helper_imported_through_sys_path_is_recognised_as_test_support(self) -> None:
+        repo, base = self.repo()
+        (repo / "testlib").mkdir()
+        (repo / "testlib/pathhelper.py").write_text("THREE = 3\n")
+        self.fix(repo, "fix: add adds", self.FIXED, "\n    def test_add_from_path_helper(self):\n        import sys\n"
+                 "        sys.path.insert(0, 'testlib')\n        import pathhelper\n"
+                 "        self.assertEqual(calc.add(2, 1), pathhelper.THREE)\n")
+        report = B.red_check(repo, f"{base}..HEAD")
+        self.assertEqual([e.verdict for e in report.entries], ["fail"], report.entries)
+        self.assertIn("not judged", report.entries[0].detail)
+        self.assertIn("pathhelper", report.entries[0].detail)
 
     def test_a_test_importing_new_code_the_parent_lacks_is_red(self) -> None:
         repo, base = self.repo(config=RED_CONFIG.replace('"tools/calc.py"', '"tools/*.py"'))
