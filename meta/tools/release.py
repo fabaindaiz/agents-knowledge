@@ -16,6 +16,7 @@ than copying from it, so every rule both need exists once.
     python3 meta/tools/release.py splice [REPO...] [--write --backup DIR]   phase 2: the release into each carrier
     python3 meta/tools/release.py register [REPO...]      the carriers table, by stored carrier id
     python3 meta/tools/release.py align [REPO...]         phase 3: every carrier on one version
+    python3 meta/tools/release.py note-new SLUG            a new full note, its shape already right
     python3 meta/tools/release.py note-state SLUG STATE   move a full note between states, then build
     python3 meta/tools/release.py report [--check]        sizes, budgets and the knowledge funnel
     python3 meta/tools/release.py commit -m MSG FILE...   the tests and check, each on its own status, then only FILEs committed
@@ -143,7 +144,34 @@ CONFIDENCE = ("measured", "reasoned", "inherited")
 # (`d-5ed7e8-ab488f`) is a check rather than a reading. An empty list is the honest answer for a note
 # whose recorded occurrences name no kind; a missing field is not.
 SEEN_IN = ("web-service", "data-pipeline", "analytics-ml", "embedded", "mobile-app", "interactive-client", "tooling")
+# The sections every full note carries, in the order each one writes them. The scaffold writes them
+# empty; the build ships the first three and keeps the rest home (`EVIDENCE_SECTIONS`).
+NOTE_SECTIONS = ("Why it works", BOUNDARY_SECTION, "What it costs") + EVIDENCE_SECTIONS
 REQUIRED = ("slug", "topic", "claim", "confidence", "check")
+# What `note new` writes: every field present, every closed vocabulary beside the field that uses it, and
+# the sections empty. The placeholders are left empty on purpose — the build refuses a note missing a
+# required field, so an unfilled scaffold cannot be committed by forgetting it.
+NOTE_SCAFFOLD = """---
+slug: "{slug}"
+topic: ""                      # one of the areas in use: {topics}
+claim: ""                      # one or two sentences: what is true, and what goes wrong without it
+confidence: ""                 # one of: {confidence}
+phases: []                     # any of: {phases}
+check: ""                      # the one check that would catch it, concrete enough to run
+about:                         # each row is exactly {{do, wrong_when}}; at least one, or the index never routes here
+  - {{do: "", wrong_when: ""}}
+rests_on: ""                   # the standard, paper or documented default this leans on; "" when none
+strength: ""                   # how settled that ground is
+our_evidence: ""               # what was actually seen here, stated as it stands
+seen_in: []                    # any of: {seen_in} (`[]` when the evidence names no kind)
+cues: []                       # the words a reader's own code would show when this applies
+# boundary: ""                  # only when the bullets under *{boundary_section}* carry no bold lead-in.
+#                               The build refuses a note that has both; keep one.
+---
+
+# {title}
+
+{sections}"""
 SHIPPED_FIELDS = ("slug", "topic", "claim", "confidence", "check", "boundary")
 # Every file of the release says it is one, and no original does (`form_problems`): the two forms of the
 # content must be unmistakable in every file, whatever other forms exist beside them.
@@ -2993,6 +3021,48 @@ def align(repos: list[Path], root: Path = ROOT, missing: tuple[Path, ...] = (), 
 # --- notes and the funnel -----------------------------------------------------------------------------
 
 
+def topics_in_use(root: Path = ROOT) -> list[str]:
+    """The `topic:` values the notes already carry, so a new one joins an area instead of minting one."""
+    seen = set()
+    for path in sorted((root / "sources/notes").glob("*/*.md")):
+        topic = str(B.read_frontmatter(path.read_text(encoding="utf-8"))[0].get("topic") or "").strip()
+        if topic:
+            seen.add(topic)
+    return sorted(seen)
+
+
+def note_new(slug: str, root: Path = ROOT, state: str = "active") -> Path:
+    """Writes an empty note with its shape already right, and refuses to touch one that exists.
+
+    The fields a note carries, the closed vocabularies it must choose from and the sections it needs are
+    rules nothing states until the build refuses a file (`i-5ed7e8-fb2558`). They are stated here instead,
+    in the file being written. The boundary is offered **once**: a note says where it does not apply either
+    through a bold lead-in on every bullet or through `boundary:`, and the build refuses both together, so
+    the scaffold writes the lead-ins and names the field in a comment.
+    """
+    if state not in SHIPPED_STATES:
+        raise RefusedError(f"a new note starts in one of {', '.join(SHIPPED_STATES)}, not {state!r}")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise RefusedError(f"note {slug!r}: a slug is kebab-case, and it is the file name")
+    found = sorted((root / "sources/notes").glob(f"*/{slug}.md"))
+    if found:
+        raise RefusedError(f"note {slug!r} already exists at {found[0].relative_to(root).as_posix()}; "
+                           f"edit it, or `note-state` it, but a scaffold never overwrites one")
+    where = root / f"sources/notes/{state}/{slug}.md"
+    where.parent.mkdir(parents=True, exist_ok=True)
+    title = slug.replace("-", " ")
+    where.write_text(NOTE_SCAFFOLD.format(slug=slug,
+                                          title=title[:1].upper() + title[1:],
+                                          topics=", ".join(topics_in_use(root)) or "none yet",
+                                          phases=", ".join(PHASES),
+                                          confidence=", ".join(CONFIDENCE),
+                                          seen_in=", ".join(SEEN_IN),
+                                          boundary_section=BOUNDARY_SECTION,
+                                          sections="\n\n".join(f"## {s}\n" for s in NOTE_SECTIONS)),
+                     encoding="utf-8")
+    return where
+
+
 def note_state(slug: str, state: str, root: Path = ROOT) -> list[str]:
     """Moves a full note between state folders, rewrites every link to it in `sources/` and `meta/`, builds."""
     if state not in NOTE_STATES:
@@ -3383,6 +3453,9 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("carriers", help="this machine's carriers by id, name, path and version; remembered in the manifest only")
     p = sub.add_parser("align", help="phase 3: every carrier on the home's release")
     p.add_argument("repos", nargs="*")
+    p = sub.add_parser("note-new", help="a new full note with its frontmatter, vocabularies and sections in place")
+    p.add_argument("slug")
+    p.add_argument("--state", choices=SHIPPED_STATES, default="active")
     p = sub.add_parser("note-state", help="move a full note between states, links rewritten, then build")
     p.add_argument("slug")
     p.add_argument("state", choices=NOTE_STATES)
@@ -3566,6 +3639,11 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0911, PLR0912 
                 print("  x " + problem)
             print(f"{len(scope) + len(scope.missing)} carriers " + ("aligned" if not problems else f"NOT aligned: {len(problems)} problems"))
             return 1 if problems else 0
+        if args.command == "note-new":
+            where = note_new(args.slug, state=args.state)
+            print(f"wrote {where.relative_to(ROOT).as_posix()}; every field is present and empty, and the build "
+                  f"refuses it until the required ones are filled")
+            return 0
         if args.command == "note-state":
             for line in note_state(args.slug, args.state) or [f"{args.slug} is already {args.state}; nothing changed"]:
                 print(line)

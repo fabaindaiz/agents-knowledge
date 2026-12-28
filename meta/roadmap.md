@@ -89,6 +89,11 @@ never committed; the names of private carriers are in the local private-terms li
   field present, the vocabularies as comments, and the five section headings, so the shape is right before a word
   is written. *Guard against:* a scaffold that encourages filling fields that should be left out — `boundary:`
   and the prose lead-ins are alternatives, not both. *Estimate:* 40 min. *Collides with:* the note build rules.
+  **Done 2026-12-28**: `release.py note-new SLUG` writes the frontmatter with every field present, each closed
+  vocabulary beside its own field — the phases, the confidence levels, the repository kinds, and the topics
+  already in use, read from the tree — and the six sections empty. The guard this item asked for holds: the
+  scaffold offers the boundary once, as the section's bold lead-ins, and names `boundary:` only in a comment.
+  Fields are left blank, so the build still refuses a note nobody filled.
 - **`i-5ed7e8-91ea25` · The queue can be drained now; `release.py candidates` says by how much.** Measured
   2026-12-24 over the queue: **86 rows a release may decide without new evidence**, the oldest waiting since
   **0.0.20** (first measured as 128, corrected the same day: the second-repository relief is a *knowledge* candidate's, and for a method candidate the owner's own instruction file is the common cause, so 42 method rows were offered that the rule denies) — a third of the queue asks only for a second carrier, which `sources/README.md` already overrides

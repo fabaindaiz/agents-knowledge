@@ -2687,3 +2687,62 @@ class TheQueueIsDrainedByTheReleasesOwnJudgement(Carry):
                    "| slug-old — A claim. | K | nothing | An incident. | 2026-01-01 | 0.0.24 |\n")
 
         self.assertEqual([r.slug for r in self.R.candidates_ready(self.home)], ["slug-old", "slug-new"])
+
+
+class ANewNoteStartsFromAScaffold(Carry):
+    """`release.py note new SLUG`: the shape of a note before a word of it is written.
+
+    Counted 2026-12-24, while admitting nine notes in one session: the build refused an unknown phase
+    twice, once per batch, and once a bold lead-in collided with a `boundary:` — a rule nothing states
+    until the build says so. The error messages are good; what was missing is a starting point
+    (`i-5ed7e8-fb2558`).
+    """
+
+    def scaffold(self, slug: str = "a-new-claim", **kwargs) -> Path:  # noqa: ANN003
+        return self.R.note_new(slug, root=self.home, **kwargs)
+
+    def test_it_writes_the_note_where_its_state_puts_it(self) -> None:
+        where = self.scaffold()
+
+        self.assertEqual(where, self.home / "sources/notes/active/a-new-claim.md")
+        self.assertTrue(where.exists())
+
+    def test_every_field_a_note_carries_is_present_and_the_slug_is_filled(self) -> None:
+        meta, _ = B.read_frontmatter(self.scaffold().read_text())
+
+        self.assertEqual(meta.get("slug"), "a-new-claim", "the one field the tool can fill, it fills")
+        for key in ("topic", "claim", "confidence", "check", "about", "rests_on", "strength",
+                    "our_evidence", "seen_in", "cues", "phases"):
+            self.assertIn(key, meta, f"`{key}` is missing, so it is forgotten rather than filled")
+
+    def test_the_closed_vocabularies_are_in_the_file_as_comments(self) -> None:
+        text = self.scaffold().read_text()
+
+        for word in self.R.PHASES + self.R.CONFIDENCE + self.R.SEEN_IN:
+            self.assertIn(word, text, f"{word!r} is a value the build refuses when it is guessed")
+
+    def test_the_boundary_is_offered_once_and_not_twice(self) -> None:
+        """The guard this item names: `boundary:` and the bold lead-ins are alternatives, and a scaffold
+        that offers both writes the collision the build then refuses."""
+        where = self.scaffold()
+        meta, body = B.read_frontmatter(where.read_text())
+
+        self.assertNotIn("boundary", meta, "the scaffold's standing form is the lead-ins, not the field")
+        self.assertIn(self.R.BOUNDARY_SECTION, body)
+        self.assertIn("boundary:", where.read_text(),
+                      "the alternative is named in a comment, so the writer knows it exists")
+
+    def test_it_carries_every_section_a_full_note_has(self) -> None:
+        _, body = B.read_frontmatter(self.scaffold().read_text())
+
+        headings = [text for _, level, text in self.R._headings(body) if level == 2]
+        self.assertEqual(headings, list(self.R.NOTE_SECTIONS))
+
+    def test_it_refuses_to_overwrite_a_note_that_exists(self) -> None:
+        where = self.scaffold()
+        where.write_text("mine\n")
+
+        with self.assertRaises(B.RefusedError):
+            self.scaffold()
+
+        self.assertEqual("mine\n", where.read_text(), "a scaffold never costs a written note")
