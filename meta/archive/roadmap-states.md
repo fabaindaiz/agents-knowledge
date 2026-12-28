@@ -4,6 +4,47 @@ The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 w
 
 
 
+## Replaced 2026-12-28, later the same day (after the lanes)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
+into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
+entry is `s-5ed7e8-f16e0b`, 2026-12-28, *the gate stops always crossing the host tool timeout, and a note starts
+from a scaffold*. It holds what this leaves out.
+
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds six fragments.** The queue
+stands at 76 decidable rows, oldest since 0.0.20 — days of reading, not hours. `main` is clean and pushed.
+
+**The commit gate is two fifths faster, and the item is still open.** Its cost was measured before anything was
+designed, and that moved the problem: the full gate was about **260 s**, not the 102 s recorded five days
+earlier, so it did not cross the host's 120 s tool timeout when something was slow — it crossed it every time.
+The suite was 231 s of it, two of thirty-one modules being seven tenths. The suite now runs one
+process per shard, four at a time, a shard being a module or, past thirty classes, one of its classes: **87 s**,
+with no test lost or duplicated (the same count by module and by shard, both unique). Six and eight workers gave
+81 s and were rejected: half the machine for the same minute. The steps also stopped waiting for each other,
+and every run names its slowest shards. End to end over three real commits: **114 / 127 / 137 s — no longer
+always over the timeout, and not yet reliably under it.** `i-5ed7e8-14398a` stays open for the three shards now
+on the critical path; their fixtures are the next thing to measure, and two refuted hypotheses for a ~40 s
+unexplained gap are written there so nobody repeats them.
+
+**A new note starts from a scaffold** (`i-5ed7e8-fb2558`, done): `release.py note-new SLUG` writes every field
+with its closed vocabulary beside it, the topics read from the tree, the six sections, and the boundary form
+offered once — to make the queue cheaper to work.
+
+**Recorded, not done:** `i-5ed7e8-c22ccf` (20 min) — the gate hands its own `GIT_INDEX_FILE` to every test
+process and from there to the temporary repositories they build. It costs no time and breaks no test; what is
+wrong is that a test's git state is fixed by its caller.
+
+**The decisions log is clean**, and `bundle.py close` passes green.
+
+**The carry.** One carrier holds 0.0.48 on its branch, two hold 0.0.47 and fourteen 0.0.46, each unmerged;
+**each gate and merge waits for that carrier's own session** (`d-5ed7e8-d8dd95`).
+
+**Waiting on the owner:** whether 0.0.49 keeps accumulating or is cut. The cut is the owner's alone.
+
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
+list, list the carriers in `~/.config/agent-guides/carriers.toml`. First step: `i-5ed7e8-c22ccf`, then the next
+queue batch, oldest first.
+
 ## Replaced 2026-12-28 (s-5ed7e8-f16e0b)
 
 **Read this first when resuming.** Rewritten at every close, within 500 words; the hand-off it replaces goes
