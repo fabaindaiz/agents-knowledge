@@ -2856,7 +2856,10 @@ class TheGatesStepsRunAtOnce(Base):
     def setUp(self) -> None:
         super().setUp()
         self.R = release()
-        git(self.root, "init", "-q")
+        # `init_repo`, not a bare `git init`: it sets the repository's identity, without which a commit
+        # fails with status 128 anywhere no global identity is configured — which is every CI runner, and
+        # no development machine. The test passed for months on the strength of the author's own git config.
+        init_repo(self.root)
         (self.root / "a.txt").write_text("a\n")
         git(self.root, "add", "-A")
         commit(self.root, "chore: a tree")
@@ -2903,7 +2906,10 @@ class APassingStepStillSaysWhatItFound(Base):
     def setUp(self) -> None:
         super().setUp()
         self.R = release()
-        git(self.root, "init", "-q")
+        # `init_repo`, not a bare `git init`: it sets the repository's identity, without which a commit
+        # fails with status 128 anywhere no global identity is configured — which is every CI runner, and
+        # no development machine. The test passed for months on the strength of the author's own git config.
+        init_repo(self.root)
         (self.root / "a.txt").write_text("a\n")
         git(self.root, "add", "-A")
         commit(self.root, "chore: a tree")
