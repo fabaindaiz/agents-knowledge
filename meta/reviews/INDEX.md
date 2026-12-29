@@ -9,6 +9,7 @@ to link.
 
 | Date | Document | What it asked |
 |---|---|---|
+| 2026-12-29 | [2026-12-29-two-homes-that-do-not-know-each-other.md](2026-12-29-two-homes-that-do-not-know-each-other.md) | The owner's model for a second home, and what it removes from the list of blockers |
 | 2026-12-29 | [2026-12-29-the-hosts-integration-surfaces.md](2026-12-29-the-hosts-integration-surfaces.md) | The host's surfaces: a fourth decision, why two hooks disagreeing resolved as it did, and a correction |
 | 2026-12-29 | [2026-12-29-the-loose-pieces.md](2026-12-29-the-loose-pieces.md) | What fires by itself and what waits to be remembered, over the guard's own log |
 | 2026-12-29 | [2026-12-29-similar-work-and-what-it-measures.md](2026-12-29-similar-work-and-what-it-measures.md) | Work of the same kind, and the two findings that needed reading at source |
