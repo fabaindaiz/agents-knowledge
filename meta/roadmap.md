@@ -129,8 +129,12 @@ never committed; the names of private carriers are in the local private-terms li
 - **`i-5ed7e8-fb52db` · Every skill and agent exists under two names here, and nothing says which one a session
   gets.** Measured 2026-12-29: the home holds thirteen skills in its own folder and the installed plugin ships
   eight of the same names, and **all four compared differ** — the plugin's are the shortened forms the release
-  ships. A session sees both (`close` and the plugin's `close`) and nothing decides between them, so the home can
-  run the released text of a skill whose original has moved on. The same holds for the reviewer agent. This is the
+  ships. **Half of this row was wrong when written, corrected the same day** against the host's own
+  documentation (`meta/reviews/2026-12-29-the-hosts-integration-surfaces.md`): the host *does* say which copy a
+  bare name resolves to — a project skill beats a bundled one, and a plugin's skills are namespaced, so both
+  load and neither shadows the other. What is real is smaller: both names are offered, the two bodies differ,
+  and nothing stops a session from invoking the namespaced one and reading an older text. A routing risk, not
+  an ambiguity. The measurement was right and the conclusion drawn from it was not. The same holds for the reviewer agent. This is the
   shape of `two-doors-are-not-a-guard` one layer up: the hooks were given a rule on 2026-12-29 and the skills were
   not. *What to build:* the same property, stated once — for each name the copy that answers is the newest
   available — and, where the host decides and the tool cannot, a line at the session start naming which copy will

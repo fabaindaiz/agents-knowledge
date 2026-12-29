@@ -9,6 +9,7 @@ to link.
 
 | Date | Document | What it asked |
 |---|---|---|
+| 2026-12-29 | [2026-12-29-the-hosts-integration-surfaces.md](2026-12-29-the-hosts-integration-surfaces.md) | The host's surfaces: a fourth decision, why two hooks disagreeing resolved as it did, and a correction |
 | 2026-12-29 | [2026-12-29-the-loose-pieces.md](2026-12-29-the-loose-pieces.md) | What fires by itself and what waits to be remembered, over the guard's own log |
 | 2026-12-29 | [2026-12-29-similar-work-and-what-it-measures.md](2026-12-29-similar-work-and-what-it-measures.md) | Work of the same kind, and the two findings that needed reading at source |
 | 2026-12-23 | [2026-12-23-where-the-friction-actually-is.md](2026-12-23-where-the-friction-actually-is.md) | Where the friction actually is: the gate, not the guard |
