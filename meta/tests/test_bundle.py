@@ -4963,7 +4963,7 @@ class ShellCheck(Base):
     def test_the_hook_form_reads_the_payload_and_refuses_with_two(self) -> None:
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": 'X="a b"; ls $X'}})
         for shell, expected in (("/bin/zsh", 2), ("/bin/bash", 0)):
-            with self.subTest(shell=shell), mock.patch.dict(os.environ, {"SHELL": shell, "CLAUDE_CODE_SHELL": ""}), \
+            with self.subTest(shell=shell), mock.patch.dict(os.environ, {"SHELL": "", "CLAUDE_CODE_SHELL": shell}), \
                     mock.patch("sys.stdin", io.StringIO(payload)), contextlib.redirect_stderr(io.StringIO()) as err:
                 code, _ = run("shell-check", "--hook")
                 self.assertEqual(code, expected, err.getvalue())
@@ -4980,8 +4980,16 @@ class GuardLog(Base):
         return [json.loads(line) for line in path.read_text().splitlines()] if path.is_file() else []
 
     def hook(self, command: str, shell: str) -> int:
+        """`shell` as the login shell names it: what the host leaves in `SHELL`, which no longer decides."""
+        return self._hook(command, {"SHELL": shell, "CLAUDE_CODE_SHELL": ""})
+
+    def named(self, command: str, shell: str) -> int:
+        """`shell` as the host itself states it, which is the one statement the lint takes."""
+        return self._hook(command, {"SHELL": "", "CLAUDE_CODE_SHELL": shell})
+
+    def _hook(self, command: str, env: dict) -> int:
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "session_id": "s1"})
-        with mock.patch.dict(os.environ, {"SHELL": shell, "CLAUDE_CODE_SHELL": ""}), \
+        with mock.patch.dict(os.environ, env), \
                 mock.patch("sys.stdin", io.StringIO(payload)), contextlib.redirect_stderr(io.StringIO()):
             return run("shell-check", "--hook")[0]
 
@@ -4995,10 +5003,17 @@ class GuardLog(Base):
             self.assertEqual((line["guard"], line["session"]), ("shell-check", "s1"))
             self.assertRegex(line["time"], r"^\d{4}-\d\d-\d\dT")
 
-    def test_a_pass_because_the_shell_is_not_zsh_says_so(self) -> None:
-        self.assertEqual(self.hook('X="a b"; ls $X', "/usr/bin/fish"), 0)
+    def test_a_pass_because_the_shell_was_named_and_is_not_zsh_says_so(self) -> None:
+        self.assertEqual(self.named('X="a b"; ls $X', "/bin/bash"), 0)
         (line,) = self.log()
-        self.assertEqual((line["decision"], line["rule"]), ("pass", "skipped: shell is fish, not zsh"))
+        self.assertEqual((line["decision"], line["rule"]), ("pass", "skipped: shell is bash, not zsh"))
+
+    def test_the_login_shell_no_longer_decides_and_the_command_is_checked(self) -> None:
+        """Measured 2026-12-29 over one machine's own guard log: more than half of every call passed unchecked
+        because the hook read `SHELL`, the login shell, while the commands ran under zsh. Unnamed means checked."""
+        self.assertEqual(self.hook('X="a b"; ls $X', "/usr/bin/fish"), 2)
+        (line,) = self.log()
+        self.assertEqual((line["decision"], line["rule"]), ("refuse", "shell-check: X"))
 
     def test_the_log_keeps_no_credential_and_a_bounded_command(self) -> None:
         self.hook("curl -H 'api_key=abcdefgh12345678' " + "x" * 2000, "/bin/zsh")

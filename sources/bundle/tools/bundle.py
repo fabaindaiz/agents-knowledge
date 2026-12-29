@@ -7783,6 +7783,25 @@ GUARD_MESSAGES: dict[str, dict[str, str]] = {
         "es": "Por qué: el agente nunca descarta trabajo sin commitear (`d-5ed7e8-5cedf9`). Implica: `git {sub}` "
               "descartaría {what} ({count} ruta(s)), que git no puede recuperar. Después: haz `git stash` o un commit "
               "antes, o pregunta al dueño."},
+    "discard_held": {
+        "en": "Why: uncommitted work is never discarded without the owner (`d-5ed7e8-5cedf9`). It implies: `git "
+              "{sub}` would discard {what} ({count} path(s)), and git holds every one of those contents in an "
+              "object already, so `git cat-file` or `git fsck --lost-found` brings them back. Next: approve it if "
+              "that is what you meant; the same command over content git holds nowhere is refused, not asked.",
+        "es": "Por qué: el agente no descarta trabajo sin commitear sin el dueño (`d-5ed7e8-5cedf9`). Implica: `git "
+              "{sub}` descartaría {what} ({count} ruta(s)), y git ya guarda todos esos contenidos en un objeto, así "
+              "que `git cat-file` o `git fsck --lost-found` los recupera. Después: apruébalo si es lo que querías; "
+              "la misma orden sobre contenido que git no guarda en ningún sitio se rechaza, no se pregunta."},
+    "rm_outside_ask": {
+        "en": "Why: a recursive removal outside the repository is the owner's to approve (`d-5ed7e8-5cedf9`). It "
+              "implies: `rm -r {target}` removes {path}, outside it, which no git can bring back; it is not the "
+              "root, the home folder, a folder holding this repository or one of the system's, so you are the one "
+              "who knows whether it matters. Next: approve it, or remove inside the repository instead.",
+        "es": "Por qué: un borrado recursivo fuera del repositorio lo aprueba el dueño (`d-5ed7e8-5cedf9`). "
+              "Implica: `rm -r {target}` borra {path}, fuera de él, y ningún git lo recupera; no es la raíz, ni la "
+              "carpeta personal, ni una carpeta que contenga este repositorio, ni del sistema, así que eres tú "
+              "quien sabe si importa. Después: apruébalo, o borra dentro del repositorio.",
+    },
     "rm_unknown": {
         "en": "Why: a recursive removal names its path (`d-5ed7e8-5cedf9`). It implies: in `rm -r {target}` a value "
               "known only when the command runs could make the path anything, the home folder included. Next: name "
@@ -7964,6 +7983,23 @@ SECRET_TEXT = re.compile(
     r"|\.env(?:rc)?(?!\.(?:example|sample|template|dist)(?![\w.-]))(?:\.[\w-]+)?(?![\w.-]))"
     r"(?=$|[\s/'\"`;|&)<>,{}*?\[~])")
 SECRET_PATH = re.compile(r"(?:^|/)(?:" + SECRET_TEXT.pattern + r")\S*$")  # a word with spaces: only a path's end
+_STRING_LITERAL = re.compile(r"'([^'\n]*)'|\"([^\"\n]*)\"")
+
+
+def _secret_used_as_path(body: str) -> bool:
+    """Whether a heredoc's code acts on a secret path, rather than merely holding its name. A quoted string that
+    *is* the path is an access; the same name inside a longer piece of text is data — a test fixture, a message,
+    a line of prose — and the rule must not refuse the writer of that text (`refuse-only-on-unassertable-evidence`:
+    the signal is one the content itself can plant). Measured 2026-12-29 over this repository's transcripts: four
+    refusals, every one such a text, and a fifth while the test for this was being written. Anything outside a
+    string literal still counts as an access, since nothing quotes it as data."""
+    if SECRET_TEXT.search(_STRING_LITERAL.sub(" ", body)):
+        return True
+    return any(SECRET_PATH.search(word) for match in _STRING_LITERAL.finditer(body)
+               if (word := (match.group(1) if match.group(1) is not None else match.group(2)).strip())
+               and not re.search(r"\s", word))
+
+
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 _INTERPRETERS = re.compile(r"^(?:python[\d.]*|node|ruby|perl|php|deno|bun)$")
 _OPERATORS = {"&&", "||", ";", "&", "|", "(", ")", ";;", "|&"}
@@ -8205,22 +8241,63 @@ def _guard_path(word: str, cwd: Path, local: dict[str, str] | None = None) -> Pa
     return None if expanded is None else Path(os.path.realpath(cwd / expanded))
 
 
+def _guard_scratch(repo: Path) -> list[Path]:
+    """The host's scratch folders for this repository's sessions. It has used two shapes for them — one named
+    after the repository's path, one after the session — and a rule that knows only the shape it was written
+    against refuses the agent's own workspace (measured 2026-12-29: thirteen refusals, every one a folder the
+    agent had just made). Both are read, and a shape neither matches is asked about, not refused."""
+    base = Path(os.path.realpath(f"/tmp/claude-{os.getuid()}"))
+    return [base / _encoded(Path(os.path.realpath(repo))), base / "s"]
+
+
 def _guard_inside(path: Path, repo: Path) -> bool:
-    """Inside the repository, a fresh `mktemp` folder, or the host's scratch folder for this repository's sessions
-    (`/tmp/claude-<uid>/<the repository's path, every other character a dash>/`): what the agent may remove."""
+    """Inside the repository, a fresh `mktemp` folder, or one of the host's scratch folders: what the agent may
+    remove without asking."""
     root = Path(os.path.realpath(repo))
-    scratch = Path(os.path.realpath(f"/tmp/claude-{os.getuid()}")) / _encoded(root)
-    return (path != root and path.is_relative_to(root)) or path.is_relative_to(GUARD_TEMP) or (
-        path != scratch and path.is_relative_to(scratch))
+    return (path != root and path.is_relative_to(root)) or path.is_relative_to(GUARD_TEMP) or any(
+        path != scratch and path.is_relative_to(scratch) for scratch in _guard_scratch(repo))
 
 
-def _guard_git_dirty(cwd: Path, untracked: bool, ignored: bool = False, paths: list[str] | None = None) -> int:
+GUARD_NEVER_REMOVED = ("/etc", "/usr", "/var", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/opt", "/srv",
+                       "/sys", "/proc", "/dev", "/run", "/root")
+
+
+def _guard_beyond_asking(path: Path, repo: Path) -> bool:
+    """A removal nobody approves in passing: the root, the home folder itself, anything holding the repository,
+    or a path of the system rather than of the person. Everywhere else outside the repository is asked about,
+    since the owner is the one who knows whether that folder matters (the owner, 2026-12-29)."""
+    home = Path(os.path.realpath(Path.home()))
+    if path == path.parent or path == home or Path(os.path.realpath(repo)).is_relative_to(path):
+        return True
+    return not path.is_relative_to(home) and any(path.is_relative_to(d) or path == Path(d)
+                                                 for d in GUARD_NEVER_REMOVED)
+
+
+def _guard_git_dirty(cwd: Path, untracked: bool, ignored: bool = False,
+                     paths: list[str] | None = None) -> list[str]:
+    """The paths a discard would touch, named rather than counted, so each can be asked about by itself."""
     args = ["status", "--porcelain"] + (["--ignored"] if ignored else []) + (["--", *paths] if paths else [])
     try:
         lines = [l for l in git(cwd, *args).splitlines() if l.strip()]
     except (subprocess.CalledProcessError, OSError):
-        return 0
-    return sum(1 for l in lines if l.startswith(("??", "!!")) == untracked)
+        return []
+    named = [l[3:].split(" -> ")[-1].strip().strip('"') for l in lines if l.startswith(("??", "!!")) == untracked]
+    return [n for n in named if n]
+
+
+def _guard_beyond_recovery(cwd: Path, paths: list[str]) -> list[str]:
+    """Those of the paths whose working-tree bytes git holds in no object of its own. Content git still holds is
+    content a discard cannot lose — `git cat-file` or `git fsck --lost-found` brings it back — and the rule is
+    about the loss, not about the command (`d-5ed7e8-5cedf9`). A path git cannot be asked about counts as lost:
+    the doubt refuses rather than asks (the owner, 2026-12-29)."""
+    lost = []
+    for path in paths:
+        try:
+            blob = git(cwd, "hash-object", "--", path).strip()
+            git(cwd, "cat-file", "-e", f"{blob}^{{blob}}")
+        except (subprocess.CalledProcessError, OSError):
+            lost.append(path)
+    return lost
 
 
 def _guard_branch(cwd: Path) -> str:
@@ -8341,8 +8418,13 @@ def _guard_push(rest: list[str], cwd: Path) -> list[tuple[str, str]]:
 
 
 def _guard_discard(sub: str, rest: list[str], cwd: Path) -> list[tuple[str, str]]:
-    def lose(count: int, what: str) -> list[tuple[str, str]]:
-        return [("deny", guard_text("discard", sub=sub, what=what, count=count))] if count else []
+    def lose(dirty: list[str], what: str) -> list[tuple[str, str]]:
+        if not dirty:
+            return []
+        lost = _guard_beyond_recovery(cwd, dirty)
+        if lost:
+            return [("deny", guard_text("discard", sub=sub, what=what, count=len(lost)))]
+        return [("ask", guard_text("discard_held", sub=sub, what=what, count=len(dirty)))]
 
     shorts = "".join(w[1:] for w in rest if w.startswith("-") and not w.startswith("--"))
     forced = _guard_opt(rest, "--force") or "f" in shorts
@@ -8768,7 +8850,9 @@ def _guard_rm(args: list[str], cwd: Path, repo: Path, local: dict[str, str] | No
         if path is None:
             return [("deny", guard_text("rm_unknown", target=target))]
         if not _guard_inside(path, repo):
-            return [("deny", guard_text("rm_outside", target=target, path=path))]
+            if _guard_beyond_asking(path, repo):
+                return [("deny", guard_text("rm_outside", target=target, path=path))]
+            return [("ask", guard_text("rm_outside_ask", target=target, path=path))]
         if path.is_relative_to(Path(os.path.realpath(repo)) / ".git"):
             return [("deny", guard_text("rm_history", target=target))]
     return []
@@ -8886,7 +8970,7 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     for owner, body in bodies:
         if owner in _SHELLS:
             found += guard_findings(body, cwd, repo)
-        elif SECRET_TEXT.search(body) and _INTERPRETERS.match(owner):
+        elif _INTERPRETERS.match(owner) and _secret_used_as_path(body):
             found.append(("deny", guard_text("secret_read", what=f"a heredoc run by `{owner}`")))
     if _ANSI_ESCAPED_QUOTE.search(text):
         found.append(("ask", guard_text("ansi_quote")))
@@ -13268,10 +13352,20 @@ def shell_findings(command: str) -> list[ShellFinding]:
     return list(found.values())
 
 
+def shell_named(shell: str | None = None) -> str:
+    """The shell a caller or the host states: the argument, else `CLAUDE_CODE_SHELL`. `SHELL` is not read — it
+    names the login shell, which on a machine whose login shell is not the one the host runs commands under is a
+    different shell entirely. Measured 2026-12-29 over one machine's guard log: more than half of every call
+    passed unchecked for exactly that reason, which is most of what the lint exists for."""
+    return Path(shell or os.environ.get("CLAUDE_CODE_SHELL") or "").name
+
+
 def is_zsh(shell: str | None = None) -> bool:
-    """Whether commands run under zsh: the shell named, else the host's (`CLAUDE_CODE_SHELL`), else `SHELL`."""
-    shell = shell or os.environ.get("CLAUDE_CODE_SHELL") or os.environ.get("SHELL") or ""
-    return Path(shell).name == "zsh"
+    """Whether the lint applies. A shell stated as something other than zsh opts out; a shell nobody states is
+    checked, because the cost of checking a command that was fine is a message the agent reads, and the cost of
+    skipping is the split the lint exists to catch (the owner, 2026-12-29)."""
+    named = shell_named(shell)
+    return named in ("", "zsh")
 
 
 GUARD_LOG_CAP = 256 << 10  # bytes; past it the log moves to `.1`, replacing the one before: two files, never more
@@ -13316,15 +13410,14 @@ def shell_hook(stdin: str, shell: str | None = None) -> int:
     command = str((payload.get("tool_input") or {}).get("command", ""))
     session = str(payload.get("session_id") or "")
     if not is_zsh(shell):
-        named = Path(shell or os.environ.get("CLAUDE_CODE_SHELL") or os.environ.get("SHELL") or "").name or "unknown"
-        guard_log("shell-check", command, "pass", f"skipped: shell is {named}, not zsh", session)
+        guard_log("shell-check", command, "pass", f"skipped: shell is {shell_named(shell)}, not zsh", session)
         return 0
     findings = shell_findings(command)
     if not findings:
         guard_log("shell-check", command, "pass", "none", session)
         return 0
     guard_log("shell-check", command, "refuse", "shell-check: " + ", ".join(f.name for f in findings), session)
-    print("shell-check: refused under zsh, run it again rewritten:\n" + "\n".join(f"  x {f.message}" for f in findings),
+    print("shell-check: refused, run it again rewritten:\n" + "\n".join(f"  x {f.message}" for f in findings),
           file=sys.stderr)
     return 2
 

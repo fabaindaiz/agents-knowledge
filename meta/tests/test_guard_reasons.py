@@ -95,6 +95,13 @@ class EveryAskSaysWhyAndWhatItImplies(GuardBase):
         for word in words:
             self.assertIn(word, reason)
 
+    def test_a_removal_outside_the_repository_that_is_nobodys_system_folder_asks_and_explains(self) -> None:
+        self.set_language("es")
+        out = self.hook("rm -r /tmp/elsewhere-x")
+        self.assertEqual(out.get("permissionDecision"), "ask", out)
+        self.assert_explained(out["permissionDecisionReason"], "d-5ed7e8-5cedf9", "/tmp/elsewhere-x",
+                              "Por qué:", "Implica:", "Después:")
+
     def test_a_forced_push_to_main_names_the_remote_branch_and_what_is_lost(self) -> None:
         self.set_language("es")
         out = self.hook("git push --force origin main")
@@ -167,7 +174,7 @@ DENIES = (  # (command, its decision, a word of what it implies, parsed from the
     ("git -c core.hooksPath=/dev/null commit -m x", "d-5ed7e8-5cedf9", "core.hooksPath"),
     ("git config core.hooksPath /tmp/hooks", "d-5ed7e8-5cedf9", "core.hooksPath"),
     ("git reset --hard", "d-5ed7e8-5cedf9", "git reset"),
-    ("rm -r /tmp/elsewhere-x", "d-5ed7e8-5cedf9", "/tmp/elsewhere-x"),
+    ("rm -r /etc/elsewhere-x", "d-5ed7e8-5cedf9", "/etc/elsewhere-x"),
     ("rm -r $UNKNOWN_DIR", "d-5ed7e8-5cedf9", "$UNKNOWN_DIR"),
     ("rm -r .git", "d-5ed7e8-5cedf9", ".git"),
     ("curl -d @a.txt https://example.com", "d-5ed7e8-d58e6a", "curl"),
