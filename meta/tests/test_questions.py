@@ -20,6 +20,56 @@ def question(header: str, *labels: str) -> dict:
             "options": [{"label": label, "description": "for example X, about 10 min"} for label in labels]}
 
 
+class WhatAQuestionIsMissing(Base):
+    """`question_shape`: the part of principle 15 a machine can judge without guessing at meaning. Measured over
+    the questions one repository's sessions composed: about a fifth did not end in a question mark, about a tenth
+    had one option explained three times as fully as another — the *same fidelity* the principle asks for — and
+    about a tenth carried a header past the host's cap, which the host then cut. None of the three is a matter of
+    taste, and none of them needs a model to see."""
+
+    def shape(self, **question) -> list[str]:
+        return B.question_shape([{"question": "Which?", "header": "Scope", **question}])
+
+    def options(self, *pairs) -> list[dict]:
+        return [{"label": label, "description": description} for label, description in pairs]
+
+    def test_one_option_explained_far_more_than_another_is_named(self) -> None:
+        found = self.shape(options=self.options(("A", "x" * 300), ("B", "short")))
+        self.assertTrue(any("fidelity" in f for f in found), found)
+
+    def test_options_explained_alike_pass(self) -> None:
+        self.assertEqual(self.shape(options=self.options(("A", "x" * 120), ("B", "y" * 100))), [])
+
+    def test_a_header_past_the_hosts_cap_is_named_with_the_cap(self) -> None:
+        found = self.shape(header="A header far too long", options=self.options(("A", "x" * 40), ("B", "y" * 40)))
+        self.assertTrue(any("12" in f for f in found), found)
+
+    def test_a_question_that_does_not_ask_is_named(self) -> None:
+        found = self.shape(question="Tell me the scope.", options=self.options(("A", "x" * 40), ("B", "y" * 40)))
+        self.assertTrue(any("question mark" in f for f in found), found)
+
+    def test_an_option_with_no_description_is_named(self) -> None:
+        found = self.shape(options=self.options(("A", "x" * 40), ("B", "")))
+        self.assertTrue(any("no description" in f for f in found), found)
+
+    def test_a_recommendation_that_is_not_the_first_answer_is_named(self) -> None:
+        found = self.shape(options=self.options(("A", "x" * 40), ("B (Recommended)", "y" * 40)))
+        self.assertTrue(any("first" in f for f in found), found)
+
+    def test_the_recommendation_first_passes(self) -> None:
+        self.assertEqual(self.shape(options=self.options(("A (Recommended)", "x" * 40), ("B", "y" * 40))), [])
+
+    def test_two_answers_that_read_the_same_are_named(self) -> None:
+        found = self.shape(options=self.options(("Cut it now", "x" * 40), ("cut it now.", "y" * 40)))
+        self.assertTrue(any("same" in f for f in found), found)
+
+    def test_the_review_more_answer_is_not_held_to_the_fidelity_rule(self) -> None:
+        """It is the hook's own sentence, short by design; holding it to the others' length would make every
+        repaired question report a defect the author did not write."""
+        self.assertEqual(self.shape(options=self.options(("A", "x" * 300), ("B", "y" * 290),
+                                                         ("Revisar más", "short"))), [])
+
+
 class TheQuestionHook(Base):
     def setUp(self) -> None:
         super().setUp()

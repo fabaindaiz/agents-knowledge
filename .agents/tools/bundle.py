@@ -9120,6 +9120,54 @@ REVIEW_MORE = re.compile(r"\b(review|revisar|ver)\s+m[aá]s\b|\breview more\b", 
 QUESTION_EXEMPT = re.compile(r"\b(pre-?flight|pre-?vuelo|fact|hecho|confirm(a|e)?r?\b)", re.I)
 
 
+HEADER_CAP = 12
+FIDELITY_RATIO = 3
+RECOMMENDED = re.compile(r"\((?:recommended|recomendad[ao])\)|\b(?:recommended|recomendad[ao])\b", re.I)
+
+
+def question_shape(questions: list) -> list[str]:
+    """What is wrong with a question's shape, judged without guessing at its meaning. Principle 15 asks for the
+    recommendation first and the same fidelity for every answer; the host caps the header and renders the question
+    as a question. Each of those is a fact about the object, so each is said plainly and none of them is taste.
+    Nothing here reads a description for whether it is *good* — a word search standing in for that judgement was
+    wrong in both directions, passing `for example X` with no case and failing a case that never says the word."""
+    out = []
+    for index, question in enumerate(_as_list(questions), 1):
+        question = _as_dict(question)
+        header = str(question.get("header") or "")
+        asked = str(question.get("question") or "")
+        where = f"question {index} ({header or asked[:40]!r})"
+        options = [_as_dict(o) for o in _as_list(question.get("options"))]
+        own = [o for o in options if not REVIEW_MORE.search(str(o.get("label") or ""))]
+        if len(header) > HEADER_CAP:
+            out.append(f"{where}: the header is {len(header)} characters and the host shows {HEADER_CAP}, so it "
+                       f"is cut where you cannot see it; shorten it yourself")
+        if asked and not asked.rstrip().endswith(("?", "？")):
+            out.append(f"{where}: it does not end in a question mark, so what is being asked is left to be "
+                       f"inferred from a statement")
+        lengths = [len(str(o.get("description") or "")) for o in own]
+        if any(n == 0 for n in lengths):
+            out.append(f"{where}: an answer with no description at all; every answer says what it means")
+        elif lengths and max(lengths) >= FIDELITY_RATIO * min(lengths):
+            out.append(f"{where}: one answer is explained {max(lengths) // max(min(lengths), 1)} times as fully "
+                       f"as another ({max(lengths)} characters against {min(lengths)}); principle 15 asks for the "
+                       f"same fidelity for every answer, and the fuller one reads as the intended choice")
+        said = [i for i, o in enumerate(own) if RECOMMENDED.search(
+            f"{o.get('label') or ''} {o.get('description') or ''}")]
+        if said and said[0] != 0:
+            out.append(f"{where}: the recommended answer is not the first one; principle 15 puts it first, where "
+                       f"it is read before the alternatives")
+        seen: dict[str, str] = {}
+        for option in own:
+            label = str(option.get("label") or "")
+            key = re.sub(r"[^\w]+", "", label).casefold()
+            if key and key in seen:
+                out.append(f"{where}: {label!r} and {seen[key]!r} read as the same answer, so the choice between "
+                           f"them is not one a reader can make")
+            seen[key] = label
+    return out
+
+
 def question_refusals(questions: list) -> list[str]:
     """What principle 15 forbids in one message of questions: too many, or a decision question with no way to
     ask for more review. The header alone says a question is a fact or a run's opening one."""
