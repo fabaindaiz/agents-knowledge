@@ -13,3 +13,12 @@ Changed
   folder useless for the one thing it exists for — holding what must not travel. The two agree now, and the
   run says how many files it skipped and why. Shown end to end on a repository built for the purpose: the
   same sentence passes inside the private folder and fails in a file that ships.
+- **A private repository names the terms that are its own** (`own_terms`). The private-terms list is one flat
+  file per machine, so "this name must not leave for the public home" and "this name may sit in mine" could
+  not be told apart: a private home could hold nothing about itself. A repository that declares
+  `visibility = "private"` may now list its own terms, which stop being a leak inside it and stay a leak
+  everywhere else. The field is read nowhere else and `verify` refuses it, because the carrier file is
+  committed and a public repository declaring them would publish the names it means to keep.
+- **A proposal is still checked against every term**, own terms included. A proposal is what a repository
+  offers upstream to another home, and that is the one direction these names may not take: what travels to a
+  repository's own carriers may carry its own nouns, what travels out of its line may not.

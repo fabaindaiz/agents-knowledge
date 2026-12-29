@@ -892,6 +892,43 @@ class Privacy(Base):
             report = B.privacy_check(paths=[agents / "method/prompt-context.md"], terms_file=terms)
             self.assertEqual(self.rules(report), ["private-term"])
 
+    def own_repo(self, name: str, visibility: str, **fields) -> tuple:
+        repo = init_repo(self.root / name)
+        agents = make_bundle(repo)
+        lines = [f'carrier = "r-000000"', f'visibility = "{visibility}"']
+        if "own_terms" in fields:
+            lines.append("own_terms = [" + ", ".join(f'"{t}"' for t in fields["own_terms"]) + "]")
+        (agents / "carrier.toml").write_text("\n".join(lines) + "\n")
+        terms = self.root / f"{name}-terms.txt"
+        terms.write_text("Acmecorp\n")
+        return repo, agents, terms
+
+    def test_a_private_repository_may_name_the_terms_that_are_its_own(self) -> None:
+        """The owner, 2026-12-29. A private home keeps knowledge about itself; the terms list is one flat
+        machine-wide file, so «must not leave to the public home» and «may sit in mine» could not be said
+        apart. A private repository says which terms are its own, and they stop being a leak inside it."""
+        _, agents, terms = self.own_repo("mine", "private", own_terms=["Acmecorp"])
+        plant(agents / "method/prompt-context.md", "A rule written for Acmecorp.")
+        self.assertEqual(B.privacy_check(agents, terms_file=terms).failures, [])
+
+    def test_the_same_term_is_still_a_leak_in_another_repository(self) -> None:
+        _, agents, terms = self.own_repo("theirs", "private")
+        plant(agents / "method/prompt-context.md", "A rule written for Acmecorp.")
+        self.assertEqual(self.rules(B.privacy_check(agents, terms_file=terms)), ["private-term"])
+
+    def test_a_proposal_leaves_for_another_home_so_it_is_checked_against_every_term(self) -> None:
+        """The one direction these names must not take: a proposal is what this repository offers upstream."""
+        _, agents, terms = self.own_repo("offering", "private", own_terms=["Acmecorp"])
+        a_proposal(agents, "Seen while working for Acmecorp.")
+        self.assertEqual(self.rules(B.privacy_check(agents, terms_file=terms)), ["private-term"])
+
+    def test_a_public_repository_declaring_them_is_refused(self) -> None:
+        """The carrier file is committed, so a public repository declaring its own terms would publish the
+        very names it means to keep."""
+        repo, agents, _ = self.own_repo("published", "public", own_terms=["Acmecorp"])
+        problems = B.private_folder_problems(repo, B.read_carrier(agents) or {})
+        self.assertTrue(any("own_terms" in p for p in problems), problems)
+
     def test_a_waiver_suppresses_its_line_and_is_listed(self) -> None:
         agents = make_bundle(self.root)
         marker = "<!-- privacy-" + "allow: the maintainer asked, 2026-01-01 -->"

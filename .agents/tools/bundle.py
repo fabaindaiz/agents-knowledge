@@ -1225,7 +1225,28 @@ def _own_names(folder: Path) -> frozenset[str]:
         remote = ""
     if remote:
         names.add(re.split(r"[/:]", remote.rstrip("/"))[-1].removesuffix(".git"))
+    names |= _declared_own_terms(top)
     return frozenset(n.casefold() for n in names if n)
+
+
+def _declared_own_terms(top: Path) -> set[str]:
+    """The terms a **private** repository declares as its own in `own_terms`, so they are private inside it
+    and a leak anywhere else (the owner, 2026-12-29).
+
+    Read only when `visibility = "private"`, and `verify` refuses the field anywhere else: the carrier file
+    is committed, so a public repository declaring them would publish the very names it wants kept. What
+    this permits is bounded by what the skip already covers: a repository's own files and what it releases
+    to its own carriers. **A proposal is still checked against every term**, because a proposal is what
+    leaves for another home, and that is the one direction these names must not take.
+    """
+    try:
+        carrier = read_carrier(top / ".agents") or {}
+    except (RefusedError, OSError):
+        return set()
+    if str(carrier.get("visibility") or "").strip() != "private":
+        return set()
+    declared = carrier.get("own_terms")
+    return {t.strip() for t in declared if isinstance(t, str) and t.strip()} if isinstance(declared, list) else set()
 
 
 SESSION_SOURCES: dict[str, tuple[str, int]] = {
@@ -2227,7 +2248,8 @@ def dump_frontmatter(data: dict, comment: str | None = None, plain: bool = False
 CARRIER_FILE = "carrier.toml"
 CARRIER_TABLES = ("skills", "red_check", "delegates", "language", "hooks")
 CARRIER_KEYS = ("carrier", "adopted", "upstream", "log", "skills", "surfaces", "harvested_through", "harvested_gaps",
-               "adapted", "declined", "visibility", "private_folder", "lineage", "activated", "red_check", "delegates", "thin",
+               "adapted", "declined", "visibility", "private_folder", "own_terms", "lineage", "activated", "red_check",
+               "delegates", "thin",
                "language", "hooks", "log_store")
 VISIBILITIES = ("public", "private")
 THIN_FILES = ("README.md", "SHA256SUMS", "tools/bundle.py", "proposals/README.md", "proposals/RECEIVED.md",
@@ -3202,6 +3224,9 @@ def private_folder_problems(repo: Path, carrier: dict) -> list[str]:
     visibility = carrier.get("visibility", "")
     if visibility and visibility not in VISIBILITIES:
         problems.append(f"{CARRIER_FILE}: `visibility` is {visibility!r}; it is `public` or `private`")
+    if carrier.get("own_terms") and visibility != "private":
+        problems.append(f"{CARRIER_FILE}: `own_terms` is read only where `visibility = \"private\"`; this carrier "
+                        "file is committed, so declaring them here would publish the names they are meant to keep")
     folder = str(carrier.get("private_folder") or PRIVATE_FOLDER)
     if folder.startswith("/") or ".." in Path(folder).parts:
         problems.append(f"{CARRIER_FILE}: `private_folder` {folder!r} must be a path inside the repository")
