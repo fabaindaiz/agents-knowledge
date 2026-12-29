@@ -7411,13 +7411,19 @@ def guard_text(key: str, **fields: object) -> str:
     return texts.get(_GUARD_LANGUAGE[0], texts["en"]).format(**fields)
 
 
-def guard_language(repo: Path) -> str:
-    """The owner's questions language (`bundle.py prefs`: questions, else conversation), when the table holds it."""
+def prefs_language(repo: Path, languages) -> str:
+    """The owner's questions language (`bundle.py prefs`: questions, else conversation), when `languages` holds
+    it; English otherwise. Every text an owner reads in a dialog picks its language here, and once."""
     try:
         tag = str(effective_prefs(repo).get("questions") or "en").split("-")[0].casefold()
     except Exception:
         return "en"
-    return tag if all(tag in texts for texts in GUARD_MESSAGES.values()) else "en"
+    return tag if tag in languages else "en"
+
+
+def guard_language(repo: Path) -> str:
+    """The language every guard message has, so one table is never half translated."""
+    return prefs_language(repo, set.intersection(*(set(texts) for texts in GUARD_MESSAGES.values())))
 GUARD_PATHS = (".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json", ".githooks/")
 
 GUARD_JUDGED = (".githooks/",)
@@ -9016,13 +9022,58 @@ def question_refusals(questions: list) -> list[str]:
     return out
 
 
+REVIEW_MORE_OPTIONS = {
+    "en": {"label": "Review more",
+           "description": "Open more detail on these options before deciding: examples, prices, risks"},
+    "es": {"label": "Revisar más",
+           "description": "Abrir más detalle de estas opciones antes de decidir: ejemplos, precios, riesgos"},
+}
+OPTIONS_AT_MOST = 4
+
+
+def repair_questions(questions: list, option: dict) -> tuple[list, list[str]]:
+    """The decision questions given the one answer they lack, where the host's cap on options leaves room.
+    Returns the questions, repaired where possible, and what could not be repaired (`i-5ed7e8-a33a53`): the rule
+    holds at composition, which the host's PreToolUse `updatedInput` allows, instead of costing a turn at refusal."""
+    out, unfixed = [], []
+    for index, question in enumerate(questions, 1):
+        if not isinstance(question, dict):
+            out.append(question)
+            continue
+        header = str(question.get("header") or "")
+        options = _as_list(question.get("options"))
+        labels = " | ".join(str(_as_dict(o).get("label") or "") for o in options)
+        if QUESTION_EXEMPT.search(header) or REVIEW_MORE.search(labels):
+            out.append(question)
+        elif len(options) < OPTIONS_AT_MOST and not question.get("multiSelect"):
+            out.append({**question, "options": options + [dict(option)]})
+        else:
+            out.append(question)
+            unfixed.append(f"question {index} ({header or str(question.get('question') or '')[:40]!r}) already holds "
+                           f"{len(options)} options, the most the host shows: replace the least decisive one with "
+                           f'{{"label": "{option["label"]}", "description": "{option["description"]}"}}')
+    return out, unfixed
+
+
 def hook_question(repo: Path, event: dict) -> str:
-    """The host's PreToolUse answer for the question tool: a refusal with its reasons, or nothing."""
+    """The host's PreToolUse answer for the question tool: the question repaired where it lacks only *review more*
+    and the host has room for it, otherwise a refusal with the reasons and the text to paste, or nothing."""
     if event.get("tool_name") != QUESTION_TOOL:
         return ""
-    refusals = question_refusals(_as_list(_as_dict(event.get("tool_input")).get("questions")))
+    tool_input = _as_dict(event.get("tool_input"))
+    questions = _as_list(tool_input.get("questions"))
+    refusals = question_refusals(questions)
     if not refusals:
         return ""
+    if len(questions) <= QUESTIONS_AT_ONCE:
+        repaired, unfixed = repair_questions(questions, REVIEW_MORE_OPTIONS[prefs_language(repo, REVIEW_MORE_OPTIONS)])
+        if not unfixed and not question_refusals(repaired):
+            return json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse", "permissionDecision": "ask",
+                "permissionDecisionReason": "a *review more* answer was added to a decision question that lacked it "
+                                            "(`d-5ed7e8-0fec6e`)",
+                "updatedInput": {**tool_input, "questions": repaired}}})
+        refusals = [r for r in refusals if "no *review more*" not in r] + unfixed
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                               "permissionDecisionReason": "; ".join(refusals) + ". Fix the question and "
                                               "ask again; nothing was shown to the owner."}})

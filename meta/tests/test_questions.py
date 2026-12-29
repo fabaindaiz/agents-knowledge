@@ -4,6 +4,7 @@ own guard refuses, and the close counts the questions a session asked."""
 from __future__ import annotations
 
 import json
+from unittest import mock
 
 from meta.tests.support import Base, bundle, init_repo
 
@@ -28,11 +29,56 @@ class TheQuestionHook(Base):
         out = B.hook_question(self.repo, event)
         return json.loads(out)["hookSpecificOutput"]["permissionDecision"] if out else ""
 
-    def test_a_decision_question_without_review_more_is_refused(self) -> None:
-        self.assertEqual(self.decision(ask(question("Scope", "A", "B"))), "deny")
+    def test_a_full_decision_question_without_review_more_is_refused(self) -> None:
+        self.assertEqual(self.decision(ask(question("Scope", "A", "B", "C", "D"))), "deny")
 
     def test_one_with_review_more_passes(self) -> None:
         self.assertEqual(self.decision(ask(question("Scope", "A", "Revisar más"))), "")
+
+    def repaired(self, event: dict) -> dict:
+        return json.loads(B.hook_question(self.repo, event))["hookSpecificOutput"]
+
+    def test_a_decision_question_with_room_is_repaired_not_refused(self) -> None:
+        out = self.repaired(ask(question("Scope", "A", "B")))
+        self.assertNotEqual(out["permissionDecision"], "deny")
+        labels = [o["label"] for o in out["updatedInput"]["questions"][0]["options"]]
+        self.assertEqual(labels, ["A", "B", "Review more"])
+
+    def set_language(self, tag: str) -> None:
+        mock.patch.object(B, "effective_prefs", return_value={"conversation": None, "questions": tag,
+                                                              "documentation": None}).start()
+        self.addCleanup(mock.patch.stopall)
+
+    def test_the_added_answer_is_written_in_the_owners_questions_language(self) -> None:
+        self.set_language("es")
+        out = self.repaired(ask(question("Alcance", "A", "B")))
+        labels = [o["label"] for o in out["updatedInput"]["questions"][0]["options"]]
+        self.assertEqual(labels, ["A", "B", "Revisar más"])
+
+    def test_an_answer_added_in_another_language_still_passes_the_rule(self) -> None:
+        self.set_language("es")
+        out = self.repaired(ask(question("Alcance", "A", "B")))
+        self.assertEqual(B.question_refusals(out["updatedInput"]["questions"]), [])
+
+    def test_a_language_the_table_does_not_hold_falls_back_to_english(self) -> None:
+        self.set_language("fr")
+        out = self.repaired(ask(question("Scope", "A", "B")))
+        labels = [o["label"] for o in out["updatedInput"]["questions"][0]["options"]]
+        self.assertEqual(labels, ["A", "B", "Review more"])
+
+    def test_the_repaired_input_passes_the_rule(self) -> None:
+        out = self.repaired(ask(question("Scope", "A", "B")))
+        self.assertEqual(B.question_refusals(out["updatedInput"]["questions"]), [])
+
+    def test_a_full_question_is_refused_with_the_text_to_paste(self) -> None:
+        out = self.repaired(ask(question("Scope", "A", "B", "C", "D")))
+        self.assertEqual(out["permissionDecision"], "deny")
+        self.assertIn("Review more", out["permissionDecisionReason"])
+        self.assertIn("replace", out["permissionDecisionReason"])
+
+    def test_too_many_questions_are_still_refused(self) -> None:
+        out = self.repaired(ask(*[question(f"Q{i}", "A", "B") for i in range(5)]))
+        self.assertEqual(out["permissionDecision"], "deny")
 
     def test_five_questions_in_one_message_are_refused(self) -> None:
         self.assertEqual(self.decision(ask(*[question(f"Q{i}", "A", "Review more") for i in range(5)])), "deny")
