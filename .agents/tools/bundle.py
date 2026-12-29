@@ -966,6 +966,32 @@ def write_privacy_baseline(path: Path, split: BaselineSplit, existed: bool, base
     return len(lines) if not existed else sum(split.stale.values())
 
 
+@functools.lru_cache(maxsize=None)
+def _private_folder_of(folder: Path) -> Path | None:
+    """The private folder of the repository `folder` sits in, resolved, or None outside a repository."""
+    try:
+        top = Path(git(folder, "rev-parse", "--show-toplevel").strip()).resolve()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    try:
+        return (top / private_folder(top)).resolve()
+    except (RefusedError, OSError):
+        return (top / PRIVATE_FOLDER).resolve()
+
+
+def _in_private_folder(path: Path) -> bool:
+    """Whether a file lies in its repository's private folder, which never travels and so is never read."""
+    try:
+        here = path.resolve()
+    except OSError:
+        return False
+    private = _private_folder_of(here.parent if here.parent.is_dir() else Path.cwd())
+    try:
+        return private is not None and here.is_relative_to(private)
+    except OSError:
+        return False
+
+
 def privacy_check(tree: Path | None = None, paths: list[Path] | None = None, terms_file: Path | None = None,
                   commits: tuple[Path, str] | None = None, own: Path | None = None) -> PrivacyReport:
     """Reads every travelling file of a bundle, or the given files, for what could identify somebody.
@@ -1003,7 +1029,11 @@ def privacy_check(tree: Path | None = None, paths: list[Path] | None = None, ter
         report.commits = count
         return report
     if paths:
-        targets = [Target(p, _bundle_rel(p), str(p)) for p in paths]
+        kept = [p for p in paths if not _in_private_folder(p)]
+        skipped = len(paths) - len(kept)
+        if skipped:
+            note += f"; {skipped} file(s) skipped: they are in a private folder, which never travels"
+        targets = [Target(p, _bundle_rel(p), str(p)) for p in kept]
     else:
         tree = _a_bundle(tree if tree is not None else OWN_BUNDLE)
         targets = [Target(tree / rel, rel, rel) for rel in all_files(tree) if not _never_travels(rel)]

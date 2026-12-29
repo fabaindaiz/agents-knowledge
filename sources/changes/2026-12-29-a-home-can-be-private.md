@@ -8,3 +8,8 @@ Changed
   `.agents/` and its proposals are what travel.
 - Unset still reads as today: a home publishes, a carrier keeps its own name private. Nothing changes for a
   repository that does not declare the field.
+- **A private folder is never read, wherever the check is pointed.** The commit check already skipped it, so
+  what a push sends was never judged on it; a check named over the file itself failed on it, which made the
+  folder useless for the one thing it exists for — holding what must not travel. The two agree now, and the
+  run says how many files it skipped and why. Shown end to end on a repository built for the purpose: the
+  same sentence passes inside the private folder and fails in a file that ships.

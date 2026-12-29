@@ -872,6 +872,26 @@ class Privacy(Base):
             plant(agents / "method/prompt-context.md", f"The {own} rules.")
             self.assertEqual(self.rules(B.privacy_check(agents)), [])
 
+    def test_a_private_folder_never_travels_so_it_is_never_read(self) -> None:
+        """The owner, 2026-12-29: private things kept inside a repository, apart from what it publishes. The
+        commit check already skipped the private folder; a check named over the file itself failed on it,
+        which made the folder useless for the one thing it exists for. The two agree now."""
+        repo = init_repo(self.root / "withprivate")
+        agents = make_bundle(repo)
+        (agents / "carrier.toml").write_text('carrier = "r-000000"\nvisibility = "private"\n')
+        private = repo / ".private"
+        private.mkdir()
+        (private / "customers.md").write_text("Written for Acmecorp, by name.\n")
+        terms = self.root / "terms.txt"
+        terms.write_text("Acmecorp\n")
+        report = B.privacy_check(paths=[private / "customers.md"], terms_file=terms)
+        self.assertEqual(report.failures, [])
+        self.assertIn("private folder", "\n".join(report.notes()))
+        with self.subTest("the same words in a file that ships still fail"):
+            plant(agents / "method/prompt-context.md", "Written for Acmecorp, by name.")
+            report = B.privacy_check(paths=[agents / "method/prompt-context.md"], terms_file=terms)
+            self.assertEqual(self.rules(report), ["private-term"])
+
     def test_a_waiver_suppresses_its_line_and_is_listed(self) -> None:
         agents = make_bundle(self.root)
         marker = "<!-- privacy-" + "allow: the maintainer asked, 2026-01-01 -->"
