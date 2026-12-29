@@ -980,3 +980,12 @@ Every proposal a carrier offered that `release.py intake` took in, by its id, th
 | `p-f4ff4a8799` | 0.0.46 | queued as `last-one-wins-memory-loses-the-unreleased-predecessor` |
 | `p-f72571dfd9` | 0.0.46 | another occurrence of `a-check-must-be-seen-to-fail`, to merge |
 | `p-feec19344c` | 0.0.46 | another occurrence of `reproduce-the-checkout-not-only-the-environment`, to merge |
+| `p-1235b43494` | 0.0.49 | queued as `two-doors-are-not-a-guard` |
+| `p-374db91eca` | 0.0.49 | queued as `output-read-through-a-filter-is-not-the-output/tools` |
+| `p-44b3723d37` | 0.0.49 | queued as `a-correction-is-not-safer-than-what-it-corrects/review` |
+| `p-4a1a59e270` | 0.0.49 | queued as `a-probe-that-disables-the-check-it-measures/verification` |
+| `p-503dff59c5` | 0.0.49 | queued as `a-queue-nothing-drains-is-a-parking-lot/records` |
+| `p-7fcb29edb3` | 0.0.49 | queued as `a-fixture-is-incomplete-wherever-its-ignored-data-is-absent/test-data` |
+| `p-87aa84d149` | 0.0.49 | queued as `a-widened-permission-is-verified-in-both-directions/guards` |
+| `p-8fb3e83828` | 0.0.49 | queued as `a-step-a-host-can-refuse-must-survive-refusal/activation` |
+| `p-aaf63f5608` | 0.0.49 | queued as `moving-a-rule-into-code-removes-its-static-backstop/guards` |

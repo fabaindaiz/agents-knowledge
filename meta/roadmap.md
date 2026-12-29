@@ -971,6 +971,16 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
 
 ## Blocked outside
 
+- **`i-5ed7e8-9bb815` · Seventeen proposals already received keep being offered, because three carriers have not
+  pruned.** Counted at the 2026-12-29 gather: of the 26 proposals the carriers offered, only nine were new. Eleven
+  and five come from two carriers still at 0.0.32, and one from a carrier at 0.0.45; all seventeen were taken in at
+  0.0.46 and are waiting for `bundle.py proposals --prune` in the carrier that wrote them. **Nothing is at risk** —
+  `intake` skips a proposal already in `meta/tracking/received.md`, so none can be taken in twice — and nothing here
+  can fix it: a proposal is its carrier's, and this repository writes into no carrier. What unblocks it: each of
+  those three carriers running its own prune in its own session, which for the two at 0.0.32 is the same session
+  that would finally adopt a release. Until then every cycle will announce a number about three times the real one,
+  which is itself a reason to read the *new* count rather than the offered count.
+
 - **`i-5ed7e8-cc4f16` · Six carriers on this machine, outside the folder this carry reached, are still at 0.0.40.**
   The owner chose the ten of one folder for 0.0.41's carry; the others follow their own review routes. What unblocks
   it: the owner's word to carry them, from a meta-session where they are open.

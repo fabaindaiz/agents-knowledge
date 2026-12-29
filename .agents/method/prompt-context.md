@@ -321,6 +321,18 @@ is not implemented anywhere yet.
 
 **Prevents:** documented architecture that nobody can tell has already eroded.
 
+**A widened permission is verified in both directions, in the same sitting.** When an operator loosens a rule
+so that work the agent kept being refused can proceed, *done* means two things, not one: the acts it was widened
+for are exercised **on real work** and seen to pass, and the acts it must still refuse are re-probed and seen to
+still refuse. Exercising only the newly allowed path proves the change took effect and says nothing about its
+blast radius; re-checking only the refusals proves nothing changed, which is the other failure. Run both at once,
+while the person who knows what the widening was meant to reach is still the one asking — and exercise the new
+path by doing the next real piece of work through it end to end rather than by a contrived case, so the
+verification also delivers. Measured where three narrow rules were added after six counted refusals of a
+reviewed, gated fast-forward and its push: the second half mattered more than the first, because the rules were
+written as one prefix pattern and one exact string, and only probing the destructive neighbours — a forced push,
+a mirrored push, a commit that skips the hooks — shows which commands those patterns do and do not match.
+
 **A ratchet that counts a syntactic form enforces the form, not the intent.** Before choosing what to count,
 name the actor the rule is about: a prohibition meant to restrain an automated agent, counted as occurrences of a
 call in the source, fails the gate on legitimate code people wrote for the product itself. The rule and the count
@@ -644,6 +656,21 @@ Two rules fall out of that, and both generalise:
 What "look at it" means per domain: render and open the image; run the CLI and
 read the output; print the generated file; hit the endpoint and read the JSON;
 open the built page; read the log line as an on-call engineer would at 3am.
+
+**Output read through a filter is not the output.** A command piped into a
+truncation, a `grep` or a tail is a different command, and a conclusion drawn
+from what came out the far end is a conclusion about the pipeline. Two failures
+share this one cause and they fail in opposite directions: a person reads a
+listing whose first line was cut and concludes the tool omits what it in fact
+printed first; and a gate reads a check through a pipe, which hands it the
+filter's exit status instead of the check's, so a failure that printed its own
+verdict is recorded as a pass. The rule is the same for both: **re-read a
+surprising result unfiltered before acting on it**, never raise a defect against
+a tool whose whole output was never seen, and never let a step's success depend
+on a status that a pipe has replaced — run the step alone, or under
+`set -o pipefail`. Counted in this bundle's home: three incidents in three
+sessions, two of them with the rule already written down, which is why it is
+here and also in the checks rather than in memory.
 
 **Prevents:** the defect class that every automated check passes and every human
 sees immediately.
@@ -1024,6 +1051,25 @@ something. **Each finding comes with its proof** — the command, the test or th
 line; one without is reported unconfirmed. The changelog's *Review* records the
 findings confirmed and rejected, the tokens and the minutes, where the harvest
 reads them. No split by area: k specialists against k generalists is unsettled.
+
+**A setup step the host can refuse must survive being refused.** The dangerous
+shape is a setup whose halves carry different permission profiles: one half
+wires behaviour and is normally allowed, the other restricts access or
+attribution and is normally denied — and the agent cannot tell them apart,
+because a denial arrives as an exception rather than as a result. So the step
+reports itself complete when only the half it was allowed to write went in,
+which is the worst of the three possible outcomes. The refusal is correct and is
+not the defect: a host that forbids an agent its own permission file is doing
+its job, and often the check that forbids it runs *before* the file's own rules
+are read, so nothing written inside the file can grant what was already denied.
+Write such a step so that it is **attempted where it can be attempted, and
+otherwise printed literally as the operator's step, marked as owed**; make one
+function the only writer, so the refusal is caught in one place; and never let
+the setup's own report say *done* for a half that never landed. Measured in one
+tool: its setup wired the event handlers, never wrote the companion blocks
+restricting file access and attribution, and printed success every time, over
+four consecutive refusals by four different routes to the same file in one
+session.
 
 And the direction that is easy to forget: **the host repo usually knows
 something the method does not.** A convention you would not have chosen, which

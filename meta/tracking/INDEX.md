@@ -15,7 +15,7 @@ None.
 - `one-path-for-every-source` — Merged 2026-09-24 into same-answer-or-refuse as its first remedy (remove the second path, else hold it to exact agreement); its measured … · superseded by `same-answer-or-refuse`
 - `store-choices-not-defaults` — Merged 2026-09-24 into persist-inputs-derive-verdicts, of which it was the application to preferences (a stored default is a frozen … · superseded by `persist-inputs-derive-verdicts`
 
-## Candidates in the queue (332)
+## Candidates in the queue (336)
 
 - `a-press-handler-removes-the-chance-to-abort` — K, since 0.0.40 · lacks an occurrence in a second repository; and whether a competent model already defaults to release
 - `the-error-path-discards-what-the-user-typed` — K, since 0.0.40 · lacks an occurrence in a second repository
@@ -349,6 +349,10 @@ None.
 - `a-declared-response-window-is-sized-on-the-hanging-failure` — K, since 0.0.46 · lacks a second carrier; and a measurement of how often the hanging path is the one left unmeasured, which one occurrence cannot show
 - `one-sided-log-of-a-two-sided-exchange` — K, since 0.0.46 · lacks a second carrier, and a case where the missing half is the response rather than the request
 - `last-one-wins-memory-loses-the-unreleased-predecessor` — K, since 0.0.46 · lacks a second carrier; and a case where the overwritten holder is production code rather than a tool
+- `a-correction-is-not-safer-than-what-it-corrects/review` — M, since 0.0.49 · lacks a second carrier; and a cheap check that could catch a correction published without a re-run
+- `a-queue-nothing-drains-is-a-parking-lot/records` — M, since 0.0.49 · lacks a second carrier; and a measurement of whether an unassigned exit step is the general cause or only this one's
+- `a-fixture-is-incomplete-wherever-its-ignored-data-is-absent/test-data` — K, since 0.0.49 · lacks a second carrier; and whether the general form covers generated fixtures as well as ignored ones
+- `moving-a-rule-into-code-removes-its-static-backstop/guards` — M, since 0.0.49 · lacks a second carrier; and whether the same shape holds on platforms whose rule engines compose differently
 
 ## Offered again, to merge (87)
 
@@ -440,7 +444,7 @@ None.
 - `a-check-must-be-seen-to-fail` — another occurrence to merge
 - `reproduce-the-checkout-not-only-the-environment` — another occurrence to merge
 
-## Answered: admitted, folded, refused or dropped (377)
+## Answered: admitted, folded, refused or dropped (378)
 
 - `per-build-retrained-inputs-defeat-delta-updates` — **admitted at 0.0.49**: the five steps: it changes whether a per-build retrained component is allowed on a delta delivery path; general …
 - `a-retry-loop-needs-a-ceiling-and-a-dead-letter` — **admitted at 0.0.49**: the five steps: it splits one policy into two, the classification and the ceiling, and names the status-translation …
@@ -450,6 +454,7 @@ None.
 - `a-shared-vocabulary-hides-opposite-defaults` — **admitted at 0.0.49**: the five steps: it makes a finding quote the fallback line before claiming a missing row is a hole; general …
 - `an-optional-field-entering-a-digest-changes-it` — **admitted at 0.0.49**: the five steps: it changes how an optional field enters a hashed input; general; JSON canonicalization, canonical …
 - `a-text-rule-is-not-a-boundary` — **admitted at 0.0.49**: the mechanism's own documentation says a text-matching rule is not a boundary, and a session here had recorded one …
+- `two-doors-are-not-a-guard` — **admitted at 0.0.49**: admitted as a note: it changes a decision (a third guard is the wrong move), passes the generality test, cites the …
 - `batch-get-is-unordered` — **admitted at 0.0.48**: the five steps read by the release: it changes a join from position to key; general with no project noun; set …
 - `committed-secret-is-not-a-gitignore-fix` — **admitted at 0.0.48**: the five steps read by the release: it changes the remedy from untracking to rotating and scanning the range …
 - `fix-at-the-call-site-leaves-the-others` — **admitted at 0.0.48**: the five steps: it changes the fix from the caller to the contract, or forces the count; general …

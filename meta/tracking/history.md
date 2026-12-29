@@ -18,6 +18,11 @@ row here is a release's decision, with its reason.
 | `a-shared-vocabulary-hides-opposite-defaults` | **admitted at 0.0.49**: the five steps: it makes a finding quote the fallback line before claiming a missing row is a hole; general; open-world and closed-world assumptions consulted and cited, with the note saying neither covers the comparative case; one episode across two sibling systems, the wrong finding caught before it was acted on; no note covers it |
 | `an-optional-field-entering-a-digest-changes-it` | **admitted at 0.0.49**: the five steps: it changes how an optional field enters a hashed input; general; JSON canonicalization, canonical CBOR and hash-order randomisation consulted and cited; one change carrying both faults, caught before deploy; no note covers it |
 | `a-text-rule-is-not-a-boundary` | **admitted at 0.0.49**: the mechanism's own documentation says a text-matching rule is not a boundary, and a session here had recorded one as withholding the means; the note's job is the enforcer column |
+| `two-doors-are-not-a-guard` | **admitted at 0.0.49**: admitted as a note: it changes a decision (a third guard is the wrong move), passes the generality test, cites the hand-written sink lists taint analysis depends on, and has two occurrences in two repositories of different kinds |
+| `a-probe-that-disables-the-check-it-measures/verification` | **admitted at 0.0.49**: a note: four probes wrong rather than the thing probed, a second occurrence on a different mechanism, and the manipulation check behind it |
+| `output-read-through-a-filter-is-not-the-output/tools` | **applied at 0.0.49**: applied into principle 14: a filter changes what a command means, for a reader and for a gate; third incident in three sessions, and the home's own check is item i-5ed7e8-602fe4 |
+| `a-widened-permission-is-verified-in-both-directions/guards` | **applied at 0.0.49**: applied into principle 2: both directions in the same sitting, the new path exercised on real work and the refusals re-probed |
+| `a-step-a-host-can-refuse-must-survive-refusal/activation` | **applied at 0.0.49**: applied into principle 19: attempted where it can be attempted, printed as the operator's step otherwise, never reported done for a half that never landed |
 
 ## Taken out of the queue for the release 0.0.48
 
