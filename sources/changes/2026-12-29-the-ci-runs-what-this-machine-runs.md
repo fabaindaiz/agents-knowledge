@@ -8,3 +8,7 @@ Fixed
   and `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM` set to `/dev/null`. Under that, the four were seen to
   fail and then to pass, and the whole suite was run again to find any other test resting on the same
   thing. There were none.
+- **The runner is given a git identity**, which it does not have by default. The tests no longer need one,
+  but `red-check` replays each fix's tests on the commit before it and on the commit itself, so it runs code
+  as it stood then — including commits written before the fix above. History is not rewritten to suit the
+  runner; the runner is given what every development machine already has.

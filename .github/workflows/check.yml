@@ -21,6 +21,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: A git identity, which a runner has none of
+        # `red-check` replays each fix's tests on the commit before it and on the commit itself, so it runs
+        # code as it stood then — including commits whose tests built a repository without an identity of
+        # their own. A runner has no global one, and `git commit` exits 128 without it. History is not
+        # rewritten to suit the runner; the runner is given what every development machine already has.
+        run: |
+          git config --global user.email "ci@example.invalid"
+          git config --global user.name "ci"
       - name: The tools' tests
         run: python3 -m unittest discover -s meta/tests -t .
       - name: The bundle verifies as a carrier would verify it
