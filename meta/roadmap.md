@@ -20,39 +20,41 @@ something else depends on — because that is what decides its order.
 
 **Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
 into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
-entry is `s-5ed7e8-f16e0b`, 2026-12-28. It holds what this leaves out.
+entry is `s-5ed7e8-f16e0b`, 2026-12-28, with this close's entry after it. It holds what this leaves out.
 
-**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and now holds eleven fragments,
-including one new note.** `main` is clean and pushed. The queue stands at 75 decidable rows.
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and holds twelve fragments,
+including one new note.** `main` is clean and pushed. The queue stands at 75 decidable rows. The owner's word
+at the 2026-12-29 close: **0.0.49 keeps accumulating, it is not cut yet.**
 
-**The gate is no longer the problem it was.** Measured rather than guessed, twice: the full gate was about
-260 s and crossed the host's tool timeout every time. The suite now runs one process per shard, four at a
-time, and a lane sent to measure the slow shards **refuted the premise** — the fixtures cost almost nothing;
-one caller was re-executing the shipped tool as a module several hundred times inside one test. With that
-cached the suite is **49 s** and `check` 30 s, every test passing. What is left of `i-5ed7e8-14398a` is one
-option that needs the owner: the same report measures a second re-parse inside the privacy and verify checks,
-worth about fifteen seconds more, but it is a cache **inside the shipped tool**, where a stale entry would let
-the privacy check pass a line it should flag.
-
-**Nine items closed on 2026-12-28, and three of them were closed by reading rather than by work:**
-`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312` and half of `i-5ed7e8-408166` were already done and only their rows were
-stale. The rest: the gate keeps its index to itself (`i-5ed7e8-c22ccf`), `plan page --body`
+**Ten items closed across 2026-12-28 and the close that followed it**, three of them by reading rather than by
+work (`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312` and half of `i-5ed7e8-408166` were already done and only their rows
+were stale). The rest: the gate keeps its index to itself (`i-5ed7e8-c22ccf`), `plan page --body`
 (`i-5ed7e8-49b3cc`), the delegate ceiling counts launches rather than the host's repeated firings of its hook
-(`i-5ed7e8-3eb141`, which had been refusing legitimate batches), `bundle.py id` warns of the privacy rules
-before a row is written (`i-5ed7e8-592937`), the guard logs every call it decides (`i-5ed7e8-79b1d8`), and the
-nearby-id window reaches two lines.
+(`i-5ed7e8-3eb141`), `bundle.py id` warns before a row is written (`i-5ed7e8-592937`), the guard logs every
+call it decides (`i-5ed7e8-79b1d8`), the nearby-id window reaches two lines, and the question hook now repairs
+a decision question instead of refusing it (`i-5ed7e8-a33a53`).
 
-**A candidate cause, recorded and unproven:** the shell lint returns silently unless it believes commands run
-under zsh, deciding that from the shell named in the environment it is handed, and this machine's login shell
-is not zsh although its commands run under zsh. Checked from a tool shell the same hour the detection answered
-correctly, so it is live and unproven. The new guard log is what settles it.
+**The gate is no longer the problem it was.** Measured twice rather than guessed: it was about 260 s and
+crossed the host's tool timeout every time. A lane sent to measure the slow shards **refuted the premise** —
+the fixtures cost almost nothing; one caller was re-executing the shipped tool as a module several hundred
+times inside one test. With that cached the suite is **48 s** and `check` 30 s. What is left of
+`i-5ed7e8-14398a` needs the owner: a second cache worth about fifteen seconds, but **inside the shipped tool**,
+where a stale entry would let the privacy check pass a line it should flag.
 
-**Waiting on the owner:** whether 0.0.49 keeps accumulating or is cut; whether the nearby-id rule should fail
-rather than warn; and the cache inside the shipped tool above.
+**The finding of the close, and it governs the week's work:** a hook the home changes is not the hook the home
+runs. The installed plugin wires the same events to the bundle **its own release ships**, and it stood three
+releases behind the tree. Every hook change made here is inert until a release is cut and the plugin updated.
+Recorded as `i-5ed7e8-2cf3f2`; the plugin was moved to 0.0.48 at the close.
+
+**Also recorded, unproven:** the shell lint returns silently unless it believes commands run under zsh, and
+this machine's login shell is not zsh although its commands run under zsh. The new guard log settles it.
+
+**Waiting on the owner:** whether the nearby-id rule should fail rather than warn; the cache inside the shipped
+tool; and one round of `decision-review` on the review turn's format (`i-5ed7e8-29884d`).
 
 **To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
-list, list the carriers in `~/.config/agent-guides/carriers.toml`. About fifty items stay open in *Next*; the
-next queue batch, oldest first, is the largest of them and is days of reading.
+list, list the carriers in `~/.config/agent-guides/carriers.toml`, and check which release the installed plugin
+runs. About fifty items stay open in *Next*; the next queue batch, oldest first, is days of reading.
 
 ## Standing rules and facts
 
@@ -77,6 +79,37 @@ never committed; the names of private carriers are in the local private-terms li
 `v0.0.20` exists only on a local backup branch, never tagged or pushed.
 
 ## Next
+- **`i-5ed7e8-2cf3f2` · A hook the home changes is not the hook the home runs.** Found 2026-12-29 at the close,
+  while verifying `i-5ed7e8-a33a53`. The installed `ag-core` plugin wires `AskUserQuestion`, `Bash` and the
+  delegate events to **the bundle inside its own installed release**, and the project's settings wire some of
+  the same events to the working tree's copy. Both fire, and a refusal from either wins. So every change made
+  here to a hook — the delegate ceiling, the guard's log, the question's repair, all of them this week — is
+  **inert in this repository until a release is cut and the plugin updated**, however green the tests are.
+  Measured at this close: the plugin stood three releases behind the tree, at 0.0.45 against 0.0.48, and the
+  version gap was invisible: nothing reports it, and a session reads its own source and believes it. *What to
+  build:* the session-start line, or `bundle.py close`, says which release each installed plugin runs and
+  whether it is behind this tree. *Guard against:* reporting a difference as a failure — a carrier behind the
+  newest tag is the normal state (`release.py align` already says so); here it is only reported.
+  *Collision:* the session-start hook and `close`. *Estimate:* about an hour.
+- **`i-5ed7e8-602fe4` · The guard warns when a check is read through a filter that drops its exit status.**
+  **Third incident, counted across three sessions** by searching the logs rather than from memory: 2026-12-23,
+  2026-12-28 and 2026-12-29, each one a gate or a check whose output was piped — usually into `tail` to keep
+  the reply short — so a failure printed its verdict under a successful exit and was read as a pass. The
+  2026-12-29 one came within the hour of relying on the card that names the shape. A card and a proposal
+  (`p-374db91eca`, `refusal-must-not-read-like-an-answer`) already exist and have not stopped it: three
+  incidents with the rule loaded is the argument for the next rung, as `i-5ed7e8-a33a53` was. *What to build:*
+  the Bash guard already parses the command; when a pipeline's first element is one of this repository's
+  checks or gates and the command carries no `set -o pipefail`, it asks, naming the status that would be lost.
+  *Guard against:* firing on an ordinary `git log | head`, which loses nothing that is read. *Collision:*
+  `bundle.py hook guard`. *Estimate:* under an hour, one test file.
+- **`i-5ed7e8-29884d` · The review turn's format has no home in the repository.** `bundle.py memory-diff` at the
+  2026-12-29 close listed it as held only in this machine's memory: short blocks, one *review more* answer that
+  opens a tree of modes, teach-back on a costly decision, and the skills offered as a table before a plan. The
+  *review more* half is now a decision with an enforcer (`d-5ed7e8-0fec6e`, the question hook); the other three
+  are nowhere, and nothing in `sources/` holds the words. A rule in one machine's memory is reverted silently on
+  every other machine. *Why it is not simply written:* the owner's standing rule is that anything about how they
+  are asked is designed with them, one decision per turn, before it is written — so this is a short
+  `decision-review`, not an edit. *Estimate:* one round with the owner, then under an hour.
 - **`i-5ed7e8-c22ccf` · The gate hands every test process its own `GIT_INDEX_FILE`.** Found 2026-12-28 while
   measuring the gate: `commit_files` sets `GIT_INDEX_FILE` so its steps read the export's index, and the
   environment passes through the test runner into every test process, where each test builds its own
@@ -232,21 +265,25 @@ never committed; the names of private carriers are in the local private-terms li
   argument for the rung. *Collision:* `bundle.py hook question` and whatever composes a question message.
   *Estimate:* under an hour.
   **Counted 2026-12-23 over this machine's transcripts: twelve firings in 127 questions, about one in ten, which makes it the most-tripped rule in the whole system** — more than the entire guard (`meta/reviews/2026-12-23-where-the-friction-actually-is.md`). It has been carried as a second, then a fourth occurrence; it is twelve, and the agent trips it repeatedly *within* one session, which is the repetition the alert literature says destroys a warning. **Promote it: it is the one rule whose fix is backed by a count.**
-  **Built 2026-12-28 and deliberately NOT merged**, on the branch `feat/the-question-carries-review-more`.
+  **Done 2026-12-29** (`203546a`), after a day held unverified.
   A lane established from the host's own binary, and from `meta/reviews/2026-12-07-secrets-and-agent-software.md`,
   that a pre-tool hook here can rewrite a tool's input, and used it: a decision question with room for another
   answer gets the missing one appended and goes through, and only a question that cannot be repaired — already
   at the host's cap, or a multiple-choice one — is still refused, now with the exact text to paste. That is the
-  promotion the item asked for. **Why it is held:** it was never run against the host. Unit tests show the hook
-  emits the right answer; they do not show that this host accepts a rewritten input together with an *ask* for
-  this tool. If it does not, the failure is the bad one — a refusal that used to work becomes nothing at all,
-  which is this repository's own `a-text-rule-is-not-a-boundary` arriving on the day it was admitted. **And it
-  cannot be tried here:** this repository's settings run its own question guard for that tool and not the
-  bundle's, so the repaired path is unreachable in the home and only carriers would meet it. **What settles it,
-  and it is the owner's:** run one real question of two answers with no *review more* in a carrier that runs the
-  bundle's hook. If the dialog does not appear, the decision becomes *allow*; if the rewritten input is ignored,
-  the old refusal returns, one line either way. A third thing waits with it: the appended answer is in English,
-  so a question asked in another language would carry one English answer.
+  promotion the item asked for. It was held one day because it had never been run against the host, and a
+  repaired refusal that the host ignores is worse than the refusal it replaces — this repository's own
+  `a-text-rule-is-not-a-boundary`, arriving on the day it was admitted.
+  **Verified 2026-12-29, against the host and not by argument.** A pre-tool hook was wired for one command to
+  return `permissionDecision` with a rewritten `updatedInput`; the rewritten command is what ran. The host
+  applies a hook's rewritten input, so the repair reaches the dialog.
+  **The held item's own reason was wrong, and finding that out was worth more than the item.** It said the
+  repaired path could not be tried here because this repository runs its own question guard for that tool. It
+  runs both: the installed `ag-core` plugin wires the same tool to **the bundle its own release ships**, and
+  that copy stood at 0.0.45 while the tree was at 0.0.48. **The hook a session actually obeys is the plugin's,
+  not the working tree's** — so no change to the question, delegate or guard hooks takes effect in this
+  repository until a release is cut *and* the plugin updated. The plugin was moved to 0.0.48 at this close.
+  The appended answer is now written in the owner's questions language, which the guard's messages already
+  were; both read the preference in one place.
 - **`i-5ed7e8-15c154` · A figure an agent writes is run through the privacy rules before the line is written, not
   at the commit.** Third occurrence of the same shape, now counted across sessions: the `exact-count` rule refused
   commits on figures the agent had just written, twice on 2026-12-22 alone (a test count in a plan, a cap in a

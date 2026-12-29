@@ -2,7 +2,43 @@
 
 The roadmap's *Where we are* as it stood before `MANIFEST.md` capped it at 500 words (2026-10-07), moved here whole, newest first. From then on, the home's session log: every close adds the hand-off it replaces at the top, unedited, and a close's friction counts search it. What is still open lives in the roadmap's items.
 
+## 2026-12-28, replaced at the close of 2026-12-29
 
+**Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
+into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: the last
+entry is `s-5ed7e8-f16e0b`, 2026-12-28. It holds what this leaves out.
+
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating and now holds eleven fragments,
+including one new note.** `main` is clean and pushed. The queue stands at 75 decidable rows.
+
+**The gate is no longer the problem it was.** Measured rather than guessed, twice: the full gate was about
+260 s and crossed the host's tool timeout every time. The suite now runs one process per shard, four at a
+time, and a lane sent to measure the slow shards **refuted the premise** — the fixtures cost almost nothing;
+one caller was re-executing the shipped tool as a module several hundred times inside one test. With that
+cached the suite is **49 s** and `check` 30 s, every test passing. What is left of `i-5ed7e8-14398a` is one
+option that needs the owner: the same report measures a second re-parse inside the privacy and verify checks,
+worth about fifteen seconds more, but it is a cache **inside the shipped tool**, where a stale entry would let
+the privacy check pass a line it should flag.
+
+**Nine items closed on 2026-12-28, and three of them were closed by reading rather than by work:**
+`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312` and half of `i-5ed7e8-408166` were already done and only their rows were
+stale. The rest: the gate keeps its index to itself (`i-5ed7e8-c22ccf`), `plan page --body`
+(`i-5ed7e8-49b3cc`), the delegate ceiling counts launches rather than the host's repeated firings of its hook
+(`i-5ed7e8-3eb141`, which had been refusing legitimate batches), `bundle.py id` warns of the privacy rules
+before a row is written (`i-5ed7e8-592937`), the guard logs every call it decides (`i-5ed7e8-79b1d8`), and the
+nearby-id window reaches two lines.
+
+**A candidate cause, recorded and unproven:** the shell lint returns silently unless it believes commands run
+under zsh, deciding that from the shell named in the environment it is handed, and this machine's login shell
+is not zsh although its commands run under zsh. Checked from a tool shell the same hour the detection answered
+correctly, so it is live and unproven. The new guard log is what settles it.
+
+**Waiting on the owner:** whether 0.0.49 keeps accumulating or is cut; whether the nearby-id rule should fail
+rather than warn; and the cache inside the shipped tool above.
+
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
+list, list the carriers in `~/.config/agent-guides/carriers.toml`. About fifty items stay open in *Next*; the
+next queue batch, oldest first, is the largest of them and is days of reading.
 
 ## Replaced 2026-12-28, later the same day (after the lanes)
 
