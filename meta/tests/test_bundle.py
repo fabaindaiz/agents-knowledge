@@ -929,6 +929,21 @@ class Privacy(Base):
         problems = B.private_folder_problems(repo, B.read_carrier(agents) or {})
         self.assertTrue(any("own_terms" in p for p in problems), problems)
 
+    def test_a_repository_may_name_its_own_version_whatever_it_is(self) -> None:
+        """Found 2026-12-29 by a second home cutting its first release. The exemption was the literal shape
+        `0.0.x`, so a bundle that leaves 0.0 fails its own gate on the plugin manifests it generates, and a
+        home numbering its line differently fails from its first commit. The version is read, not assumed."""
+        # Written in pieces: a literal pin in this file would be read by the check over the tools themselves,
+        # where it names nobody's own version.
+        mine, theirs = ".".join("140"), ".".join("999")
+        repo = init_repo(self.root / "ownversion")
+        agents = make_bundle(repo, version=mine)
+        plant(agents / "method/prompt-context.md", '{"version": "%s"}' % mine)
+        self.assertEqual(self.rules(B.privacy_check(agents)), [])
+        with self.subTest("somebody else's pin is still a pin"):
+            plant(agents / "method/prompt-context.md", '{"left-pad": "%s"}' % theirs)
+            self.assertEqual(self.rules(B.privacy_check(agents)), ["version-pin"])
+
     def test_a_waiver_suppresses_its_line_and_is_listed(self) -> None:
         agents = make_bundle(self.root)
         marker = "<!-- privacy-" + "allow: the maintainer asked, 2026-01-01 -->"
