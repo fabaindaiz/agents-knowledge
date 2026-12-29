@@ -94,7 +94,7 @@ never committed; the names of private carriers are in the local private-terms li
   build:* the session-start line, or `bundle.py close`, says which release each installed plugin runs and
   whether it is behind this tree. *Guard against:* reporting a difference as a failure — a carrier behind the
   newest tag is the normal state (`release.py align` already says so); here it is only reported.
-  *Collision:* the session-start hook and `close`. *Estimate:* about an hour.
+  *Collision:* the session-start hook and `close`. *Estimate:* about an hour. **Done 2026-12-29:** the session start now carries `plugin_level_line`, which names the release the installed plugin runs beside the one this tree holds, and says that a hook, a skill or an agent changed since then is not what a session runs. It reports and never fails. Seen live in this repository the day 0.0.49 was cut: *the installed plugin runs 0.0.48 and this tree holds 0.0.49*. It is said in a home too, which `plugin_ref_warnings` never was, and a home is where hooks are edited.
   **Half done 2026-12-29** (`a0a919b`): the tie now goes to the tree, so a plugin level with it no longer takes
   the hook, and a test walks the whole matrix — every hook, every event it is wired to, the plugin older, level
   and newer — asserting the copy that answers is the newest available. **What is left is the reporting:** nothing
@@ -137,7 +137,7 @@ never committed; the names of private carriers are in the local private-terms li
   an ambiguity. The measurement was right and the conclusion drawn from it was not. The same holds for the reviewer agent. This is the
   shape of `two-doors-are-not-a-guard` one layer up: the hooks were given a rule on 2026-12-29 and the skills were
   not. *What to build:* the same property, stated once — for each name the copy that answers is the newest
-  available — and, where the host decides and the tool cannot, a line at the session start naming which copy will
+  available — and, where the host decides and the tool cannot, a line at the session start naming which copy will **Answered 2026-12-29 by the same line** (`i-5ed7e8-2cf3f2`): the host decides, and it decides plainly — both copies load, the bare name is this repository's own, `plugin:<name>` is the release's — so what the session needs told is which release the plugin runs, which the session start now says. There is no ambiguity left to resolve, only a version to report.
   answer. *Guard against:* a carrier that holds only the plugin's copy, where there is nothing to compare.
   *Estimate:* an hour, after reading how the host resolves a name it sees twice — which is not documented here and
   must be measured, not assumed.
@@ -396,7 +396,7 @@ never committed; the names of private carriers are in the local private-terms li
   reads only whole code spans in the skills, not paths inside a longer command or a link, nor `agents/*.md`, which
   is copied to `.claude/` too; a wider grep finds none today. (3) `SkillPathsCheckedAtHome` now runs the rule on a
   tree, but nothing runs `release.py check` itself against a bare path. *Estimate:* an hour with tests.
-  *Collides with:* the trigger harness, `release.py check`.
+  *Collides with:* the trigger harness, `release.py check`. **Done 2026-12-29**, all three. (1) The listing check demands the **bare** name: a plugin's namespaced copy of the same name no longer stands in for the project's own, whose body differs, and the run names the copy it did find. The test that pinned the old behaviour was corrected with its reason. (2) The bare-path rule reads a path wherever it would be followed — inside any code span, however long, and in any link target — and over `agents/*.md` as well as the skills; prose is left alone, since nobody runs prose. It finds none in the tree today, as predicted. (3) `release.py check` itself is now seen to refuse a bare path, planted and removed by the test.
 - **`i-5ed7e8-79b1d8` · The zsh guard let through a command it refuses when replayed: the fourth incident of
   `i-5ed7e8-4cf7df`, the first since the guard was wired.** On 2026-12-01 a command built a list in a loop
   (`L=""; for r in …; do L="$L $S/$r"; done`) and expanded it unquoted (`register . $L`); `register` received one
@@ -509,7 +509,7 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   run `git checkout --detach <sha>` first, which every brief carried after the first time; one lane's `reset` was
   refused and it used `checkout`. Say it once in the method's delegation rule (the brief names the commit to start
   from), or have the merging session push the branch first where pushing is allowed. *Estimate:* one sentence in
-  `prompt-sync.md` *Worktrees*, 5 min. *Collides with:* the coding budget if it went into §*Long runs and delegates*.
+  `prompt-sync.md` *Worktrees*, 5 min. **Done 2026-12-29:** the rule now says the brief names the commit a worktree starts from (`git rev-parse HEAD` before the launch), or the branch is pushed first where pushing is allowed, because a host cuts the worktree from the remote main or the last pushed head and not from the local branch. *Collides with:* the coding budget if it went into §*Long runs and delegates*.
 - **`i-5ed7e8-33c9b5` · What is left of the intermittent `red-check` verdict: two lows and one decision.** **The
   verdict itself is explained and closed (2026-11-26):** the judged commit's own code built its scratch index as a
   copy of the real one, so git trusted a file changed in the same second at the same size (racy git) and exported the
@@ -564,6 +564,7 @@ Items still here that 0.0.23 shipped move to *Done* at its close.
   different ids; nothing for a host other than Claude Code. The owner chose to record them and cut 0.0.36
   (`d-5ed7e8-e09f5f`). *Estimate:* the text fixes 45 min wall, 150k tokens, one round; the re-run on fresh copies
   30 min, 250k tokens. *Collides with:* the update and harvest sessions' token budgets.
+  **Text half closed 2026-12-29, by verification rather than by editing.** Every gap listed above was read against the current text, one by one, and the thirteen releases since 2026-11-25 had already answered them: the unattended rule exists and names what it may not decide; an old outbox is named by `verify` before Phase 1; a later harvest's branch and the log entry are both covered; the update's `Reads:` omits `prompt-harvest.md` **correctly**, since the harvest runs in a session of its own and is not loaded by the update; the decisions migration names `--migrate`; the "Phase 4 names" lines are gone; and a host other than Claude Code is addressed where the agent folder is named. The contradiction that mattered — a delegated agent writing nothing against never leaving a refusal unwritten — reads *a delegated agent reports it instead*. **Nothing was edited, because nothing was wrong**; inventing a change to close an item is how a text acquires rules nobody needed. *What is left is the measurement*, not the text: the re-run on fresh copies that would count the guessed steps again and show whether the count fell. It needs two disposable carrier copies and about 250k tokens, and it is the only thing that can prove the gaps closed in practice rather than on the page.
 - **`i-5ed7e8-a3a0a1` · Private channels for what does not travel between machines: research, then a pilot.** The owner's
   note at `d-5ed7e8-5751b6`: the manifest, the private-terms list and the agent's local memory never travel
   through a public repository; which private channels could carry them (a private configuration repository, an

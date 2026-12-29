@@ -3512,19 +3512,43 @@ def commit_files(message: str, files: list[str], root: Path = ROOT, gate=COMMIT_
     return 0
 
 
-_BARE_BUNDLE_PATH = re.compile(r"`((?:method|knowledge|tools|agents|incoming|proposals)/[^`\s]+\.(?:md|py|toml))`")
+_BUNDLE_PATH = r"(?<![\w./-])((?:method|knowledge|tools|agents|incoming|proposals)/[^`\s)\]]+\.(?:md|py|toml))"
+_CODE_SPAN = re.compile(r"`([^`\n]+)`")
+_LINK_TARGET = re.compile(r"\]\(([^)\s]+)")
+_BARE_BUNDLE_PATH = re.compile(_BUNDLE_PATH)
+
+
+def _bare_bundle_paths(text: str) -> list[str]:
+    """Every bundle path written so it would be followed, but from the wrong root (`i-5ed7e8-443cff`, low 2).
+
+    It used to match only a span that was *nothing but* the path, so `method/x.md` inside a longer command,
+    and the target of a link, both went unseen. A path is read where a reader or a tool would follow it: in
+    any code span, however long, and in any link target. Prose is left alone, since nobody runs prose.
+    """
+    found = []
+    for span in _CODE_SPAN.findall(text):
+        found += _BARE_BUNDLE_PATH.findall(span)
+    for target in _LINK_TARGET.findall(text):
+        found += _BARE_BUNDLE_PATH.findall(target)
+    return found
 
 
 def skill_path_problems(tree: Path) -> list[str]:
     """A skill names a bundle file by its path from the repository's root, `.agents/...` (i-5ed7e8-6f12c9).
-    The home's `check` runs it before a cut; a carrier cannot fix what a release shipped."""
+    The home's `check` runs it before a cut; a carrier cannot fix what a release shipped.
+
+    Read over the skills **and the agents**: an agent's file is copied into `.claude/` the same way, so a
+    path written from the bundle's root does not resolve there either (`i-5ed7e8-443cff`, low 2).
+    """
     problems = []
-    for rel in sorted(B._rels(tree, "method/skills/*/SKILL.md"), key=str.encode):
+    rels = sorted(B._rels(tree, "method/skills/*/SKILL.md"), key=str.encode) + \
+        sorted(B._rels(tree, "agents/*.md"), key=str.encode)
+    for rel in rels:
         text = (tree / rel).read_text(encoding="utf-8")
-        for match in _BARE_BUNDLE_PATH.finditer(text):
-            if (tree / match.group(1)).exists() or match.group(1).startswith(("method/", "knowledge/")):
-                problems.append(f"{rel}: names `{match.group(1)}`, which does not resolve from the repository's "
-                                f"root; write `.agents/{match.group(1)}` (i-5ed7e8-6f12c9)")
+        for named in _bare_bundle_paths(text):
+            if (tree / named).exists() or named.startswith(("method/", "knowledge/")):
+                problems.append(f"{rel}: names `{named}`, which does not resolve from the repository's "
+                                f"root; write `.agents/{named}` (i-5ed7e8-6f12c9)")
     return problems
 
 

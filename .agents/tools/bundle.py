@@ -5994,6 +5994,38 @@ def _plugin_version() -> str | None:
     return max(versions, key=semver_key) if versions else ("" if entries else None)
 
 
+def plugin_level_line(repo: Path) -> str:
+    """What release the installed plugin runs beside what this tree holds, or "" when there is no plugin.
+
+    **Said in a home above all** (`i-5ed7e8-2cf3f2`). A hook this repository edits is not the hook this
+    repository runs: the installed plugin wires the same events to the bundle inside its own release, both
+    copies fire, and the stricter answer wins. So a change made here to a hook is inert until a release is
+    cut and the plugin updated — however green the tests are. The gap was invisible, and a session read its
+    own source and believed it; measured once at three releases behind.
+
+    The same line answers which *skill* a prefixed name reaches (`i-5ed7e8-fb52db`): both copies load, the
+    bare name is the repository's own and `plugin:name` is the release's, so what the plugin runs is what
+    the prefixed name reads. It **reports**, never fails: a plugin behind the tree is the normal state
+    between a change and a cut, as it is for any carrier behind the newest tag.
+    """
+    running = _plugin_version()
+    if running is None:
+        return ""
+    tree = repo / ".agents"
+    held = bundle_version(tree) if (tree / "README.md").is_file() else None
+    if not held:
+        return ""
+    shown = running or "a version it does not state"
+    if not running:
+        return f"the installed plugin runs {shown}; this tree holds {held}"
+    behind = semver_key(running) < semver_key(held)
+    if not behind:
+        return f"the installed plugin runs {running}, level with this tree ({held})"
+    return (f"the installed plugin runs {running} and this tree holds {held}: a hook, a skill or an agent "
+            f"changed here since {running} is not what a session runs, and `plugin:<name>` reads {running}. "
+            "Cut a release and update the plugin to close the gap")
+
+
 def activate(repo: Path, done: bool = False) -> tuple[list[str], int]:
     """Brings a release the repository received into use: the steps that need no judgement, run, and what is left
     for the agent and the owner, printed. With `done`, records the activation once the bundle verifies."""
@@ -6462,7 +6494,7 @@ def hook_session_start(repo: Path, event: dict) -> str:
     """
     _hook_forget_said(repo)
     return _hook_cap("\n".join(line for line in (HOOK_SITUATION, prefs_line(repo), activation_line(repo),
-                                                 where_we_are_line(repo)) if line))
+                                                 plugin_level_line(repo), where_we_are_line(repo)) if line))
 
 
 def _hook_forget_said(repo: Path) -> int:

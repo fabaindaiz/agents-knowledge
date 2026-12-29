@@ -917,6 +917,21 @@ class TriggerEval(Base):
         self.assertIn("no init", self.T.session_error([]))
         self.assertEqual(self.T.session_info([init])["model"], "m")
 
+    def test_a_plugins_copy_of_the_name_does_not_stand_in_for_the_project_s_own(self) -> None:
+        """`i-5ed7e8-443cff`, low 1. A plugin's skills are namespaced and load beside the project's, so a
+        listing may hold `plugin:close` while the project's own `close` was dropped. The two bodies differ —
+        the plugin ships the shortened release form — so measuring one while naming the other measures
+        nothing. The check used to strip the prefix and pass."""
+        only_the_plugins = json.dumps({"type": "system", "subtype": "init", "model": "m",
+                                       "skills": ["ag-core:close", "other"]})
+        said = self.T.session_error([only_the_plugins, self.call("Read")], name="close")
+        self.assertIsNotNone(said, "a plugin's copy must not satisfy the listing check")
+        self.assertIn("ag-core:close", said, "the run says which copy it did find")
+        with self.subTest("the project's own listed bare still passes"):
+            ours = json.dumps({"type": "system", "subtype": "init", "model": "m",
+                               "skills": ["close", "ag-core:close"]})
+            self.assertIsNone(self.T.session_error([ours, self.call("Read")], name="close"))
+
         rows = [{"expect": True, "fired": True}] * 4 + [{"expect": False, "fired": False}] * 4 \
             + [{"expect": False, "fired": False, "error": "usage limit"}] * 3
         verdict = self.T.verdict(rows)
@@ -1022,7 +1037,10 @@ class TriggerEval(Base):
             return [json.dumps(init), call]
         self.assertIn("not in the session's skill listing", self.T.session_error(stream(["plan", "x:edit-docs"]), "", "close"))
         self.assertIsNone(self.T.session_error(stream(["plan", "close"]), "", "close"))
-        self.assertIsNone(self.T.session_error(stream(["plugin:close"]), "", "close"))
+        # Changed 2026-12-29 (`i-5ed7e8-443cff`, low 1): this line used to assert that a plugin's copy
+        # satisfied the listing. It does not. Both copies load, their bodies differ, and the one under
+        # test is the project's own; a run that found only the plugin's measured the wrong text.
+        self.assertIn("plugin:close", self.T.session_error(stream(["plugin:close"]), "", "close"))
         self.assertIsNone(self.T.session_error(stream(None), "", "close"))  # a host that does not say: not judged
         self.assertIsNone(self.T.session_error(stream(["plan"])))  # no name given: the old behaviour
 

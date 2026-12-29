@@ -2240,6 +2240,45 @@ class SkillPathsCheckedAtHome(Base):
         self.assertIn(".agents/method/topics/env.md", bare[0])
         self.assertEqual([], release().skill_path_problems(self.a_tree("Load `.agents/method/topics/env.md`.\n")))
 
+    def test_a_path_inside_a_longer_command_or_a_link_is_read_too(self) -> None:
+        """`i-5ed7e8-443cff`, low 2. The rule matched only a span that was nothing but the path, so the two
+        places a path is actually followed — inside a command and as a link target — went unseen."""
+        inside = self.a_tree("Run `python3 method/topics/env.md --check` first.\n")
+        self.assertEqual(1, len(release().skill_path_problems(inside)), "a path inside a command is followed")
+        linked = self.a_tree("See [the environment](method/topics/env.md).\n")
+        self.assertEqual(1, len(release().skill_path_problems(linked)), "a link target is followed")
+        with self.subTest("prose is left alone, since nobody runs prose"):
+            said = self.a_tree("The environment topic lives at method/topics/env.md in the bundle.\n")
+            self.assertEqual([], release().skill_path_problems(said))
+
+    def test_an_agents_file_is_read_by_the_same_rule(self) -> None:
+        """An agent's file is copied into `.claude/` the way a skill is, so a path from the bundle's root
+        does not resolve there either (`i-5ed7e8-443cff`, low 2)."""
+        tree = self.a_tree("Nothing here.\n")
+        (tree / "agents").mkdir(parents=True, exist_ok=True)
+        (tree / "agents/reviewer.md").write_text("---\nname: r\n---\n\nRead `method/topics/env.md`.\n")
+        found = release().skill_path_problems(tree)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("agents/reviewer.md", found[0])
+
+    def test_the_homes_check_itself_refuses_a_bare_path(self) -> None:
+        """`i-5ed7e8-443cff`, low 3. The rule was run on a tree by its own test and never through `check`,
+        so nothing proved the command carries it. Run here against this repository's real skills, with one
+        planted and then removed."""
+        import subprocess
+        planted = ROOT / ".agents/method/skills/_bare_path_probe"
+        planted.mkdir(parents=True, exist_ok=True)
+        try:
+            (planted / "SKILL.md").write_text('---\nname: probe\ndescription: "x"\n---\n\n'
+                                              "Load `method/prompt-context.md`.\n", encoding="utf-8")
+            said = subprocess.run([sys.executable, "meta/tools/release.py", "check"], cwd=ROOT,
+                                  capture_output=True, text=True)
+            self.assertNotEqual(said.returncode, 0, "check must fail on a bare path")
+            self.assertIn("does not resolve from the repository's root", said.stdout + said.stderr)
+        finally:
+            (planted / "SKILL.md").unlink(missing_ok=True)
+            planted.rmdir()
+
     def test_the_rule_is_the_homes_and_not_the_shipped_tools(self) -> None:
         self.assertFalse(hasattr(bundle, "skill_path_problems"))
 

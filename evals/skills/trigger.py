@@ -198,8 +198,15 @@ def session_error(lines, stderr: str = "", name: str | None = None) -> str | Non
     nothing."""
     lines = list(lines)
     listed = session_info(lines).get("skills")
-    if name and isinstance(listed, list) and name not in {str(s).split(":")[-1] for s in listed}:
-        return f"{name} is not in the session's skill listing ({len(listed)} skills listed)"
+    if name and isinstance(listed, list) and name not in {str(s) for s in listed}:
+        # The **bare** name, not a prefixed one. A plugin's skills are namespaced (`plugin:name`) and load
+        # beside the project's, so stripping the prefix let a plugin's copy of the same name stand in for the
+        # project's own — the very skill under test — where a restricted host had dropped it. The two bodies
+        # differ: the plugin ships the shortened release form. Measuring one while naming the other measures
+        # nothing (`i-5ed7e8-443cff`, low 1).
+        others = sorted(str(s) for s in listed if str(s).split(":")[-1] == name)
+        beside = f"; a plugin's copy is listed as {', '.join(others)}" if others else ""
+        return f"{name} is not in the session's skill listing ({len(listed)} skills listed){beside}"
     if tool_calls(lines, 1):
         return None
     if not session_info(lines):
