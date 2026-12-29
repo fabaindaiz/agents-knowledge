@@ -70,6 +70,51 @@ class WhatAQuestionIsMissing(Base):
                                                          ("Revisar más", "short"))), [])
 
 
+class WhatTheHookReformulates(Base):
+    """The owner, 2026-12-29: a hook does not stop everything unless it must; it reformulates where it can.
+    So a defect of shape that can be mended without inventing a word is mended, and the rest is said beside
+    the question, which still reaches the owner. Only what the host cannot show at all is refused."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = init_repo(self.root / "repo")
+
+    def out(self, *questions: dict) -> dict:
+        text = B.hook_question(self.repo, ask(*questions))
+        return json.loads(text)["hookSpecificOutput"] if text else {}
+
+    def asked(self, **extra) -> dict:
+        return {"question": "Which?", "header": "Scope", "options": [
+            {"label": "A", "description": "x" * 60}, {"label": "B", "description": "y" * 60}], **extra}
+
+    def test_a_statement_is_given_its_question_mark_and_goes_through(self) -> None:
+        out = self.out(self.asked(question="Tell me the scope."))
+        self.assertNotEqual(out.get("permissionDecision"), "deny")
+        self.assertEqual(out["updatedInput"]["questions"][0]["question"], "Tell me the scope.?".replace(".?", "?"))
+
+    def test_the_recommendation_is_moved_first_without_changing_a_word(self) -> None:
+        out = self.out(self.asked(options=[{"label": "A", "description": "x" * 60},
+                                           {"label": "B (Recommended)", "description": "y" * 60}]))
+        labels = [o["label"] for o in out["updatedInput"]["questions"][0]["options"]]
+        self.assertEqual(labels[0], "B (Recommended)")
+        self.assertIn("A", labels)
+
+    def test_what_cannot_be_mended_without_inventing_words_is_said_beside_it(self) -> None:
+        out = self.out(self.asked(options=[{"label": "A", "description": "x" * 300},
+                                           {"label": "B", "description": "y"}]))
+        self.assertNotEqual(out.get("permissionDecision"), "deny")
+        self.assertIn("fidelity", out.get("additionalContext", ""))
+
+    def test_a_question_with_nothing_wrong_is_left_alone(self) -> None:
+        self.assertEqual(self.out(self.asked(options=[
+            {"label": "A", "description": "x" * 60}, {"label": "B", "description": "y" * 60},
+            {"label": "Revisar más", "description": "z" * 60}])), {})
+
+    def test_more_questions_than_the_host_shows_is_still_refused(self) -> None:
+        out = self.out(*[self.asked(header=f"H{n}") for n in range(5)])
+        self.assertEqual(out["permissionDecision"], "deny")
+
+
 class TheQuestionHook(Base):
     def setUp(self) -> None:
         super().setUp()

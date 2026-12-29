@@ -9218,28 +9218,64 @@ def repair_questions(questions: list, option: dict) -> tuple[list, list[str]]:
     return out, unfixed
 
 
+def reformulate_questions(questions: list) -> tuple[list, bool]:
+    """The questions with every defect mended that can be mended **without inventing a word**: a statement
+    given its question mark, and a recommended answer moved to the front, which only reorders what the author
+    already wrote. Nothing here rewrites a description: a machine that rewords an answer hands the owner a
+    sentence nobody decided to write. Returns the questions and whether anything was mended."""
+    out, mended = [], False
+    for question in questions:
+        if not isinstance(question, dict):
+            out.append(question)
+            continue
+        question = dict(question)
+        asked = str(question.get("question") or "")
+        if asked and not asked.rstrip().endswith(("?", "？")):
+            question["question"] = asked.rstrip().rstrip(".") + "?"
+            mended = True
+        options = [_as_dict(o) for o in _as_list(question.get("options"))]
+        said = [i for i, o in enumerate(options)
+                if RECOMMENDED.search(f"{o.get('label') or ''} {o.get('description') or ''}")]
+        if said and said[0] != 0:
+            first = said[0]
+            question["options"] = [options[first], *options[:first], *options[first + 1:]]
+            mended = True
+        out.append(question)
+    return out, mended
+
+
 def hook_question(repo: Path, event: dict) -> str:
-    """The host's PreToolUse answer for the question tool: the question repaired where it lacks only *review more*
-    and the host has room for it, otherwise a refusal with the reasons and the text to paste, or nothing."""
+    """The host's PreToolUse answer for the question tool. It stops the question only for what the host cannot
+    show — more questions than the dialog holds, or an answer that cannot be added because the options are full.
+    Everything else is **reformulated** where that takes no invented word, and what is left is said beside the
+    question, which still reaches the owner (the owner, 2026-12-29)."""
     if event.get("tool_name") != QUESTION_TOOL:
         return ""
     tool_input = _as_dict(event.get("tool_input"))
     questions = _as_list(tool_input.get("questions"))
     refusals = question_refusals(questions)
-    if not refusals:
-        return ""
-    if len(questions) <= QUESTIONS_AT_ONCE:
-        repaired, unfixed = repair_questions(questions, REVIEW_MORE_OPTIONS[prefs_language(repo, REVIEW_MORE_OPTIONS)])
-        if not unfixed and not question_refusals(repaired):
-            return json.dumps({"hookSpecificOutput": {
-                "hookEventName": "PreToolUse", "permissionDecision": "ask",
-                "permissionDecisionReason": "a *review more* answer was added to a decision question that lacked it "
-                                            "(`d-5ed7e8-0fec6e`)",
-                "updatedInput": {**tool_input, "questions": repaired}}})
+    unfixed: list[str] = []
+    repaired, mended = reformulate_questions(questions)
+    if refusals and len(questions) <= QUESTIONS_AT_ONCE:
+        repaired, unfixed = repair_questions(repaired, REVIEW_MORE_OPTIONS[prefs_language(repo, REVIEW_MORE_OPTIONS)])
+        mended = mended or not unfixed
         refusals = [r for r in refusals if "no *review more*" not in r] + unfixed
-    return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                              "permissionDecisionReason": "; ".join(refusals) + ". Fix the question and "
-                                              "ask again; nothing was shown to the owner."}})
+    if refusals:
+        return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                                  "permissionDecisionReason": "; ".join(refusals) + ". Fix the question "
+                                                  "and ask again; nothing was shown to the owner."}})
+    notes = question_shape(repaired)
+    if not mended and not notes:
+        return ""
+    out: dict = {"hookEventName": "PreToolUse"}
+    if mended:
+        out |= {"permissionDecision": "ask", "updatedInput": {**tool_input, "questions": repaired},
+                "permissionDecisionReason": "the question was reformulated where that took no invented word "
+                                            "(`d-5ed7e8-0fec6e`)"}
+    if notes:
+        out["additionalContext"] = ("question shape, said and not acted on — the owner sees the question either "
+                                    "way: " + "; ".join(notes))
+    return json.dumps({"hookSpecificOutput": out})
 
 
 def questions_asked(folders: list[Path], session: str) -> dict[str, int]:
