@@ -577,6 +577,17 @@ class WhenTheGuardFails(Guard):
         self.assertEqual(B.guard_failures(self.repo, session="s1"), ["ls weird"])
         self.assertEqual(B.guard_failures(self.repo, session="s2"), [])
 
+    def test_the_failure_record_keeps_no_credential(self) -> None:
+        """The second door (`two-doors-are-not-a-guard`). The guard writes a command to disk in two places;
+        the log redacts and this one did not, and the command it records is by definition the one the guard
+        could not read — the least ordinary one in the session."""
+        command = "curl -H 'Authorization: Bearer sk-abcdefgh12345678ijklmnop' https://example.com"
+        with mock.patch.object(B, "guard_findings", side_effect=RuntimeError("boom in sk-abcdefgh12345678ijklmnop")):
+            B.hook_guard(self.repo, self.event(command))
+        written = B._guard_failures_file(self.repo).read_text()
+        self.assertNotIn("sk-abcdefgh12345678ijklmnop", written)
+        self.assertIn("[redacted]", written)
+
     def test_the_close_lists_the_failures(self) -> None:
         with mock.patch.object(B, "guard_findings", side_effect=RuntimeError("boom")):
             B.hook_guard(self.repo, self.event("ls weird"))

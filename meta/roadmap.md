@@ -95,6 +95,11 @@ never committed; the names of private carriers are in the local private-terms li
   whether it is behind this tree. *Guard against:* reporting a difference as a failure — a carrier behind the
   newest tag is the normal state (`release.py align` already says so); here it is only reported.
   *Collision:* the session-start hook and `close`. *Estimate:* about an hour.
+  **Half done 2026-12-29** (`a0a919b`): the tie now goes to the tree, so a plugin level with it no longer takes
+  the hook, and a test walks the whole matrix — every hook, every event it is wired to, the plugin older, level
+  and newer — asserting the copy that answers is the newest available. **What is left is the reporting:** nothing
+  yet says, at a session's start, which release the installed plugin runs and whether it is behind. Until that
+  exists the gap is invisible again the moment the versions diverge the other way.
 - **`i-5ed7e8-602fe4` · The guard warns when a check is read through a filter that drops its exit status.**
   **Third incident, counted across three sessions** by searching the logs rather than from memory: 2026-12-23,
   2026-12-28 and 2026-12-29, each one a gate or a check whose output was piped — usually into `tail` to keep
@@ -106,6 +111,32 @@ never committed; the names of private carriers are in the local private-terms li
   checks or gates and the command carries no `set -o pipefail`, it asks, naming the status that would be lost.
   *Guard against:* firing on an ordinary `git log | head`, which loses nothing that is read. *Collision:*
   `bundle.py hook guard`. *Estimate:* under an hour, one test file.
+  **Done 2026-12-29** (`c124e0d`), and **it does not ask**. The item said *ask*; the owner's same batch asked for
+  refusals that interrupt autonomous work to become questions, and a question costs the same turn a refusal does
+  for a command that is almost always the one the agent meant. So the guard gained a third answer instead: a
+  **note**, handed to the host as context beside the command, which then runs — nothing blocked, nothing approved.
+  It fired on its author's own commands twice within the hour of being built, both times correctly.
+- **`i-5ed7e8-682b1c` · The shared guard spare cannot tell a tree with unreleased work from the release it
+  declares.** Found 2026-12-29 while sweeping for the shape behind `i-5ed7e8-2cf3f2`. One spare copy of the tool
+  serves every repository on a machine, and `refresh_guard_spare` declines to overwrite it only when the running
+  tool's **declared** version is older. Two repositories at the same declared version — the usual state, since a
+  tree declares the release it was last cut at and holds everything written since — overwrite each other by
+  whoever ran last, so the fallback guard can silently become an older copy. **Not fixed, and the reason is
+  worth keeping:** no comparison of declared versions can separate them, so the fix needs a different
+  discriminator (the file's own time or length, or a counter the build writes), which is a design choice rather
+  than a patch. *Impact:* low — the spare runs only when the main tool cannot start. *Estimate:* 20 min once the
+  discriminator is chosen; the choosing is the work.
+- **`i-5ed7e8-fb52db` · Every skill and agent exists under two names here, and nothing says which one a session
+  gets.** Measured 2026-12-29: the home holds thirteen skills in its own folder and the installed plugin ships
+  eight of the same names, and **all four compared differ** — the plugin's are the shortened forms the release
+  ships. A session sees both (`close` and the plugin's `close`) and nothing decides between them, so the home can
+  run the released text of a skill whose original has moved on. The same holds for the reviewer agent. This is the
+  shape of `two-doors-are-not-a-guard` one layer up: the hooks were given a rule on 2026-12-29 and the skills were
+  not. *What to build:* the same property, stated once — for each name the copy that answers is the newest
+  available — and, where the host decides and the tool cannot, a line at the session start naming which copy will
+  answer. *Guard against:* a carrier that holds only the plugin's copy, where there is nothing to compare.
+  *Estimate:* an hour, after reading how the host resolves a name it sees twice — which is not documented here and
+  must be measured, not assumed.
 - **`i-5ed7e8-29884d` · The review turn's format has no home in the repository.** `bundle.py memory-diff` at the
   2026-12-29 close listed it as held only in this machine's memory: short blocks, one *review more* answer that
   opens a tree of modes, teach-back on a costly decision, and the skills offered as a table before a plan. The

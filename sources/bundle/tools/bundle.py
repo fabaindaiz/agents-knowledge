@@ -9575,8 +9575,11 @@ def _guard_failed(repo: Path, session: str, command: str, exc: BaseException) ->
         path = _guard_failures_file(repo)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as out:
-            out.write(json.dumps({"session": session, "command": command[:400],
-                                  "error": f"{type(exc).__name__}: {exc}"[:200]}) + "\n")
+            # Both fields pass the redactor, as the guard log's do: this is the second place the guard writes a
+            # command to disk, and the command here is by definition the one it could not read — the least
+            # ordinary one in the session, and the error often quotes it back (`two-doors-are-not-a-guard`).
+            out.write(json.dumps({"session": session, "command": redact_credentials(command)[:GUARD_LOG_COMMAND],
+                                  "error": redact_credentials(f"{type(exc).__name__}: {exc}")[:200]}) + "\n")
     except (subprocess.CalledProcessError, OSError):
         pass
 
