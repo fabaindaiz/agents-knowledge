@@ -385,12 +385,6 @@ TIMEZONE = re.compile(
     r"|\b(?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific)/[A-Z][A-Za-z_]+(?:/[A-Z][A-Za-z_]+)?")
 
 _VERSION = r"v?\d+(?:\.\d+)+(?:[-+.]?(?:a|b|rc|f|p|post|dev)\d+)*"
-VERSION_PIN = re.compile(
-    rf"[\w.\[\]-]+\s?(?:===?|~=|>=|<=|!=|~>)\s?{_VERSION}"
-    r"|(?<![\w.])@?[A-Za-z][\w./-]*@[\^~]?\d+\.\d+(?:\.\d+)*"
-    r"|\"[@\w./-]+\"\s*:\s*\"[\^~>=<]*\s*\d+\.\d+(?:\.\d+)*[^\"]*\""
-    r"|\b[A-Za-z][\w+.-]*\s+v?\d+\.\d+\.\d+(?:[-+][\w.]+)?(?![.\d])"
-    r"|\b\d{4}\.\d+\.\d+[abfp]\d+\b")
 
 CARRIER_OR_RECORD_ID = re.compile(r"(?<![\w-])(?:r-([0-9a-f]{6})|[dis]-([0-9a-f]{6})-[0-9a-f]{3,6})(?![\w-])")
 EXAMPLE_ID_HEX = frozenset({"abcdef", "aaaaaa", "bbbbbb", "cccccc", "000000", "fedcba"})
@@ -499,16 +493,6 @@ def _offsets(text: str) -> list[str]:
     return [m.group(0) for m in TIMEZONE.finditer(text)]
 
 
-OWN_VERSION = re.compile(r"(?:^|[\s\"])v?0\.0\.\d+\"?$")
-NAMED_STANDARDS = re.compile(r"(?i)(?:semantic versioning|semver|keep a changelog|changelog|versioning)\s+v?\d+\.\d+\.\d+$")
-RELEASE_WORDS = re.compile(r"(?i)^(?:release[sd]?|requires?|cuts?|cutting|minor|major|patch|version|tag)\s+v?\d+\.\d+\.\d+$")
-RELEASE_SUBJECT = re.compile(r"(?i)(?:^|[(\[,;:.]|\b(?:the|a|an|this|that|its|it|next|first|last|each|every|our|home|bundle|which|and|or))\s*$")
-
-
-def _version_pins(text: str) -> list[str]:
-    return [m.group(0) for m in VERSION_PIN.finditer(text)
-            if not OWN_VERSION.search(m.group(0)) and not NAMED_STANDARDS.search(m.group(0))
-            and not (RELEASE_WORDS.match(m.group(0)) and RELEASE_SUBJECT.search(text[:m.start()]))]
 
 
 def _ids_beside_domains(text: str) -> list[str]:
@@ -558,8 +542,7 @@ def _large_counts(text: str) -> list[str]:
             continue
         if STANDARD_NUMBER.search(text[:m.start(1)]):
             continue
-        if m.group(1).isdigit() and 7 <= len(digits) <= 40 and text[m.start(1) - 1 : m.start(1)] == "`" \
-                and text[m.end(1) : m.end(1) + 1] == "`":
+        if m.group(1).isdigit() and 7 <= len(digits) <= 40:
             continue
         if text[m.start(1) - 1 : m.start(1)] == "{" and text[m.end(1) : m.end(1) + 1] in ("}", ","):
             continue
@@ -627,7 +610,6 @@ PRIVACY_RULES: dict[str, PrivacyRule] = {
     "chosen-id": PrivacyRule("FAIL", _chosen_ids),
     "currency": PrivacyRule("FAIL", _amounts),
     "timezone": PrivacyRule("FAIL", _offsets),
-    "version-pin": PrivacyRule("FAIL", _version_pins, literature_exempt=True),
     "id-beside-domain": PrivacyRule("FAIL", _ids_beside_domains),
     "code-identifier": PrivacyRule("FAIL", _code_names, evidence_only=True),
     "exact-count": PrivacyRule("WARN", _large_counts, literature_exempt=True),
@@ -1146,28 +1128,6 @@ def hunk_added(patch: str) -> set[int]:
     return added
 
 
-@functools.lru_cache(maxsize=None)
-def _repo_version(home: Path) -> str:
-    """The version the bundle in `home`'s repository declares, or "". A file naming its **own** repository's
-    version is not pinning anybody's infrastructure, which is what `version-pin` is for.
-
-    Found 2026-12-29 by a second home cutting its first release: the exemption was the literal shape `0.0.x`,
-    so the day this bundle leaves 0.0 its own generated plugin manifests fail its own privacy gate, and a home
-    numbering its line differently fails from its first commit. The version is read, not assumed.
-    """
-    try:
-        top = Path(git(home, "rev-parse", "--show-toplevel").strip())
-    except (subprocess.CalledProcessError, OSError):
-        return ""
-    readme = top / ".agents" / "README.md"
-    if not readme.is_file():
-        return ""
-    try:
-        return str(read_frontmatter(readme.read_text(encoding="utf-8"))[0].get("version") or "").strip()
-    except (FrontmatterError, OSError):
-        return ""
-
-
 def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: bool, own_text: str = "") -> PrivacyReport:
     """The rules and the private terms over every target; see `privacy_check`. `own_text` is `bundle_text` of this
     tool's bundle: a `quote` that is verbatim in it is the bundle's own words and is not reported."""
@@ -1178,7 +1138,6 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
         path, rel, shown = target.path, target.rel, target.shown
         home = target.home or (path.parent if path.is_file() else path)
         own = set() if rel.startswith(f"{PROPOSALS}/") else _own_names(home)
-        own_version = _repo_version(home)
         exempt = {i for i, term in enumerate(terms, 1) if term.casefold() in own}
         text_of_bundle = "" if path.resolve().is_relative_to(OWN_BUNDLE.resolve()) and not is_carrier_owned(rel) else own_text
         previous: list[str] = []
@@ -1194,8 +1153,7 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
                         or (rule.placeholder_exempt and line.placeholder_fence):
                     continue
                 found += [Finding(rule.level, name, where, hit, line.text) for hit in rule.find(line.text)
-                          if not (name == "quote" and quotes_bundle(hit, text_of_bundle))
-                          and not (name == "version-pin" and own_version and own_version in hit)]
+                          if not (name == "quote" and quotes_bundle(hit, text_of_bundle))]
             found += [Finding("WARN", "id-beside-domain-nearby", where, f"{hit} (the lines before and this one)", line.text)
                       for hit in _ids_beside_domains_across(before, line.text)]
             hits = term_hits(line.text, terms)

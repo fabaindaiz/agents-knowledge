@@ -549,7 +549,6 @@ class Privacy(Base):
         "chosen-id": "Tracked as " + "PAY" + "-1042" + " in the board.",
         "currency": "It saved " + "$" + "12" + ",400" + " a month.",
         "timezone": "Runs at 03:00 " + "UTC" + "-3" + " every night.",
-        "version-pin": "Pinned to " + "somelib" + "==" + "2.4.1" + " since then.",
         "id-beside-domain": "r-" + "4c1d2e" + " is the " + "pay" + "roll service.",
     }
 
@@ -662,7 +661,7 @@ class Privacy(Base):
         evidence = self.root / "meta/tracking/candidates.md"
         evidence.write_text(f"The field `{name}` held it.\n")
         references = self.root / "sources/references.md"
-        references.write_text(self.PLANTED["version-pin"] + "\n")
+        references.write_text("A reference, with nothing private in it.\n")
         prose = self.root / "meta/roadmap.md"
         prose.write_text(f"The field `{name}` held it.\n")
 
@@ -671,24 +670,16 @@ class Privacy(Base):
         self.assertEqual([(f.rule, Path(f.where.split(":")[0]).name) for f in report.findings],
                          [("code-identifier", "candidates.md")])
 
-    def test_this_bundles_versions_and_named_standards_are_not_pins(self) -> None:
+    def test_literature_is_exempt_from_counts_and_quotes(self) -> None:
         agents = make_bundle(self.root)
-        plant(agents / "method/prompt-context.md", "The release 0.0.22, tag v0.0.22, follows Semantic Versioning 2.0.0 "
-                                                  "and Keep a Changelog 1.1.0.")
-
-        self.assertEqual(B.privacy_check(agents).findings, [])
-
-    def test_literature_is_exempt_from_versions_counts_and_quotes(self) -> None:
-        agents = make_bundle(self.root)
-        pin = self.PLANTED["version-pin"]
-        plant(agents / "knowledge/notes/active/absence.md", f"## Literature\n\n{pin} Read 4 " + "of 7 " + "of 12" + ",345 pages.")
-        (agents / "references.md").write_text(f"{pin}\n")
-        plant(agents / "knowledge/notes/active/a-check.md", f"## What it costs\n\n{pin}")
+        counted = "Read 4 " + "of 7 " + "of 12" + ",345 pages."
+        plant(agents / "knowledge/notes/active/absence.md", f"## Literature\n\n{counted}")
+        plant(agents / "knowledge/notes/active/a-check.md", f"## What it costs\n\n{counted}")
 
         report = B.privacy_check(agents)
 
-        self.assertEqual([(f.rule, f.where.split(":")[0]) for f in report.findings],
-                         [("version-pin", "knowledge/notes/active/a-check.md")])
+        self.assertEqual(sorted({f.where.split(":")[0] for f in report.findings}),
+                         ["knowledge/notes/active/a-check.md"])
 
     def test_warnings_are_advisory(self) -> None:
         agents = make_bundle(self.root)
@@ -773,12 +764,10 @@ class Privacy(Base):
         self.assertNotEqual(B._ids_beside_domains(f"{an_id} sends the " + "pay" + "roll reminders"), [])
         self.assertNotEqual(B._ids_beside_domains(f"{an_id} is the " + "pati" + "ent portal"), [])
         self.assertNotEqual(B._ids_beside_domains(f"{an_id} issues " + "prepaid cards"), [])
-        # a release number after release, requires or cuts is the bundle's, not a dependency pin
-        for said in ("the release ", "it requires ", "the home cuts ", "the next minor ", "Release "):
-            self.assertEqual(B._version_pins(said + "0.1" + ".0"), [], said)
-        self.assertNotEqual(B._version_pins("requests " + "2.31" + ".0"), [])
-        # a commit hash of digits only, and a regular expression's repeat count, are not counts
+        # a commit hash of digits only, backticked or bare, and a regular expression's repeat count,
+        # are not counts (the owner, 2026-12-29: a digest, a hash or a version raises nothing)
         self.assertEqual(B._large_counts("commit `" + "4815162" + "`"), [])
+        self.assertEqual(B._large_counts("commit " + "4815162342"), [])
         self.assertEqual(B._large_counts("it read " + "12,345" + " rows"), ["12,345"])
 
     def test_the_review_of_the_false_positive_fixes_found_leaks_they_let_through(self) -> None:
@@ -793,9 +782,6 @@ class Privacy(Base):
         for allowed in ("moved 5 " + "payments", "tech " + "payment rails", "the " + "checkout flow"):
             self.assertEqual(B._ids_beside_domains(f"{an_id} {allowed}"), [], allowed)
         self.assertEqual(B._ids_beside_domains(f"{an_id} wraps at 80 " + "characters"), [])
-        for pin in ("django requires " + "4.2" + ".1", "Node version " + "18.17" + ".1",
-                    "stripe release " + "7.1" + ".0", "libfoo patch " + "1.2" + ".3"):
-            self.assertNotEqual(B._version_pins(pin), [], pin)
         self.assertEqual(B._large_counts("it read `" + "1,234,567" + "` rows"), ["1,234,567"])
         self.assertEqual(B._large_counts("{" + "48213" + " customers}"), ["48213"])
         self.assertEqual(B._large_counts(r"a `\\d{" + "1234" + "}` repeat"), [])
@@ -928,21 +914,6 @@ class Privacy(Base):
         repo, agents, _ = self.own_repo("published", "public", own_terms=["Acmecorp"])
         problems = B.private_folder_problems(repo, B.read_carrier(agents) or {})
         self.assertTrue(any("own_terms" in p for p in problems), problems)
-
-    def test_a_repository_may_name_its_own_version_whatever_it_is(self) -> None:
-        """Found 2026-12-29 by a second home cutting its first release. The exemption was the literal shape
-        `0.0.x`, so a bundle that leaves 0.0 fails its own gate on the plugin manifests it generates, and a
-        home numbering its line differently fails from its first commit. The version is read, not assumed."""
-        # Written in pieces: a literal pin in this file would be read by the check over the tools themselves,
-        # where it names nobody's own version.
-        mine, theirs = ".".join("140"), ".".join("999")
-        repo = init_repo(self.root / "ownversion")
-        agents = make_bundle(repo, version=mine)
-        plant(agents / "method/prompt-context.md", '{"version": "%s"}' % mine)
-        self.assertEqual(self.rules(B.privacy_check(agents)), [])
-        with self.subTest("somebody else's pin is still a pin"):
-            plant(agents / "method/prompt-context.md", '{"left-pad": "%s"}' % theirs)
-            self.assertEqual(self.rules(B.privacy_check(agents)), ["version-pin"])
 
     def test_a_waiver_suppresses_its_line_and_is_listed(self) -> None:
         agents = make_bundle(self.root)
