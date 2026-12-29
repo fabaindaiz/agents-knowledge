@@ -273,6 +273,27 @@ class TheProjectCopyYieldsToThePlugin(Base):
         self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.45"})
         self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
 
+    def test_the_copy_that_answers_is_never_the_older_one_on_any_hook(self) -> None:
+        """The property, enumerated rather than recalled (`two-doors-are-not-a-guard`). Two copies of every
+        hook are wired, and which one answers is settled in a third place neither copy's author sees. So the
+        rule is stated once and checked over the whole matrix: for every hook, on every event it is wired to,
+        with the plugin older, level with or newer than the tree, **the copy that answers is the newest one
+        available**. Today's defect — a level plugin silencing a day of work in the tree — is one cell of it,
+        and a hook added later is covered without anyone remembering to come back."""
+        for event, name, _ in B._plugin_hooks(self.repo, B._settings_files(self.repo)):
+            for version, plugin_answers in (("0.0.44", False), ("0.0.45", False), ("0.0.46", True)):
+                with self.subTest(hook=name, event=event, plugin=version):
+                    self.registry({"scope": "user", "installPath": str(self.install), "version": version})
+                    self.assertEqual(B.plugin_runs_hook(self.repo, event, name), plugin_answers,
+                                     f"{name} on {event}: the plugin is {version} and the tree 0.0.45")
+
+    def test_every_hook_the_tool_has_is_covered_by_that_matrix(self) -> None:
+        """The other half: a property over a list proves nothing about what the list leaves out. Every hook
+        the tool can run is wired by `bundle_hooks`, so the matrix above reaches all of them; a hook added to
+        `HOOKS` and not wired fails here rather than silently falling outside the enumeration."""
+        wired = {name for _, name, _ in B._plugin_hooks(self.repo, B._settings_files(self.repo))}
+        self.assertEqual(set(B.HOOKS) - wired, set(), "a hook the tool runs that no wiring names")
+
     def test_the_plugin_runs_each_hook_it_wires_on_its_event(self) -> None:
         for host_event, name in (("Stop", "stop"), ("PreToolUse", "guard"), ("SubagentStart", "delegate"),
                                  ("SessionStart", "session-start"), ("PostToolUse", "after-edit")):

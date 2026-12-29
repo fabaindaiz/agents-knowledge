@@ -55,6 +55,53 @@ class Guard(Base):
         (self.repo / "a.txt").write_text("two\n")
 
 
+class ACheckReadThroughAFilter(Guard):
+    """`i-5ed7e8-602fe4`: a pipe hands the gate the filter's exit status, not the check's. Three incidents in
+    three sessions, twice with the rule already written down, so it informs rather than being remembered. It
+    does **not** refuse: the command is almost always the one the agent meant, and only its reading is at
+    risk, so the guard says what was lost and lets it run."""
+
+    def note(self, command: str) -> str:
+        decision, reason = B.guard_verdict(self.repo, command, cwd=self.repo)
+        self.assertEqual(decision, "", f"it must not block: {reason}")
+        return reason
+
+    def test_a_check_piped_into_a_filter_is_noted_and_not_refused(self) -> None:
+        for command in ("python3 meta/tools/release.py check | tail -12",
+                        "python3 .agents/tools/bundle.py privacy --tracked | head -5",
+                        "python3 -m unittest discover -s meta/tests | tail -3",
+                        "python3 meta/tools/release.py tests 2>&1 | grep -c OK"):
+            with self.subTest(command=command):
+                self.assertIn("pipefail", self.note(command))
+
+    def test_pipefail_in_the_same_command_answers_it(self) -> None:
+        self.assertEqual(self.note("set -o pipefail; python3 meta/tools/release.py check | tail -12"), "")
+
+    def test_a_check_whose_status_nothing_took_is_not_noted(self) -> None:
+        for command in ("python3 meta/tools/release.py check",
+                        "python3 meta/tools/release.py check > out.txt 2>&1",
+                        "git log --oneline | head -3",
+                        "ls -la | wc -l",
+                        "python3 .agents/tools/bundle.py now | head -3"):
+            with self.subTest(command=command):
+                self.assertEqual(self.note(command), "")
+
+    def test_the_filter_behind_the_check_is_named(self) -> None:
+        self.assertIn("tail", self.note("python3 meta/tools/release.py check | tail -12"))
+
+    def test_the_hook_hands_it_to_the_host_as_context_and_no_decision(self) -> None:
+        out = B.hook_guard(self.repo, {"tool_name": "Bash", "cwd": str(self.repo), "session_id": "s1",
+                                       "tool_input": {"command": "python3 meta/tools/release.py check | tail -5"}})
+        payload = json.loads(out)["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", payload)
+        self.assertIn("pipefail", payload["additionalContext"])
+
+    def test_a_clean_command_still_hands_the_host_nothing(self) -> None:
+        out = B.hook_guard(self.repo, {"tool_name": "Bash", "cwd": str(self.repo),
+                                       "tool_input": {"command": "ls -la"}})
+        self.assertEqual(out, "")
+
+
 class APushToMain(Guard):
     def test_every_spelling_of_a_push_to_main_is_refused(self) -> None:
         self.denied("git push origin main",

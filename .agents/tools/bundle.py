@@ -7323,6 +7323,18 @@ GUARD_MESSAGES: dict[str, dict[str, str]] = {
               "{sub}` descartaría {what} ({count} ruta(s)), y git ya guarda todos esos contenidos en un objeto, así "
               "que `git cat-file` o `git fsck --lost-found` los recupera. Después: apruébalo si es lo que querías; "
               "la misma orden sobre contenido que git no guarda en ningún sitio se rechaza, no se pregunta."},
+    "filtered_check": {
+        "en": "Why: a check read through a filter is not that check (`i-5ed7e8-602fe4`, three incidents in three "
+              "sessions). It implies: `{check}` is piped into `{filter}`, so the status the shell reports is "
+              "`{filter}`'s and `{check}`'s is gone; a failure that printed its own verdict reads as a pass. "
+              "Next: nothing is blocked — read the verdict it printed rather than the status, and where the "
+              "status matters run it alone, redirect it to a file, or put `set -o pipefail` in this command.",
+        "es": "Por qué: un check leído a través de un filtro no es ese check (`i-5ed7e8-602fe4`, tres incidentes "
+              "en tres sesiones). Implica: `{check}` va canalizado a `{filter}`, así que el estado que informa el "
+              "shell es el de `{filter}` y el de `{check}` se perdió; un fallo que imprimió su propio veredicto "
+              "se lee como un pase. Después: no se bloquea nada — lee el veredicto que imprimió y no el estado, y "
+              "donde el estado importe córrelo solo, redirígelo a un fichero, o pon `set -o pipefail` en esta orden.",
+    },
     "rm_outside_ask": {
         "en": "Why: a recursive removal outside the repository is the owner's to approve (`d-5ed7e8-5cedf9`). It "
               "implies: `rm -r {target}` removes {path}, outside it, which no git can bring back; it is not the "
@@ -8472,6 +8484,21 @@ def _guard_join(text: str) -> str:
     return "".join(out)
 
 
+GUARD_CHECK_WORDS = ("check", "verify", "privacy", "tests", "close", "red-check", "trailers", "docs-drift",
+                     "commit", "build", "unittest", "pytest", "align", "cycle", "author", "ids", "decisions")
+
+
+def _guard_check_run(name: str, args: list[str]) -> str:
+    """What this command is called, when it is one whose exit status something acts on; `` when it is not.
+    One place decides it, so the note and anything that comes to read it say the same thing."""
+    words = [name, *args]
+    tool = next((Path(w).name for w in words if Path(w).name in ("release.py", "bundle.py")), "")
+    said = next((w for w in words[1:] if not w.startswith("-") and w in GUARD_CHECK_WORDS), "")
+    if tool and said:
+        return f"{tool} {said}"
+    return said if said in ("unittest", "pytest") else ""
+
+
 def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
     """Every finding in a command line: each simple command, each pipeline, each substitution, each heredoc fed to
     an interpreter."""
@@ -8556,6 +8583,9 @@ def guard_findings(text: str, cwd: Path, repo: Path) -> list[tuple[str, str]]:
                     runner = next((n for n, a, t in pipeline[fetch + 1:] if _guard_reads_program(n, a)
                                    or ("xargs" in t and (n in _SHELLS or _INTERPRETERS.match(n)))), "a shell")
                     found.append(("deny", guard_text("download_run", runner=runner)))
+                checked = _guard_check_run(pipeline[0][0], pipeline[0][1]) if len(pipeline) > 1 else ""
+                if checked and "pipefail" not in text:
+                    found.append(("note", guard_text("filtered_check", check=checked, filter=pipeline[1][0])))
                 pipeline.clear()
         else:
             stage.append(token)
@@ -8925,7 +8955,7 @@ def guard_verdict(repo: Path, command: str, cwd: Path | None = None) -> tuple[st
         if level == "deny":
             reasons += [r for _, r in compound if r not in reasons]
         return level, " ".join(reasons)
-    return "", ""
+    return "", " ".join(dict.fromkeys(r for l, r in found + compound if l == "note"))
 
 
 def guard_spare() -> Path:
@@ -8978,7 +9008,8 @@ def hook_guard(repo: Path, event: dict) -> str:
         _GUARD_LANGUAGE[0] = "en"
     guard_log("guard", command, decision or "pass", reason or "none", str(event.get("session_id") or ""))
     if not decision:
-        return ""
+        return "" if not reason else json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "additionalContext": f"guard (`meta/blocks.md`): {reason}"}})
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                               "permissionDecisionReason": f"guard (`meta/blocks.md`): {reason}"}})
 
