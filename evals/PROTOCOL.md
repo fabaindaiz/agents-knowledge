@@ -161,6 +161,19 @@ bootstrap.
   instructions it received; it runs before the pilot and before the confirmatory run, and its answers are
   kept.
 
+## Reporting
+
+**Each finding is written as it falls, candidly, in the form a published study would use**: the figure
+recomputed from the data rather than quoted from a run's summary, the caveat beside it, and what the number
+does *not* support stated in the same breath. A result that weakens the hypothesis is reported in the same
+words as one that supports it, and at the same length — a protocol whose null results are shorter than its
+positive ones is measuring the author. Nothing waits for the end of the experiment to be written: a finding
+held back until the run is complete is a finding shaped by what came after it.
+
+A figure that reaches this document from a delegate, a summary or a memory carries **ASSUMPTION** until it is
+recomputed from the data here. Two figures taken from a research pass on 2026-12-29 were repeated before being
+checked and both were wrong, one of them in the direction that flattered the project.
+
 ## Procedure
 
 1. **Pilot** (exploratory, never reported as a result). The four tasks in `tasks/`, every arm, two

@@ -62,6 +62,13 @@ themes):
 - "or tell me otherwise": a free-text answer overrides the options, read literally.
 - §15's review turn: three to five short blocks of prose, *review more* as one more answer, the
   assumptions shown before an irreversible decision, and the check of what will happen after a costly one.
+- **One *review more*, and it opens a tree rather than repeating the question**: it offers the ways of
+  looking further — the evidence, the alternatives considered and dropped, the cost in another unit, the
+  same decision drawn — and the reader picks one. Several answers that each mean *tell me more* spend the
+  decision's four slots on the same request.
+- **After a costly answer, say back what it commits them to**, in one sentence, before acting on it: not
+  the option's label repeated, but what it now forecloses and what the next turn will therefore do. A
+  decision taken from a label the reader skimmed is a decision nobody took.
 
 A question about how something looks or feels gets a mockup or a throwaway prototype first. Use the
 assistant's question tool when there is one, with previews for visual options.

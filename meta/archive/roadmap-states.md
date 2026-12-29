@@ -1527,3 +1527,48 @@ characters; nothing in phases 1 and 2 added to either.
 **To continue on another machine:** `git pull --tags`, then `git switch plan/next-phases` (pushed only when the owner
 says). The full suite now takes about ten minutes; run it in the background. The carriers' worktrees, 0.0.35 branches
 and backups live only on this machine (`meta/tracking/machines.md`).
+
+## Replaced 2026-12-29 (the hooks and the second home)
+
+**Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
+into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: its last
+entry is `s-5ed7e8-5cbfe3`, 2026-12-29, and holds what this leaves out.
+
+**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating, thirteen fragments and one new
+note.** `main` is clean and pushed, the queue stands at 75 decidable rows, and the owner's word on 2026-12-29
+is that **0.0.49 keeps accumulating.**
+
+**Ten items closed across 2026-12-28 and the close that followed**, three by reading rather than by work
+(`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312`, half of `i-5ed7e8-408166`: already done, only their rows stale). The
+rest: `i-5ed7e8-c22ccf`, `i-5ed7e8-49b3cc`, `i-5ed7e8-3eb141`, `i-5ed7e8-592937`, `i-5ed7e8-79b1d8`, the
+nearby-id window, and the question hook repairing a decision question instead of refusing it
+(`i-5ed7e8-a33a53`).
+
+**The gate is no longer the problem it was.** Measured twice rather than guessed: it crossed the host's tool
+timeout every time. The lane sent to measure it **refuted the premise** — the fixtures cost almost nothing;
+one caller re-executed the shipped tool as a module several hundred times inside one test. Cached, the suite
+is **48 s** and `check` 30 s. What is left of `i-5ed7e8-14398a` needs the owner: a second cache worth about
+fifteen seconds, but **inside the shipped tool**, where a stale entry would let the privacy check pass a line
+it should flag.
+
+**The finding of the close, and it governs the week's work:** a hook the home changes is not the hook the home
+runs. The installed plugin wires the same events to the bundle **its own release ships**, and it stood three
+releases behind the tree. Every hook change made here is inert until a release is cut and the plugin updated.
+Recorded as `i-5ed7e8-2cf3f2`; the plugin was moved to 0.0.48 at the close.
+
+**Proven the next day by the instrument built for it** (`i-5ed7e8-79b1d8`): the shell lint returned silently
+on more than half of every call, because it read the login shell while the commands ran under another. It now
+reads only what the host states, and an unstated shell is checked.
+
+**The guard asks where it refused** (`d-5ed7e8-a7767c`, narrowing `d-5ed7e8-5cedf9`). Counted over its log and
+the transcripts, the refusals reaching the owner were ordinary work: a discard of content git still held, a
+removal of a scratch folder the agent had just made — the rule knew one of the host's two shapes for them —
+and a heredoc whose only offence was writing a test for the rule.
+
+**Waiting on the owner:** whether the nearby-id rule should fail rather than warn; the cache inside the shipped
+tool; and one round of `decision-review` on the review turn's format (`i-5ed7e8-29884d`).
+
+**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
+list, list the carriers in `~/.config/agent-guides/carriers.toml`, and check which release the installed plugin
+runs. About fifty items stay open in *Next*; the next queue batch, oldest first, is days of reading.
+

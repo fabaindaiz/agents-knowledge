@@ -20,45 +20,43 @@ something else depends on — because that is what decides its order.
 
 **Read this first when resuming.** Rewritten at every close, within 500 words; the one it replaces goes whole
 into `meta/archive/roadmap-states.md`. The session log lives in **this machine's store**, not in git: its last
-entry is `s-5ed7e8-5cbfe3`, 2026-12-29, and holds what this leaves out.
+entry is `s-5ed7e8-9e0cba`, 2026-12-29, *The hooks that reformulate, and a second home*, and holds what this
+leaves out.
 
-**State: 0.0.48 is cut, tagged, pushed and carried; 0.0.49 is accumulating, thirteen fragments and one new
-note.** `main` is clean and pushed, the queue stands at 75 decidable rows, and the owner's word on 2026-12-29
-is that **0.0.49 keeps accumulating.**
+**State: 0.0.49 is cut, tagged and pushed**, 55 commits and 30 changes. `main` is clean, CI green, nothing
+unpushed. The installed plugin still runs 0.0.48, which the session start now says out loud.
 
-**Ten items closed across 2026-12-28 and the close that followed**, three by reading rather than by work
-(`i-5ed7e8-b4d81b`, `i-5ed7e8-6cf312`, half of `i-5ed7e8-408166`: already done, only their rows stale). The
-rest: `i-5ed7e8-c22ccf`, `i-5ed7e8-49b3cc`, `i-5ed7e8-3eb141`, `i-5ed7e8-592937`, `i-5ed7e8-79b1d8`, the
-nearby-id window, and the question hook repairing a decision question instead of refusing it
-(`i-5ed7e8-a33a53`).
+**The hooks stopped refusing what they can repair.** The guard asks where it used to refuse, gained a third
+answer that informs without stopping, and keeps no credential in its failure record. The question hook
+reformulates where that takes no invented word and says the rest beside the question, refusing only what the
+host cannot show.
 
-**The gate is no longer the problem it was.** Measured twice rather than guessed: it crossed the host's tool
-timeout every time. The lane sent to measure it **refuted the premise** — the fixtures cost almost nothing;
-one caller re-executed the shipped tool as a module several hundred times inside one test. Cached, the suite
-is **48 s** and `check` 30 s. What is left of `i-5ed7e8-14398a` needs the owner: a second cache worth about
-fifteen seconds, but **inside the shipped tool**, where a stale entry would let the privacy check pass a line
-it should flag.
+**A second home exists**, forked whole from this line — 774 commits of history, its own identity, private,
+released at 1.0.1 and pushed. Homes do not know each other: the person says which one a session works with,
+and they may share something as a one-off operation, never as a standing link
+(`meta/reviews/2026-12-29-two-homes-that-do-not-know-each-other.md`). Standing it up found **five defects,
+none hypothetical**: the own-version exemption hardwired to `0.0.x`, which would have failed this project's
+own gate at 1.0.0; a push re-checking proposals in commits that cannot be edited; four functions choosing
+"the home" by position; four tests passing only on a developer's git configuration; and `red-check` replaying
+history a runner cannot run. All five fixed and released.
 
-**The finding of the close, and it governs the week's work:** a hook the home changes is not the hook the home
-runs. The installed plugin wires the same events to the bundle **its own release ships**, and it stood three
-releases behind the tree. Every hook change made here is inert until a release is cut and the plugin updated.
-Recorded as `i-5ed7e8-2cf3f2`; the plugin was moved to 0.0.48 at the close.
+**Versions, digests and hashes raise nothing**, by the owner's instruction, and the rule went with its three
+accumulated exemption lists.
 
-**Proven the next day by the instrument built for it** (`i-5ed7e8-79b1d8`): the shell lint returned silently
-on more than half of every call, because it read the login shell while the commands ran under another. It now
-reads only what the host states, and an unstated shell is checked.
+**What waits for the owner.** Nothing blocks. Three threads are open and none is urgent: the guidance
+protocol (how a turn teaches the developer what the agent is really doing) was decided to live "in how each
+turn is written" and has not been designed; `i-5ed7e8-b9628b`'s measurement half — re-running harvest and
+update on fresh copies to count the guessed steps again — needs two disposable carriers and about 250k
+tokens; and the confirmatory efficacy study still has not run.
 
-**The guard asks where it refused** (`d-5ed7e8-a7767c`, narrowing `d-5ed7e8-5cedf9`). Counted over its log and
-the transcripts, the refusals reaching the owner were ordinary work: a discard of content git still held, a
-removal of a scratch folder the agent had just made — the rule knew one of the host's two shapes for them —
-and a heredoc whose only offence was writing a test for the rule.
+**To continue, on another machine.** Clone, `git config core.hooksPath .githooks`, create
+`~/.config/agent-guides/private-terms.txt` and `~/.config/agent-guides/carriers.toml`. The second home is
+**not** reachable from here and must not be registered as a carrier of this one; it is opened and worked in
+its own session. None of the organisation's repositories is cloned on this machine, so none can adopt yet;
+its `agents-template` is the natural vehicle for the ones that will. First concrete step: read this section,
+then `meta/reviews/2026-12-29-the-loose-pieces.md`, whose shortest open thread is giving the live state a
+writer.
 
-**Waiting on the owner:** whether the nearby-id rule should fail rather than warn; the cache inside the shipped
-tool; and one round of `decision-review` on the review turn's format (`i-5ed7e8-29884d`).
-
-**To continue, on another machine:** clone, `git config core.hooksPath .githooks`, write the private-terms
-list, list the carriers in `~/.config/agent-guides/carriers.toml`, and check which release the installed plugin
-runs. About fifty items stay open in *Next*; the next queue batch, oldest first, is days of reading.
 
 ## Standing rules and facts
 
@@ -397,6 +395,16 @@ never committed; the names of private carriers are in the local private-terms li
   is copied to `.claude/` too; a wider grep finds none today. (3) `SkillPathsCheckedAtHome` now runs the rule on a
   tree, but nothing runs `release.py check` itself against a bare path. *Estimate:* an hour with tests.
   *Collides with:* the trigger harness, `release.py check`. **Done 2026-12-29**, all three. (1) The listing check demands the **bare** name: a plugin's namespaced copy of the same name no longer stands in for the project's own, whose body differs, and the run names the copy it did find. The test that pinned the old behaviour was corrected with its reason. (2) The bare-path rule reads a path wherever it would be followed — inside any code span, however long, and in any link target — and over `agents/*.md` as well as the skills; prose is left alone, since nobody runs prose. It finds none in the tree today, as predicted. (3) `release.py check` itself is now seen to refuse a bare path, planted and removed by the test.
+- **`i-5ed7e8-889468` · A backgrounded command reports its wrapper's exit status, not the command's: the fifth incident of the
+  shape `i-5ed7e8-602fe4` names, and the first the note does not cover.** 2026-12-29: a test suite was started in the
+  background as `<tests> > file 2>&1; echo "exit: $?"`, the harness reported *exited with code 0*, and the suite had in
+  fact ended `FAILED (errors=36)`. The zero was the `echo`'s. It was caught only by going to look for the `Ran N tests`
+  line instead of trusting the status — the same reflex the filter note asks for, applied by hand. The note and the
+  guard's `filtered_check` both read a **pipe**; neither reads a command list, where the status reported is the last
+  element's. *What to build:* extend the check to a command list whose last element is not the command whose result is
+  being read — an `echo`, a `tail`, a `true` after a `;`. *Guard against:* firing on an ordinary sequence where the last
+  command is the subject. *Estimate:* an hour with tests. *Collides with:* `guard_findings` and the filter note.
+
 - **`i-5ed7e8-79b1d8` · The zsh guard let through a command it refuses when replayed: the fourth incident of
   `i-5ed7e8-4cf7df`, the first since the guard was wired.** On 2026-12-01 a command built a list in a loop
   (`L=""; for r in …; do L="$L $S/$r"; done`) and expanded it unquoted (`register . $L`); `register` received one
