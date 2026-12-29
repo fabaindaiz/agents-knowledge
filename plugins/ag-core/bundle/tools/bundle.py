@@ -3006,8 +3006,12 @@ def home_report(tree: Path, last: int = 5) -> list[str]:
     lines.append(f"proposals waiting: {waiting}")
     lines.append("incoming: " + ("only its README" if not [p for p in offered if p != tree / "incoming/README.md"]
                                  else "holds something besides its README"))
-    where = bundle_home()
-    if where is None:
+    where, homes = bundle_home(), bundle_homes()
+    if where is None and len(homes) > 1:
+        lines.append(f"the home on this machine: {len(homes)} of them, and homes do not know each other, so which "
+                     "one this repository takes from is yours to say:")
+        lines += [f"  {home}" for home in homes]
+    elif where is None:
         lines.append("the home on this machine: not here; take a release through incoming/, or from a session on "
                      "the machine that holds it")
     else:
@@ -11104,14 +11108,17 @@ def bundle_home(manifest: Path | None = None) -> Path | None:
     outside every repository. A machine with no home says so rather than guessing, and the carrier takes the
     release another way (its `incoming/`, or a session on the machine that has it).
     """
+    homes = bundle_homes(manifest)
+    return homes[0] if len(homes) == 1 else None
+
+
+def bundle_homes(manifest: Path | None = None) -> list[Path]:
+    """Every home of the bundle on this machine, in manifest order: a forked line is a home of its own."""
     path = manifest or (_config_dir() / "carriers.toml")
     if not path.is_file():
-        return None
-    for name in manifest_carriers(path):
-        repo = Path(name).expanduser()
-        if repo.is_dir() and _is_bundle_home(repo):
-            return repo
-    return None
+        return []
+    return [repo for name in manifest_carriers(path)
+            if (repo := Path(name).expanduser()).is_dir() and _is_bundle_home(repo)]
 
 
 def _is_bundle_home(repo: Path) -> bool:

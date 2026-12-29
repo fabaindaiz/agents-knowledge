@@ -2254,7 +2254,9 @@ def gather(repos: list[Path], out: Path, root: Path = ROOT, packs: list[Path] | 
             base = place / ".agents" if place.exists() else extract(f"v{version}", place, root)
         entry = {"version": version, "legacy": legacy, "base": str(base) if base else None}
         # The home's own release files are the build's, ahead of its last tag while a release is being written.
-        home = repo.resolve() == root.resolve()
+        # Another line's home is read the same way: it is not behind this release, it is simply not of it
+        # (the owner, 2026-12-29). Without this it was reported as a carrier that had forked the release.
+        home = repo.resolve() == root.resolve() or bool(another_home(repo, root))
         entry["forked"] = [] if legacy or home else B.check_local(repo) + (_forked_from(base, snapshot) if base else [])
         entry["lost"] = [f"{rel}: {line[:120]}" for _, rel, line in lost(base, {name: snapshot}, root)] if legacy and base else []
         entry["proposals"], entry["problems"] = _offered(snapshot, base)
@@ -2636,6 +2638,38 @@ def candidates_ready(root: Path = ROOT) -> list[ReadyCandidate]:
                                         r.slug))
 
 
+def another_home(repo: Path, root: Path) -> str:
+    """Why `repo` is not this home's to write, or "". Homes do not know each other (the owner, 2026-12-29).
+
+    Two cases, both of which used to be written into silently: the target is **itself a home** of some line,
+    and the target is a carrier that takes its releases from **another** home. Neither is reached from here,
+    and a release spliced into either one replaces a line it never adopted.
+    """
+    if repo.resolve() == root.resolve():
+        return ""
+    tree = repo / ".agents"
+    if not (tree / B.CARRIER_FILE).is_file():
+        return ""
+    try:
+        carrier = B.read_carrier(tree) or {}
+    except B.RefusedError:
+        return ""
+    upstream = str(carrier.get("upstream") or "").strip()
+    if not upstream:
+        # An empty `upstream` marks a home only together with the machinery that builds releases. A carrier
+        # on the layout before the field existed also has none, and it is a carrier, waiting to be converted.
+        if (repo / "sources/bundle/tools/bundle.py").is_file() and (repo / "meta/tools/release.py").is_file():
+            return f"{repo}: it builds its own releases and takes none, which marks a home of another line"
+        return ""
+    try:
+        mine = str((B.read_carrier(root / ".agents") or {}).get("carrier") or "").strip()
+    except B.RefusedError:
+        mine = ""
+    if mine and upstream != mine:
+        return f"{repo}: it takes its releases from {upstream}, not from this home; nothing here is its to receive"
+    return ""
+
+
 def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, allow_dirty: bool = False,
            scope: list[Path] | None = None) -> list[str]:
     """Phase 2 for one carrier: the release's shipped files, its own files kept, an old outbox turned into proposals.
@@ -2654,6 +2688,8 @@ def splice(repo: Path, write: bool, backup: Path | None, *, root: Path = ROOT, a
         return []
     if scope is not None and repo.resolve() not in [p.resolve() for p in scope]:
         raise B.OutsideWorkspaceError(f"{repo}: not a repository of this workspace; it is not this session's to write")
+    if elsewhere := another_home(repo, root):
+        raise RefusedError(elsewhere)
     version = B.bundle_version(source)
     if f"v{version}" not in tags(root):
         raise RefusedError(f"the home's bundle is {version}, which has no tag; release and tag it before carrying it")
@@ -2796,6 +2832,8 @@ def register(repos: list[Path], date: str | None = None, root: Path = ROOT, mani
     were left out of an explicit list and nothing said so).
     """
     date = date or datetime.date.today().isoformat()
+    elsewhere = {repo: why for repo in repos if (why := another_home(repo, root))}
+    repos = [repo for repo in repos if repo not in elsewhere]
     ids = carrier_ids(repos)
     path = root / "meta/tracking/carriers.md"
     text = path.read_text(encoding="utf-8")
@@ -2807,8 +2845,9 @@ def register(repos: list[Path], date: str | None = None, root: Path = ROOT, mani
     for match in re.finditer(r"^\| (r-[0-9a-f]{6}) \|", text, re.MULTILINE):
         listed.setdefault(match.group(1), "meta/tracking/carriers.md")
     given = set(ids.values())
-    notes = [f"! {cid}: listed in {where}, and none of the paths given holds it: not registered by this run"
-             for cid, where in sorted(listed.items()) if cid not in given]
+    notes = [f"! {why}: not registered here" for why in sorted(elsewhere.values())]
+    notes += [f"! {cid}: listed in {where}, and none of the paths given holds it: not registered by this run"
+              for cid, where in sorted(listed.items()) if cid not in given]
     versions: dict[Path, str | None] = {}
     for repo, name in zip(repos, _names(repos)):
         with main_tree(repo) as (tree, note):
