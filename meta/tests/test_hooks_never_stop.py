@@ -253,16 +253,24 @@ class TheProjectCopyYieldsToThePlugin(Base):
         self.addCleanup(own.stop)
 
     def registry(self, *entries: dict) -> None:
-        entries = tuple({"version": "0.0.45", **e} for e in entries)
+        # newer than the tool's 0.0.45 by default: a tie is its own case, below
+        entries = tuple({"version": "0.0.46", **e} for e in entries)
         (self.config / "plugins/installed_plugins.json").write_text(json.dumps({"plugins": {B.PLUGIN_ID: list(entries)}}))
 
     def test_an_older_plugin_than_the_project_is_not_deferred_to(self) -> None:
-        # the review of 2026-12-09: the project's copy yields only to a plugin at least as new as itself
+        # the review of 2026-12-09: the project's copy yields only to a plugin newer than itself
         self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.44"})
         self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
         self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.46"})
         self.assertTrue(B.plugin_runs_hook(self.repo, "Stop", "stop"))
         self.registry({"scope": "user", "installPath": str(self.install), "version": "not-a-version"})
+        self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
+
+    def test_a_plugin_at_the_same_version_does_not_take_the_hook_from_the_tree(self) -> None:
+        """A tree declares the version it was last released at, and holds everything written since. Seen
+        2026-12-29: the plugin was brought level with the tree and every hook written that day went silent,
+        the guard's own log among them, with nothing to say so. A tie goes to the copy that may be newer."""
+        self.registry({"scope": "user", "installPath": str(self.install), "version": "0.0.45"})
         self.assertFalse(B.plugin_runs_hook(self.repo, "Stop", "stop"))
 
     def test_the_plugin_runs_each_hook_it_wires_on_its_event(self) -> None:

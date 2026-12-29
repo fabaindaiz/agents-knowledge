@@ -9076,7 +9076,7 @@ def plugin_runs_hook(repo: Path, host_event: str, name: str) -> bool:
     if _plugin_enabled(files) is not True:
         return False
     plugin, own = _plugin_version() or "", _tool_version() or ""
-    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) < semver_key(own):
+    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) <= semver_key(own):
         return False
     return any(hook == name and flagged and (event == host_event or not host_event)
                for event, hook, flagged in _plugin_hooks(repo, files))

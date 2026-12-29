@@ -9577,9 +9577,13 @@ def plugin_runs_hook(repo: Path, host_event: str, name: str) -> bool:
     files = _settings_files(repo)
     if _plugin_enabled(files) is not True:
         return False
-    # the review of 2026-12-09: a plugin older than the project's own tool would run an older hook in its place
+    # the review of 2026-12-09: a plugin older than the project's own tool would run an older hook in its place.
+    # A tie goes to the project's copy (2026-12-29): a tree declares the version it was last released at and
+    # holds everything written since, so at the same number the plugin is the older of the two whenever the
+    # tree has moved. Seen that day — the plugin was brought level with the tree and every hook written that
+    # day went silent, the guard's own log among them, with nothing anywhere to say so.
     plugin, own = _plugin_version() or "", _tool_version() or ""
-    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) < semver_key(own):
+    if not (SEMVER.match(plugin) and SEMVER.match(own)) or semver_key(plugin) <= semver_key(own):
         return False
     return any(hook == name and flagged and (event == host_event or not host_event)
                for event, hook, flagged in _plugin_hooks(repo, files))
