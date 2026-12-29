@@ -859,6 +859,18 @@ class Privacy(Base):
                 (home / rel).write_text("")
             plant(make_bundle(home) / "method/prompt-context.md", f"The {own} rules.")
             self.assertEqual(self.rules(B.privacy_check(home / ".agents")), ["private-term"])
+        with self.subTest("a home that declares itself private keeps its own terms"):
+            # The owner, 2026-12-29: a home may be private. Publishing was read off the file layout, so a
+            # home could not hold anything of its own; `visibility` decides it now, and the layout only
+            # says which role the repository plays.
+            home = init_repo(self.root / "four" / own.lower())
+            for rel in ("sources/bundle/tools/bundle.py", "meta/tools/release.py"):
+                (home / rel).parent.mkdir(parents=True)
+                (home / rel).write_text("")
+            agents = make_bundle(home)
+            (agents / "carrier.toml").write_text('carrier = "r-000000"\nupstream = ""\nvisibility = "private"\n')
+            plant(agents / "method/prompt-context.md", f"The {own} rules.")
+            self.assertEqual(self.rules(B.privacy_check(agents)), [])
 
     def test_a_waiver_suppresses_its_line_and_is_listed(self) -> None:
         agents = make_bundle(self.root)

@@ -1295,15 +1295,25 @@ def _privacy_scan(targets: list[Target], terms: list[str], note: str, partial: b
 def _own_names(folder: Path) -> frozenset[str]:
     """The names, casefolded, of the git repository `folder` sits in: its folder's and its origin remote's.
 
-    Empty outside a repository, and in the home repository, which publishes what it holds: there a
-    private term is a leak whatever it names.
+    Empty outside a repository, and in a home that publishes what it holds: there a private term is a
+    leak whatever it names. **Which that is comes from `visibility`, not from the file layout** (the
+    owner, 2026-12-29). The layout says a repository builds releases; it does not say the releases are
+    public, and reading one off the other left a home unable to hold anything of its own — the private
+    folder and the private stance were built for carriers. A home that declares `visibility = "private"`
+    keeps its own terms, like any other private repository, and what it ships is checked as ever, since
+    `.agents/` and its proposals are what travel.
     """
     try:
         top = Path(git(folder, "rev-parse", "--show-toplevel").strip())
     except (subprocess.CalledProcessError, OSError):
         return frozenset()
     if (top / "sources/bundle/tools/bundle.py").is_file() and (top / "meta/tools/release.py").is_file():
-        return frozenset()
+        try:
+            declared = str((read_carrier(top / ".agents") or {}).get("visibility") or "").strip()
+        except (RefusedError, OSError):
+            declared = ""
+        if declared != "private":
+            return frozenset()
     names = {top.name}
     try:
         remote = git(top, "remote", "get-url", "origin").strip()
