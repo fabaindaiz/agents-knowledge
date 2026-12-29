@@ -3886,6 +3886,17 @@ class ProposalWarningsHeldBack(Base):
         result = B.privacy_check(paths=[path])
         self.assertTrue(B.held_proposal_warnings(result), [f.where for f in result.findings])
 
+    def test_a_range_of_commits_is_not_an_intake(self) -> None:
+        """Found 2026-12-29 by the first push of a forked history. Over a range, the check reads every version
+        of every file the range touched — proposals written, received and removed long before, none of them on
+        offer now, and none answerable, since a line in a commit already made cannot be edited. What is on
+        offer is the working tree, which `verify` reads and the home's intake reads again."""
+        agents, _ = self._a_warning_in_a_proposal()
+        result = B.privacy_check(agents)
+        self.assertTrue(B.held_proposal_warnings(result), "the tree walk still holds it")
+        result.commits = 3
+        self.assertEqual(B.held_proposal_warnings(result), [])
+
     def test_a_file_merely_named_like_one_is_not_held(self) -> None:
         agents = make_bundle(self.root)
         other = agents / "my-proposals-notes.md"

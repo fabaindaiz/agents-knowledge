@@ -871,6 +871,8 @@ def held_proposal_warnings(result: "PrivacyResult") -> list:
     path (`proposals/p-1.md:5`) and `--paths` shows what the caller typed, so a slash-wrapped substring matched
     neither — the first version of this check never fired on the default invocation, found by review before release.
     """
+    if getattr(result, "commits", 0):
+        return []
     held = []
     for f in result.findings:
         if f.level != "WARN" or f.rule in PRIVACY_LISTED_ONLY:

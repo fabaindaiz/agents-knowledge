@@ -978,6 +978,13 @@ def held_proposal_warnings(result: "PrivacyResult") -> list:
     path (`proposals/p-1.md:5`) and `--paths` shows what the caller typed, so a slash-wrapped substring matched
     neither — the first version of this check never fired on the default invocation, found by review before release.
     """
+    if getattr(result, "commits", 0):
+        # A push is not an intake (the owner's first push of a forked history, 2026-12-29). Over a range of
+        # commits the check reads every version of every file the range touched, including proposals written,
+        # received and removed long before — none of which is on offer now. What *is* on offer is the working
+        # tree, which `verify` reads and the home's intake reads again. Escalating here failed a legitimate
+        # push on files that no longer exist, with no way to answer a line in a commit already made.
+        return []
     held = []
     for f in result.findings:
         if f.level != "WARN" or f.rule in PRIVACY_LISTED_ONLY:
