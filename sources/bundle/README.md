@@ -1,10 +1,10 @@
 ---
 bundle: "agent-guides"
 home: "r-5ed7e8"
-parent: "v0.0.47"
+parent: "v0.0.48"
 min_procedure: "0.0.32"
-version: "0.0.48"
-released: "2026-12-24"
+version: "0.0.49"
+released: "2026-12-29"
 ---
 
 # Agent guides
